@@ -1,0 +1,103 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "eletrocopilot"
+version = "0.1.0"
+description = "Assistente inteligente para projetistas eletricos residenciais."
+readme = "README.md"
+requires-python = ">=3.13"
+license = "MIT"
+authors = [
+  { name = "EletroCopilot Contributors" },
+]
+keywords = [
+  "engenharia-eletrica",
+  "instalacoes-residenciais",
+  "nbr-5410",
+  "streamlit",
+]
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3.13",
+  "Typing :: Typed",
+]
+dependencies = [
+  "matplotlib>=3.9,<4.0",
+  "pydantic>=2.8,<3.0",
+  "reportlab>=4.2,<5.0",
+  "sqlalchemy>=2.0,<3.0",
+  "streamlit>=1.36,<2.0",
+]
+
+[dependency-groups]
+dev = [
+  "black>=24.4,<26.0",
+  "mkdocs>=1.6,<2.0",
+  "mkdocs-material>=9.5,<10.0",
+  "mypy>=1.11,<2.0",
+  "pytest>=8.3,<9.0",
+  "pytest-cov>=5.0,<7.0",
+  "ruff>=0.5,<1.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/eletrocopilot"]
+
+[tool.black]
+line-length = 88
+target-version = ["py313"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py313"
+src = ["src", "tests"]
+exclude = [
+  ".venv",
+  "outputs",
+  "work",
+]
+
+[tool.ruff.lint]
+select = [
+  "B",
+  "E",
+  "F",
+  "I",
+  "N",
+  "RUF",
+  "SIM",
+  "UP",
+  "W",
+]
+ignore = [
+  "B008",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+
+[tool.mypy]
+python_version = "3.13"
+mypy_path = "src"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+no_implicit_optional = true
+show_error_codes = true
+exclude = [
+  "^outputs/",
+  "^work/",
+]
+plugins = [
+  "pydantic.mypy",
+]
+
+[tool.pytest.ini_options]
+addopts = "-q --strict-config --strict-markers"
+pythonpath = ["src"]
+testpaths = ["tests"]

@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+coverage.xml
+htmlcov/
+dist/
+build/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local files
+.env
+.env.*
+!.env.example
+.envrc
+*.sqlite3
+*.sqlite
+*.db
+*.db-journal
+
+# Tooling
+site/
+.mkdocs_cache/
+
+# Logs and temporary files
+*.log
+logs/
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+tmp/
+temp/
+
+# Secrets and local credentials
+*.pem
+*.key
+*.crt
+*.p12
+secrets.*
+*.secret
+local_settings.py
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Codex workspace scratch/output folders
+work/
+outputs/

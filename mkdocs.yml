@@ -1,0 +1,22 @@
+site_name: EletroCopilot
+site_description: Assistente inteligente para projetistas eletricos residenciais.
+repo_name: eletrocopilot
+theme:
+  name: material
+  language: pt-BR
+nav:
+  - Inicio: index.md
+  - Arquitetura: architecture.md
+  - Fase 0: fase-0.md
+  - Fase 1: fase-1.md
+  - Fase 1.5: fase-1-5.md
+  - Fase 2: fase-2.md
+  - Fase 2.5: fase-2-5.md
+  - Fase 3: fase-3.md
+  - Fase 4: fase-4.md
+  - Fase 5: fase-5.md
+  - Fase 6: fase-6.md
+  - Fase 7: fase-7.md
+  - Roadmap: roadmap.md
+  - Decisoes:
+      - ADR 0001: adr/0001-base-arquitetural.md

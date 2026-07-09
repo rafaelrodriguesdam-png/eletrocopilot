@@ -1,0 +1,50 @@
+# Roadmap
+
+## Fase 0
+
+Fundacao arquitetural, tooling, dominio inicial, DTOs e primeiro caso de uso.
+
+## Fase 1
+
+Modelo de dominio residencial mais completo e regras estruturais sem calculos
+normativos.
+
+## Fase 2
+
+Primeiras regras normativas versionadas, com referencias, hipoteses e testes.
+
+## Fase 2.5
+
+Revisao da previsao de carga, taxonomia de ambientes e preparacao arquitetural
+para cargas de uso especifico.
+
+## Fase 3
+
+Entrada e agregacao deterministica de TUE/equipamentos especificos, com ledger e
+sem divisao de circuitos.
+
+## Fase 4
+
+Divisao logica inicial de circuitos residenciais, sem dimensionamento de
+condutores, protecao ou queda de tensao.
+
+## Fase 5
+
+Corrente aparente por circuito, usando potencia em VA e tensao em V, sem
+dimensionar cabos ou protecoes.
+
+## Fase 6
+
+Preparacao dos criterios de instalacao para futuro dimensionamento de
+condutores, sem selecionar cabos.
+
+## Fase 7
+
+Dimensionamento preliminar de condutores com politica parametrizada, ledger e
+bloqueio da politica padrao quando nao houver dados oficiais/licenciados.
+
+## Fase 8+
+
+Parametrizacao oficial de tabelas e fatores para condutores, seguida de etapas
+separadas para protecoes, queda de tensao e demais verificacoes. Persistencia,
+interface, PDF e IA permanecem posteriores.
