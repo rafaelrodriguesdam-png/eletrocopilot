@@ -26,6 +26,9 @@ from eletrocopilot.presentation.streamlit.flow import (
     StreamlitProjectInput,
     StreamlitValidationIssue,
     execute_streamlit_mvp_flow,
+    format_streamlit_issue,
+    format_streamlit_label,
+    format_streamlit_reason,
     validate_streamlit_environment_input,
     validate_streamlit_project_input,
 )
@@ -44,17 +47,17 @@ def main() -> None:
     )
     st.title("EletroCopilot - Interface MVP")
     st.caption(
-        "Assistente academico para organizar dados e executar o motor "
-        "deterministico residencial ja implementado."
+        "Assistente acadêmico para organizar dados e gerar resultados "
+        "preliminares de projetos elétricos residenciais."
     )
     st.warning(
-        "Copiloto tecnico: nao substitui validacao profissional, nao implementa "
-        "a NBR 5410 completa e nao calcula disjuntores, queda de tensao ou "
+        "Copiloto técnico: não substitui validação profissional, não implementa "
+        "a NBR 5410 completa e não calcula disjuntores, queda de tensão ou "
         "cabos finais."
     )
     st.info(
-        "Preencha os dados do projeto, adicione ambientes e execute o fluxo. "
-        "Os resultados exibidos vem dos casos de uso e motores existentes."
+        "Preencha os dados do projeto, cadastre os ambientes e clique em "
+        "Adicionar ambiente. Depois use Gerar resultados do projeto."
     )
 
     environments = _environment_state()
@@ -72,56 +75,57 @@ def _render_sidebar() -> tuple[str, Decimal, StreamlitConductorCriteriaInput]:
     project_name = st.sidebar.text_input(
         "Nome do projeto",
         value="Projeto residencial",
-        help="Campo obrigatorio usado no memorial e no relatorio consolidado.",
+        help="Campo obrigatório usado no memorial e no relatório consolidado.",
     )
     voltage = _decimal_from_number(
         st.sidebar.number_input(
-            "Tensao padrao (V)",
+            "Tensão padrão (V)",
             min_value=1.0,
             value=127.0,
             step=1.0,
-            help="Valor nominal usado quando o circuito ou a carga nao declara tensao.",
+            help="Valor nominal usado quando o circuito ou a carga não declara tensão.",
         )
     )
 
-    st.sidebar.header("Condutores")
-    st.sidebar.caption(
-        "Criterios apenas para rastreabilidade. O MVP nao seleciona cabos finais."
-    )
-    material = st.sidebar.selectbox(
-        "Material",
-        options=tuple(MaterialCondutor),
-        format_func=lambda item: item.value,
-    )
-    insulation = st.sidebar.selectbox(
-        "Isolacao",
-        options=tuple(TipoIsolacao),
-        format_func=lambda item: item.value,
-    )
-    method = st.sidebar.selectbox(
-        "Metodo de instalacao",
-        options=tuple(MetodoInstalacao),
-        format_func=lambda item: item.value,
-    )
-    loaded_conductors = st.sidebar.selectbox(
-        "Condutores carregados",
-        options=tuple(NumeroCondutoresCarregados),
-        format_func=lambda item: item.value,
-    )
-    installation_type = st.sidebar.selectbox(
-        "Tipo de instalacao",
-        options=tuple(TipoInstalacao),
-        format_func=lambda item: item.value,
-    )
-    temperature = _decimal_from_number(
-        st.sidebar.number_input(
-            "Temperatura ambiente (C)",
-            min_value=-50.0,
-            max_value=100.0,
-            value=30.0,
-            step=1.0,
+    with st.sidebar.expander("Critérios de condutores", expanded=False):
+        st.caption(
+            "Dados registrados apenas para rastreabilidade. O MVP ainda não "
+            "seleciona cabos finais."
         )
-    )
+        material = st.selectbox(
+            "Material",
+            options=tuple(MaterialCondutor),
+            format_func=format_streamlit_label,
+        )
+        insulation = st.selectbox(
+            "Isolação",
+            options=tuple(TipoIsolacao),
+            format_func=format_streamlit_label,
+        )
+        method = st.selectbox(
+            "Método de instalação",
+            options=tuple(MetodoInstalacao),
+            format_func=format_streamlit_label,
+        )
+        loaded_conductors = st.selectbox(
+            "Condutores carregados",
+            options=tuple(NumeroCondutoresCarregados),
+            format_func=format_streamlit_label,
+        )
+        installation_type = st.selectbox(
+            "Tipo de instalação",
+            options=tuple(TipoInstalacao),
+            format_func=format_streamlit_label,
+        )
+        temperature = _decimal_from_number(
+            st.number_input(
+                "Temperatura ambiente (°C)",
+                min_value=-50.0,
+                max_value=100.0,
+                value=30.0,
+                step=1.0,
+            )
+        )
 
     return (
         project_name,
@@ -142,8 +146,8 @@ def _render_environment_input(
 ) -> None:
     st.subheader("Ambientes")
     st.caption(
-        "Cadastre cada ambiente com area e perimetro. O perimetro e necessario "
-        "para a previsao de TUG no fluxo atual."
+        "Informe área e perímetro, adicione cargas específicas quando existirem "
+        "e clique em Adicionar ambiente antes de gerar os resultados."
     )
     with st.form("environment_form", clear_on_submit=True):
         col_name, col_type = st.columns(2)
@@ -151,21 +155,21 @@ def _render_environment_input(
             name = st.text_input(
                 "Nome do ambiente",
                 value="Sala",
-                help="Obrigatorio para identificar resultados por ambiente.",
+                help="Obrigatório para identificar resultados por ambiente.",
             )
         with col_type:
             environment_type = st.selectbox(
                 "Tipo",
                 options=tuple(TipoAmbiente),
                 index=tuple(TipoAmbiente).index(TipoAmbiente.SALA),
-                format_func=lambda item: item.value,
+                format_func=format_streamlit_label,
             )
 
         col_area, col_perimeter = st.columns(2)
         with col_area:
             area = _decimal_from_number(
                 st.number_input(
-                    "Area (m2)",
+                    "Área (m²)",
                     min_value=0.1,
                     value=12.0,
                     step=0.5,
@@ -174,14 +178,14 @@ def _render_environment_input(
         with col_perimeter:
             perimeter = _decimal_from_number(
                 st.number_input(
-                    "Perimetro (m)",
+                    "Perímetro (m)",
                     min_value=0.1,
                     value=14.0,
                     step=0.5,
                 )
             )
 
-        add_specific_load = st.checkbox("Adicionar TUE/carga especifica")
+        add_specific_load = st.checkbox("Adicionar TUE/carga específica")
         loads: tuple[StreamlitLoadInput, ...] = ()
         if add_specific_load:
             loads = (_render_load_fields(),)
@@ -214,21 +218,21 @@ def _render_load_fields() -> StreamlitLoadInput:
     with col_name:
         name = st.text_input(
             "Nome da carga",
-            value="Forno eletrico",
-            help="Obrigatorio para identificar a TUE ou equipamento especifico.",
+            value="Forno elétrico",
+            help="Obrigatório para identificar a TUE ou equipamento específico.",
         )
     with col_type:
         load_type = st.selectbox(
             "Tipo da carga",
             options=(TipoCarga.TUE, TipoCarga.EQUIPAMENTO_ESPECIFICO),
-            format_func=lambda item: item.value,
+            format_func=format_streamlit_label,
         )
 
     col_power, col_quantity, col_voltage = st.columns(3)
     with col_power:
         power = _decimal_from_number(
             st.number_input(
-                "Potencia aparente unitaria (VA)",
+                "Potência aparente unitária (VA)",
                 min_value=1.0,
                 value=2200.0,
                 step=100.0,
@@ -244,11 +248,11 @@ def _render_load_fields() -> StreamlitLoadInput:
             )
         )
     with col_voltage:
-        inform_voltage = st.checkbox("Informar tensao da carga", value=True)
+        inform_voltage = st.checkbox("Informar tensão da carga", value=True)
         voltage = (
             _decimal_from_number(
                 st.number_input(
-                    "Tensao da carga (V)",
+                    "Tensão da carga (V)",
                     min_value=1.0,
                     value=220.0,
                     step=1.0,
@@ -271,7 +275,7 @@ def _render_environment_table(
     environments: list[StreamlitEnvironmentInput],
 ) -> None:
     if not environments:
-        st.info("Cadastre ao menos um ambiente para executar o fluxo.")
+        st.info("Cadastre ao menos um ambiente para gerar resultados do projeto.")
         return
 
     rows = []
@@ -279,10 +283,10 @@ def _render_environment_table(
         rows.append(
             {
                 "Ambiente": ambiente.nome,
-                "Tipo": ambiente.tipo.value,
-                "Area (m2)": str(ambiente.area_m2),
-                "Perimetro (m)": str(ambiente.perimetro_m),
-                "Cargas especificas": len(ambiente.cargas),
+                "Tipo": format_streamlit_label(ambiente.tipo),
+                "Área (m²)": str(ambiente.area_m2),
+                "Perímetro (m)": str(ambiente.perimetro_m),
+                "Cargas específicas": len(ambiente.cargas),
             }
         )
     st.dataframe(rows, use_container_width=True, hide_index=True)
@@ -296,9 +300,11 @@ def _render_execution(
 ) -> None:
     disabled = not environments
     if disabled:
-        st.info("Adicione ao menos um ambiente para liberar a execucao do fluxo.")
+        st.info(
+            "Adicione ao menos um ambiente para habilitar a geração dos resultados."
+        )
 
-    if st.button("Executar fluxo deterministico", disabled=disabled, type="primary"):
+    if st.button("Gerar resultados do projeto", disabled=disabled, type="primary"):
         project_input = StreamlitProjectInput(
             nome=project_name,
             tensao_padrao_v=voltage,
@@ -319,13 +325,13 @@ def _render_execution(
             _show_validation_issues(exc.issues)
             return
         except Exception as exc:
-            st.error("Nao foi possivel executar o fluxo com os dados informados.")
-            with st.expander("Detalhes tecnicos"):
+            st.error("Não foi possível gerar os resultados com os dados informados.")
+            with st.expander("Detalhes técnicos"):
                 st.code(str(exc))
             return
 
         st.session_state[_RESULT_STATE_KEY] = result
-        st.success("Fluxo deterministico executado com sucesso.")
+        st.success("Resultados do projeto gerados com sucesso.")
 
 
 def _render_result(result: StreamlitFlowResult | None) -> None:
@@ -335,12 +341,12 @@ def _render_result(result: StreamlitFlowResult | None) -> None:
     st.subheader("Resultados")
     col_power, col_circuits, col_blocks = st.columns(3)
     col_power.metric(
-        "Potencia prevista",
+        "Potência prevista",
         f"{result.previsao_carga.potencia_total.valor} VA",
     )
     col_circuits.metric("Circuitos sugeridos", len(result.divisao_circuitos.circuitos))
     col_blocks.metric(
-        "Condutores bloqueados",
+        "Condutores pendentes",
         sum(
             1
             for status in result.status_dimensionamento_condutores
@@ -350,12 +356,12 @@ def _render_result(result: StreamlitFlowResult | None) -> None:
 
     tabs = st.tabs(
         [
-            "Previsao",
+            "Previsão",
             "Circuitos",
             "Condutores",
             "Memorial",
             "Materiais",
-            "Relatorio",
+            "Relatório",
         ]
     )
     with tabs[0]:
@@ -376,13 +382,13 @@ def _render_forecast(result: StreamlitFlowResult) -> None:
     rows = [
         {
             "Ambiente": item.ambiente.nome,
-            "Iluminacao (VA)": str(item.potencia_iluminacao.valor),
+            "Iluminação (VA)": str(item.potencia_iluminacao.valor),
             "TUG (pontos)": item.quantidade_tug,
             "TUG (VA)": str(item.potencia_tug.valor),
             "TUE/equipamentos (VA)": (
                 str(item.potencia_cargas_especificas.valor)
                 if item.potencia_cargas_especificas is not None
-                else "nao declarada"
+                else "Não declarada"
             ),
             "Total (VA)": str(item.potencia_total.valor),
         }
@@ -402,12 +408,12 @@ def _render_circuits(result: StreamlitFlowResult) -> None:
         rows.append(
             {
                 "Circuito": circuito.identificacao,
-                "Tipo": circuito.tipo.value,
+                "Tipo": format_streamlit_label(circuito.tipo),
                 "Ambientes": ", ".join(
                     ambiente.nome for ambiente in circuito.ambientes
                 ),
-                "Potencia (VA)": str(circuito.potencia_total.valor),
-                "Tensao (V)": str(current.tensao.valor),
+                "Potência (VA)": str(circuito.potencia_total.valor),
+                "Tensão (V)": str(current.tensao.valor),
                 "Corrente (A)": str(current.corrente.valor),
             }
         )
@@ -418,17 +424,17 @@ def _render_conductors(result: StreamlitFlowResult) -> None:
     rows = [
         {
             "Circuito": status.identificacao_circuito,
-            "Status": status.status.value,
-            "Motivo": status.motivo,
+            "Status": format_streamlit_label(status.status),
+            "Motivo": format_streamlit_reason(status.motivo),
             "Mensagem": status.mensagem,
         }
         for status in result.status_dimensionamento_condutores
     ]
     st.dataframe(rows, use_container_width=True, hide_index=True)
     st.info(
-        "Condutores permanecem bloqueados sem dados oficiais/licenciados "
-        "parametrizados. A interface nao seleciona cabos finais, disjuntores "
-        "ou queda de tensao."
+        "Condutores aparecem como pendentes porque a política padrão não usa "
+        "tabelas normativas protegidas sem parametrização oficial/licenciada. "
+        "Esta tela não seleciona cabos finais, disjuntores ou queda de tensão."
     )
 
 
@@ -447,4 +453,4 @@ def _decimal_from_number(value: int | float) -> Decimal:
 def _show_validation_issues(issues: tuple[StreamlitValidationIssue, ...]) -> None:
     st.error("Revise os dados informados antes de continuar.")
     for issue in issues:
-        st.warning(f"{issue.campo}: {issue.mensagem}")
+        st.warning(format_streamlit_issue(issue))

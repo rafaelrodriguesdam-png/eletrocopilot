@@ -99,6 +99,9 @@ mesma separacao arquitetural: Streamlit coleta dados, `flow.py` orquestra o
 fluxo testavel e o motor de engenharia executa os calculos deterministicos ja
 implementados.
 
+A Fase 12.6 revisa linguagem visual, labels exibidos ao usuario e checklist
+manual de QA, sem criar novas regras de engenharia.
+
 ## Limitacoes
 
 - Interface apenas demonstrativa.

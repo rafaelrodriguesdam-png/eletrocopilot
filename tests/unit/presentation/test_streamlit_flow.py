@@ -4,14 +4,28 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 
-from eletrocopilot.domain.enums import TipoAmbiente, TipoCarga
+from eletrocopilot.domain.enums import (
+    MaterialCondutor,
+    MetodoInstalacao,
+    TipoAmbiente,
+    TipoCarga,
+    TipoInstalacao,
+    TipoIsolacao,
+)
+from eletrocopilot.engineering.memorial.initial import (
+    ConductorSizingMemorialStatusType,
+)
 from eletrocopilot.presentation.streamlit import (
     StreamlitEnvironmentInput,
     StreamlitInputValidationError,
     StreamlitLoadInput,
     StreamlitProjectInput,
+    StreamlitValidationIssue,
     build_project_dto,
     execute_streamlit_mvp_flow,
+    format_streamlit_issue,
+    format_streamlit_label,
+    format_streamlit_reason,
     validate_streamlit_environment_input,
     validate_streamlit_load_input,
     validate_streamlit_project_input,
@@ -23,6 +37,7 @@ STREAMLIT_SOURCE_FILES = (
     PROJECT_ROOT / "src" / "eletrocopilot" / "presentation" / "streamlit" / "app.py",
     PROJECT_ROOT / "src" / "eletrocopilot" / "presentation" / "streamlit" / "flow.py",
 )
+STREAMLIT_CONFIG = PROJECT_ROOT / ".streamlit" / "config.toml"
 
 
 def _sample_input() -> StreamlitProjectInput:
@@ -97,7 +112,7 @@ def test_validate_streamlit_environment_input_rejects_invalid_environment() -> N
         "ambiente.area_m2",
         "ambiente.perimetro_m",
     }
-    assert any("area maior que zero" in issue.mensagem for issue in issues)
+    assert any("área maior que zero" in issue.mensagem for issue in issues)
 
 
 def test_validate_streamlit_load_input_rejects_invalid_load() -> None:
@@ -117,7 +132,7 @@ def test_validate_streamlit_load_input_rejects_invalid_load() -> None:
         "carga.quantidade",
         "carga.tensao_v",
     }
-    assert any("tensao da carga" in issue.mensagem for issue in issues)
+    assert any("tensão da carga" in issue.mensagem for issue in issues)
 
 
 def test_build_project_dto_raises_structured_error_for_invalid_input() -> None:
@@ -145,6 +160,43 @@ def test_build_project_dto_raises_structured_error_for_invalid_input() -> None:
 
 def test_validate_streamlit_project_input_accepts_valid_flow_input() -> None:
     assert validate_streamlit_project_input(_sample_input()) == ()
+
+
+def test_format_streamlit_label_returns_readable_labels() -> None:
+    assert format_streamlit_label(TipoAmbiente.SALA) == "Sala"
+    assert format_streamlit_label(MaterialCondutor.COBRE) == "Cobre"
+    assert format_streamlit_label(TipoIsolacao.PVC) == "PVC"
+    assert (
+        format_streamlit_label(MetodoInstalacao.ELETRODUTO_EMBUTIDO)
+        == "Eletroduto embutido"
+    )
+    assert format_streamlit_label(TipoInstalacao.INTERNA) == "Interna"
+    assert format_streamlit_label(TipoCarga.EQUIPAMENTO_ESPECIFICO) == (
+        "Equipamento específico"
+    )
+    assert (
+        format_streamlit_label(ConductorSizingMemorialStatusType.BLOQUEADO)
+        == "Pendente"
+    )
+
+
+def test_format_streamlit_issue_hides_internal_field_names() -> None:
+    issue = StreamlitValidationIssue(
+        campo="ambientes[0].cargas[0].potencia_va",
+        mensagem="Informe potência maior que zero.",
+    )
+
+    message = format_streamlit_issue(issue)
+
+    assert message == "Potência da carga: Informe potência maior que zero."
+    assert "ambientes[0]" not in message
+    assert "potencia_va" not in message
+
+
+def test_format_streamlit_reason_returns_readable_text() -> None:
+    assert format_streamlit_reason("ausencia_dados_oficiais_licenciados") == (
+        "Ausência de dados oficiais/licenciados"
+    )
 
 
 def test_execute_streamlit_mvp_flow_uses_existing_pipeline() -> None:
@@ -180,6 +232,19 @@ def test_streamlit_layer_does_not_duplicate_normative_formulas() -> None:
     )
 
     assert all(fragment not in source for fragment in forbidden_formula_fragments)
+
+
+def test_streamlit_interface_uses_friendly_action_text() -> None:
+    source = _read_streamlit_sources()
+
+    assert "Gerar resultados do projeto" in source
+    assert "Executar fluxo deterministico" not in source
+
+
+def test_streamlit_toolbar_uses_minimal_mode() -> None:
+    config = STREAMLIT_CONFIG.read_text(encoding="utf-8")
+
+    assert 'toolbarMode = "minimal"' in config
 
 
 def test_streamlit_layer_has_no_ai_database_or_pdf_dependency() -> None:

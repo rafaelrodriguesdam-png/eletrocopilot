@@ -112,6 +112,12 @@ lista de materiais e relatorio consolidado, sem PDF, IA, banco ou novos calculos
 Revisao de UX e validacoes da interface Streamlit, com mensagens amigaveis,
 erros estruturados e reforco de limites do MVP, sem novas regras de engenharia.
 
+## Fase 12.6
+
+Revisao visual e QA da interface Streamlit, com labels amigaveis, textos
+acentuados, criterios de condutores em area expansivel e checklist manual de
+usabilidade, sem novas regras de engenharia.
+
 ## Fase 13+
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas

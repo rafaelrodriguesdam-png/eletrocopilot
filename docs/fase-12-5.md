@@ -97,3 +97,9 @@ A proxima etapa pode ser uma revisao visual assistida da interface em navegador
 ou uma fase de preparacao para persistencia futura. Qualquer PDF, IA, banco,
 login, protecao, queda de tensao ou selecao final de cabos deve continuar
 bloqueado ate aprovacao explicita.
+
+## Continuidade
+
+A Fase 12.6 executa a revisao visual da interface e adiciona um checklist manual
+de QA, preservando as validacoes e a separacao entre interface e motor de
+engenharia.
