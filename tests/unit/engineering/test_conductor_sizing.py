@@ -12,6 +12,7 @@ from eletrocopilot.domain.enums import (
     MetodoInstalacao,
     NumeroCondutoresCarregados,
     TipoAmbiente,
+    TipoCircuito,
     TipoInstalacao,
     TipoIsolacao,
 )
@@ -30,11 +31,20 @@ from eletrocopilot.engineering.conductors import (
 )
 from eletrocopilot.engineering.currents import calcular_correntes_divisao_circuitos
 from eletrocopilot.engineering.exceptions import EngineeringCalculationError
+from eletrocopilot.standards.nbr5410.conductors import (
+    ConductorAmpacityRow,
+    ConductorSizingParameterSet,
+    GroupingCorrectionFactor,
+    InstallationMethodMapping,
+    MinimumConductorSectionRule,
+    TemperatureCorrectionFactor,
+)
 from eletrocopilot.standards.nbr5410.references import CONDUCTOR_PRELIMINARY_SIZING
 from eletrocopilot.standards.nbr5410.residential import (
-    ConductorAmpacityRow,
     ResidentialConductorPreliminarySizingPolicy,
 )
+
+DEMO_SOURCE = "POLITICA_DE_TESTE_NAO_PROFISSIONAL"
 
 
 def _criterios() -> CriteriosInstalacaoCondutor:
@@ -65,8 +75,8 @@ def _preparacao() -> ConductorSizingPreparationResult:
     return preparar_dimensionamento_condutor(corrente, _criterios())
 
 
-def _demo_policy() -> ResidentialConductorPreliminarySizingPolicy:
-    rows = (
+def _demo_rows() -> tuple[ConductorAmpacityRow, ...]:
+    return (
         ConductorAmpacityRow(
             material=MaterialCondutor.COBRE,
             tipo_isolacao=TipoIsolacao.PVC,
@@ -75,7 +85,7 @@ def _demo_policy() -> ResidentialConductorPreliminarySizingPolicy:
             tipo_instalacao=TipoInstalacao.INTERNA,
             secao=BitolaCondutorMM2(Decimal("1.5")),
             capacidade_corrente=CorrenteA(Decimal("10")),
-            fonte_dados="POLITICA_DE_TESTE_NAO_PROFISSIONAL",
+            fonte_dados=DEMO_SOURCE,
             dados_profissionais=False,
         ),
         ConductorAmpacityRow(
@@ -86,20 +96,76 @@ def _demo_policy() -> ResidentialConductorPreliminarySizingPolicy:
             tipo_instalacao=TipoInstalacao.INTERNA,
             secao=BitolaCondutorMM2(Decimal("2.5")),
             capacidade_corrente=CorrenteA(Decimal("20")),
-            fonte_dados="POLITICA_DE_TESTE_NAO_PROFISSIONAL",
+            fonte_dados=DEMO_SOURCE,
             dados_profissionais=False,
         ),
     )
+
+
+def _demo_parameters(
+    rows: tuple[ConductorAmpacityRow, ...] | None = None,
+) -> ConductorSizingParameterSet:
+    return ConductorSizingParameterSet(
+        secoes_normalizadas=(
+            BitolaCondutorMM2(Decimal("1.5")),
+            BitolaCondutorMM2(Decimal("2.5")),
+        ),
+        tabela_capacidade=rows or _demo_rows(),
+        secoes_minimas=(
+            MinimumConductorSectionRule(
+                tipo_circuito=TipoCircuito.ILUMINACAO,
+                material=MaterialCondutor.COBRE,
+                secao_minima=BitolaCondutorMM2(Decimal("1.5")),
+                fonte_dados=DEMO_SOURCE,
+                dados_profissionais=False,
+            ),
+        ),
+        fatores_temperatura=(
+            TemperatureCorrectionFactor(
+                tipo_isolacao=TipoIsolacao.PVC,
+                temperatura_ambiente_c=Decimal("30"),
+                fator=Decimal("1"),
+                fonte_dados=DEMO_SOURCE,
+                dados_profissionais=False,
+            ),
+        ),
+        fatores_agrupamento=(
+            GroupingCorrectionFactor(
+                numero_circuitos_agrupados=1,
+                fator=Decimal("1"),
+                fonte_dados=DEMO_SOURCE,
+                dados_profissionais=False,
+            ),
+        ),
+        mapeamentos_metodo_instalacao=(
+            InstallationMethodMapping(
+                metodo_instalacao=MetodoInstalacao.ELETRODUTO_EMBUTIDO,
+                tipo_instalacao=TipoInstalacao.INTERNA,
+                codigo_metodo_referencia="METODO_DE_TESTE",
+                fonte_dados=DEMO_SOURCE,
+                dados_profissionais=False,
+            ),
+        ),
+    )
+
+
+def _demo_policy() -> ResidentialConductorPreliminarySizingPolicy:
     return ResidentialConductorPreliminarySizingPolicy(
         reference=CONDUCTOR_PRELIMINARY_SIZING,
-        linhas_capacidade=rows,
         dados_oficiais_parametrizados=False,
         limitacoes=(
             "Dados demonstrativos sem validade profissional.",
             "Sem queda de tensao.",
             "Sem coordenacao com disjuntor.",
         ),
+        parametros_condutor=_demo_parameters(),
     )
+
+
+def _demo_policy_with_rows(
+    rows: tuple[ConductorAmpacityRow, ...],
+) -> ResidentialConductorPreliminarySizingPolicy:
+    return replace(_demo_policy(), parametros_condutor=_demo_parameters(rows))
 
 
 def test_selecao_preliminar_simples_com_politica_demonstrativa() -> None:
@@ -124,15 +190,25 @@ def test_politica_demonstrativa_exige_permissao_explicita() -> None:
         dimensionar_condutor_preliminar(_preparacao(), policy=_demo_policy())
 
 
-def test_corrente_incompativel_com_tabela_parametrizada() -> None:
-    weak_policy = replace(
+def test_parametrizacao_incompleta_bloqueia_selecao() -> None:
+    incomplete_policy = replace(
         _demo_policy(),
-        linhas_capacidade=(
-            replace(
-                _demo_policy().linhas_capacidade[0],
-                capacidade_corrente=CorrenteA(Decimal("0.5")),
-            ),
+        parametros_condutor=ConductorSizingParameterSet(
+            tabela_capacidade=_demo_rows(),
         ),
+    )
+
+    with pytest.raises(EngineeringCalculationError, match="incompleta"):
+        dimensionar_condutor_preliminar(
+            _preparacao(),
+            policy=incomplete_policy,
+            permitir_dados_demonstrativos=True,
+        )
+
+
+def test_corrente_incompativel_com_tabela_parametrizada() -> None:
+    weak_policy = _demo_policy_with_rows(
+        (replace(_demo_rows()[0], capacidade_corrente=CorrenteA(Decimal("0.5"))),),
     )
 
     with pytest.raises(EngineeringCalculationError, match="excede"):
@@ -144,14 +220,8 @@ def test_corrente_incompativel_com_tabela_parametrizada() -> None:
 
 
 def test_criterios_incompativeis_com_tabela_parametrizada() -> None:
-    incompatible = replace(
-        _demo_policy(),
-        linhas_capacidade=(
-            replace(
-                _demo_policy().linhas_capacidade[0],
-                material=MaterialCondutor.ALUMINIO,
-            ),
-        ),
+    incompatible = _demo_policy_with_rows(
+        (replace(_demo_rows()[0], material=MaterialCondutor.ALUMINIO),),
     )
 
     with pytest.raises(EngineeringCalculationError, match="compativeis"):

@@ -28,6 +28,8 @@ ASSUMPTIONS: tuple[str, ...] = (
     "de conducao, fatores de correcao e secao minima permanecem pendentes.",
     "A Fase 7 implementa mecanismo de selecao preliminar, mas a politica padrao "
     "permanece bloqueada ate receber dados oficiais/licenciados parametrizados.",
+    "A Fase 8 estrutura a parametrizacao de condutores, mas nao inclui valores "
+    "de tabelas normativas oficiais.",
 )
 
 MVP_LIMITATIONS: tuple[str, ...] = (
@@ -45,4 +47,6 @@ MVP_LIMITATIONS: tuple[str, ...] = (
     "temperatura e agrupamento sao armazenados sem aplicar tabelas normativas.",
     "Selecoes demonstrativas exigem politica marcada como nao profissional e "
     "habilitacao explicita no algoritmo.",
+    "A Fase 8 nao declara conformidade profissional de dimensionamento de "
+    "condutores sem dados oficiais/licenciados completos e rastreaveis.",
 )

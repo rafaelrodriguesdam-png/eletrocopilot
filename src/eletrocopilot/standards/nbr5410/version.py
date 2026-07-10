@@ -10,7 +10,7 @@ STANDARD_SOURCE_NAME = "ABNT Catalogo"
 STANDARD_SOURCE_URL = "https://www.abntcatalogo.com.br/norma.aspx?ID=10146"
 STANDARD_METADATA_CHECKED_AT = date(2026, 7, 9)
 
-POLICY_VERSION = "EletroCopilot NBR5410 residencial MVP v0.6"
+POLICY_VERSION = "EletroCopilot NBR5410 residencial MVP v0.7"
 LOAD_FORECAST_IMPLEMENTED = True
 FULL_STANDARD_IMPLEMENTED = False
 
@@ -21,6 +21,7 @@ IMPLEMENTED_CAPABILITIES: frozenset[str] = frozenset(
         "potencia_minima_iluminacao",
         "potencia_total_cargas_especificas",
         "preparacao_dimensionamento_condutores",
+        "parametrizacao_condutores_estruturada",
         "selecao_preliminar_condutores_parametrizada",
         "previsao_carga_ambiente",
         "previsao_carga_projeto",

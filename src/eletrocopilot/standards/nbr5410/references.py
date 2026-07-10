@@ -142,6 +142,17 @@ CONDUCTOR_PRELIMINARY_SIZING = StandardReference(
     ),
 )
 
+CONDUCTOR_PARAMETERIZATION_GOVERNANCE = StandardReference(
+    codigo="ECOP-CONDUCTOR-PARAMETERIZATION-GOVERNANCE",
+    fonte=INTERNAL_POLICY_SOURCE,
+    titulo="Governanca de parametrizacao oficial para condutores",
+    versao=POLICY_VERSION,
+    nota=(
+        "Regra interna de estrutura e rastreabilidade para dados "
+        "oficiais/licenciados; nao embute valores normativos."
+    ),
+)
+
 NORMATIVE_REFERENCES: tuple[StandardReference, ...] = (
     LIGHTING_MINIMUM_POWER,
     TUG_MINIMUM_QUANTITY,
@@ -156,6 +167,7 @@ INTERNAL_REFERENCES: tuple[StandardReference, ...] = (
     CIRCUIT_APPARENT_CURRENT,
     CONDUCTOR_SIZING_PREPARATION,
     CONDUCTOR_PRELIMINARY_SIZING,
+    CONDUCTOR_PARAMETERIZATION_GOVERNANCE,
 )
 
 REFERENCES: tuple[StandardReference, ...] = (

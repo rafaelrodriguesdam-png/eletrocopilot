@@ -17,9 +17,9 @@ from eletrocopilot.engineering.memorial import (
     Formula,
     LedgerValue,
 )
+from eletrocopilot.standards.nbr5410.conductors import ConductorAmpacityRow
 from eletrocopilot.standards.nbr5410.residential import (
     RESIDENTIAL_CONDUCTOR_PRELIMINARY_SIZING_POLICY,
-    ConductorAmpacityRow,
     ResidentialConductorPreliminarySizingPolicy,
 )
 
@@ -111,11 +111,20 @@ def _validate_policy(
         )
         raise EngineeringCalculationError(msg)
 
-    has_non_professional_rows = any(
-        not row.dados_profissionais for row in policy.linhas_capacidade
-    )
+    missing_groups = policy.parametros_condutor.missing_required_parameter_groups()
+    if missing_groups:
+        msg = (
+            "parametrizacao de condutores incompleta: " f"{', '.join(missing_groups)}."
+        )
+        raise EngineeringCalculationError(msg)
+
+    has_only_professional_data = policy.parametros_condutor.has_only_professional_data()
+    if policy.dados_oficiais_parametrizados and not has_only_professional_data:
+        msg = "politica oficial de condutores contem dados nao profissionais."
+        raise EngineeringCalculationError(msg)
+
     if (
-        not policy.dados_oficiais_parametrizados or has_non_professional_rows
+        not policy.dados_oficiais_parametrizados or not has_only_professional_data
     ) and not permitir_dados_demonstrativos:
         msg = (
             "politica contem dados demonstrativos ou nao oficiais; habilite "

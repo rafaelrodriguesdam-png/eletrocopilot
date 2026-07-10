@@ -88,6 +88,7 @@ def test_metadados_nao_declaram_implementacao_integral_da_norma() -> None:
     expected_capabilities = {
         "corrente_aparente_circuito",
         "divisao_logica_circuitos",
+        "parametrizacao_condutores_estruturada",
         "potencia_minima_iluminacao",
         "potencia_total_cargas_especificas",
         "preparacao_dimensionamento_condutores",

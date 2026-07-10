@@ -10,22 +10,20 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from eletrocopilot.domain.enums import (
-    MaterialCondutor,
-    MetodoInstalacao,
-    NumeroCondutoresCarregados,
     TipoAmbiente,
     TipoCircuito,
-    TipoInstalacao,
-    TipoIsolacao,
 )
 from eletrocopilot.domain.exceptions import DomainValidationError
 from eletrocopilot.domain.validation import validate_positive_int
 from eletrocopilot.domain.value_objects import (
     AreaM2,
-    BitolaCondutorMM2,
-    CorrenteA,
     PerimetroM,
     PotenciaVA,
+)
+from eletrocopilot.standards.nbr5410.conductors import (
+    EMPTY_CONDUCTOR_SIZING_PARAMETER_SET,
+    ConductorAmpacityRow,
+    ConductorSizingParameterSet,
 )
 from eletrocopilot.standards.nbr5410.references import (
     CIRCUIT_DIVISION_LOGICAL_GROUPING,
@@ -125,33 +123,57 @@ class ResidentialCircuitDivisionPolicy:
 
 
 @dataclass(frozen=True, slots=True)
-class ConductorAmpacityRow:
-    """Parameterized conductor ampacity row for future official table data."""
-
-    material: MaterialCondutor
-    tipo_isolacao: TipoIsolacao
-    metodo_instalacao: MetodoInstalacao
-    numero_condutores_carregados: NumeroCondutoresCarregados
-    tipo_instalacao: TipoInstalacao
-    secao: BitolaCondutorMM2
-    capacidade_corrente: CorrenteA
-    fonte_dados: str
-    dados_profissionais: bool
-
-    def __post_init__(self) -> None:
-        if self.capacidade_corrente.valor <= 0:
-            msg = "capacidade_corrente deve ser maior que zero."
-            raise DomainValidationError(msg)
-
-
-@dataclass(frozen=True, slots=True)
 class ResidentialConductorPreliminarySizingPolicy:
     """Parameters for preliminary conductor section selection."""
 
     reference: StandardReference
-    linhas_capacidade: tuple[ConductorAmpacityRow, ...]
     dados_oficiais_parametrizados: bool
     limitacoes: tuple[str, ...]
+    parametros_condutor: ConductorSizingParameterSet = (
+        EMPTY_CONDUCTOR_SIZING_PARAMETER_SET
+    )
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.reference, StandardReference):
+            msg = "reference deve ser uma instancia de StandardReference."
+            raise DomainValidationError(msg)
+
+        if not isinstance(self.dados_oficiais_parametrizados, bool):
+            msg = "dados_oficiais_parametrizados deve ser booleano."
+            raise DomainValidationError(msg)
+
+        if not isinstance(self.parametros_condutor, ConductorSizingParameterSet):
+            msg = (
+                "parametros_condutor deve ser uma instancia de "
+                "ConductorSizingParameterSet."
+            )
+            raise DomainValidationError(msg)
+
+        object.__setattr__(
+            self,
+            "limitacoes",
+            _validate_limitations(self.limitacoes),
+        )
+
+        if (
+            self.dados_oficiais_parametrizados
+            and not self.parametros_condutor.has_complete_structure()
+        ):
+            msg = "politica oficial de condutores possui parametrizacao incompleta."
+            raise DomainValidationError(msg)
+
+        if (
+            self.dados_oficiais_parametrizados
+            and not self.parametros_condutor.has_only_professional_data()
+        ):
+            msg = "politica oficial de condutores contem dados nao profissionais."
+            raise DomainValidationError(msg)
+
+    @property
+    def linhas_capacidade(self) -> tuple[ConductorAmpacityRow, ...]:
+        """Return parametrized ampacity rows for backward-compatible callers."""
+
+        return self.parametros_condutor.tabela_capacidade
 
 
 def _validate_environment_partition(
@@ -181,6 +203,29 @@ def _validate_environment_partition(
         )
         msg = f"{policy_name} nao cobre a taxonomia de ambientes ({details})."
         raise DomainValidationError(msg)
+
+
+def _validate_limitations(value: object) -> tuple[str, ...]:
+    if not isinstance(value, tuple):
+        msg = "limitacoes deve ser uma tupla de textos."
+        raise DomainValidationError(msg)
+
+    if not value:
+        msg = "limitacoes nao pode ser vazia."
+        raise DomainValidationError(msg)
+
+    limitations: list[str] = []
+    for index, item in enumerate(value):
+        if not isinstance(item, str):
+            msg = f"limitacoes[{index}] deve ser texto."
+            raise DomainValidationError(msg)
+        normalized = item.strip()
+        if not normalized:
+            msg = f"limitacoes[{index}] nao pode ser vazio."
+            raise DomainValidationError(msg)
+        limitations.append(normalized)
+
+    return tuple(limitations)
 
 
 LIGHTING_MINIMUM_POWER_POLICY = LightingMinimumPowerPolicy(
@@ -262,7 +307,6 @@ RESIDENTIAL_CIRCUIT_DIVISION_POLICY = ResidentialCircuitDivisionPolicy(
 RESIDENTIAL_CONDUCTOR_PRELIMINARY_SIZING_POLICY = (
     ResidentialConductorPreliminarySizingPolicy(
         reference=CONDUCTOR_PRELIMINARY_SIZING,
-        linhas_capacidade=(),
         dados_oficiais_parametrizados=False,
         limitacoes=(
             "Tabela oficial de capacidade de conducao nao parametrizada.",
@@ -271,5 +315,6 @@ RESIDENTIAL_CONDUCTOR_PRELIMINARY_SIZING_POLICY = (
             "Sem verificacao de curto-circuito.",
             "Sem fatores completos de temperatura e agrupamento.",
         ),
+        parametros_condutor=EMPTY_CONDUCTOR_SIZING_PARAMETER_SET,
     )
 )
