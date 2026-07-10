@@ -92,6 +92,13 @@ Foram adicionados testes para:
 - garantia de que a camada Streamlit nao depende de IA, banco, PDF, login,
   disjuntores ou queda de tensao.
 
+## Revisao posterior
+
+A Fase 12.5 reforca validacoes de entrada e mensagens da interface, mantendo a
+mesma separacao arquitetural: Streamlit coleta dados, `flow.py` orquestra o
+fluxo testavel e o motor de engenharia executa os calculos deterministicos ja
+implementados.
+
 ## Limitacoes
 
 - Interface apenas demonstrativa.

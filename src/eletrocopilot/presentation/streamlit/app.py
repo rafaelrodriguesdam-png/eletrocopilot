@@ -21,9 +21,13 @@ from eletrocopilot.presentation.streamlit.flow import (
     StreamlitConductorCriteriaInput,
     StreamlitEnvironmentInput,
     StreamlitFlowResult,
+    StreamlitInputValidationError,
     StreamlitLoadInput,
     StreamlitProjectInput,
+    StreamlitValidationIssue,
     execute_streamlit_mvp_flow,
+    validate_streamlit_environment_input,
+    validate_streamlit_project_input,
 )
 
 _ENVIRONMENTS_STATE_KEY = "eletrocopilot_streamlit_environments"
@@ -38,12 +42,19 @@ def main() -> None:
         page_icon="EC",
         layout="wide",
     )
-    st.title("EletroCopilot")
-    st.caption("MVP academico para apoio a projetos eletricos residenciais.")
+    st.title("EletroCopilot - Interface MVP")
+    st.caption(
+        "Assistente academico para organizar dados e executar o motor "
+        "deterministico residencial ja implementado."
+    )
     st.warning(
         "Copiloto tecnico: nao substitui validacao profissional, nao implementa "
         "a NBR 5410 completa e nao calcula disjuntores, queda de tensao ou "
         "cabos finais."
+    )
+    st.info(
+        "Preencha os dados do projeto, adicione ambientes e execute o fluxo. "
+        "Os resultados exibidos vem dos casos de uso e motores existentes."
     )
 
     environments = _environment_state()
@@ -58,18 +69,25 @@ def main() -> None:
 
 def _render_sidebar() -> tuple[str, Decimal, StreamlitConductorCriteriaInput]:
     st.sidebar.header("Projeto")
-    project_name = st.sidebar.text_input("Nome do projeto", value="Projeto residencial")
+    project_name = st.sidebar.text_input(
+        "Nome do projeto",
+        value="Projeto residencial",
+        help="Campo obrigatorio usado no memorial e no relatorio consolidado.",
+    )
     voltage = _decimal_from_number(
         st.sidebar.number_input(
             "Tensao padrao (V)",
             min_value=1.0,
             value=127.0,
             step=1.0,
+            help="Valor nominal usado quando o circuito ou a carga nao declara tensao.",
         )
     )
 
     st.sidebar.header("Condutores")
-    st.sidebar.caption("Criterios apenas para rastreabilidade; nao seleciona cabos.")
+    st.sidebar.caption(
+        "Criterios apenas para rastreabilidade. O MVP nao seleciona cabos finais."
+    )
     material = st.sidebar.selectbox(
         "Material",
         options=tuple(MaterialCondutor),
@@ -123,10 +141,18 @@ def _render_environment_input(
     environments: list[StreamlitEnvironmentInput],
 ) -> None:
     st.subheader("Ambientes")
+    st.caption(
+        "Cadastre cada ambiente com area e perimetro. O perimetro e necessario "
+        "para a previsao de TUG no fluxo atual."
+    )
     with st.form("environment_form", clear_on_submit=True):
         col_name, col_type = st.columns(2)
         with col_name:
-            name = st.text_input("Nome do ambiente", value="Sala")
+            name = st.text_input(
+                "Nome do ambiente",
+                value="Sala",
+                help="Obrigatorio para identificar resultados por ambiente.",
+            )
         with col_type:
             environment_type = st.selectbox(
                 "Tipo",
@@ -162,16 +188,20 @@ def _render_environment_input(
 
         submitted = st.form_submit_button("Adicionar ambiente")
         if submitted:
-            environments.append(
-                StreamlitEnvironmentInput(
-                    nome=name,
-                    tipo=environment_type,
-                    area_m2=area,
-                    perimetro_m=perimeter,
-                    cargas=loads,
-                )
+            candidate = StreamlitEnvironmentInput(
+                nome=name,
+                tipo=environment_type,
+                area_m2=area,
+                perimetro_m=perimeter,
+                cargas=loads,
             )
-            st.success("Ambiente adicionado.")
+            issues = validate_streamlit_environment_input(candidate)
+            if issues:
+                _show_validation_issues(issues)
+                return
+
+            environments.append(candidate)
+            st.success("Ambiente adicionado ao projeto.")
 
     if environments and st.button("Limpar ambientes"):
         environments.clear()
@@ -182,7 +212,11 @@ def _render_environment_input(
 def _render_load_fields() -> StreamlitLoadInput:
     col_name, col_type = st.columns(2)
     with col_name:
-        name = st.text_input("Nome da carga", value="Forno eletrico")
+        name = st.text_input(
+            "Nome da carga",
+            value="Forno eletrico",
+            help="Obrigatorio para identificar a TUE ou equipamento especifico.",
+        )
     with col_type:
         load_type = st.selectbox(
             "Tipo da carga",
@@ -210,13 +244,18 @@ def _render_load_fields() -> StreamlitLoadInput:
             )
         )
     with col_voltage:
-        voltage = _decimal_from_number(
-            st.number_input(
-                "Tensao da carga (V)",
-                min_value=1.0,
-                value=220.0,
-                step=1.0,
+        inform_voltage = st.checkbox("Informar tensao da carga", value=True)
+        voltage = (
+            _decimal_from_number(
+                st.number_input(
+                    "Tensao da carga (V)",
+                    min_value=1.0,
+                    value=220.0,
+                    step=1.0,
+                )
             )
+            if inform_voltage
+            else None
         )
 
     return StreamlitLoadInput(
@@ -256,23 +295,37 @@ def _render_execution(
     environments: list[StreamlitEnvironmentInput],
 ) -> None:
     disabled = not environments
+    if disabled:
+        st.info("Adicione ao menos um ambiente para liberar a execucao do fluxo.")
+
     if st.button("Executar fluxo deterministico", disabled=disabled, type="primary"):
+        project_input = StreamlitProjectInput(
+            nome=project_name,
+            tensao_padrao_v=voltage,
+            ambientes=tuple(environments),
+            criterios_condutor=conductor_criteria,
+        )
+        issues = validate_streamlit_project_input(project_input)
+        if issues:
+            _show_validation_issues(issues)
+            return
+
         try:
             result = execute_streamlit_mvp_flow(
-                StreamlitProjectInput(
-                    nome=project_name,
-                    tensao_padrao_v=voltage,
-                    ambientes=tuple(environments),
-                    criterios_condutor=conductor_criteria,
-                ),
+                project_input,
                 gerado_em=datetime.now(UTC),
             )
+        except StreamlitInputValidationError as exc:
+            _show_validation_issues(exc.issues)
+            return
         except Exception as exc:
-            st.error(f"Nao foi possivel executar o fluxo: {exc}")
+            st.error("Nao foi possivel executar o fluxo com os dados informados.")
+            with st.expander("Detalhes tecnicos"):
+                st.code(str(exc))
             return
 
         st.session_state[_RESULT_STATE_KEY] = result
-        st.success("Fluxo executado com sucesso.")
+        st.success("Fluxo deterministico executado com sucesso.")
 
 
 def _render_result(result: StreamlitFlowResult | None) -> None:
@@ -374,7 +427,8 @@ def _render_conductors(result: StreamlitFlowResult) -> None:
     st.dataframe(rows, use_container_width=True, hide_index=True)
     st.info(
         "Condutores permanecem bloqueados sem dados oficiais/licenciados "
-        "parametrizados. A interface nao seleciona cabos finais."
+        "parametrizados. A interface nao seleciona cabos finais, disjuntores "
+        "ou queda de tensao."
     )
 
 
@@ -388,3 +442,9 @@ def _environment_state() -> list[StreamlitEnvironmentInput]:
 
 def _decimal_from_number(value: int | float) -> Decimal:
     return Decimal(str(value))
+
+
+def _show_validation_issues(issues: tuple[StreamlitValidationIssue, ...]) -> None:
+    st.error("Revise os dados informados antes de continuar.")
+    for issue in issues:
+        st.warning(f"{issue.campo}: {issue.mensagem}")

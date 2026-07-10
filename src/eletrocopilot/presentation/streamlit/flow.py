@@ -60,6 +60,23 @@ from eletrocopilot.infrastructure.reports import (
 
 
 @dataclass(frozen=True, slots=True)
+class StreamlitValidationIssue:
+    """Structured input validation issue for the Streamlit MVP."""
+
+    campo: str
+    mensagem: str
+
+
+class StreamlitInputValidationError(ValueError):
+    """Raised when Streamlit MVP input is invalid."""
+
+    def __init__(self, issues: Sequence[StreamlitValidationIssue]) -> None:
+        self.issues = tuple(issues)
+        message = "; ".join(f"{issue.campo}: {issue.mensagem}" for issue in self.issues)
+        super().__init__(message)
+
+
+@dataclass(frozen=True, slots=True)
 class StreamlitLoadInput:
     """Load data collected by the Streamlit MVP."""
 
@@ -128,6 +145,8 @@ class StreamlitFlowResult:
 def build_project_dto(data: StreamlitProjectInput) -> ProjetoDTO:
     """Convert presentation input into the application DTO boundary."""
 
+    ensure_valid_streamlit_project_input(data)
+
     return ProjetoDTO(
         nome=data.nome,
         tensao_padrao_v=data.tensao_padrao_v,
@@ -153,6 +172,100 @@ def build_project_dto(data: StreamlitProjectInput) -> ProjetoDTO:
     )
 
 
+def validate_streamlit_project_input(
+    data: StreamlitProjectInput,
+) -> tuple[StreamlitValidationIssue, ...]:
+    """Return structured validation issues for project input."""
+
+    issues: list[StreamlitValidationIssue] = []
+    if not _has_text(data.nome):
+        issues.append(_issue("projeto.nome", "Informe o nome do projeto."))
+    if not _is_positive_decimal(data.tensao_padrao_v):
+        issues.append(
+            _issue(
+                "projeto.tensao_padrao_v", "Informe uma tensao padrao maior que zero."
+            )
+        )
+    if not data.ambientes:
+        issues.append(_issue("projeto.ambientes", "Cadastre ao menos um ambiente."))
+
+    for index, ambiente in enumerate(data.ambientes):
+        issues.extend(
+            validate_streamlit_environment_input(
+                ambiente,
+                field_prefix=f"ambientes[{index}]",
+            )
+        )
+
+    return tuple(issues)
+
+
+def validate_streamlit_environment_input(
+    data: StreamlitEnvironmentInput,
+    *,
+    field_prefix: str = "ambiente",
+) -> tuple[StreamlitValidationIssue, ...]:
+    """Return structured validation issues for one environment input."""
+
+    issues: list[StreamlitValidationIssue] = []
+    if not _has_text(data.nome):
+        issues.append(_issue(f"{field_prefix}.nome", "Informe o nome do ambiente."))
+    if not _is_positive_decimal(data.area_m2):
+        issues.append(_issue(f"{field_prefix}.area_m2", "Informe area maior que zero."))
+    if not _is_positive_decimal(data.perimetro_m):
+        issues.append(
+            _issue(
+                f"{field_prefix}.perimetro_m",
+                "Informe perimetro maior que zero para previsao de TUG.",
+            )
+        )
+
+    for index, carga in enumerate(data.cargas):
+        issues.extend(
+            validate_streamlit_load_input(
+                carga,
+                field_prefix=f"{field_prefix}.cargas[{index}]",
+            )
+        )
+    return tuple(issues)
+
+
+def validate_streamlit_load_input(
+    data: StreamlitLoadInput,
+    *,
+    field_prefix: str = "carga",
+) -> tuple[StreamlitValidationIssue, ...]:
+    """Return structured validation issues for one declared load input."""
+
+    issues: list[StreamlitValidationIssue] = []
+    if not _has_text(data.nome):
+        issues.append(_issue(f"{field_prefix}.nome", "Informe o nome da carga."))
+    if not _is_positive_decimal(data.potencia_va):
+        issues.append(
+            _issue(f"{field_prefix}.potencia_va", "Informe potencia maior que zero.")
+        )
+    if not isinstance(data.quantidade, int) or data.quantidade <= 0:
+        issues.append(
+            _issue(f"{field_prefix}.quantidade", "Informe quantidade maior que zero.")
+        )
+    if data.tensao_v is not None and not _is_positive_decimal(data.tensao_v):
+        issues.append(
+            _issue(
+                f"{field_prefix}.tensao_v",
+                "Informe tensao da carga maior que zero ou deixe sem valor.",
+            )
+        )
+    return tuple(issues)
+
+
+def ensure_valid_streamlit_project_input(data: StreamlitProjectInput) -> None:
+    """Raise a structured error when project input is invalid."""
+
+    issues = validate_streamlit_project_input(data)
+    if issues:
+        raise StreamlitInputValidationError(issues)
+
+
 def build_conductor_criteria(
     data: StreamlitConductorCriteriaInput,
 ) -> CriteriosInstalacaoCondutor:
@@ -174,6 +287,8 @@ def execute_streamlit_mvp_flow(
     gerado_em: datetime | None = None,
 ) -> StreamlitFlowResult:
     """Execute the already-existing deterministic MVP flow for presentation."""
+
+    ensure_valid_streamlit_project_input(data)
 
     dto = build_project_dto(data)
     projeto = CriarProjetoResidencial().executar(dto)
@@ -250,3 +365,15 @@ def _build_conductor_statuses(
             )
         )
     return tuple(statuses)
+
+
+def _issue(campo: str, mensagem: str) -> StreamlitValidationIssue:
+    return StreamlitValidationIssue(campo=campo, mensagem=mensagem)
+
+
+def _has_text(value: str) -> bool:
+    return bool(value.strip())
+
+
+def _is_positive_decimal(value: Decimal) -> bool:
+    return value.is_finite() and value > Decimal("0")

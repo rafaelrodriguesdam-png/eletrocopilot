@@ -107,6 +107,11 @@ Interface Streamlit MVP para cadastrar projeto, ambientes e cargas especificas,
 executar o fluxo deterministico existente e visualizar resultados, memoriais,
 lista de materiais e relatorio consolidado, sem PDF, IA, banco ou novos calculos.
 
+## Fase 12.5
+
+Revisao de UX e validacoes da interface Streamlit, com mensagens amigaveis,
+erros estruturados e reforco de limites do MVP, sem novas regras de engenharia.
+
 ## Fase 13+
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas

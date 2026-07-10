@@ -7,10 +7,14 @@ from pathlib import Path
 from eletrocopilot.domain.enums import TipoAmbiente, TipoCarga
 from eletrocopilot.presentation.streamlit import (
     StreamlitEnvironmentInput,
+    StreamlitInputValidationError,
     StreamlitLoadInput,
     StreamlitProjectInput,
     build_project_dto,
     execute_streamlit_mvp_flow,
+    validate_streamlit_environment_input,
+    validate_streamlit_load_input,
+    validate_streamlit_project_input,
 )
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
@@ -59,6 +63,88 @@ def test_build_project_dto_from_streamlit_input() -> None:
     assert len(dto.ambientes) == 2
     assert dto.ambientes[1].cargas[0].nome == "Forno eletrico"
     assert dto.ambientes[1].cargas[0].tipo == TipoCarga.TUE
+
+
+def test_validate_streamlit_project_input_rejects_invalid_project() -> None:
+    invalid_input = StreamlitProjectInput(
+        nome=" ",
+        tensao_padrao_v=Decimal("0"),
+        ambientes=(),
+    )
+
+    issues = validate_streamlit_project_input(invalid_input)
+
+    assert {issue.campo for issue in issues} == {
+        "projeto.nome",
+        "projeto.tensao_padrao_v",
+        "projeto.ambientes",
+    }
+    assert any("nome do projeto" in issue.mensagem for issue in issues)
+
+
+def test_validate_streamlit_environment_input_rejects_invalid_environment() -> None:
+    invalid_environment = StreamlitEnvironmentInput(
+        nome="",
+        tipo=TipoAmbiente.SALA,
+        area_m2=Decimal("0"),
+        perimetro_m=Decimal("-1"),
+    )
+
+    issues = validate_streamlit_environment_input(invalid_environment)
+
+    assert {issue.campo for issue in issues} == {
+        "ambiente.nome",
+        "ambiente.area_m2",
+        "ambiente.perimetro_m",
+    }
+    assert any("area maior que zero" in issue.mensagem for issue in issues)
+
+
+def test_validate_streamlit_load_input_rejects_invalid_load() -> None:
+    invalid_load = StreamlitLoadInput(
+        nome=" ",
+        tipo=TipoCarga.TUE,
+        potencia_va=Decimal("0"),
+        quantidade=0,
+        tensao_v=Decimal("-220"),
+    )
+
+    issues = validate_streamlit_load_input(invalid_load)
+
+    assert {issue.campo for issue in issues} == {
+        "carga.nome",
+        "carga.potencia_va",
+        "carga.quantidade",
+        "carga.tensao_v",
+    }
+    assert any("tensao da carga" in issue.mensagem for issue in issues)
+
+
+def test_build_project_dto_raises_structured_error_for_invalid_input() -> None:
+    invalid_input = StreamlitProjectInput(
+        nome="Casa invalida",
+        tensao_padrao_v=Decimal("127"),
+        ambientes=(
+            StreamlitEnvironmentInput(
+                nome="",
+                tipo=TipoAmbiente.SALA,
+                area_m2=Decimal("12"),
+                perimetro_m=Decimal("14"),
+            ),
+        ),
+    )
+
+    try:
+        build_project_dto(invalid_input)
+    except StreamlitInputValidationError as exc:
+        assert exc.issues[0].campo == "ambientes[0].nome"
+        assert "ambientes[0].nome" in str(exc)
+    else:
+        raise AssertionError("Entrada invalida deveria gerar erro estruturado.")
+
+
+def test_validate_streamlit_project_input_accepts_valid_flow_input() -> None:
+    assert validate_streamlit_project_input(_sample_input()) == ()
 
 
 def test_execute_streamlit_mvp_flow_uses_existing_pipeline() -> None:
