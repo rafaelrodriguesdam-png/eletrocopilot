@@ -89,6 +89,12 @@ Lista de materiais inicial e preliminar, baseada em previsao de carga, TUE,
 circuitos sugeridos, correntes e bloqueios de condutores, sem cabos finais,
 protecao, eletrodutos, PDF ou interface.
 
+## Fase 11.5
+
+Pacote consolidado de relatorios reunindo memorial de calculo inicial e lista
+de materiais inicial em uma estrutura unica de saida, sem PDF, interface ou
+novas regras de engenharia.
+
 ## Fase 12+
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas
