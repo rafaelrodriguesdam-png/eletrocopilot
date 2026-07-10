@@ -30,6 +30,8 @@ ASSUMPTIONS: tuple[str, ...] = (
     "permanece bloqueada ate receber dados oficiais/licenciados parametrizados.",
     "A Fase 8 estrutura a parametrizacao de condutores, mas nao inclui valores "
     "de tabelas normativas oficiais.",
+    "A Fase 8.5 exige metadados, criterios suportados e fonte rastreavel para "
+    "qualquer conjunto parametrizado de condutores.",
 )
 
 MVP_LIMITATIONS: tuple[str, ...] = (
@@ -49,4 +51,6 @@ MVP_LIMITATIONS: tuple[str, ...] = (
     "habilitacao explicita no algoritmo.",
     "A Fase 8 nao declara conformidade profissional de dimensionamento de "
     "condutores sem dados oficiais/licenciados completos e rastreaveis.",
+    "A Fase 8.5 nao carrega dados reais da NBR 5410 no codigo produtivo e nao "
+    "habilita uso profissional com dados demonstrativos.",
 )

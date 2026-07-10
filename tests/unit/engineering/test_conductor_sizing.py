@@ -1,6 +1,7 @@
 """Tests for preliminary conductor sizing."""
 
 from dataclasses import replace
+from datetime import date
 from decimal import Decimal
 from typing import cast
 
@@ -33,11 +34,15 @@ from eletrocopilot.engineering.currents import calcular_correntes_divisao_circui
 from eletrocopilot.engineering.exceptions import EngineeringCalculationError
 from eletrocopilot.standards.nbr5410.conductors import (
     ConductorAmpacityRow,
+    ConductorParameterDataKind,
+    ConductorParameterSetMetadata,
     ConductorSizingParameterSet,
     GroupingCorrectionFactor,
     InstallationMethodMapping,
     MinimumConductorSectionRule,
+    SupportedConductorCriterion,
     TemperatureCorrectionFactor,
+    carregar_parametros_condutores,
 )
 from eletrocopilot.standards.nbr5410.references import CONDUCTOR_PRELIMINARY_SIZING
 from eletrocopilot.standards.nbr5410.residential import (
@@ -102,10 +107,46 @@ def _demo_rows() -> tuple[ConductorAmpacityRow, ...]:
     )
 
 
+def _demo_metadata() -> ConductorParameterSetMetadata:
+    return ConductorParameterSetMetadata(
+        tipo=ConductorParameterDataKind.DEMONSTRATIVO,
+        fonte=DEMO_SOURCE,
+        edicao_normativa="EDICAO_DE_TESTE_SEM_VALIDADE",
+        data_parametrizacao=date(2026, 7, 9),
+        responsavel_parametrizacao="Teste automatizado",
+    )
+
+
+def _demo_criterion() -> SupportedConductorCriterion:
+    return SupportedConductorCriterion(
+        tipo_circuito=TipoCircuito.ILUMINACAO,
+        material=MaterialCondutor.COBRE,
+        tipo_isolacao=TipoIsolacao.PVC,
+        metodo_instalacao=MetodoInstalacao.ELETRODUTO_EMBUTIDO,
+        numero_condutores_carregados=NumeroCondutoresCarregados.DOIS,
+        tipo_instalacao=TipoInstalacao.INTERNA,
+    )
+
+
+def _aluminum_criterion() -> SupportedConductorCriterion:
+    return SupportedConductorCriterion(
+        tipo_circuito=TipoCircuito.ILUMINACAO,
+        material=MaterialCondutor.ALUMINIO,
+        tipo_isolacao=TipoIsolacao.PVC,
+        metodo_instalacao=MetodoInstalacao.ELETRODUTO_EMBUTIDO,
+        numero_condutores_carregados=NumeroCondutoresCarregados.DOIS,
+        tipo_instalacao=TipoInstalacao.INTERNA,
+    )
+
+
 def _demo_parameters(
     rows: tuple[ConductorAmpacityRow, ...] | None = None,
+    criterios_suportados: tuple[SupportedConductorCriterion, ...] | None = None,
+    material_secao_minima: MaterialCondutor = MaterialCondutor.COBRE,
 ) -> ConductorSizingParameterSet:
-    return ConductorSizingParameterSet(
+    return carregar_parametros_condutores(
+        metadata=_demo_metadata(),
+        criterios_suportados=criterios_suportados or (_demo_criterion(),),
         secoes_normalizadas=(
             BitolaCondutorMM2(Decimal("1.5")),
             BitolaCondutorMM2(Decimal("2.5")),
@@ -114,7 +155,7 @@ def _demo_parameters(
         secoes_minimas=(
             MinimumConductorSectionRule(
                 tipo_circuito=TipoCircuito.ILUMINACAO,
-                material=MaterialCondutor.COBRE,
+                material=material_secao_minima,
                 secao_minima=BitolaCondutorMM2(Decimal("1.5")),
                 fonte_dados=DEMO_SOURCE,
                 dados_profissionais=False,
@@ -164,8 +205,17 @@ def _demo_policy() -> ResidentialConductorPreliminarySizingPolicy:
 
 def _demo_policy_with_rows(
     rows: tuple[ConductorAmpacityRow, ...],
+    criterios_suportados: tuple[SupportedConductorCriterion, ...] | None = None,
+    material_secao_minima: MaterialCondutor = MaterialCondutor.COBRE,
 ) -> ResidentialConductorPreliminarySizingPolicy:
-    return replace(_demo_policy(), parametros_condutor=_demo_parameters(rows))
+    return replace(
+        _demo_policy(),
+        parametros_condutor=_demo_parameters(
+            rows,
+            criterios_suportados,
+            material_secao_minima,
+        ),
+    )
 
 
 def test_selecao_preliminar_simples_com_politica_demonstrativa() -> None:
@@ -194,6 +244,7 @@ def test_parametrizacao_incompleta_bloqueia_selecao() -> None:
     incomplete_policy = replace(
         _demo_policy(),
         parametros_condutor=ConductorSizingParameterSet(
+            metadata=_demo_metadata(),
             tabela_capacidade=_demo_rows(),
         ),
     )
@@ -222,6 +273,8 @@ def test_corrente_incompativel_com_tabela_parametrizada() -> None:
 def test_criterios_incompativeis_com_tabela_parametrizada() -> None:
     incompatible = _demo_policy_with_rows(
         (replace(_demo_rows()[0], material=MaterialCondutor.ALUMINIO),),
+        (_aluminum_criterion(),),
+        MaterialCondutor.ALUMINIO,
     )
 
     with pytest.raises(EngineeringCalculationError, match="compativeis"):

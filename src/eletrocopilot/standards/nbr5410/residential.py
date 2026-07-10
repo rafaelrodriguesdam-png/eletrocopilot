@@ -157,16 +157,22 @@ class ResidentialConductorPreliminarySizingPolicy:
 
         if (
             self.dados_oficiais_parametrizados
-            and not self.parametros_condutor.has_complete_structure()
+            and not self.parametros_condutor.allows_professional_use()
         ):
-            msg = "politica oficial de condutores possui parametrizacao incompleta."
+            msg = (
+                "politica oficial de condutores possui parametrizacao "
+                "incompleta ou dados sem validade profissional."
+            )
             raise DomainValidationError(msg)
 
         if (
-            self.dados_oficiais_parametrizados
-            and not self.parametros_condutor.has_only_professional_data()
+            not self.dados_oficiais_parametrizados
+            and self.parametros_condutor.is_official_licensed()
         ):
-            msg = "politica oficial de condutores contem dados nao profissionais."
+            msg = (
+                "politica com dados oficiais/licenciados deve declarar "
+                "dados_oficiais_parametrizados."
+            )
             raise DomainValidationError(msg)
 
     @property

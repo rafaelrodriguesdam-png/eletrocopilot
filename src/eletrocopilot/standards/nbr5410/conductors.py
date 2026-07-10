@@ -9,7 +9,9 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
+from datetime import date
 from decimal import Decimal, InvalidOperation
+from enum import StrEnum
 from typing import Protocol
 
 from eletrocopilot.domain.enums import (
@@ -23,6 +25,7 @@ from eletrocopilot.domain.enums import (
 from eletrocopilot.domain.exceptions import DomainValidationError
 from eletrocopilot.domain.validation import (
     validate_enum,
+    validate_optional_text,
     validate_positive_int,
     validate_required_text,
 )
@@ -39,6 +42,110 @@ class _HasDataSource(Protocol):
     def dados_profissionais(self) -> bool:
         """Return whether the record is suitable for professional use."""
         ...
+
+
+class ConductorParameterDataKind(StrEnum):
+    """Traceability class for a conductor parameter set."""
+
+    DEMONSTRATIVO = "demonstrativo"
+    OFICIAL_LICENCIADO = "oficial_licenciado"
+
+
+@dataclass(frozen=True, slots=True)
+class ConductorParameterSetMetadata:
+    """Audit metadata for a conductor parameter set."""
+
+    tipo: ConductorParameterDataKind
+    fonte: str
+    edicao_normativa: str
+    data_parametrizacao: date
+    responsavel_parametrizacao: str
+    observacoes: str | None = None
+
+    def __post_init__(self) -> None:
+        object.__setattr__(
+            self,
+            "tipo",
+            validate_enum(self.tipo, ConductorParameterDataKind, "tipo"),
+        )
+        object.__setattr__(
+            self,
+            "fonte",
+            validate_required_text(self.fonte, "fonte"),
+        )
+        object.__setattr__(
+            self,
+            "edicao_normativa",
+            validate_required_text(self.edicao_normativa, "edicao_normativa"),
+        )
+        if not isinstance(self.data_parametrizacao, date):
+            msg = "data_parametrizacao deve ser uma data."
+            raise DomainValidationError(msg)
+        object.__setattr__(
+            self,
+            "responsavel_parametrizacao",
+            validate_required_text(
+                self.responsavel_parametrizacao,
+                "responsavel_parametrizacao",
+            ),
+        )
+        object.__setattr__(
+            self,
+            "observacoes",
+            validate_optional_text(self.observacoes, "observacoes"),
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class SupportedConductorCriterion:
+    """Criterion tuple that a conductor parameter set claims to cover."""
+
+    tipo_circuito: TipoCircuito
+    material: MaterialCondutor
+    tipo_isolacao: TipoIsolacao
+    metodo_instalacao: MetodoInstalacao
+    numero_condutores_carregados: NumeroCondutoresCarregados
+    tipo_instalacao: TipoInstalacao
+
+    def __post_init__(self) -> None:
+        object.__setattr__(
+            self,
+            "tipo_circuito",
+            validate_enum(self.tipo_circuito, TipoCircuito, "tipo_circuito"),
+        )
+        object.__setattr__(
+            self,
+            "material",
+            validate_enum(self.material, MaterialCondutor, "material"),
+        )
+        object.__setattr__(
+            self,
+            "tipo_isolacao",
+            validate_enum(self.tipo_isolacao, TipoIsolacao, "tipo_isolacao"),
+        )
+        object.__setattr__(
+            self,
+            "metodo_instalacao",
+            validate_enum(
+                self.metodo_instalacao,
+                MetodoInstalacao,
+                "metodo_instalacao",
+            ),
+        )
+        object.__setattr__(
+            self,
+            "numero_condutores_carregados",
+            validate_enum(
+                self.numero_condutores_carregados,
+                NumeroCondutoresCarregados,
+                "numero_condutores_carregados",
+            ),
+        )
+        object.__setattr__(
+            self,
+            "tipo_instalacao",
+            validate_enum(self.tipo_instalacao, TipoInstalacao, "tipo_instalacao"),
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -221,6 +328,8 @@ class InstallationMethodMapping:
 class ConductorSizingParameterSet:
     """Grouped conductor data needed before professional cable selection."""
 
+    metadata: ConductorParameterSetMetadata | None = None
+    criterios_suportados: tuple[SupportedConductorCriterion, ...] = ()
     secoes_normalizadas: tuple[BitolaCondutorMM2, ...] = ()
     tabela_capacidade: tuple[ConductorAmpacityRow, ...] = ()
     secoes_minimas: tuple[MinimumConductorSectionRule, ...] = ()
@@ -229,6 +338,21 @@ class ConductorSizingParameterSet:
     mapeamentos_metodo_instalacao: tuple[InstallationMethodMapping, ...] = ()
 
     def __post_init__(self) -> None:
+        if self.metadata is not None and not isinstance(
+            self.metadata,
+            ConductorParameterSetMetadata,
+        ):
+            msg = "metadata deve ser uma instancia de " "ConductorParameterSetMetadata."
+            raise DomainValidationError(msg)
+        object.__setattr__(
+            self,
+            "criterios_suportados",
+            _validate_items(
+                self.criterios_suportados,
+                SupportedConductorCriterion,
+                "criterios_suportados",
+            ),
+        )
         object.__setattr__(
             self,
             "secoes_normalizadas",
@@ -285,11 +409,17 @@ class ConductorSizingParameterSet:
         )
         self._validate_section_catalog()
         self._validate_duplicate_keys()
+        self._validate_metadata_presence()
+        self._validate_supported_criteria_coverage()
 
     def missing_required_parameter_groups(self) -> tuple[str, ...]:
         """Return missing groups required for professional conductor sizing."""
 
         missing: list[str] = []
+        if self.metadata is None:
+            missing.append("metadados")
+        if not self.criterios_suportados:
+            missing.append("criterios suportados")
         if not self.secoes_normalizadas:
             missing.append("secoes normalizadas")
         if not self.tabela_capacidade:
@@ -314,6 +444,31 @@ class ConductorSizingParameterSet:
 
         records = self._all_records_with_data_source()
         return bool(records) and all(record.dados_profissionais for record in records)
+
+    def is_demonstrative(self) -> bool:
+        """Return whether the parameter set is explicitly demonstrative."""
+
+        return (
+            self.metadata is not None
+            and self.metadata.tipo == ConductorParameterDataKind.DEMONSTRATIVO
+        )
+
+    def is_official_licensed(self) -> bool:
+        """Return whether the parameter set declares official/licensed data."""
+
+        return (
+            self.metadata is not None
+            and self.metadata.tipo == ConductorParameterDataKind.OFICIAL_LICENCIADO
+        )
+
+    def allows_professional_use(self) -> bool:
+        """Return whether the set is complete and suitable for professional use."""
+
+        return (
+            self.is_official_licensed()
+            and self.has_complete_structure()
+            and self.has_only_professional_data()
+        )
 
     def _validate_section_catalog(self) -> None:
         _ensure_unique(
@@ -371,6 +526,51 @@ class ConductorSizingParameterSet:
             ),
             "mapeamentos_metodo_instalacao contem mapeamentos duplicados.",
         )
+        _ensure_unique(
+            (
+                (
+                    criterion.tipo_circuito,
+                    criterion.material,
+                    criterion.tipo_isolacao,
+                    criterion.metodo_instalacao,
+                    criterion.numero_condutores_carregados,
+                    criterion.tipo_instalacao,
+                )
+                for criterion in self.criterios_suportados
+            ),
+            "criterios_suportados contem criterios duplicados.",
+        )
+
+    def _validate_metadata_presence(self) -> None:
+        if self.metadata is not None or not self._has_any_parameter_data():
+            return
+
+        msg = "conjunto de parametros de condutores exige metadados."
+        raise DomainValidationError(msg)
+
+    def _validate_supported_criteria_coverage(self) -> None:
+        if not self.criterios_suportados:
+            return
+
+        for criterion in self.criterios_suportados:
+            if not self._has_ampacity_for(criterion):
+                msg = "tabela_capacidade incompleta para os criterios " "suportados."
+                raise DomainValidationError(msg)
+
+            if not self._has_minimum_section_for(criterion):
+                msg = "secoes_minimas incompleta para os criterios suportados."
+                raise DomainValidationError(msg)
+
+            if not self._has_temperature_factor_for(criterion):
+                msg = "fatores_temperatura incompleto para os criterios " "suportados."
+                raise DomainValidationError(msg)
+
+            if not self._has_method_mapping_for(criterion):
+                msg = (
+                    "mapeamentos_metodo_instalacao incompleto para os "
+                    "criterios suportados."
+                )
+                raise DomainValidationError(msg)
 
     def _all_records_with_data_source(self) -> tuple[_HasDataSource, ...]:
         return (
@@ -380,6 +580,81 @@ class ConductorSizingParameterSet:
             *self.fatores_agrupamento,
             *self.mapeamentos_metodo_instalacao,
         )
+
+    def _has_any_parameter_data(self) -> bool:
+        return any(
+            (
+                self.criterios_suportados,
+                self.secoes_normalizadas,
+                self.tabela_capacidade,
+                self.secoes_minimas,
+                self.fatores_temperatura,
+                self.fatores_agrupamento,
+                self.mapeamentos_metodo_instalacao,
+            )
+        )
+
+    def _has_ampacity_for(self, criterion: SupportedConductorCriterion) -> bool:
+        return any(
+            row.material == criterion.material
+            and row.tipo_isolacao == criterion.tipo_isolacao
+            and row.metodo_instalacao == criterion.metodo_instalacao
+            and row.numero_condutores_carregados
+            == criterion.numero_condutores_carregados
+            and row.tipo_instalacao == criterion.tipo_instalacao
+            for row in self.tabela_capacidade
+        )
+
+    def _has_minimum_section_for(
+        self,
+        criterion: SupportedConductorCriterion,
+    ) -> bool:
+        return any(
+            rule.tipo_circuito == criterion.tipo_circuito
+            and rule.material == criterion.material
+            for rule in self.secoes_minimas
+        )
+
+    def _has_temperature_factor_for(
+        self,
+        criterion: SupportedConductorCriterion,
+    ) -> bool:
+        return any(
+            factor.tipo_isolacao == criterion.tipo_isolacao
+            for factor in self.fatores_temperatura
+        )
+
+    def _has_method_mapping_for(self, criterion: SupportedConductorCriterion) -> bool:
+        return any(
+            mapping.metodo_instalacao == criterion.metodo_instalacao
+            and mapping.tipo_instalacao == criterion.tipo_instalacao
+            for mapping in self.mapeamentos_metodo_instalacao
+        )
+
+
+def carregar_parametros_condutores(
+    *,
+    metadata: ConductorParameterSetMetadata,
+    criterios_suportados: Sequence[SupportedConductorCriterion],
+    secoes_normalizadas: Sequence[BitolaCondutorMM2],
+    tabela_capacidade: Sequence[ConductorAmpacityRow],
+    secoes_minimas: Sequence[MinimumConductorSectionRule],
+    fatores_temperatura: Sequence[TemperatureCorrectionFactor],
+    fatores_agrupamento: Sequence[GroupingCorrectionFactor],
+    mapeamentos_metodo_instalacao: Sequence[InstallationMethodMapping],
+) -> ConductorSizingParameterSet:
+    """Load and validate a conductor parameter set from structured records."""
+
+    return ConductorSizingParameterSet(
+        metadata=metadata,
+        criterios_suportados=tuple(criterios_suportados),
+        secoes_normalizadas=tuple(secoes_normalizadas),
+        tabela_capacidade=tuple(tabela_capacidade),
+        secoes_minimas=tuple(secoes_minimas),
+        fatores_temperatura=tuple(fatores_temperatura),
+        fatores_agrupamento=tuple(fatores_agrupamento),
+        mapeamentos_metodo_instalacao=tuple(mapeamentos_metodo_instalacao),
+    )
 
 
 def _validate_instance(

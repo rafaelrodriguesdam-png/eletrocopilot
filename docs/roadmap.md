@@ -49,6 +49,12 @@ Estrutura de parametrizacao oficial/licenciada para condutores, incluindo
 tabelas, secoes, fatores e mapeamentos, sem embutir dados normativos no codigo
 produtivo.
 
+## Fase 8.5
+
+Governanca e carga estruturada de dados normativos de condutores, com
+metadados obrigatorios, criterios suportados e bloqueio de uso profissional para
+dados demonstrativos.
+
 ## Fase 9+
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas

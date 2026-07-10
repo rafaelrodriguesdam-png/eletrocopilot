@@ -118,13 +118,16 @@ def _validate_policy(
         )
         raise EngineeringCalculationError(msg)
 
-    has_only_professional_data = policy.parametros_condutor.has_only_professional_data()
-    if policy.dados_oficiais_parametrizados and not has_only_professional_data:
-        msg = "politica oficial de condutores contem dados nao profissionais."
+    allows_professional_use = policy.parametros_condutor.allows_professional_use()
+    if policy.dados_oficiais_parametrizados and not allows_professional_use:
+        msg = (
+            "politica oficial de condutores possui parametrizacao incompleta "
+            "ou dados sem validade profissional."
+        )
         raise EngineeringCalculationError(msg)
 
     if (
-        not policy.dados_oficiais_parametrizados or not has_only_professional_data
+        not policy.dados_oficiais_parametrizados or not allows_professional_use
     ) and not permitir_dados_demonstrativos:
         msg = (
             "politica contem dados demonstrativos ou nao oficiais; habilite "
