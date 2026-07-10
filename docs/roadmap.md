@@ -66,7 +66,12 @@ para condutores.
 Testes de integracao do fluxo residencial ja implementado e documentacao de
 seguranca basica, sem novas regras de engenharia.
 
-## Fase 10+
+## Fase 10
+
+Memorial de calculo inicial estruturado e rastreavel, usando resultados ja
+existentes e Calculation Ledger, sem PDF ou novas regras normativas.
+
+## Fase 11+
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas
 separadas para protecoes, queda de tensao e demais verificacoes. Persistencia,
