@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from decimal import Decimal
+from pathlib import Path
 
 import pytest
 
@@ -33,11 +34,20 @@ from eletrocopilot.engineering.memorial.initial import (
 )
 from eletrocopilot.infrastructure.reports import renderizar_memorial_markdown
 
+SNAPSHOT_PATH = (
+    Path(__file__).resolve().parents[1] / "snapshots" / "initial_memorial_simple.md"
+)
+
 
 @dataclass(frozen=True, slots=True)
 class MemorialScenario:
     memorial: InitialCalculationMemorial
     markdown: str
+
+
+@pytest.fixture
+def initial_memorial_snapshot() -> str:
+    return SNAPSHOT_PATH.read_text(encoding="utf-8")
 
 
 @pytest.fixture
@@ -121,6 +131,72 @@ def test_memorial_e_gerado_para_projeto_simples(
     assert memorial.norma_base.edicao == 2004
     assert memorial.norma_base.versao_corrigida == 2008
     assert "copiloto tecnico" in memorial.aviso_copiloto
+
+
+def test_markdown_corresponde_ao_snapshot_esperado(
+    memorial_scenario: MemorialScenario,
+    initial_memorial_snapshot: str,
+) -> None:
+    assert memorial_scenario.markdown == initial_memorial_snapshot
+
+
+@pytest.mark.parametrize(
+    "expected",
+    (
+        "# Memorial de Calculo Inicial",
+        "## Norma Base Adotada",
+        "## Avisos e Responsabilidade",
+        "## Ambientes",
+        "## Cargas Cadastradas",
+        "## Divisao Logica de Circuitos",
+        "## Corrente por Circuito",
+        "## Referencias Internas",
+        "## Calculation Ledger",
+        "- Norma: ABNT NBR 5410.",
+        "- Validacao profissional e obrigatoria.",
+        "- Sala: tipo=sala",
+        "- Forno eletrico (Cozinha): tipo=tue",
+        "- CIR-ILU-01: tipo=iluminacao",
+        "corrente=2.047244094488188976377952756 A",
+        "ausencia_dados_oficiais_licenciados",
+        "ECOP-CIRCUIT-APPARENT-CURRENT",
+        "- Passo: Potencia total prevista do projeto.",
+    ),
+)
+def test_snapshot_contem_contrato_textual_essencial(
+    initial_memorial_snapshot: str,
+    expected: str,
+) -> None:
+    assert expected in initial_memorial_snapshot
+
+
+def test_snapshot_nao_contem_afirmacao_de_conformidade_completa(
+    initial_memorial_snapshot: str,
+) -> None:
+    snapshot = initial_memorial_snapshot.lower()
+
+    forbidden_claims = (
+        "esta em conformidade completa",
+        "garante conformidade completa",
+        "conformidade integral garantida",
+        "implementa integralmente a nbr 5410",
+    )
+    assert all(claim not in snapshot for claim in forbidden_claims)
+
+
+def test_snapshot_nao_declara_pdf_como_funcionalidade_implementada(
+    initial_memorial_snapshot: str,
+) -> None:
+    snapshot = initial_memorial_snapshot.lower()
+
+    assert "pdf ainda nao foi implementado" in snapshot
+    forbidden_claims = (
+        "pdf implementado",
+        "gera pdf",
+        "geracao de pdf",
+        "arquivo pdf gerado",
+    )
+    assert all(claim not in snapshot for claim in forbidden_claims)
 
 
 def test_markdown_contem_titulo_e_identificacao_do_projeto(

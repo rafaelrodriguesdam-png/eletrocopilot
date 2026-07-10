@@ -77,6 +77,12 @@ Revisao do memorial Markdown como contrato textual para futuras saidas de PDF e
 interface, reforcando avisos, escopo, referencias, ledgers e limitacoes, sem
 implementar novas regras de engenharia.
 
+## Fase 10.6
+
+Snapshots e testes de regressao do memorial Markdown para proteger o contrato
+textual contra mudancas acidentais, sem novas regras normativas ou novas
+funcionalidades de relatorio.
+
 ## Fase 11+
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas
