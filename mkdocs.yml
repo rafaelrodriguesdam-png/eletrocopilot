@@ -20,6 +20,8 @@ nav:
   - Fase 8: fase-8.md
   - Fase 8.5: fase-8-5.md
   - Fase 8.6: fase-8-6.md
+  - Fase 9: fase-9.md
+  - Seguranca: security.md
   - Roadmap: roadmap.md
   - Decisoes:
       - ADR 0001: adr/0001-base-arquitetural.md

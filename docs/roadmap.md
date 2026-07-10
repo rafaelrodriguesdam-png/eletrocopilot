@@ -61,7 +61,12 @@ Registro formal da fonte normativa adotada, protecao de documentos
 oficiais/licenciados fora do repositorio e plano de parametrizacao rastreavel
 para condutores.
 
-## Fase 9+
+## Fase 9
+
+Testes de integracao do fluxo residencial ja implementado e documentacao de
+seguranca basica, sem novas regras de engenharia.
+
+## Fase 10+
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas
 separadas para protecoes, queda de tensao e demais verificacoes. Persistencia,
