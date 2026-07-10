@@ -2,17 +2,24 @@
 
 from __future__ import annotations
 
-from decimal import Decimal
-
 from eletrocopilot.engineering.memorial.calculation_ledger import (
     CalculationLedger,
     CalculationStep,
     LedgerValue,
-    QuantityLike,
 )
 from eletrocopilot.engineering.memorial.initial import (
     ConductorSizingMemorialStatusType,
     InitialCalculationMemorial,
+)
+from eletrocopilot.infrastructure.reports.formatting import (
+    format_code_label,
+    format_friendly_label,
+    format_optional_quantity,
+    format_quantity_by_unit,
+    format_reason_label,
+    format_report_sentence,
+    format_temperature_c,
+    markdown_table,
 )
 
 
@@ -24,7 +31,7 @@ def renderizar_memorial_markdown(memorial: InitialCalculationMemorial) -> str:
         raise TypeError(msg)
 
     lines: list[str] = [
-        "# Memorial de Calculo Inicial",
+        "# Memorial de Cálculo Inicial",
         "",
     ]
     _append_notices(lines, memorial)
@@ -50,11 +57,11 @@ def _append_notices(
         [
             "## Avisos e Responsabilidade",
             "",
-            f"- {memorial.aviso_copiloto}",
-            "- Validacao profissional e obrigatoria.",
-            "- Este memorial nao afirma conformidade completa com a NBR 5410.",
-            "- PDF ainda nao foi implementado.",
-            f"- {memorial.aviso_dados_protegidos}",
+            f"- {format_report_sentence(memorial.aviso_copiloto)}",
+            "- Validação profissional é obrigatória.",
+            "- Este memorial não afirma conformidade completa com a NBR 5410.",
+            "- PDF ainda não foi implementado.",
+            f"- {format_report_sentence(memorial.aviso_dados_protegidos)}",
             "",
         ]
     )
@@ -65,16 +72,16 @@ def _append_scope(lines: list[str]) -> None:
         [
             "## Escopo do Documento",
             "",
-            "- Contrato textual para futuras saidas de PDF e interface.",
-            "- Nao gera arquivos.",
-            "- Nao usa IA para calculos.",
-            "- Nao acessa banco de dados.",
-            "- Nao acessa interface.",
-            "- Nao dimensiona disjuntores.",
-            "- Nao calcula queda de tensao.",
+            "- Contrato textual para futuras saídas de PDF e interface.",
+            "- Não gera arquivos.",
+            "- Não usa IA para cálculos.",
+            "- Não acessa banco de dados.",
+            "- Não acessa interface.",
+            "- Não dimensiona disjuntores.",
+            "- Não calcula queda de tensão.",
             (
-                "- Nao implementa DR, DPS, eletrodutos, diagrama unifilar "
-                "ou planta eletrica."
+                "- Não implementa DR, DPS, eletrodutos, diagrama unifilar "
+                "ou planta elétrica."
             ),
             "",
         ]
@@ -90,11 +97,14 @@ def _append_normative_base(
             "## Norma Base Adotada",
             "",
             f"- Norma: {memorial.norma_base.norma}.",
-            f"- Edicao: {memorial.norma_base.edicao}.",
-            f"- Versao corrigida: {memorial.norma_base.versao_corrigida}.",
-            f"- Identificacao: {memorial.norma_base.identificacao}.",
-            f"- Uso: {memorial.norma_base.uso}.",
-            f"- Limitacao: {memorial.norma_base.limitacao}.",
+            f"- Edição: {memorial.norma_base.edicao}.",
+            f"- Versão corrigida: {memorial.norma_base.versao_corrigida}.",
+            (
+                "- Identificação: "
+                f"{format_report_sentence(memorial.norma_base.identificacao)}."
+            ),
+            f"- Uso: {format_report_sentence(memorial.norma_base.uso)}.",
+            f"- Limitação: {format_report_sentence(memorial.norma_base.limitacao)}.",
             "",
         ]
     )
@@ -103,13 +113,13 @@ def _append_normative_base(
 def _append_project(lines: list[str], memorial: InitialCalculationMemorial) -> None:
     lines.extend(
         [
-            "## Identificacao do Projeto",
+            "## Identificação do Projeto",
             "",
             f"- Nome: {memorial.projeto.nome}.",
-            f"- Tipo: {memorial.projeto.tipo.value}.",
+            f"- Tipo: {format_friendly_label(memorial.projeto.tipo)}.",
             (
-                "- Tensao padrao: "
-                f"{_format_optional_quantity(memorial.projeto.tensao_padrao_v)}."
+                "- Tensão padrão: "
+                f"{format_optional_quantity(memorial.projeto.tensao_padrao_v)}."
             ),
             "",
         ]
@@ -121,53 +131,86 @@ def _append_environments(
     memorial: InitialCalculationMemorial,
 ) -> None:
     lines.extend(["## Ambientes", ""])
-    for item in memorial.ambientes:
-        ambiente = item.ambiente
-        lines.append(
-            "- "
-            f"{ambiente.nome}: tipo={ambiente.tipo.value}, "
-            f"area={_format_quantity(ambiente.area_m2)}, "
-            f"perimetro={_format_optional_quantity(ambiente.perimetro_m)}."
+    lines.extend(
+        markdown_table(
+            ("Ambiente", "Tipo", "Área", "Perímetro"),
+            tuple(
+                (
+                    item.ambiente.nome,
+                    format_friendly_label(item.ambiente.tipo),
+                    format_quantity_by_unit(item.ambiente.area_m2),
+                    format_optional_quantity(item.ambiente.perimetro_m),
+                )
+                for item in memorial.ambientes
+            ),
         )
-    lines.append("")
+    )
 
     lines.extend(["## Cargas Cadastradas", ""])
     if not memorial.cargas:
         lines.append("- Nenhuma carga declarada.")
-    for load_item in memorial.cargas:
-        carga = load_item.carga
-        lines.append(
-            "- "
-            f"{carga.nome} ({load_item.ambiente.nome}): tipo={carga.tipo.value}, "
-            f"potencia unitaria={_format_quantity(carga.potencia_va)}, "
-            f"quantidade={carga.quantidade}, "
-            f"potencia total={_format_quantity(carga.potencia_total_va())}, "
-            f"tensao={_format_optional_quantity(carga.tensao_v)}."
+        lines.append("")
+        return
+    lines.extend(
+        markdown_table(
+            (
+                "Carga",
+                "Ambiente",
+                "Tipo",
+                "Potência unitária",
+                "Quantidade",
+                "Potência total",
+                "Tensão",
+            ),
+            tuple(
+                (
+                    load_item.carga.nome,
+                    load_item.ambiente.nome,
+                    format_friendly_label(load_item.carga.tipo),
+                    format_quantity_by_unit(load_item.carga.potencia_va),
+                    str(load_item.carga.quantidade),
+                    format_quantity_by_unit(load_item.carga.potencia_total_va()),
+                    format_optional_quantity(load_item.carga.tensao_v),
+                )
+                for load_item in memorial.cargas
+            ),
         )
-    lines.append("")
+    )
 
 
 def _append_load_forecast(
     lines: list[str],
     memorial: InitialCalculationMemorial,
 ) -> None:
-    lines.extend(["## Previsao de Carga", ""])
-    for result in memorial.previsao_carga.ambientes:
-        specific_power = (
-            _format_quantity(result.potencia_cargas_especificas)
-            if result.potencia_cargas_especificas is not None
-            else "nao declarada"
+    lines.extend(["## Previsão de Carga", ""])
+    lines.extend(
+        markdown_table(
+            (
+                "Ambiente",
+                "Iluminação",
+                "TUG",
+                "Potência TUG",
+                "TUE/equipamentos",
+                "Total",
+            ),
+            tuple(
+                (
+                    result.ambiente.nome,
+                    format_quantity_by_unit(result.potencia_iluminacao),
+                    str(result.quantidade_tug),
+                    format_quantity_by_unit(result.potencia_tug),
+                    (
+                        format_quantity_by_unit(result.potencia_cargas_especificas)
+                        if result.potencia_cargas_especificas is not None
+                        else "Não declarada"
+                    ),
+                    format_quantity_by_unit(result.potencia_total),
+                )
+                for result in memorial.previsao_carga.ambientes
+            ),
         )
-        lines.append(
-            "- "
-            f"{result.ambiente.nome}: iluminacao="
-            f"{_format_quantity(result.potencia_iluminacao)}, "
-            f"TUG={result.quantidade_tug} ponto(s) / "
-            f"{_format_quantity(result.potencia_tug)}, "
-            f"TUE/equipamentos={specific_power}, "
-            f"total={_format_quantity(result.potencia_total)}."
-        )
-    total_project = _format_quantity(memorial.previsao_carga.potencia_total)
+    )
+    total_project = format_quantity_by_unit(memorial.previsao_carga.potencia_total)
     lines.append(f"- Total do projeto: {total_project}.")
     lines.append("")
 
@@ -176,16 +219,21 @@ def _append_circuits(
     lines: list[str],
     memorial: InitialCalculationMemorial,
 ) -> None:
-    lines.extend(["## Divisao Logica de Circuitos", ""])
-    for circuito in memorial.divisao_circuitos.circuitos:
-        ambientes = ", ".join(ambiente.nome for ambiente in circuito.ambientes)
-        lines.append(
-            "- "
-            f"{circuito.identificacao}: tipo={circuito.tipo.value}, "
-            f"ambientes={ambientes}, "
-            f"potencia={_format_quantity(circuito.potencia_total)}."
+    lines.extend(["## Divisão Lógica de Circuitos", ""])
+    lines.extend(
+        markdown_table(
+            ("Circuito", "Tipo", "Ambientes", "Potência"),
+            tuple(
+                (
+                    circuito.identificacao,
+                    format_friendly_label(circuito.tipo),
+                    ", ".join(ambiente.nome for ambiente in circuito.ambientes),
+                    format_quantity_by_unit(circuito.potencia_total),
+                )
+                for circuito in memorial.divisao_circuitos.circuitos
+            ),
         )
-    lines.append("")
+    )
 
 
 def _append_currents(
@@ -193,16 +241,21 @@ def _append_currents(
     memorial: InitialCalculationMemorial,
 ) -> None:
     lines.extend(["## Corrente por Circuito", ""])
-    for corrente in memorial.correntes_circuitos.circuitos:
-        lines.append(
-            "- "
-            f"{corrente.identificacao}: potencia="
-            f"{_format_quantity(corrente.potencia_total)}, "
-            f"tensao={_format_quantity(corrente.tensao)}, "
-            f"corrente={_format_quantity(corrente.corrente)}, "
-            f"origem_tensao={corrente.origem_tensao}."
+    lines.extend(
+        markdown_table(
+            ("Circuito", "Potência", "Tensão", "Corrente", "Origem da tensão"),
+            tuple(
+                (
+                    corrente.identificacao,
+                    format_quantity_by_unit(corrente.potencia_total),
+                    format_quantity_by_unit(corrente.tensao),
+                    format_quantity_by_unit(corrente.corrente),
+                    format_code_label(corrente.origem_tensao),
+                )
+                for corrente in memorial.correntes_circuitos.circuitos
+            ),
         )
-    lines.append("")
+    )
 
 
 def _append_conductors(
@@ -210,46 +263,67 @@ def _append_conductors(
     memorial: InitialCalculationMemorial,
 ) -> None:
     lines.extend(["## Condutores", ""])
-    lines.append("### Criterios de Instalacao")
+    lines.append("### Critérios de Instalação")
     lines.append("")
-    for preparacao in memorial.preparacoes_condutores:
-        criterios = preparacao.criterios
-        lines.append(
-            "- "
-            f"{preparacao.corrente_circuito.identificacao}: "
-            f"material={criterios.material.value}, "
-            f"isolacao={criterios.tipo_isolacao.value}, "
-            f"metodo={criterios.metodo_instalacao.value}, "
-            "condutores_carregados="
-            f"{criterios.numero_condutores_carregados.value}, "
-            f"tipo_instalacao={criterios.tipo_instalacao.value}, "
-            f"temperatura={criterios.temperatura_ambiente_c} C."
+    lines.extend(
+        markdown_table(
+            (
+                "Circuito",
+                "Material",
+                "Isolação",
+                "Método",
+                "Condutores carregados",
+                "Tipo de instalação",
+                "Temperatura",
+            ),
+            tuple(
+                (
+                    preparacao.corrente_circuito.identificacao,
+                    format_friendly_label(preparacao.criterios.material),
+                    format_friendly_label(preparacao.criterios.tipo_isolacao),
+                    format_friendly_label(preparacao.criterios.metodo_instalacao),
+                    format_friendly_label(
+                        preparacao.criterios.numero_condutores_carregados
+                    ),
+                    format_friendly_label(preparacao.criterios.tipo_instalacao),
+                    format_temperature_c(preparacao.criterios.temperatura_ambiente_c),
+                )
+                for preparacao in memorial.preparacoes_condutores
+            ),
         )
-    lines.append("")
+    )
     lines.append("### Status do Dimensionamento")
     lines.append("")
-    for status in memorial.status_dimensionamento_condutores:
-        label = _status_label(status.status)
-        lines.append(
-            "- "
-            f"{status.identificacao_circuito}: {label}; "
-            f"motivo={status.motivo}; mensagem={status.mensagem}."
+    lines.extend(
+        markdown_table(
+            ("Circuito", "Status", "Motivo", "Mensagem"),
+            tuple(
+                (
+                    status.identificacao_circuito,
+                    _status_label(status.status),
+                    format_reason_label(status.motivo),
+                    format_report_sentence(status.mensagem),
+                )
+                for status in memorial.status_dimensionamento_condutores
+            ),
         )
-    lines.append("")
+    )
 
 
 def _append_limitations(
     lines: list[str],
     memorial: InitialCalculationMemorial,
 ) -> None:
-    lines.extend(["## Hipoteses e Limitacoes", ""])
-    lines.append("### Hipoteses")
+    lines.extend(["## Hipóteses e Limitações", ""])
+    lines.append("### Hipóteses")
     lines.append("")
-    lines.extend(f"- {item}" for item in memorial.hipoteses)
+    lines.extend(f"- {format_report_sentence(item)}" for item in memorial.hipoteses)
     lines.append("")
-    lines.append("### Limitacoes do MVP")
+    lines.append("### Limitações do MVP")
     lines.append("")
-    lines.extend(f"- {item}" for item in memorial.limitacoes_mvp)
+    lines.extend(
+        f"- {format_report_sentence(item)}" for item in memorial.limitacoes_mvp
+    )
     lines.append("")
 
 
@@ -257,20 +331,20 @@ def _append_references(
     lines: list[str],
     memorial: InitialCalculationMemorial,
 ) -> None:
-    lines.extend(["## Referencias Internas", ""])
+    lines.extend(["## Referências Internas", ""])
     for reference in memorial.referencias_internas:
         lines.append(
             "- "
-            f"{reference.codigo}: {reference.titulo} "
+            f"{reference.codigo}: {format_report_sentence(reference.titulo)} "
             f"({reference.fonte}; {reference.versao})."
         )
     lines.append("")
 
 
 def _append_ledgers(lines: list[str], ledgers: tuple[CalculationLedger, ...]) -> None:
-    lines.extend(["## Calculation Ledger", ""])
+    lines.extend(["## Rastreabilidade dos Cálculos", ""])
     for ledger in ledgers:
-        lines.append(f"### {ledger.contexto}")
+        lines.append(f"### {format_report_sentence(ledger.contexto)}")
         lines.append("")
         for step in ledger.passos:
             _append_step(lines, step)
@@ -278,43 +352,30 @@ def _append_ledgers(lines: list[str], ledgers: tuple[CalculationLedger, ...]) ->
 
 
 def _append_step(lines: list[str], step: CalculationStep) -> None:
-    lines.append(f"- Passo: {step.titulo}.")
+    lines.append(f"- Passo: {format_report_sentence(step.titulo)}.")
     if step.formula is not None:
-        lines.append(f"  - Formula: `{step.formula.expressao}`.")
+        lines.append(f"  - Fórmula: `{step.formula.expressao}`.")
     if step.resultado is not None:
         lines.append(f"  - Resultado: {_format_ledger_value(step.resultado)}.")
     if step.regras_aplicadas:
         rules = ", ".join(rule.codigo for rule in step.regras_aplicadas)
-        lines.append(f"  - Regras/referencias: {rules}.")
-    lines.append(f"  - Justificativa: {step.justificativa_tecnica}")
+        lines.append(f"  - Regras/referências: {rules}.")
+    lines.append(
+        f"  - Justificativa: {format_report_sentence(step.justificativa_tecnica)}"
+    )
 
 
 def _status_label(status: ConductorSizingMemorialStatusType) -> str:
     if status == ConductorSizingMemorialStatusType.BLOQUEADO:
-        return "bloqueado"
+        return "Pendente"
     if status == ConductorSizingMemorialStatusType.PREPARADO:
-        return "preparado"
-    return "dimensionado preliminar"
-
-
-def _format_optional_quantity(quantity: QuantityLike | None) -> str:
-    if quantity is None:
-        return "nao informado"
-    return _format_quantity(quantity)
-
-
-def _format_quantity(quantity: QuantityLike) -> str:
-    return f"{_format_decimal(quantity.valor)} {quantity.unidade}".strip()
+        return "Preparado"
+    return "Dimensionado preliminar"
 
 
 def _format_ledger_value(value: LedgerValue) -> str:
-    formatted = _format_decimal(value.valor)
     if value.unidade is not None:
-        return f"{formatted} {value.unidade}"
-    return formatted
-
-
-def _format_decimal(value: Decimal | str) -> str:
-    if isinstance(value, str):
-        return value
-    return format(value, "f")
+        return format_quantity_by_unit(value)
+    if isinstance(value.valor, str):
+        return format_code_label(value.valor)
+    return format_quantity_by_unit(value)

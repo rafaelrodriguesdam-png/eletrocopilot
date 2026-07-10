@@ -25,19 +25,30 @@ projeto elétrico.
 
 - Tentar gerar resultados sem ambiente cadastrado.
 - Confirmar que a interface orienta adicionar ao menos um ambiente.
+- Confirmar que a tentativa de gerar resultados sem ambiente mostra mensagem
+  amigável.
 - Cadastrar ambiente com nome, tipo, área e perímetro válidos.
 - Confirmar que o ambiente aparece na tabela.
 - Confirmar que labels aparecem como `Sala`, `Área`, `Perímetro` e não como
   identificadores de código.
+- Tentar cadastrar ambiente com nome vazio.
+- Tentar cadastrar ambiente com área igual a zero.
+- Tentar cadastrar ambiente com perímetro igual a zero.
+- Confirmar que ambiente inválido não é adicionado.
 
 ## Cargas específicas
 
 - Marcar a opção de adicionar TUE/carga específica.
+- Confirmar que os campos da TUE aparecem imediatamente após marcar a opção.
 - Preencher nome, tipo, potência, quantidade e tensão.
 - Confirmar que `Equipamento específico`, `Potência` e `Tensão` aparecem com
   linguagem legível.
 - Confirmar que tensão pode ser omitida quando a opção correspondente for
   desmarcada.
+- Informar duas ou mais cargas específicas no mesmo ambiente.
+- Confirmar que a tabela mostra a quantidade correta e os nomes resumidos.
+- Tentar carga com nome vazio, potência zero, quantidade zero e tensão zero
+  quando informada.
 
 ## Entradas inválidas
 
@@ -56,6 +67,13 @@ projeto elétrico.
 - Conferir abas de `Previsão`, `Circuitos`, `Condutores`, `Memorial`,
   `Materiais` e `Relatório`.
 - Confirmar que `Não declarada` aparece quando não houver TUE/carga específica.
+- Confirmar que correntes aparecem com no máximo duas casas decimais.
+- Confirmar que potências usam formato legível, como `2.200 VA`.
+- Confirmar que memorial, materiais e relatório consolidado usam tabelas
+  legíveis.
+- Confirmar que não aparecem textos crus como `tipo=sala`,
+  `ausencia_dados_oficiais_licenciados`, `origem_tensao=projeto` ou
+  `eletroduto_embutido` nas seções visuais.
 - Confirmar que condutores aparecem como pendentes, com explicação técnica do
   bloqueio.
 

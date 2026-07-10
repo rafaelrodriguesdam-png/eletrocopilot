@@ -163,7 +163,7 @@ def _build_notices(
             "A NBR 5410 completa nao esta implementada.",
             "Condutores seguem bloqueados sem dados oficiais/licenciados.",
             (
-                "Disjuntores, queda de tensao, PDF, IA, banco e interface "
+                "Disjuntores, queda de tensao, PDF, IA e banco "
                 "nao foram implementados."
             ),
         )

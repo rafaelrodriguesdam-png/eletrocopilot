@@ -230,14 +230,16 @@ def test_markdown_da_lista_de_materiais(
 
     assert markdown.startswith("# Lista de Materiais Inicial")
     assert "## Itens Preliminares" in markdown
-    assert "Ponto logico preliminar de iluminacao - Sala" in markdown
-    assert "Pontos minimos de TUG - Cozinha" in markdown
-    assert "Carga especifica/TUE - Forno eletrico" in markdown
+    assert "Ponto lógico preliminar de iluminação - Sala" in markdown
+    assert "Pontos mínimos de TUG - Cozinha" in markdown
+    assert "Carga específica/TUE - Forno eletrico" in markdown
     assert "Circuito sugerido CIR-ILU-01" in markdown
-    assert "## Observacoes sobre Condutores" in markdown
-    assert "ausencia_dados_oficiais_licenciados" in markdown
-    assert "Itens abaixo nao foram incluidos como materiais finais." in markdown
-    assert "PDF, IA, banco e interface nao sao usados nesta renderizacao." in markdown
+    assert "2,05 A" in markdown
+    assert "## Observações sobre Condutores" in markdown
+    assert "Ausência de dados oficiais/licenciados parametrizados" in markdown
+    assert "Itens abaixo não foram incluídos como materiais finais." in markdown
+    assert "PDF, IA, banco e interface não são usados nesta renderização." in markdown
+    assert "tipo=ponto_iluminacao" not in markdown
 
 
 def test_lista_nao_implementa_pdf_ia_banco_interface_ou_novos_calculos(

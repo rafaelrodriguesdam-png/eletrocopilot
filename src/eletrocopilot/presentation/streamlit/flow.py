@@ -17,7 +17,6 @@ from eletrocopilot.domain.enums import (
     NumeroCondutoresCarregados,
     TipoAmbiente,
     TipoCarga,
-    TipoCircuito,
     TipoInstalacao,
     TipoIsolacao,
 )
@@ -59,47 +58,15 @@ from eletrocopilot.infrastructure.reports import (
     renderizar_memorial_markdown,
     renderizar_pacote_relatorios_markdown,
 )
-
-_FRIENDLY_LABELS: dict[StrEnum, str] = {
-    TipoAmbiente.AREA_SERVICO: "Área de serviço",
-    TipoAmbiente.BANHEIRO: "Banheiro",
-    TipoAmbiente.COPA: "Copa",
-    TipoAmbiente.COPA_COZINHA: "Copa/cozinha",
-    TipoAmbiente.COZINHA: "Cozinha",
-    TipoAmbiente.DORMITORIO: "Dormitório",
-    TipoAmbiente.GARAGEM: "Garagem",
-    TipoAmbiente.LAVANDERIA: "Lavanderia",
-    TipoAmbiente.SALA: "Sala",
-    TipoAmbiente.VARANDA: "Varanda",
-    TipoAmbiente.OUTRO: "Outro",
-    TipoCarga.ILUMINACAO: "Iluminação",
-    TipoCarga.TUG: "TUG",
-    TipoCarga.TUE: "TUE",
-    TipoCarga.EQUIPAMENTO_ESPECIFICO: "Equipamento específico",
-    TipoCarga.OUTRA: "Outra",
-    TipoCircuito.ILUMINACAO: "Iluminação",
-    TipoCircuito.TOMADAS_USO_GERAL: "Tomadas de uso geral",
-    TipoCircuito.USO_ESPECIFICO: "Uso específico",
-    MaterialCondutor.COBRE: "Cobre",
-    MaterialCondutor.ALUMINIO: "Alumínio",
-    TipoIsolacao.PVC: "PVC",
-    TipoIsolacao.EPR: "EPR",
-    TipoIsolacao.XLPE: "XLPE",
-    MetodoInstalacao.ELETRODUTO_EMBUTIDO: "Eletroduto embutido",
-    MetodoInstalacao.ELETRODUTO_APARENTE: "Eletroduto aparente",
-    MetodoInstalacao.BANDEJA: "Bandeja",
-    MetodoInstalacao.DIRETAMENTE_ENTERRADO: "Diretamente enterrado",
-    NumeroCondutoresCarregados.DOIS: "2 condutores carregados",
-    NumeroCondutoresCarregados.TRES: "3 condutores carregados",
-    TipoInstalacao.INTERNA: "Interna",
-    TipoInstalacao.EXTERNA: "Externa",
-    TipoInstalacao.ENTERRADA: "Enterrada",
-    ConductorSizingMemorialStatusType.BLOQUEADO: "Pendente",
-    ConductorSizingMemorialStatusType.PREPARADO: "Preparado",
-    ConductorSizingMemorialStatusType.DIMENSIONADO_PRELIMINAR: (
-        "Dimensionado preliminar"
-    ),
-}
+from eletrocopilot.infrastructure.reports.formatting import (
+    format_area_m2,
+    format_current_a,
+    format_friendly_label,
+    format_length_m,
+    format_power_va,
+    format_reason_label,
+    format_voltage_v,
+)
 
 _ISSUE_FIELD_LABELS = {
     "projeto.nome": "Nome do projeto",
@@ -112,11 +79,6 @@ _ISSUE_FIELD_LABELS = {
     "carga.potencia_va": "Potência da carga",
     "carga.quantidade": "Quantidade",
     "carga.tensao_v": "Tensão da carga",
-}
-
-_REASON_LABELS = {
-    "ausencia_dados_oficiais_licenciados": "Ausência de dados oficiais/licenciados",
-    "resultado_preliminar_nao_final": "Resultado preliminar, não final",
 }
 
 
@@ -323,7 +285,7 @@ def validate_streamlit_load_input(
 def format_streamlit_label(item: StrEnum) -> str:
     """Return a readable label for enum values displayed in the interface."""
 
-    return _FRIENDLY_LABELS.get(item, _humanize_enum_value(item.value))
+    return format_friendly_label(item)
 
 
 def format_streamlit_issue(issue: StreamlitValidationIssue) -> str:
@@ -339,7 +301,51 @@ def format_streamlit_issue(issue: StreamlitValidationIssue) -> str:
 def format_streamlit_reason(reason: str) -> str:
     """Return a readable label for technical reason identifiers."""
 
-    return _REASON_LABELS.get(reason, _humanize_enum_value(reason))
+    return format_reason_label(reason)
+
+
+def format_streamlit_power_va(quantity: object) -> str:
+    """Format apparent power for Streamlit tables."""
+
+    return format_power_va(quantity)
+
+
+def format_streamlit_voltage_v(quantity: object) -> str:
+    """Format voltage for Streamlit tables."""
+
+    return format_voltage_v(quantity)
+
+
+def format_streamlit_current_a(quantity: object) -> str:
+    """Format current for Streamlit tables."""
+
+    return format_current_a(quantity)
+
+
+def format_streamlit_area_m2(quantity: object) -> str:
+    """Format area for Streamlit tables."""
+
+    return format_area_m2(quantity)
+
+
+def format_streamlit_length_m(quantity: object) -> str:
+    """Format length for Streamlit tables."""
+
+    return format_length_m(quantity)
+
+
+def summarize_streamlit_loads(loads: Sequence[StreamlitLoadInput]) -> str:
+    """Summarize declared specific loads for one environment."""
+
+    if not loads:
+        return "Nenhuma"
+
+    count = len(loads)
+    count_label = "1 carga específica" if count == 1 else f"{count} cargas específicas"
+    names = ", ".join(load.nome for load in loads[:3])
+    if count > 3:
+        names = f"{names}, ..."
+    return f"{count_label}: {names}"
 
 
 def ensure_valid_streamlit_project_input(data: StreamlitProjectInput) -> None:
@@ -461,11 +467,6 @@ def _has_text(value: str) -> bool:
 
 def _is_positive_decimal(value: Decimal) -> bool:
     return value.is_finite() and value > Decimal("0")
-
-
-def _humanize_enum_value(value: str) -> str:
-    text = value.replace("_", " ")
-    return f"{text[:1].upper()}{text[1:]}"
 
 
 def _normalize_issue_field(campo: str) -> str:

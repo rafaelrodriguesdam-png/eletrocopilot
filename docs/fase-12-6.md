@@ -96,3 +96,9 @@ A próxima etapa recomendada é uma fase curta de estabilização da interface o
 preparação de persistência futura. PDF, IA, banco, proteção, queda de tensão,
 deploy e seleção final de cabos devem continuar separados até aprovação
 explícita.
+
+## Revisão corretiva posterior
+
+A Fase 12.6.1 corrige bugs encontrados em teste manual: validações que ainda
+permitiam cadastro inválido, fluxo de TUE dentro de formulário, múltiplas cargas
+específicas e formatação visual de números e relatórios.

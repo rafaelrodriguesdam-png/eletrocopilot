@@ -26,9 +26,15 @@ from eletrocopilot.presentation.streamlit.flow import (
     StreamlitProjectInput,
     StreamlitValidationIssue,
     execute_streamlit_mvp_flow,
+    format_streamlit_area_m2,
+    format_streamlit_current_a,
     format_streamlit_issue,
     format_streamlit_label,
+    format_streamlit_length_m,
+    format_streamlit_power_va,
     format_streamlit_reason,
+    format_streamlit_voltage_v,
+    summarize_streamlit_loads,
     validate_streamlit_environment_input,
     validate_streamlit_project_input,
 )
@@ -80,7 +86,7 @@ def _render_sidebar() -> tuple[str, Decimal, StreamlitConductorCriteriaInput]:
     voltage = _decimal_from_number(
         st.sidebar.number_input(
             "Tensão padrão (V)",
-            min_value=1.0,
+            min_value=0.0,
             value=127.0,
             step=1.0,
             help="Valor nominal usado quando o circuito ou a carga não declara tensão.",
@@ -149,63 +155,75 @@ def _render_environment_input(
         "Informe área e perímetro, adicione cargas específicas quando existirem "
         "e clique em Adicionar ambiente antes de gerar os resultados."
     )
-    with st.form("environment_form", clear_on_submit=True):
-        col_name, col_type = st.columns(2)
-        with col_name:
-            name = st.text_input(
-                "Nome do ambiente",
-                value="Sala",
-                help="Obrigatório para identificar resultados por ambiente.",
-            )
-        with col_type:
-            environment_type = st.selectbox(
-                "Tipo",
-                options=tuple(TipoAmbiente),
-                index=tuple(TipoAmbiente).index(TipoAmbiente.SALA),
-                format_func=format_streamlit_label,
-            )
 
-        col_area, col_perimeter = st.columns(2)
-        with col_area:
-            area = _decimal_from_number(
-                st.number_input(
-                    "Área (m²)",
-                    min_value=0.1,
-                    value=12.0,
-                    step=0.5,
-                )
-            )
-        with col_perimeter:
-            perimeter = _decimal_from_number(
-                st.number_input(
-                    "Perímetro (m)",
-                    min_value=0.1,
-                    value=14.0,
-                    step=0.5,
-                )
-            )
+    col_name, col_type = st.columns(2)
+    with col_name:
+        name = st.text_input(
+            "Nome do ambiente",
+            value="Sala",
+            help="Obrigatório para identificar resultados por ambiente.",
+        )
+    with col_type:
+        environment_type = st.selectbox(
+            "Tipo",
+            options=tuple(TipoAmbiente),
+            index=tuple(TipoAmbiente).index(TipoAmbiente.SALA),
+            format_func=format_streamlit_label,
+        )
 
-        add_specific_load = st.checkbox("Adicionar TUE/carga específica")
-        loads: tuple[StreamlitLoadInput, ...] = ()
-        if add_specific_load:
-            loads = (_render_load_fields(),)
-
-        submitted = st.form_submit_button("Adicionar ambiente")
-        if submitted:
-            candidate = StreamlitEnvironmentInput(
-                nome=name,
-                tipo=environment_type,
-                area_m2=area,
-                perimetro_m=perimeter,
-                cargas=loads,
+    col_area, col_perimeter = st.columns(2)
+    with col_area:
+        area = _decimal_from_number(
+            st.number_input(
+                "Área (m²)",
+                min_value=0.0,
+                value=12.0,
+                step=0.5,
             )
-            issues = validate_streamlit_environment_input(candidate)
-            if issues:
-                _show_validation_issues(issues)
-                return
+        )
+    with col_perimeter:
+        perimeter = _decimal_from_number(
+            st.number_input(
+                "Perímetro (m)",
+                min_value=0.0,
+                value=14.0,
+                step=0.5,
+            )
+        )
 
-            environments.append(candidate)
-            st.success("Ambiente adicionado ao projeto.")
+    add_specific_load = st.checkbox(
+        "Adicionar TUE/carga específica",
+        help="Marque para informar uma ou mais cargas antes de adicionar o ambiente.",
+    )
+    loads: tuple[StreamlitLoadInput, ...] = ()
+    if add_specific_load:
+        load_count = int(
+            st.number_input(
+                "Quantidade de cargas específicas neste ambiente",
+                min_value=1,
+                max_value=10,
+                value=1,
+                step=1,
+            )
+        )
+        loads = tuple(_render_load_fields(index) for index in range(load_count))
+
+    if st.button("Adicionar ambiente"):
+        candidate = StreamlitEnvironmentInput(
+            nome=name,
+            tipo=environment_type,
+            area_m2=area,
+            perimetro_m=perimeter,
+            cargas=loads,
+        )
+        issues = validate_streamlit_environment_input(candidate)
+        if issues:
+            _show_validation_issues(issues)
+            return
+
+        environments.append(candidate)
+        st.session_state.pop(_RESULT_STATE_KEY, None)
+        st.success("Ambiente adicionado ao projeto.")
 
     if environments and st.button("Limpar ambientes"):
         environments.clear()
@@ -213,19 +231,22 @@ def _render_environment_input(
         st.info("Ambientes removidos.")
 
 
-def _render_load_fields() -> StreamlitLoadInput:
+def _render_load_fields(index: int) -> StreamlitLoadInput:
+    st.markdown(f"**Carga específica {index + 1}**")
     col_name, col_type = st.columns(2)
     with col_name:
         name = st.text_input(
             "Nome da carga",
             value="Forno elétrico",
             help="Obrigatório para identificar a TUE ou equipamento específico.",
+            key=f"specific_load_name_{index}",
         )
     with col_type:
         load_type = st.selectbox(
             "Tipo da carga",
             options=(TipoCarga.TUE, TipoCarga.EQUIPAMENTO_ESPECIFICO),
             format_func=format_streamlit_label,
+            key=f"specific_load_type_{index}",
         )
 
     col_power, col_quantity, col_voltage = st.columns(3)
@@ -233,29 +254,36 @@ def _render_load_fields() -> StreamlitLoadInput:
         power = _decimal_from_number(
             st.number_input(
                 "Potência aparente unitária (VA)",
-                min_value=1.0,
+                min_value=0.0,
                 value=2200.0,
                 step=100.0,
+                key=f"specific_load_power_{index}",
             )
         )
     with col_quantity:
         quantity = int(
             st.number_input(
                 "Quantidade",
-                min_value=1,
+                min_value=0,
                 value=1,
                 step=1,
+                key=f"specific_load_quantity_{index}",
             )
         )
     with col_voltage:
-        inform_voltage = st.checkbox("Informar tensão da carga", value=True)
+        inform_voltage = st.checkbox(
+            "Informar tensão da carga",
+            value=True,
+            key=f"specific_load_inform_voltage_{index}",
+        )
         voltage = (
             _decimal_from_number(
                 st.number_input(
                     "Tensão da carga (V)",
-                    min_value=1.0,
+                    min_value=0.0,
                     value=220.0,
                     step=1.0,
+                    key=f"specific_load_voltage_{index}",
                 )
             )
             if inform_voltage
@@ -284,12 +312,12 @@ def _render_environment_table(
             {
                 "Ambiente": ambiente.nome,
                 "Tipo": format_streamlit_label(ambiente.tipo),
-                "Área (m²)": str(ambiente.area_m2),
-                "Perímetro (m)": str(ambiente.perimetro_m),
-                "Cargas específicas": len(ambiente.cargas),
+                "Área (m²)": format_streamlit_area_m2(ambiente.area_m2),
+                "Perímetro (m)": format_streamlit_length_m(ambiente.perimetro_m),
+                "Cargas específicas": summarize_streamlit_loads(ambiente.cargas),
             }
         )
-    st.dataframe(rows, use_container_width=True, hide_index=True)
+    st.dataframe(rows, width="stretch", hide_index=True)
 
 
 def _render_execution(
@@ -298,13 +326,12 @@ def _render_execution(
     conductor_criteria: StreamlitConductorCriteriaInput,
     environments: list[StreamlitEnvironmentInput],
 ) -> None:
-    disabled = not environments
-    if disabled:
+    if not environments:
         st.info(
             "Adicione ao menos um ambiente para habilitar a geração dos resultados."
         )
 
-    if st.button("Gerar resultados do projeto", disabled=disabled, type="primary"):
+    if st.button("Gerar resultados do projeto", type="primary"):
         project_input = StreamlitProjectInput(
             nome=project_name,
             tensao_padrao_v=voltage,
@@ -342,7 +369,7 @@ def _render_result(result: StreamlitFlowResult | None) -> None:
     col_power, col_circuits, col_blocks = st.columns(3)
     col_power.metric(
         "Potência prevista",
-        f"{result.previsao_carga.potencia_total.valor} VA",
+        format_streamlit_power_va(result.previsao_carga.potencia_total),
     )
     col_circuits.metric("Circuitos sugeridos", len(result.divisao_circuitos.circuitos))
     col_blocks.metric(
@@ -382,19 +409,19 @@ def _render_forecast(result: StreamlitFlowResult) -> None:
     rows = [
         {
             "Ambiente": item.ambiente.nome,
-            "Iluminação (VA)": str(item.potencia_iluminacao.valor),
+            "Iluminação (VA)": format_streamlit_power_va(item.potencia_iluminacao),
             "TUG (pontos)": item.quantidade_tug,
-            "TUG (VA)": str(item.potencia_tug.valor),
+            "TUG (VA)": format_streamlit_power_va(item.potencia_tug),
             "TUE/equipamentos (VA)": (
-                str(item.potencia_cargas_especificas.valor)
+                format_streamlit_power_va(item.potencia_cargas_especificas)
                 if item.potencia_cargas_especificas is not None
                 else "Não declarada"
             ),
-            "Total (VA)": str(item.potencia_total.valor),
+            "Total (VA)": format_streamlit_power_va(item.potencia_total),
         }
         for item in result.previsao_carga.ambientes
     ]
-    st.dataframe(rows, use_container_width=True, hide_index=True)
+    st.dataframe(rows, width="stretch", hide_index=True)
 
 
 def _render_circuits(result: StreamlitFlowResult) -> None:
@@ -412,12 +439,12 @@ def _render_circuits(result: StreamlitFlowResult) -> None:
                 "Ambientes": ", ".join(
                     ambiente.nome for ambiente in circuito.ambientes
                 ),
-                "Potência (VA)": str(circuito.potencia_total.valor),
-                "Tensão (V)": str(current.tensao.valor),
-                "Corrente (A)": str(current.corrente.valor),
+                "Potência (VA)": format_streamlit_power_va(circuito.potencia_total),
+                "Tensão (V)": format_streamlit_voltage_v(current.tensao),
+                "Corrente (A)": format_streamlit_current_a(current.corrente),
             }
         )
-    st.dataframe(rows, use_container_width=True, hide_index=True)
+    st.dataframe(rows, width="stretch", hide_index=True)
 
 
 def _render_conductors(result: StreamlitFlowResult) -> None:
@@ -430,7 +457,7 @@ def _render_conductors(result: StreamlitFlowResult) -> None:
         }
         for status in result.status_dimensionamento_condutores
     ]
-    st.dataframe(rows, use_container_width=True, hide_index=True)
+    st.dataframe(rows, width="stretch", hide_index=True)
     st.info(
         "Condutores aparecem como pendentes porque a política padrão não usa "
         "tabelas normativas protegidas sem parametrização oficial/licenciada. "

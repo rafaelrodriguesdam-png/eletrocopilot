@@ -143,22 +143,20 @@ def test_markdown_corresponde_ao_snapshot_esperado(
 @pytest.mark.parametrize(
     "expected",
     (
-        "# Memorial de Calculo Inicial",
+        "# Memorial de Cálculo Inicial",
         "## Norma Base Adotada",
         "## Avisos e Responsabilidade",
         "## Ambientes",
         "## Cargas Cadastradas",
-        "## Divisao Logica de Circuitos",
+        "## Divisão Lógica de Circuitos",
         "## Corrente por Circuito",
-        "## Referencias Internas",
-        "## Calculation Ledger",
-        "- Norma: ABNT NBR 5410.",
-        "- Validacao profissional e obrigatoria.",
-        "- Sala: tipo=sala",
-        "- Forno eletrico (Cozinha): tipo=tue",
-        "- CIR-ILU-01: tipo=iluminacao",
-        "corrente=2.047244094488188976377952756 A",
-        "ausencia_dados_oficiais_licenciados",
+        "## Referências Internas",
+        "## Rastreabilidade dos Cálculos",
+        "| Sala | Sala | 12,00 m² | 14,00 m |",
+        "| Forno eletrico | Cozinha | TUE | 2.200 VA |",
+        "| CIR-ILU-01 | Iluminação | Sala, Cozinha | 260 VA |",
+        "| CIR-ILU-01 | 260 VA | 127 V | 2,05 A |",
+        "Ausência de dados oficiais/licenciados parametrizados",
         "ECOP-CIRCUIT-APPARENT-CURRENT",
         "- Passo: Potencia total prevista do projeto.",
     ),
@@ -189,7 +187,7 @@ def test_snapshot_nao_declara_pdf_como_funcionalidade_implementada(
 ) -> None:
     snapshot = initial_memorial_snapshot.lower()
 
-    assert "pdf ainda nao foi implementado" in snapshot
+    assert "pdf ainda não foi implementado" in snapshot
     forbidden_claims = (
         "pdf implementado",
         "gera pdf",
@@ -204,10 +202,10 @@ def test_markdown_contem_titulo_e_identificacao_do_projeto(
 ) -> None:
     markdown = memorial_scenario.markdown
 
-    assert markdown.startswith("# Memorial de Calculo Inicial\n")
-    assert "## Identificacao do Projeto" in markdown
+    assert markdown.startswith("# Memorial de Cálculo Inicial\n")
+    assert "## Identificação do Projeto" in markdown
     assert "- Nome: Casa Memorial." in markdown
-    assert "- Tipo: residencial." in markdown
+    assert "- Tipo: Residencial." in markdown
 
 
 def test_markdown_contem_norma_base_adotada(
@@ -217,8 +215,8 @@ def test_markdown_contem_norma_base_adotada(
 
     assert "## Norma Base Adotada" in markdown
     assert "- Norma: ABNT NBR 5410." in markdown
-    assert "- Edicao: 2004." in markdown
-    assert "- Versao corrigida: 2008." in markdown
+    assert "- Edição: 2004." in markdown
+    assert "- Versão corrigida: 2008." in markdown
 
 
 def test_markdown_contem_avisos_e_limitacoes_essenciais(
@@ -227,10 +225,10 @@ def test_markdown_contem_avisos_e_limitacoes_essenciais(
     markdown = memorial_scenario.markdown.lower()
 
     assert "## avisos e responsabilidade" in markdown
-    assert "copiloto tecnico" in markdown
-    assert "validacao profissional e obrigatoria" in markdown
-    assert "nao afirma conformidade completa com a nbr 5410" in markdown
-    assert "pdf ainda nao foi implementado" in markdown
+    assert "copiloto técnico" in markdown
+    assert "validação profissional é obrigatória" in markdown
+    assert "não afirma conformidade completa com a nbr 5410" in markdown
+    assert "pdf ainda não foi implementado" in markdown
     assert "condutores permanecem bloqueados" in markdown
 
 
@@ -251,8 +249,8 @@ def test_memorial_contem_iluminacao_e_tug(
     assert all(result.potencia_iluminacao.valor > 0 for result in forecast.ambientes)
     assert all(result.quantidade_tug > 0 for result in forecast.ambientes)
     assert all(result.potencia_tug.valor > 0 for result in forecast.ambientes)
-    assert "iluminacao=" in memorial_scenario.markdown
-    assert "TUG=" in memorial_scenario.markdown
+    assert "Iluminação" in memorial_scenario.markdown
+    assert "Potência TUG" in memorial_scenario.markdown
 
 
 def test_memorial_contem_tue(memorial_scenario: MemorialScenario) -> None:
@@ -261,14 +259,14 @@ def test_memorial_contem_tue(memorial_scenario: MemorialScenario) -> None:
     assert any(item.carga.tipo == TipoCarga.TUE for item in cargas)
     assert "## Cargas Cadastradas" in memorial_scenario.markdown
     assert "Forno eletrico" in memorial_scenario.markdown
-    assert "tipo=tue" in memorial_scenario.markdown
+    assert "| Forno eletrico | Cozinha | TUE |" in memorial_scenario.markdown
 
 
 def test_memorial_contem_circuitos(memorial_scenario: MemorialScenario) -> None:
     memorial = memorial_scenario.memorial
 
     assert memorial.divisao_circuitos.circuitos
-    assert "## Divisao Logica de Circuitos" in memorial_scenario.markdown
+    assert "## Divisão Lógica de Circuitos" in memorial_scenario.markdown
     assert "CIR-ILU-01" in memorial_scenario.markdown
     assert "CIR-TUG-01" in memorial_scenario.markdown
     assert "CIR-ESP-01" in memorial_scenario.markdown
@@ -281,7 +279,7 @@ def test_memorial_contem_corrente_por_circuito(
 
     assert all(corrente.corrente.valor > 0 for corrente in correntes)
     assert "## Corrente por Circuito" in memorial_scenario.markdown
-    assert "corrente=" in memorial_scenario.markdown
+    assert "2,05 A" in memorial_scenario.markdown
 
 
 def test_memorial_indica_bloqueio_de_condutores_sem_dados_oficiais(
@@ -295,8 +293,10 @@ def test_memorial_indica_bloqueio_de_condutores_sem_dados_oficiais(
         for status in statuses
     )
     assert all("nao possui tabela" in status.mensagem for status in statuses)
-    assert "bloqueado" in memorial_scenario.markdown
-    assert "ausencia_dados_oficiais_licenciados" in memorial_scenario.markdown
+    assert "Pendente" in memorial_scenario.markdown
+    assert "Ausência de dados oficiais/licenciados parametrizados" in (
+        memorial_scenario.markdown
+    )
 
 
 def test_memorial_contem_limitacoes_do_mvp(
@@ -308,7 +308,7 @@ def test_memorial_contem_limitacoes_do_mvp(
         "NBR 5410 completa nao esta implementada" in item for item in limitations
     )
     assert any("disjuntores" in item for item in limitations)
-    assert "Limitacoes do MVP" in memorial_scenario.markdown
+    assert "Limitações do MVP" in memorial_scenario.markdown
 
 
 def test_memorial_contem_referencias_internas(
@@ -318,7 +318,7 @@ def test_memorial_contem_referencias_internas(
     markdown = memorial_scenario.markdown
 
     assert referencias
-    assert "## Referencias Internas" in markdown
+    assert "## Referências Internas" in markdown
     assert all(referencia.codigo in markdown for referencia in referencias)
 
 
@@ -329,7 +329,7 @@ def test_memorial_usa_ledgers_como_rastreabilidade(
 
     assert ledgers
     assert any(ledger.passos for ledger in ledgers)
-    assert "## Calculation Ledger" in memorial_scenario.markdown
+    assert "## Rastreabilidade dos Cálculos" in memorial_scenario.markdown
     assert "Passo:" in memorial_scenario.markdown
 
 
@@ -354,15 +354,31 @@ def test_memorial_nao_implementa_pdf_ia_interface_banco_ou_novos_calculos(
     markdown = memorial_scenario.markdown
 
     assert isinstance(markdown, str)
-    assert "- Nao gera arquivos." in markdown
-    assert "- Nao usa IA para calculos." in markdown
-    assert "- Nao acessa banco de dados." in markdown
-    assert "- Nao acessa interface." in markdown
-    assert "- Nao dimensiona disjuntores." in markdown
-    assert "- Nao calcula queda de tensao." in markdown
+    assert "- Não gera arquivos." in markdown
+    assert "- Não usa IA para cálculos." in markdown
+    assert "- Não acessa banco de dados." in markdown
+    assert "- Não acessa interface." in markdown
+    assert "- Não dimensiona disjuntores." in markdown
+    assert "- Não calcula queda de tensão." in markdown
     assert not hasattr(memorial, "pdf")
     assert not hasattr(memorial, "ia")
     assert not hasattr(memorial, "interface")
     assert not hasattr(memorial, "banco")
     assert not hasattr(memorial, "disjuntor")
     assert not hasattr(memorial, "queda_tensao")
+
+
+def test_markdown_nao_exibe_identificadores_crus_no_resumo(
+    memorial_scenario: MemorialScenario,
+) -> None:
+    markdown = memorial_scenario.markdown
+
+    forbidden_fragments = (
+        "tipo=sala",
+        "tipo=tue",
+        "origem_tensao=projeto",
+        "ausencia_dados_oficiais_licenciados",
+        "eletroduto_embutido",
+        "condutores_carregados=dois",
+    )
+    assert all(fragment not in markdown for fragment in forbidden_fragments)

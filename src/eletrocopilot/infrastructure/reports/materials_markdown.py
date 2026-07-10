@@ -2,7 +2,19 @@
 
 from __future__ import annotations
 
+import re
+from decimal import Decimal
+
 from eletrocopilot.engineering.materials import InitialMaterialList
+from eletrocopilot.infrastructure.reports.formatting import (
+    format_code_label,
+    format_current_a,
+    format_friendly_label,
+    format_power_va,
+    format_reason_label,
+    format_report_sentence,
+    markdown_table,
+)
 
 
 def renderizar_lista_materiais_markdown(lista: InitialMaterialList) -> str:
@@ -17,11 +29,11 @@ def renderizar_lista_materiais_markdown(lista: InitialMaterialList) -> str:
         "",
         "## Avisos",
         "",
-        f"- {lista.aviso_preliminar}",
-        "- Esta lista nao representa lista de compra definitiva.",
-        "- Cabos, protecoes e eletrodutos dependem de fases futuras.",
-        "- A NBR 5410 completa nao esta implementada.",
-        "- PDF, IA, banco e interface nao sao usados nesta renderizacao.",
+        f"- {format_report_sentence(lista.aviso_preliminar)}",
+        "- Esta lista não representa lista de compra definitiva.",
+        "- Cabos, proteções e eletrodutos dependem de fases futuras.",
+        "- A NBR 5410 completa não está implementada.",
+        "- PDF, IA, banco e interface não são usados nesta renderização.",
         "",
     ]
     _append_project(lines, lista)
@@ -38,7 +50,7 @@ def _append_project(lines: list[str], lista: InitialMaterialList) -> None:
             "## Projeto",
             "",
             f"- Nome: {lista.projeto.nome}.",
-            f"- Tipo: {lista.projeto.tipo.value}.",
+            f"- Tipo: {format_friendly_label(lista.projeto.tipo)}.",
             "",
         ]
     )
@@ -49,47 +61,115 @@ def _append_preliminary_items(
     lista: InitialMaterialList,
 ) -> None:
     lines.extend(["## Itens Preliminares", ""])
-    for item in lista.itens_preliminares:
-        qualifiers = [
-            f"tipo={item.tipo.value}",
-            f"quantidade={item.quantidade} {item.unidade}",
-            f"origem={item.origem}",
-        ]
-        if item.ambiente is not None:
-            qualifiers.append(f"ambiente={item.ambiente}")
-        if item.circuito is not None:
-            qualifiers.append(f"circuito={item.circuito}")
-        if item.observacao is not None:
-            qualifiers.append(f"observacao={item.observacao}")
-
-        lines.append(f"- {item.descricao}: {'; '.join(qualifiers)}.")
-    lines.append("")
+    lines.extend(
+        markdown_table(
+            (
+                "Descrição",
+                "Tipo",
+                "Quantidade",
+                "Origem",
+                "Ambiente",
+                "Circuito",
+                "Observação",
+            ),
+            tuple(
+                (
+                    _format_description(item.descricao),
+                    format_friendly_label(item.tipo),
+                    f"{item.quantidade} {_format_unit(item.unidade)}",
+                    format_code_label(item.origem),
+                    item.ambiente or "-",
+                    item.circuito or "-",
+                    _format_observation(item.observacao),
+                )
+                for item in lista.itens_preliminares
+            ),
+        )
+    )
 
 
 def _append_conductor_observations(
     lines: list[str],
     lista: InitialMaterialList,
 ) -> None:
-    lines.extend(["## Observacoes sobre Condutores", ""])
-    for observacao in lista.observacoes_condutores:
-        lines.append(
-            "- "
-            f"{observacao.identificacao_circuito}: motivo={observacao.motivo}; "
-            f"mensagem={observacao.mensagem}."
+    lines.extend(["## Observações sobre Condutores", ""])
+    lines.extend(
+        markdown_table(
+            ("Circuito", "Motivo", "Mensagem"),
+            tuple(
+                (
+                    observacao.identificacao_circuito,
+                    format_reason_label(observacao.motivo),
+                    format_report_sentence(observacao.mensagem),
+                )
+                for observacao in lista.observacoes_condutores
+            ),
         )
-    lines.append("")
+    )
 
 
 def _append_pending_items(lines: list[str], lista: InitialMaterialList) -> None:
     lines.extend(["## Itens Pendentes", ""])
-    lines.append("Itens abaixo nao foram incluidos como materiais finais.")
+    lines.append("Itens abaixo não foram incluídos como materiais finais.")
     lines.append("")
-    for item in lista.itens_pendentes:
-        lines.append(f"- {item.descricao}: {item.motivo}")
-    lines.append("")
+    lines.extend(
+        markdown_table(
+            ("Item", "Motivo"),
+            tuple(
+                (
+                    format_report_sentence(item.descricao),
+                    format_report_sentence(item.motivo),
+                )
+                for item in lista.itens_pendentes
+            ),
+        )
+    )
 
 
 def _append_limitations(lines: list[str], lista: InitialMaterialList) -> None:
-    lines.extend(["## Limitacoes", ""])
-    lines.extend(f"- {item}" for item in lista.limitacoes)
+    lines.extend(["## Limitações", ""])
+    lines.extend(f"- {format_report_sentence(item)}" for item in lista.limitacoes)
     lines.append("")
+
+
+def _format_description(value: str) -> str:
+    result = format_report_sentence(value)
+    return (
+        result.replace("(iluminacao)", "(Iluminação)")
+        .replace("(tomadas_uso_geral)", "(Tomadas de uso geral)")
+        .replace("(uso_especifico)", "(Uso específico)")
+    )
+
+
+def _format_unit(value: str) -> str:
+    return value.replace("ponto logico", "ponto lógico")
+
+
+def _format_observation(value: str | None) -> str:
+    if value is None:
+        return "-"
+
+    result = value
+    result = format_report_sentence(result)
+    result = result.replace("Potencia aparente", "Potência aparente")
+    result = result.replace("Potencia total", "Potência total")
+    result = result.replace("corrente aparente", "corrente aparente")
+    result = result.replace("Nao define", "Não define")
+    result = result.replace(
+        "previsao minima de iluminacao", "previsão mínima de iluminação"
+    )
+    result = result.replace("minima prevista", "mínima prevista")
+    result = result.replace("posicionamento fisico", "posicionamento físico")
+    result = result.replace("especificacao final", "especificação final")
+
+    result = re.sub(
+        r"(\d+(?:\.\d+)?) VA",
+        lambda match: format_power_va(Decimal(match.group(1))),
+        result,
+    )
+    result = re.sub(
+        r"(\d+(?:\.\d+)?) A",
+        lambda match: format_current_a(Decimal(match.group(1))),
+        result,
+    )
+    return result

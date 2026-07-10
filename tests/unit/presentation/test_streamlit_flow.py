@@ -23,9 +23,12 @@ from eletrocopilot.presentation.streamlit import (
     StreamlitValidationIssue,
     build_project_dto,
     execute_streamlit_mvp_flow,
+    format_streamlit_current_a,
     format_streamlit_issue,
     format_streamlit_label,
+    format_streamlit_power_va,
     format_streamlit_reason,
+    summarize_streamlit_loads,
     validate_streamlit_environment_input,
     validate_streamlit_load_input,
     validate_streamlit_project_input,
@@ -78,6 +81,42 @@ def test_build_project_dto_from_streamlit_input() -> None:
     assert len(dto.ambientes) == 2
     assert dto.ambientes[1].cargas[0].nome == "Forno eletrico"
     assert dto.ambientes[1].cargas[0].tipo == TipoCarga.TUE
+
+
+def test_build_project_dto_preserves_multiple_specific_loads() -> None:
+    flow_input = StreamlitProjectInput(
+        nome="Casa com cargas",
+        tensao_padrao_v=Decimal("127"),
+        ambientes=(
+            StreamlitEnvironmentInput(
+                nome="Cozinha",
+                tipo=TipoAmbiente.COZINHA,
+                area_m2=Decimal("9"),
+                perimetro_m=Decimal("12"),
+                cargas=(
+                    StreamlitLoadInput(
+                        nome="Forno elétrico",
+                        tipo=TipoCarga.TUE,
+                        potencia_va=Decimal("2200"),
+                        quantidade=1,
+                        tensao_v=Decimal("220"),
+                    ),
+                    StreamlitLoadInput(
+                        nome="Cooktop",
+                        tipo=TipoCarga.EQUIPAMENTO_ESPECIFICO,
+                        potencia_va=Decimal("4400"),
+                        quantidade=1,
+                        tensao_v=Decimal("220"),
+                    ),
+                ),
+            ),
+        ),
+    )
+
+    dto = build_project_dto(flow_input)
+
+    assert len(dto.ambientes[0].cargas) == 2
+    assert dto.ambientes[0].cargas[1].nome == "Cooktop"
 
 
 def test_validate_streamlit_project_input_rejects_invalid_project() -> None:
@@ -195,8 +234,32 @@ def test_format_streamlit_issue_hides_internal_field_names() -> None:
 
 def test_format_streamlit_reason_returns_readable_text() -> None:
     assert format_streamlit_reason("ausencia_dados_oficiais_licenciados") == (
-        "Ausência de dados oficiais/licenciados"
+        "Ausência de dados oficiais/licenciados parametrizados"
     )
+
+
+def test_format_streamlit_numbers_for_visual_output() -> None:
+    assert format_streamlit_current_a(Decimal("6.299212598425196850393700787")) == (
+        "6,30 A"
+    )
+    assert format_streamlit_power_va(Decimal("2200")) == "2.200 VA"
+
+
+def test_summarize_streamlit_loads_counts_multiple_loads() -> None:
+    loads = (
+        StreamlitLoadInput(
+            nome="Forno",
+            tipo=TipoCarga.TUE,
+            potencia_va=Decimal("2200"),
+        ),
+        StreamlitLoadInput(
+            nome="Cooktop",
+            tipo=TipoCarga.EQUIPAMENTO_ESPECIFICO,
+            potencia_va=Decimal("4400"),
+        ),
+    )
+
+    assert summarize_streamlit_loads(loads) == "2 cargas específicas: Forno, Cooktop"
 
 
 def test_execute_streamlit_mvp_flow_uses_existing_pipeline() -> None:
@@ -215,9 +278,9 @@ def test_execute_streamlit_mvp_flow_uses_existing_pipeline() -> None:
         status.status.value == "bloqueado"
         for status in result.status_dimensionamento_condutores
     )
-    assert "# Memorial de Calculo Inicial" in result.memorial_markdown
+    assert "# Memorial de Cálculo Inicial" in result.memorial_markdown
     assert "# Lista de Materiais Inicial" in result.lista_materiais_markdown
-    assert "# Pacote Consolidado de Relatorios" in result.relatorio_consolidado_markdown
+    assert "# Pacote Consolidado de Relatórios" in result.relatorio_consolidado_markdown
 
 
 def test_streamlit_layer_does_not_duplicate_normative_formulas() -> None:
@@ -238,7 +301,15 @@ def test_streamlit_interface_uses_friendly_action_text() -> None:
     source = _read_streamlit_sources()
 
     assert "Gerar resultados do projeto" in source
+    assert "Quantidade de cargas específicas neste ambiente" in source
     assert "Executar fluxo deterministico" not in source
+
+
+def test_streamlit_interface_uses_current_dataframe_width_api() -> None:
+    source = _read_streamlit_sources()
+
+    assert 'width="stretch"' in source
+    assert "use_container_width" not in source
 
 
 def test_streamlit_toolbar_uses_minimal_mode() -> None:

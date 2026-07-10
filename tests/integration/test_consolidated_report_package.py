@@ -158,23 +158,23 @@ def test_markdown_consolidado_corresponde_ao_snapshot_esperado(
 @pytest.mark.parametrize(
     "expected",
     (
-        "# Pacote Consolidado de Relatorios",
-        "## Memorial de Calculo Inicial",
+        "# Pacote Consolidado de Relatórios",
+        "## Memorial de Cálculo Inicial",
         "## Lista de Materiais Inicial",
-        "## Norma e Politica Interna",
+        "## Norma e Política Interna",
         "## Avisos de Responsabilidade",
-        "## Limitacoes do MVP",
-        "## Referencias Internas",
+        "## Limitações do MVP",
+        "## Referências Internas",
         "## Status de Bloqueios",
         "ABNT NBR 5410",
         "EletroCopilot NBR5410 residencial MVP v0.9",
         "Condutores seguem bloqueados sem dados oficiais/licenciados.",
         "ECOP-CIRCUIT-APPARENT-CURRENT",
-        "ausencia_dados_oficiais_licenciados",
-        "PDF nao foi implementado.",
-        "IA nao executa calculos de engenharia.",
-        "Banco de dados e interface nao sao acessados por este pacote.",
-        "Disjuntores e queda de tensao nao foram implementados.",
+        "Ausência de dados oficiais/licenciados parametrizados",
+        "PDF não foi implementado.",
+        "IA não executa cálculos de engenharia.",
+        "Banco de dados e interface não são acessados por este pacote.",
+        "Disjuntores e queda de tensão não foram implementados.",
     ),
 )
 def test_snapshot_consolidado_contem_contrato_essencial(
@@ -210,6 +210,10 @@ def test_snapshot_consolidado_nao_declara_camadas_como_implementadas(
         "ia executa calculos de engenharia automaticamente",
         "banco de dados implementado",
         "interface implementada",
+        "interface nao foi implementada",
+        "interface não foi implementada",
+        "interface nao foram implementados",
+        "interface não foram implementados",
         "dimensionamento definitivo de disjuntores",
         "queda de tensao implementada",
         "calculo de queda de tensao implementado",
@@ -282,12 +286,12 @@ def test_markdown_consolidado_contem_memorial_e_lista(
 ) -> None:
     markdown = report_package_scenario.markdown
 
-    assert markdown.startswith("# Pacote Consolidado de Relatorios")
-    assert "## Norma e Politica Interna" in markdown
+    assert markdown.startswith("# Pacote Consolidado de Relatórios")
+    assert "## Norma e Política Interna" in markdown
     assert "## Status de Bloqueios" in markdown
-    assert "## Memorial de Calculo Inicial" in markdown
+    assert "## Memorial de Cálculo Inicial" in markdown
     assert "## Lista de Materiais Inicial" in markdown
-    assert "### Calculation Ledger" in markdown
+    assert "### Rastreabilidade dos Cálculos" in markdown
     assert "### Itens Preliminares" in markdown
     assert "Forno eletrico" in markdown
     assert FIXED_GENERATED_AT.isoformat() in markdown
@@ -300,9 +304,9 @@ def test_pacote_nao_gera_pdf_ou_acessa_camadas_proibidas(
     markdown = report_package_scenario.markdown
 
     assert isinstance(markdown, str)
-    assert "PDF nao foi implementado" in markdown
-    assert "IA nao executa calculos" in markdown
-    assert "Banco de dados e interface nao sao acessados" in markdown
+    assert "PDF não foi implementado" in markdown
+    assert "IA não executa cálculos" in markdown
+    assert "Banco de dados e interface não são acessados" in markdown
     assert not hasattr(pacote, "pdf")
     assert not hasattr(pacote, "ia")
     assert not hasattr(pacote, "banco")
@@ -310,3 +314,18 @@ def test_pacote_nao_gera_pdf_ou_acessa_camadas_proibidas(
     assert not hasattr(pacote, "disjuntor")
     assert not hasattr(pacote, "queda_tensao")
     assert not hasattr(pacote, "cabos_finais")
+
+
+def test_markdown_consolidado_nao_exibe_identificadores_crus(
+    report_package_scenario: ReportPackageScenario,
+) -> None:
+    markdown = report_package_scenario.markdown
+
+    forbidden_fragments = (
+        "motivo=ausencia_dados_oficiais_licenciados",
+        "tipo=condutor",
+        "origem_tensao=projeto",
+        "metodo=eletroduto_embutido",
+        "corrente=2.047244094488188976377952756 A",
+    )
+    assert all(fragment not in markdown for fragment in forbidden_fragments)
