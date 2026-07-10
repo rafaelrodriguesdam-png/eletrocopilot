@@ -71,6 +71,12 @@ seguranca basica, sem novas regras de engenharia.
 Memorial de calculo inicial estruturado e rastreavel, usando resultados ja
 existentes e Calculation Ledger, sem PDF ou novas regras normativas.
 
+## Fase 10.5
+
+Revisao do memorial Markdown como contrato textual para futuras saidas de PDF e
+interface, reforcando avisos, escopo, referencias, ledgers e limitacoes, sem
+implementar novas regras de engenharia.
+
 ## Fase 11+
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas

@@ -24,24 +24,12 @@ def renderizar_memorial_markdown(memorial: InitialCalculationMemorial) -> str:
         raise TypeError(msg)
 
     lines: list[str] = [
-        f"# Memorial de Calculo Inicial - {memorial.projeto.nome}",
-        "",
-        "## Aviso",
-        "",
-        memorial.aviso_copiloto,
-        "",
-        memorial.aviso_dados_protegidos,
-        "",
-        "## Norma Base",
-        "",
-        f"- Norma: {memorial.norma_base.norma}.",
-        f"- Edicao: {memorial.norma_base.edicao}.",
-        f"- Versao corrigida: {memorial.norma_base.versao_corrigida}.",
-        f"- Identificacao: {memorial.norma_base.identificacao}.",
-        f"- Uso: {memorial.norma_base.uso}.",
-        f"- Limitacao: {memorial.norma_base.limitacao}.",
+        "# Memorial de Calculo Inicial",
         "",
     ]
+    _append_notices(lines, memorial)
+    _append_scope(lines)
+    _append_normative_base(lines, memorial)
     _append_project(lines, memorial)
     _append_environments(lines, memorial)
     _append_load_forecast(lines, memorial)
@@ -54,10 +42,68 @@ def renderizar_memorial_markdown(memorial: InitialCalculationMemorial) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
+def _append_notices(
+    lines: list[str],
+    memorial: InitialCalculationMemorial,
+) -> None:
+    lines.extend(
+        [
+            "## Avisos e Responsabilidade",
+            "",
+            f"- {memorial.aviso_copiloto}",
+            "- Validacao profissional e obrigatoria.",
+            "- Este memorial nao afirma conformidade completa com a NBR 5410.",
+            "- PDF ainda nao foi implementado.",
+            f"- {memorial.aviso_dados_protegidos}",
+            "",
+        ]
+    )
+
+
+def _append_scope(lines: list[str]) -> None:
+    lines.extend(
+        [
+            "## Escopo do Documento",
+            "",
+            "- Contrato textual para futuras saidas de PDF e interface.",
+            "- Nao gera arquivos.",
+            "- Nao usa IA para calculos.",
+            "- Nao acessa banco de dados.",
+            "- Nao acessa interface.",
+            "- Nao dimensiona disjuntores.",
+            "- Nao calcula queda de tensao.",
+            (
+                "- Nao implementa DR, DPS, eletrodutos, diagrama unifilar "
+                "ou planta eletrica."
+            ),
+            "",
+        ]
+    )
+
+
+def _append_normative_base(
+    lines: list[str],
+    memorial: InitialCalculationMemorial,
+) -> None:
+    lines.extend(
+        [
+            "## Norma Base Adotada",
+            "",
+            f"- Norma: {memorial.norma_base.norma}.",
+            f"- Edicao: {memorial.norma_base.edicao}.",
+            f"- Versao corrigida: {memorial.norma_base.versao_corrigida}.",
+            f"- Identificacao: {memorial.norma_base.identificacao}.",
+            f"- Uso: {memorial.norma_base.uso}.",
+            f"- Limitacao: {memorial.norma_base.limitacao}.",
+            "",
+        ]
+    )
+
+
 def _append_project(lines: list[str], memorial: InitialCalculationMemorial) -> None:
     lines.extend(
         [
-            "## Projeto",
+            "## Identificacao do Projeto",
             "",
             f"- Nome: {memorial.projeto.nome}.",
             f"- Tipo: {memorial.projeto.tipo.value}.",

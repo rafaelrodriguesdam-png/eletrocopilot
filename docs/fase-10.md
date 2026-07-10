@@ -60,6 +60,13 @@ mensagem retornada pelo motor.
 A Fase 10 inclui uma renderizacao Markdown em camada de infraestrutura. Essa
 saida e texto estruturado em memoria; nenhum arquivo PDF e gerado.
 
+## Revisao posterior
+
+A Fase 10.5 revisa esta saida Markdown como contrato textual para futuras
+camadas de PDF e interface. O memorial estruturado continua independente de
+Markdown, e a renderizacao continua sem criar arquivos ou novas regras de
+engenharia.
+
 ## Limitacoes
 
 - A NBR 5410 completa nao esta implementada.

@@ -123,6 +123,41 @@ def test_memorial_e_gerado_para_projeto_simples(
     assert "copiloto tecnico" in memorial.aviso_copiloto
 
 
+def test_markdown_contem_titulo_e_identificacao_do_projeto(
+    memorial_scenario: MemorialScenario,
+) -> None:
+    markdown = memorial_scenario.markdown
+
+    assert markdown.startswith("# Memorial de Calculo Inicial\n")
+    assert "## Identificacao do Projeto" in markdown
+    assert "- Nome: Casa Memorial." in markdown
+    assert "- Tipo: residencial." in markdown
+
+
+def test_markdown_contem_norma_base_adotada(
+    memorial_scenario: MemorialScenario,
+) -> None:
+    markdown = memorial_scenario.markdown
+
+    assert "## Norma Base Adotada" in markdown
+    assert "- Norma: ABNT NBR 5410." in markdown
+    assert "- Edicao: 2004." in markdown
+    assert "- Versao corrigida: 2008." in markdown
+
+
+def test_markdown_contem_avisos_e_limitacoes_essenciais(
+    memorial_scenario: MemorialScenario,
+) -> None:
+    markdown = memorial_scenario.markdown.lower()
+
+    assert "## avisos e responsabilidade" in markdown
+    assert "copiloto tecnico" in markdown
+    assert "validacao profissional e obrigatoria" in markdown
+    assert "nao afirma conformidade completa com a nbr 5410" in markdown
+    assert "pdf ainda nao foi implementado" in markdown
+    assert "condutores permanecem bloqueados" in markdown
+
+
 def test_memorial_contem_ambientes(memorial_scenario: MemorialScenario) -> None:
     environment_names = {
         item.ambiente.nome for item in memorial_scenario.memorial.ambientes
@@ -148,6 +183,7 @@ def test_memorial_contem_tue(memorial_scenario: MemorialScenario) -> None:
     cargas = memorial_scenario.memorial.cargas
 
     assert any(item.carga.tipo == TipoCarga.TUE for item in cargas)
+    assert "## Cargas Cadastradas" in memorial_scenario.markdown
     assert "Forno eletrico" in memorial_scenario.markdown
     assert "tipo=tue" in memorial_scenario.markdown
 
@@ -156,6 +192,7 @@ def test_memorial_contem_circuitos(memorial_scenario: MemorialScenario) -> None:
     memorial = memorial_scenario.memorial
 
     assert memorial.divisao_circuitos.circuitos
+    assert "## Divisao Logica de Circuitos" in memorial_scenario.markdown
     assert "CIR-ILU-01" in memorial_scenario.markdown
     assert "CIR-TUG-01" in memorial_scenario.markdown
     assert "CIR-ESP-01" in memorial_scenario.markdown
@@ -198,6 +235,17 @@ def test_memorial_contem_limitacoes_do_mvp(
     assert "Limitacoes do MVP" in memorial_scenario.markdown
 
 
+def test_memorial_contem_referencias_internas(
+    memorial_scenario: MemorialScenario,
+) -> None:
+    referencias = memorial_scenario.memorial.referencias_internas
+    markdown = memorial_scenario.markdown
+
+    assert referencias
+    assert "## Referencias Internas" in markdown
+    assert all(referencia.codigo in markdown for referencia in referencias)
+
+
 def test_memorial_usa_ledgers_como_rastreabilidade(
     memorial_scenario: MemorialScenario,
 ) -> None:
@@ -209,12 +257,33 @@ def test_memorial_usa_ledgers_como_rastreabilidade(
     assert "Passo:" in memorial_scenario.markdown
 
 
+def test_markdown_nao_contem_afirmacao_de_conformidade_completa(
+    memorial_scenario: MemorialScenario,
+) -> None:
+    markdown = memorial_scenario.markdown.lower()
+
+    forbidden_claims = (
+        "esta em conformidade completa",
+        "garante conformidade completa",
+        "conformidade integral garantida",
+        "implementa integralmente a nbr 5410",
+    )
+    assert all(claim not in markdown for claim in forbidden_claims)
+
+
 def test_memorial_nao_implementa_pdf_ia_interface_banco_ou_novos_calculos(
     memorial_scenario: MemorialScenario,
 ) -> None:
     memorial = memorial_scenario.memorial
+    markdown = memorial_scenario.markdown
 
-    assert isinstance(memorial_scenario.markdown, str)
+    assert isinstance(markdown, str)
+    assert "- Nao gera arquivos." in markdown
+    assert "- Nao usa IA para calculos." in markdown
+    assert "- Nao acessa banco de dados." in markdown
+    assert "- Nao acessa interface." in markdown
+    assert "- Nao dimensiona disjuntores." in markdown
+    assert "- Nao calcula queda de tensao." in markdown
     assert not hasattr(memorial, "pdf")
     assert not hasattr(memorial, "ia")
     assert not hasattr(memorial, "interface")
