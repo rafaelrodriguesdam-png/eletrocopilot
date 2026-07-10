@@ -95,6 +95,12 @@ Pacote consolidado de relatorios reunindo memorial de calculo inicial e lista
 de materiais inicial em uma estrutura unica de saida, sem PDF, interface ou
 novas regras de engenharia.
 
+## Fase 11.6
+
+Snapshot e testes de regressao do Markdown consolidado do pacote de relatorios,
+protegendo memorial, lista de materiais, avisos, limitacoes, referencias e
+bloqueios contra mudancas acidentais.
+
 ## Fase 12+
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas

@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal
+from pathlib import Path
 
 import pytest
 
@@ -39,12 +40,20 @@ from eletrocopilot.infrastructure.reports import renderizar_pacote_relatorios_ma
 from eletrocopilot.standards.nbr5410.version import POLICY_VERSION
 
 FIXED_GENERATED_AT = datetime(2026, 7, 10, 12, 0, tzinfo=UTC)
+SNAPSHOT_PATH = (
+    Path(__file__).resolve().parents[1] / "snapshots" / "consolidated_report_simple.md"
+)
 
 
 @dataclass(frozen=True, slots=True)
 class ReportPackageScenario:
     pacote: InitialReportPackage
     markdown: str
+
+
+@pytest.fixture
+def consolidated_report_snapshot() -> str:
+    return SNAPSHOT_PATH.read_text(encoding="utf-8")
 
 
 @pytest.fixture
@@ -137,6 +146,80 @@ def test_pacote_e_criado_com_memorial_e_lista(
     assert pacote.memorial_calculo.projeto.id == pacote.projeto.id
     assert pacote.lista_materiais.projeto.id == pacote.projeto.id
     assert pacote.gerado_em == FIXED_GENERATED_AT
+
+
+def test_markdown_consolidado_corresponde_ao_snapshot_esperado(
+    report_package_scenario: ReportPackageScenario,
+    consolidated_report_snapshot: str,
+) -> None:
+    assert report_package_scenario.markdown == consolidated_report_snapshot
+
+
+@pytest.mark.parametrize(
+    "expected",
+    (
+        "# Pacote Consolidado de Relatorios",
+        "## Memorial de Calculo Inicial",
+        "## Lista de Materiais Inicial",
+        "## Norma e Politica Interna",
+        "## Avisos de Responsabilidade",
+        "## Limitacoes do MVP",
+        "## Referencias Internas",
+        "## Status de Bloqueios",
+        "ABNT NBR 5410",
+        "EletroCopilot NBR5410 residencial MVP v0.9",
+        "Condutores seguem bloqueados sem dados oficiais/licenciados.",
+        "ECOP-CIRCUIT-APPARENT-CURRENT",
+        "ausencia_dados_oficiais_licenciados",
+        "PDF nao foi implementado.",
+        "IA nao executa calculos de engenharia.",
+        "Banco de dados e interface nao sao acessados por este pacote.",
+        "Disjuntores e queda de tensao nao foram implementados.",
+    ),
+)
+def test_snapshot_consolidado_contem_contrato_essencial(
+    consolidated_report_snapshot: str,
+    expected: str,
+) -> None:
+    assert expected in consolidated_report_snapshot
+
+
+def test_snapshot_consolidado_nao_afirma_conformidade_completa(
+    consolidated_report_snapshot: str,
+) -> None:
+    snapshot = consolidated_report_snapshot.lower()
+    forbidden_claims = (
+        "esta em conformidade completa",
+        "garante conformidade completa",
+        "conformidade integral garantida",
+        "implementa integralmente a nbr 5410",
+    )
+
+    assert all(claim not in snapshot for claim in forbidden_claims)
+
+
+def test_snapshot_consolidado_nao_declara_camadas_como_implementadas(
+    consolidated_report_snapshot: str,
+) -> None:
+    snapshot = consolidated_report_snapshot.lower()
+    forbidden_claims = (
+        "pdf implementado",
+        "pdf gerado",
+        "geracao de pdf concluida",
+        "ia implementada",
+        "ia executa calculos de engenharia automaticamente",
+        "banco de dados implementado",
+        "interface implementada",
+        "dimensionamento definitivo de disjuntores",
+        "queda de tensao implementada",
+        "calculo de queda de tensao implementado",
+        "dr implementado",
+        "dps implementado",
+        "eletrodutos dimensionados",
+        "selecao final de cabos implementada",
+    )
+
+    assert all(claim not in snapshot for claim in forbidden_claims)
 
 
 def test_pacote_contem_norma_base(
