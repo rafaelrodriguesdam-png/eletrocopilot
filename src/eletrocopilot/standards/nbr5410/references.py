@@ -153,6 +153,17 @@ CONDUCTOR_PARAMETERIZATION_GOVERNANCE = StandardReference(
     ),
 )
 
+NORMATIVE_SOURCE_REGISTRATION = StandardReference(
+    codigo="ECOP-NORMATIVE-SOURCE-REGISTRATION",
+    fonte=INTERNAL_POLICY_SOURCE,
+    titulo="Registro da fonte normativa de referencia do MVP",
+    versao=POLICY_VERSION,
+    nota=(
+        "Fonte tecnica adotada: ABNT NBR 5410:2004 Versao Corrigida:2008; "
+        "nao representa implementacao completa da norma."
+    ),
+)
+
 NORMATIVE_REFERENCES: tuple[StandardReference, ...] = (
     LIGHTING_MINIMUM_POWER,
     TUG_MINIMUM_QUANTITY,
@@ -168,6 +179,7 @@ INTERNAL_REFERENCES: tuple[StandardReference, ...] = (
     CONDUCTOR_SIZING_PREPARATION,
     CONDUCTOR_PRELIMINARY_SIZING,
     CONDUCTOR_PARAMETERIZATION_GOVERNANCE,
+    NORMATIVE_SOURCE_REGISTRATION,
 )
 
 REFERENCES: tuple[StandardReference, ...] = (

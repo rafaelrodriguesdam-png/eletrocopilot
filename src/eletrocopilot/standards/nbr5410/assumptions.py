@@ -32,6 +32,8 @@ ASSUMPTIONS: tuple[str, ...] = (
     "de tabelas normativas oficiais.",
     "A Fase 8.5 exige metadados, criterios suportados e fonte rastreavel para "
     "qualquer conjunto parametrizado de condutores.",
+    "A fonte normativa adotada como referencia tecnica do MVP e a ABNT NBR "
+    "5410:2004 Versao Corrigida:2008.",
 )
 
 MVP_LIMITATIONS: tuple[str, ...] = (
@@ -53,4 +55,6 @@ MVP_LIMITATIONS: tuple[str, ...] = (
     "condutores sem dados oficiais/licenciados completos e rastreaveis.",
     "A Fase 8.5 nao carrega dados reais da NBR 5410 no codigo produtivo e nao "
     "habilita uso profissional com dados demonstrativos.",
+    "O registro da fonte normativa nao autoriza copia de tabelas completas, "
+    "versionamento do PDF da norma ou declaracao de conformidade integral.",
 )

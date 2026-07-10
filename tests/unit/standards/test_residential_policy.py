@@ -9,6 +9,7 @@ from eletrocopilot.domain.exceptions import DomainValidationError
 from eletrocopilot.standards.nbr5410.references import (
     INTERNAL_REFERENCES,
     NORMATIVE_REFERENCES,
+    NORMATIVE_SOURCE_REGISTRATION,
 )
 from eletrocopilot.standards.nbr5410.residential import (
     RESIDENTIAL_CIRCUIT_DIVISION_POLICY,
@@ -20,6 +21,10 @@ from eletrocopilot.standards.nbr5410.version import (
     IMPLEMENTED_CAPABILITIES,
     LOAD_FORECAST_IMPLEMENTED,
     STANDARD_EDITION,
+    STANDARD_EDITION_YEAR,
+    STANDARD_NAME,
+    STANDARD_REFERENCE_USE,
+    STANDARD_SCOPE_LIMITATION,
 )
 
 
@@ -98,6 +103,7 @@ def test_metadados_nao_declaram_implementacao_integral_da_norma() -> None:
         "previsao_carga_projeto",
         "quantidade_minima_tug",
         "potencia_minima_tug",
+        "registro_fonte_normativa_plano_parametrizacao",
     }
 
     assert LOAD_FORECAST_IMPLEMENTED is True
@@ -126,3 +132,15 @@ def test_referencias_normativas_e_internas_ficam_separadas() -> None:
     assert all(item.fonte == "EletroCopilot" for item in INTERNAL_REFERENCES)
     assert all(item.edicao_fonte == STANDARD_EDITION for item in NORMATIVE_REFERENCES)
     assert all(item.edicao_fonte is None for item in INTERNAL_REFERENCES)
+
+
+def test_fonte_normativa_adotada_esta_registrada_sem_conformidade_integral() -> None:
+    assert STANDARD_NAME == "ABNT NBR 5410"
+    assert STANDARD_EDITION_YEAR == 2004
+    assert "2008" in STANDARD_EDITION
+    assert STANDARD_REFERENCE_USE == "referencia tecnica do MVP"
+    assert STANDARD_SCOPE_LIMITATION == (
+        "nao representa implementacao completa da NBR 5410"
+    )
+    assert NORMATIVE_SOURCE_REGISTRATION in INTERNAL_REFERENCES
+    assert NORMATIVE_SOURCE_REGISTRATION.fonte == "EletroCopilot"

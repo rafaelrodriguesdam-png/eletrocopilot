@@ -19,6 +19,7 @@ nav:
   - Fase 7: fase-7.md
   - Fase 8: fase-8.md
   - Fase 8.5: fase-8-5.md
+  - Fase 8.6: fase-8-6.md
   - Roadmap: roadmap.md
   - Decisoes:
       - ADR 0001: adr/0001-base-arquitetural.md

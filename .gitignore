@@ -29,6 +29,11 @@ env/
 *.db
 *.db-journal
 
+# Private licensed standards and normative documents
+normas_privadas/
+normas_licenciadas/
+private_norms/
+
 # Tooling
 site/
 .mkdocs_cache/

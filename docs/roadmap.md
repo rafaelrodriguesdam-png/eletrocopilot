@@ -55,6 +55,12 @@ Governanca e carga estruturada de dados normativos de condutores, com
 metadados obrigatorios, criterios suportados e bloqueio de uso profissional para
 dados demonstrativos.
 
+## Fase 8.6
+
+Registro formal da fonte normativa adotada, protecao de documentos
+oficiais/licenciados fora do repositorio e plano de parametrizacao rastreavel
+para condutores.
+
 ## Fase 9+
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas
