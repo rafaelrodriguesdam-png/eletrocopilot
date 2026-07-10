@@ -38,6 +38,9 @@ private_norms/
 site/
 .mkdocs_cache/
 
+# Agent/tool artifacts
+.agents/
+
 # Logs and temporary files
 *.log
 logs/
