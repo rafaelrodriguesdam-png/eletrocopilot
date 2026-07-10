@@ -83,7 +83,13 @@ Snapshots e testes de regressao do memorial Markdown para proteger o contrato
 textual contra mudancas acidentais, sem novas regras normativas ou novas
 funcionalidades de relatorio.
 
-## Fase 11+
+## Fase 11
+
+Lista de materiais inicial e preliminar, baseada em previsao de carga, TUE,
+circuitos sugeridos, correntes e bloqueios de condutores, sem cabos finais,
+protecao, eletrodutos, PDF ou interface.
+
+## Fase 12+
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas
 separadas para protecoes, queda de tensao e demais verificacoes. Persistencia,
