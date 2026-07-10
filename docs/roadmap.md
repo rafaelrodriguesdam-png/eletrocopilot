@@ -101,8 +101,14 @@ Snapshot e testes de regressao do Markdown consolidado do pacote de relatorios,
 protegendo memorial, lista de materiais, avisos, limitacoes, referencias e
 bloqueios contra mudancas acidentais.
 
-## Fase 12+
+## Fase 12
+
+Interface Streamlit MVP para cadastrar projeto, ambientes e cargas especificas,
+executar o fluxo deterministico existente e visualizar resultados, memoriais,
+lista de materiais e relatorio consolidado, sem PDF, IA, banco ou novos calculos.
+
+## Fase 13+
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas
 separadas para protecoes, queda de tensao e demais verificacoes. Persistencia,
-interface, PDF e IA permanecem posteriores.
+PDF, IA, login, protecoes e queda de tensao permanecem posteriores.

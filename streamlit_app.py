@@ -1,4 +1,8 @@
-"""Future Streamlit entrypoint.
+"""Streamlit entrypoint for the EletroCopilot MVP."""
 
-The interface is intentionally not implemented in Fase 0.
-"""
+from __future__ import annotations
+
+from eletrocopilot.presentation.streamlit.app import main
+
+if __name__ == "__main__":
+    main()
