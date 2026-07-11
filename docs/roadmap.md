@@ -189,6 +189,13 @@ Templates de issues e Pull Requests para padronizar bugs, sugestoes, mudancas de
 documentacao e revisoes futuras, reforcando testes, escopo e seguranca, sem
 adicionar colaboradores, configurar deploy ou criar novas funcionalidades.
 
+## Fase 13.7
+
+Protecao operacional da `main` e fluxo de Pull Request, com checklist antes de
+merge, classificacao de mudancas por risco e recomendacoes manuais de branch
+protection, sem adicionar colaboradores, configurar GitHub Actions, fazer push
+ou criar novas funcionalidades.
+
 ## Fases futuras
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas

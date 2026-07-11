@@ -45,6 +45,7 @@ O MVP ainda não implementa:
 - Para orientar colaboradores: `Colaboracao Privada`.
 - Para decidir quem convidar: `Governanca de Colaboradores`.
 - Para usar issues e PRs: `Templates GitHub`.
+- Para proteger a main e revisar PRs: `Protecao da Main e PR`.
 - Para executar: `Como Rodar Localmente`.
 - Para apresentar: `Apresentação Acadêmica Local`.
 - Para explicar ao grupo: `Resumo para o Grupo`.
