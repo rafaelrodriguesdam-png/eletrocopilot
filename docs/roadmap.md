@@ -124,6 +124,12 @@ Correcoes de bugs e legibilidade da interface: validacoes mais efetivas,
 cadastro claro de TUE, multiplas cargas especificas por ambiente, formatacao de
 numeros e relatorios Markdown em tabelas, sem novas regras de engenharia.
 
+## Fase 12.7
+
+Dados de demonstracao residencial e roteiro de apresentacao para professor,
+colegas e integrantes do grupo, com botao de carregamento do exemplo na
+interface Streamlit e checklist de demonstracao, sem novas regras de engenharia.
+
 ## Fase 13+
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas

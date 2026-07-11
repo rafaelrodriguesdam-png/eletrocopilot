@@ -1,5 +1,12 @@
 """Streamlit presentation package for the MVP interface."""
 
+from eletrocopilot.presentation.streamlit.demo import (
+    RESIDENTIAL_DEMO_DESCRIPTION,
+    RESIDENTIAL_DEMO_TITLE,
+    StreamlitDemoScenario,
+    build_residential_demo_input,
+    build_residential_demo_scenario,
+)
 from eletrocopilot.presentation.streamlit.flow import (
     StreamlitConductorCriteriaInput,
     StreamlitEnvironmentInput,
@@ -26,7 +33,10 @@ from eletrocopilot.presentation.streamlit.flow import (
 )
 
 __all__ = [
+    "RESIDENTIAL_DEMO_DESCRIPTION",
+    "RESIDENTIAL_DEMO_TITLE",
     "StreamlitConductorCriteriaInput",
+    "StreamlitDemoScenario",
     "StreamlitEnvironmentInput",
     "StreamlitFlowResult",
     "StreamlitInputValidationError",
@@ -35,6 +45,8 @@ __all__ = [
     "StreamlitValidationIssue",
     "build_conductor_criteria",
     "build_project_dto",
+    "build_residential_demo_input",
+    "build_residential_demo_scenario",
     "execute_streamlit_mvp_flow",
     "format_streamlit_area_m2",
     "format_streamlit_current_a",

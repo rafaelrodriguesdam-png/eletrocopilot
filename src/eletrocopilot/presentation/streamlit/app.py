@@ -17,6 +17,7 @@ from eletrocopilot.domain.enums import (
     TipoInstalacao,
     TipoIsolacao,
 )
+from eletrocopilot.presentation.streamlit.demo import build_residential_demo_scenario
 from eletrocopilot.presentation.streamlit.flow import (
     StreamlitConductorCriteriaInput,
     StreamlitEnvironmentInput,
@@ -41,6 +42,16 @@ from eletrocopilot.presentation.streamlit.flow import (
 
 _ENVIRONMENTS_STATE_KEY = "eletrocopilot_streamlit_environments"
 _RESULT_STATE_KEY = "eletrocopilot_streamlit_result"
+_PROJECT_NAME_STATE_KEY = "eletrocopilot_streamlit_project_name"
+_PROJECT_VOLTAGE_STATE_KEY = "eletrocopilot_streamlit_project_voltage"
+_CONDUCTOR_MATERIAL_STATE_KEY = "eletrocopilot_streamlit_conductor_material"
+_CONDUCTOR_INSULATION_STATE_KEY = "eletrocopilot_streamlit_conductor_insulation"
+_CONDUCTOR_METHOD_STATE_KEY = "eletrocopilot_streamlit_conductor_method"
+_CONDUCTOR_LOADED_STATE_KEY = "eletrocopilot_streamlit_conductor_loaded"
+_CONDUCTOR_INSTALLATION_STATE_KEY = "eletrocopilot_streamlit_conductor_installation"
+_CONDUCTOR_TEMPERATURE_STATE_KEY = "eletrocopilot_streamlit_conductor_temperature"
+_ADD_SPECIFIC_LOAD_STATE_KEY = "eletrocopilot_streamlit_add_specific_load"
+_LOAD_COUNT_STATE_KEY = "eletrocopilot_streamlit_specific_load_count"
 
 
 def main() -> None:
@@ -51,6 +62,7 @@ def main() -> None:
         page_icon="EC",
         layout="wide",
     )
+    _initialize_session_state()
     st.title("EletroCopilot - Interface MVP")
     st.caption(
         "Assistente acadêmico para organizar dados e gerar resultados "
@@ -66,6 +78,7 @@ def main() -> None:
         "Adicionar ambiente. Depois use Gerar resultados do projeto."
     )
 
+    _render_demo_quickstart()
     environments = _environment_state()
     project_name, voltage, conductor_criteria = _render_sidebar()
     _render_environment_input(environments)
@@ -76,19 +89,88 @@ def main() -> None:
     )
 
 
+def _initialize_session_state() -> None:
+    st.session_state.setdefault(_PROJECT_NAME_STATE_KEY, "Projeto residencial")
+    st.session_state.setdefault(_PROJECT_VOLTAGE_STATE_KEY, 127.0)
+    st.session_state.setdefault(_ENVIRONMENTS_STATE_KEY, [])
+    st.session_state.setdefault(_CONDUCTOR_MATERIAL_STATE_KEY, MaterialCondutor.COBRE)
+    st.session_state.setdefault(_CONDUCTOR_INSULATION_STATE_KEY, TipoIsolacao.PVC)
+    st.session_state.setdefault(
+        _CONDUCTOR_METHOD_STATE_KEY,
+        MetodoInstalacao.ELETRODUTO_EMBUTIDO,
+    )
+    st.session_state.setdefault(
+        _CONDUCTOR_LOADED_STATE_KEY,
+        NumeroCondutoresCarregados.DOIS,
+    )
+    st.session_state.setdefault(
+        _CONDUCTOR_INSTALLATION_STATE_KEY, TipoInstalacao.INTERNA
+    )
+    st.session_state.setdefault(_CONDUCTOR_TEMPERATURE_STATE_KEY, 30.0)
+    st.session_state.setdefault(_ADD_SPECIFIC_LOAD_STATE_KEY, False)
+    st.session_state.setdefault(_LOAD_COUNT_STATE_KEY, 1)
+
+
+def _render_demo_quickstart() -> None:
+    with st.container(border=True):
+        st.subheader("Demonstração rápida")
+        st.caption(
+            "Carrega um exemplo residencial acadêmico para apresentar o fluxo "
+            "sem digitar dados manualmente."
+        )
+        if st.button("Carregar exemplo residencial", icon=":material/home:"):
+            demo = build_residential_demo_scenario()
+            _load_demo_project(demo.projeto)
+            st.success(
+                "Exemplo residencial carregado. Revise os ambientes e clique em "
+                "Gerar resultados do projeto."
+            )
+        st.caption(
+            "O exemplo não ativa IA, banco, PDF, disjuntores, queda de tensão "
+            "ou seleção final de cabos."
+        )
+
+
+def _load_demo_project(project: StreamlitProjectInput) -> None:
+    st.session_state[_PROJECT_NAME_STATE_KEY] = project.nome
+    st.session_state[_PROJECT_VOLTAGE_STATE_KEY] = float(project.tensao_padrao_v)
+    st.session_state[_ENVIRONMENTS_STATE_KEY] = list(project.ambientes)
+    st.session_state[_CONDUCTOR_MATERIAL_STATE_KEY] = (
+        project.criterios_condutor.material
+    )
+    st.session_state[_CONDUCTOR_INSULATION_STATE_KEY] = (
+        project.criterios_condutor.tipo_isolacao
+    )
+    st.session_state[_CONDUCTOR_METHOD_STATE_KEY] = (
+        project.criterios_condutor.metodo_instalacao
+    )
+    st.session_state[_CONDUCTOR_LOADED_STATE_KEY] = (
+        project.criterios_condutor.numero_condutores_carregados
+    )
+    st.session_state[_CONDUCTOR_INSTALLATION_STATE_KEY] = (
+        project.criterios_condutor.tipo_instalacao
+    )
+    st.session_state[_CONDUCTOR_TEMPERATURE_STATE_KEY] = float(
+        project.criterios_condutor.temperatura_ambiente_c
+    )
+    st.session_state[_ADD_SPECIFIC_LOAD_STATE_KEY] = False
+    st.session_state[_LOAD_COUNT_STATE_KEY] = 1
+    st.session_state.pop(_RESULT_STATE_KEY, None)
+
+
 def _render_sidebar() -> tuple[str, Decimal, StreamlitConductorCriteriaInput]:
     st.sidebar.header("Projeto")
     project_name = st.sidebar.text_input(
         "Nome do projeto",
-        value="Projeto residencial",
+        key=_PROJECT_NAME_STATE_KEY,
         help="Campo obrigatório usado no memorial e no relatório consolidado.",
     )
     voltage = _decimal_from_number(
         st.sidebar.number_input(
             "Tensão padrão (V)",
             min_value=0.0,
-            value=127.0,
             step=1.0,
+            key=_PROJECT_VOLTAGE_STATE_KEY,
             help="Valor nominal usado quando o circuito ou a carga não declara tensão.",
         )
     )
@@ -102,34 +184,39 @@ def _render_sidebar() -> tuple[str, Decimal, StreamlitConductorCriteriaInput]:
             "Material",
             options=tuple(MaterialCondutor),
             format_func=format_streamlit_label,
+            key=_CONDUCTOR_MATERIAL_STATE_KEY,
         )
         insulation = st.selectbox(
             "Isolação",
             options=tuple(TipoIsolacao),
             format_func=format_streamlit_label,
+            key=_CONDUCTOR_INSULATION_STATE_KEY,
         )
         method = st.selectbox(
             "Método de instalação",
             options=tuple(MetodoInstalacao),
             format_func=format_streamlit_label,
+            key=_CONDUCTOR_METHOD_STATE_KEY,
         )
         loaded_conductors = st.selectbox(
             "Condutores carregados",
             options=tuple(NumeroCondutoresCarregados),
             format_func=format_streamlit_label,
+            key=_CONDUCTOR_LOADED_STATE_KEY,
         )
         installation_type = st.selectbox(
             "Tipo de instalação",
             options=tuple(TipoInstalacao),
             format_func=format_streamlit_label,
+            key=_CONDUCTOR_INSTALLATION_STATE_KEY,
         )
         temperature = _decimal_from_number(
             st.number_input(
                 "Temperatura ambiente (°C)",
                 min_value=-50.0,
                 max_value=100.0,
-                value=30.0,
                 step=1.0,
+                key=_CONDUCTOR_TEMPERATURE_STATE_KEY,
             )
         )
 
@@ -194,6 +281,7 @@ def _render_environment_input(
     add_specific_load = st.checkbox(
         "Adicionar TUE/carga específica",
         help="Marque para informar uma ou mais cargas antes de adicionar o ambiente.",
+        key=_ADD_SPECIFIC_LOAD_STATE_KEY,
     )
     loads: tuple[StreamlitLoadInput, ...] = ()
     if add_specific_load:
@@ -202,8 +290,8 @@ def _render_environment_input(
                 "Quantidade de cargas específicas neste ambiente",
                 min_value=1,
                 max_value=10,
-                value=1,
                 step=1,
+                key=_LOAD_COUNT_STATE_KEY,
             )
         )
         loads = tuple(_render_load_fields(index) for index in range(load_count))

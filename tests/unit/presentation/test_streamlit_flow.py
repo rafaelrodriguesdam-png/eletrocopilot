@@ -38,6 +38,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 STREAMLIT_SOURCE_FILES = (
     PROJECT_ROOT / "streamlit_app.py",
     PROJECT_ROOT / "src" / "eletrocopilot" / "presentation" / "streamlit" / "app.py",
+    PROJECT_ROOT / "src" / "eletrocopilot" / "presentation" / "streamlit" / "demo.py",
     PROJECT_ROOT / "src" / "eletrocopilot" / "presentation" / "streamlit" / "flow.py",
 )
 STREAMLIT_CONFIG = PROJECT_ROOT / ".streamlit" / "config.toml"
@@ -301,6 +302,7 @@ def test_streamlit_interface_uses_friendly_action_text() -> None:
     source = _read_streamlit_sources()
 
     assert "Gerar resultados do projeto" in source
+    assert "Carregar exemplo residencial" in source
     assert "Quantidade de cargas específicas neste ambiente" in source
     assert "Executar fluxo deterministico" not in source
 
