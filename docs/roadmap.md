@@ -183,6 +183,12 @@ Governanca de adicao de colaboradores, com perfis de acesso, checklist de
 convite, politica de revisao, remocao manual de acesso e alternativas para
 pessoas leigas ajudarem sem GitHub, sem alterar permissoes ou adicionar pessoas.
 
+## Fase 13.6
+
+Templates de issues e Pull Requests para padronizar bugs, sugestoes, mudancas de
+documentacao e revisoes futuras, reforcando testes, escopo e seguranca, sem
+adicionar colaboradores, configurar deploy ou criar novas funcionalidades.
+
 ## Fases futuras
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas

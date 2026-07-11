@@ -44,6 +44,7 @@ O MVP ainda não implementa:
 - Para revisar apos o primeiro push: `Pos-Push para GitHub Privado`.
 - Para orientar colaboradores: `Colaboracao Privada`.
 - Para decidir quem convidar: `Governanca de Colaboradores`.
+- Para usar issues e PRs: `Templates GitHub`.
 - Para executar: `Como Rodar Localmente`.
 - Para apresentar: `Apresentação Acadêmica Local`.
 - Para explicar ao grupo: `Resumo para o Grupo`.

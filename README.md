@@ -106,6 +106,7 @@ Documentos úteis:
 - `docs/pos-push-github.md`;
 - `docs/colaboracao-privada.md`;
 - `docs/governanca-colaboradores.md`;
+- `docs/templates-github.md`;
 - `docs/como-rodar.md`;
 - `docs/apresentacao-local.md`;
 - `docs/demo-roteiro.md`;

@@ -1,0 +1,9 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Guia de colaboracao privada
+    url: https://github.com/rafaelrodriguesdam-png/eletrocopilot/blob/main/docs/colaboracao-privada.md
+    about: Leia antes de colaborar no repositorio privado.
+  - name: Como rodar localmente
+    url: https://github.com/rafaelrodriguesdam-png/eletrocopilot/blob/main/docs/como-rodar.md
+    about: Use este guia para executar a interface Streamlit no proprio computador.
+
