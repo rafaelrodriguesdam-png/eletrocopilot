@@ -130,6 +130,12 @@ Dados de demonstracao residencial e roteiro de apresentacao para professor,
 colegas e integrantes do grupo, com botao de carregamento do exemplo na
 interface Streamlit e checklist de demonstracao, sem novas regras de engenharia.
 
+## Fase 12.8
+
+Preparacao de entrega academica local, com guia de instalacao, execucao,
+apresentacao, resumo para o grupo e atualizacao do README, sem novas
+funcionalidades tecnicas.
+
 ## Fase 13+
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas

@@ -1,7 +1,44 @@
 # EletroCopilot
 
-Documentacao tecnica do EletroCopilot.
+Documentação técnica e acadêmica do EletroCopilot.
 
-Nesta fase, a documentacao registra a arquitetura, as responsabilidades de cada
-camada e o roadmap de desenvolvimento. Nenhuma regra da ABNT NBR 5410 foi
-implementada ainda.
+O EletroCopilot é um MVP acadêmico para apoiar a organização de projetos
+elétricos residenciais. Ele atua como copiloto técnico e não substitui validação
+profissional.
+
+## Estado atual
+
+O projeto já possui:
+
+- interface Streamlit local;
+- dados de demonstração residencial;
+- previsão de iluminação;
+- previsão de TUG;
+- cargas específicas/TUE;
+- divisão lógica inicial de circuitos;
+- corrente por circuito;
+- memorial de cálculo inicial;
+- lista de materiais preliminar;
+- relatório consolidado em Markdown;
+- documentação para apresentação acadêmica local.
+
+## Limitações atuais
+
+O MVP ainda não implementa:
+
+- PDF;
+- IA;
+- banco de dados;
+- login;
+- deploy online;
+- disjuntores;
+- queda de tensão;
+- DR, DPS ou eletrodutos;
+- seleção final de cabos.
+
+## Comece por aqui
+
+- Para executar: `Como Rodar Localmente`.
+- Para apresentar: `Apresentação Acadêmica Local`.
+- Para explicar ao grupo: `Resumo para o Grupo`.
+- Para entender a evolução: `Roadmap`.

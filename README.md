@@ -1,70 +1,125 @@
 # EletroCopilot
 
-Assistente inteligente para projetistas eletricos residenciais.
+Assistente técnico para apoiar a organização de projetos elétricos residenciais.
 
-O EletroCopilot sera um copiloto para tecnicos e engenheiros na elaboracao de
-projetos eletricos residenciais. A IA nao executara calculos de engenharia: ela
-sera usada apenas para interpretar linguagem natural, organizar dados e explicar
-resultados produzidos por algoritmos deterministicos em Python.
+O EletroCopilot é um MVP acadêmico. Ele não substitui validação profissional e
+não declara conformidade completa com a ABNT NBR 5410.
 
-## Estado Atual
+## Status atual
 
-Fase 0: fundacao arquitetural.
+O projeto já possui uma interface Streamlit local com:
 
-Ainda nao existem calculos da ABNT NBR 5410, integracao com IA, banco de dados,
-interface Streamlit ou geracao de PDF. Esta fase cria a base profissional para
-que essas partes sejam adicionadas com baixo acoplamento.
+- cadastro de projeto, ambientes e cargas específicas;
+- botão `Carregar exemplo residencial`;
+- previsão de iluminação;
+- previsão de tomadas de uso geral;
+- soma de TUE/cargas específicas;
+- divisão lógica inicial de circuitos;
+- corrente por circuito;
+- memorial de cálculo inicial;
+- lista de materiais preliminar;
+- relatório consolidado em Markdown;
+- bloqueio de condutores sem dados oficiais/licenciados parametrizados.
 
-## Arquitetura
+Ainda não há:
 
-```text
-Usuario
-  -> Interface
-  -> DTOs / Casos de uso
-  -> Dominio
-  -> Motor deterministico de engenharia
-  -> Resultados rastreaveis
-  -> Explicacao / Relatorio
+- PDF;
+- IA;
+- banco de dados;
+- login;
+- deploy online;
+- disjuntores;
+- queda de tensão;
+- DR, DPS ou eletrodutos;
+- diagrama unifilar ou planta elétrica;
+- seleção final de cabos.
+
+## Filosofia técnica
+
+A IA nunca deve executar cálculos de engenharia.
+
+Quando a IA for adicionada futuramente, ela deverá atuar apenas em interpretação
+de linguagem natural, organização de dados e explicação de resultados. Toda a
+matemática permanece em algoritmos determinísticos em Python.
+
+## Como rodar localmente
+
+Requisitos:
+
+- Python 3.13 ou superior;
+- `uv`;
+- PowerShell ou terminal equivalente.
+
+Entre na pasta do projeto:
+
+```powershell
+cd "C:\Users\Rafael\Desktop\Projeto integrador"
 ```
 
-Principios adotados:
+Instale as dependências:
 
-- Clean Architecture.
-- Domain-Driven Design leve.
-- Ports and Adapters.
-- Regras normativas versionadas.
-- Separacao estrita entre IA e calculos de engenharia.
-
-## Estrutura
-
-```text
-src/eletrocopilot/
-  presentation/      Adaptadores de interface, futuramente Streamlit.
-  application/       Casos de uso, DTOs e portas.
-  domain/            Entidades, objetos de valor e invariantes.
-  engineering/       Motor deterministico de engenharia.
-  standards/         Regras normativas versionadas.
-  infrastructure/    Banco, PDF, IA, graficos e configuracoes concretas.
-  shared/            Utilidades compartilhadas de baixo risco.
-tests/               Testes unitarios, integracao e golden tests.
-docs/                Documentacao tecnica e decisoes arquiteturais.
-assets/              Recursos visuais e estaticos.
-scripts/             Automacoes de desenvolvimento.
-```
-
-## Ambiente
-
-Requisito: Python 3.13+ e uv.
-
-```bash
+```powershell
 uv sync --group dev
+```
+
+Rode os testes:
+
+```powershell
 uv run pytest
-uv run ruff check .
-uv run black --check .
-uv run mypy src tests
+```
+
+Abra a interface:
+
+```powershell
+uv run streamlit run streamlit_app.py
+```
+
+Acesse no navegador:
+
+```text
+http://127.0.0.1:8501
+```
+
+Esse endereço funciona no próprio computador que está rodando o Streamlit. Ele
+não é um deploy online.
+
+## Demonstração rápida
+
+Na interface:
+
+1. Clique em `Carregar exemplo residencial`.
+2. Clique em `Gerar resultados do projeto`.
+3. Navegue pelas abas `Previsão`, `Circuitos`, `Condutores`, `Memorial`,
+   `Materiais` e `Relatório`.
+
+## Documentação
+
+Documentos úteis:
+
+- `docs/como-rodar.md`;
+- `docs/apresentacao-local.md`;
+- `docs/demo-roteiro.md`;
+- `docs/resumo-para-grupo.md`;
+- `docs/roadmap.md`.
+
+Para abrir a documentação local:
+
+```powershell
 uv run mkdocs serve
 ```
 
-## Licenca
+## Qualidade
+
+Comandos principais:
+
+```powershell
+uv run black .
+uv run ruff check .
+uv run mypy src tests
+uv run pytest
+uv run mkdocs build --strict
+```
+
+## Licença
 
 MIT.
