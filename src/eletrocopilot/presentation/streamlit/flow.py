@@ -72,9 +72,11 @@ _ISSUE_FIELD_LABELS = {
     "projeto.nome": "Nome do projeto",
     "projeto.tensao_padrao_v": "Tensão padrão",
     "projeto.ambientes": "Ambientes",
+    "ambiente.indice": "Ambiente",
     "ambiente.nome": "Nome do ambiente",
     "ambiente.area_m2": "Área",
     "ambiente.perimetro_m": "Perímetro",
+    "carga.indice": "Carga",
     "carga.nome": "Nome da carga",
     "carga.potencia_va": "Potência da carga",
     "carga.quantidade": "Quantidade",
@@ -192,6 +194,110 @@ def build_project_dto(data: StreamlitProjectInput) -> ProjetoDTO:
             )
             for ambiente in data.ambientes
         ],
+    )
+
+
+def add_streamlit_environment(
+    environments: Sequence[StreamlitEnvironmentInput],
+    environment: StreamlitEnvironmentInput,
+) -> tuple[StreamlitEnvironmentInput, ...]:
+    """Return environments with a validated environment appended."""
+
+    issues = validate_streamlit_environment_input(environment)
+    if issues:
+        raise StreamlitInputValidationError(issues)
+    return (*environments, environment)
+
+
+def replace_streamlit_environment(
+    environments: Sequence[StreamlitEnvironmentInput],
+    index: int,
+    environment: StreamlitEnvironmentInput,
+) -> tuple[StreamlitEnvironmentInput, ...]:
+    """Return environments with one validated environment replaced."""
+
+    _ensure_valid_index(
+        index,
+        len(environments),
+        field="ambiente.indice",
+        message="Selecione um ambiente válido.",
+    )
+    issues = validate_streamlit_environment_input(environment)
+    if issues:
+        raise StreamlitInputValidationError(issues)
+
+    updated = list(environments)
+    updated[index] = environment
+    return tuple(updated)
+
+
+def remove_streamlit_environment(
+    environments: Sequence[StreamlitEnvironmentInput],
+    index: int,
+) -> tuple[StreamlitEnvironmentInput, ...]:
+    """Return environments without the selected environment and its loads."""
+
+    _ensure_valid_index(
+        index,
+        len(environments),
+        field="ambiente.indice",
+        message="Selecione um ambiente válido para remover.",
+    )
+    updated = list(environments)
+    del updated[index]
+    return tuple(updated)
+
+
+def replace_streamlit_load(
+    environments: Sequence[StreamlitEnvironmentInput],
+    environment_index: int,
+    load_index: int,
+    load: StreamlitLoadInput,
+) -> tuple[StreamlitEnvironmentInput, ...]:
+    """Return environments with one validated specific load replaced."""
+
+    environment = _get_environment(environments, environment_index)
+    _ensure_valid_index(
+        load_index,
+        len(environment.cargas),
+        field="carga.indice",
+        message="Selecione uma carga específica válida.",
+    )
+    issues = validate_streamlit_load_input(load)
+    if issues:
+        raise StreamlitInputValidationError(issues)
+
+    loads = list(environment.cargas)
+    loads[load_index] = load
+    updated_environment = _copy_environment_with_loads(environment, tuple(loads))
+    return replace_streamlit_environment(
+        environments,
+        environment_index,
+        updated_environment,
+    )
+
+
+def remove_streamlit_load(
+    environments: Sequence[StreamlitEnvironmentInput],
+    environment_index: int,
+    load_index: int,
+) -> tuple[StreamlitEnvironmentInput, ...]:
+    """Return environments without one selected specific load."""
+
+    environment = _get_environment(environments, environment_index)
+    _ensure_valid_index(
+        load_index,
+        len(environment.cargas),
+        field="carga.indice",
+        message="Selecione uma carga específica válida para remover.",
+    )
+    loads = list(environment.cargas)
+    del loads[load_index]
+    updated_environment = _copy_environment_with_loads(environment, tuple(loads))
+    return replace_streamlit_environment(
+        environments,
+        environment_index,
+        updated_environment,
     )
 
 
@@ -459,6 +565,43 @@ def _build_conductor_statuses(
 
 def _issue(campo: str, mensagem: str) -> StreamlitValidationIssue:
     return StreamlitValidationIssue(campo=campo, mensagem=mensagem)
+
+
+def _get_environment(
+    environments: Sequence[StreamlitEnvironmentInput],
+    index: int,
+) -> StreamlitEnvironmentInput:
+    _ensure_valid_index(
+        index,
+        len(environments),
+        field="ambiente.indice",
+        message="Selecione um ambiente válido.",
+    )
+    return environments[index]
+
+
+def _copy_environment_with_loads(
+    environment: StreamlitEnvironmentInput,
+    loads: tuple[StreamlitLoadInput, ...],
+) -> StreamlitEnvironmentInput:
+    return StreamlitEnvironmentInput(
+        nome=environment.nome,
+        tipo=environment.tipo,
+        area_m2=environment.area_m2,
+        perimetro_m=environment.perimetro_m,
+        cargas=loads,
+    )
+
+
+def _ensure_valid_index(
+    index: int,
+    length: int,
+    *,
+    field: str,
+    message: str,
+) -> None:
+    if not isinstance(index, int) or index < 0 or index >= length:
+        raise StreamlitInputValidationError((_issue(field, message),))
 
 
 def _has_text(value: str) -> bool:

@@ -26,6 +26,7 @@ from eletrocopilot.presentation.streamlit.flow import (
     StreamlitLoadInput,
     StreamlitProjectInput,
     StreamlitValidationIssue,
+    add_streamlit_environment,
     execute_streamlit_mvp_flow,
     format_streamlit_area_m2,
     format_streamlit_current_a,
@@ -35,8 +36,12 @@ from eletrocopilot.presentation.streamlit.flow import (
     format_streamlit_power_va,
     format_streamlit_reason,
     format_streamlit_voltage_v,
+    remove_streamlit_environment,
+    remove_streamlit_load,
+    replace_streamlit_environment,
+    replace_streamlit_load,
     summarize_streamlit_loads,
-    validate_streamlit_environment_input,
+    validate_streamlit_load_input,
     validate_streamlit_project_input,
 )
 
@@ -52,6 +57,14 @@ _CONDUCTOR_INSTALLATION_STATE_KEY = "eletrocopilot_streamlit_conductor_installat
 _CONDUCTOR_TEMPERATURE_STATE_KEY = "eletrocopilot_streamlit_conductor_temperature"
 _ADD_SPECIFIC_LOAD_STATE_KEY = "eletrocopilot_streamlit_add_specific_load"
 _LOAD_COUNT_STATE_KEY = "eletrocopilot_streamlit_specific_load_count"
+_ENVIRONMENT_EDIT_INDEX_STATE_KEY = "eletrocopilot_streamlit_environment_edit_index"
+_ENVIRONMENT_ACTION_INDEX_STATE_KEY = "eletrocopilot_streamlit_environment_action_index"
+_LOAD_EDIT_ENVIRONMENT_INDEX_STATE_KEY = (
+    "eletrocopilot_streamlit_load_edit_environment_index"
+)
+_LOAD_EDIT_INDEX_STATE_KEY = "eletrocopilot_streamlit_load_edit_index"
+_LOAD_ACTION_INDEX_STATE_KEY = "eletrocopilot_streamlit_load_action_index"
+_FLASH_MESSAGE_STATE_KEY = "eletrocopilot_streamlit_flash_message"
 
 
 def main() -> None:
@@ -77,6 +90,7 @@ def main() -> None:
         "Preencha os dados do projeto, cadastre os ambientes e clique em "
         "Adicionar ambiente. Depois use Gerar resultados do projeto."
     )
+    _render_flash_message()
 
     _render_demo_quickstart()
     environments = _environment_state()
@@ -109,6 +123,11 @@ def _initialize_session_state() -> None:
     st.session_state.setdefault(_CONDUCTOR_TEMPERATURE_STATE_KEY, 30.0)
     st.session_state.setdefault(_ADD_SPECIFIC_LOAD_STATE_KEY, False)
     st.session_state.setdefault(_LOAD_COUNT_STATE_KEY, 1)
+    st.session_state.setdefault(_ENVIRONMENT_EDIT_INDEX_STATE_KEY, None)
+    st.session_state.setdefault(_ENVIRONMENT_ACTION_INDEX_STATE_KEY, 0)
+    st.session_state.setdefault(_LOAD_EDIT_ENVIRONMENT_INDEX_STATE_KEY, None)
+    st.session_state.setdefault(_LOAD_EDIT_INDEX_STATE_KEY, None)
+    st.session_state.setdefault(_LOAD_ACTION_INDEX_STATE_KEY, 0)
 
 
 def _render_demo_quickstart() -> None:
@@ -155,6 +174,8 @@ def _load_demo_project(project: StreamlitProjectInput) -> None:
     )
     st.session_state[_ADD_SPECIFIC_LOAD_STATE_KEY] = False
     st.session_state[_LOAD_COUNT_STATE_KEY] = 1
+    _clear_environment_edit_state()
+    _clear_load_edit_state()
     st.session_state.pop(_RESULT_STATE_KEY, None)
 
 
@@ -243,98 +264,165 @@ def _render_environment_input(
         "e clique em Adicionar ambiente antes de gerar os resultados."
     )
 
-    col_name, col_type = st.columns(2)
-    with col_name:
-        name = st.text_input(
-            "Nome do ambiente",
-            value="Sala",
-            help="Obrigatório para identificar resultados por ambiente.",
+    edit_index = _current_environment_edit_index(environments)
+    current_environment = environments[edit_index] if edit_index is not None else None
+    form_suffix = "new" if current_environment is None else f"edit_{edit_index}"
+
+    with st.form("environment_editor_form", border=True):
+        if current_environment is None:
+            st.markdown("**Adicionar novo ambiente**")
+        else:
+            st.markdown(f"**Editando ambiente: {current_environment.nome}**")
+            st.caption(
+                "As cargas específicas deste ambiente são editadas na seção "
+                "Cargas específicas cadastradas."
+            )
+
+        col_name, col_type = st.columns(2)
+        with col_name:
+            name = st.text_input(
+                "Nome do ambiente",
+                value=current_environment.nome if current_environment else "Sala",
+                help="Obrigatório para identificar resultados por ambiente.",
+                key=f"environment_name_{form_suffix}",
+            )
+        with col_type:
+            environment_options = tuple(TipoAmbiente)
+            environment_type = st.selectbox(
+                "Tipo",
+                options=environment_options,
+                index=environment_options.index(
+                    current_environment.tipo
+                    if current_environment
+                    else TipoAmbiente.SALA
+                ),
+                format_func=format_streamlit_label,
+                key=f"environment_type_{form_suffix}",
+            )
+
+        col_area, col_perimeter = st.columns(2)
+        with col_area:
+            area = _decimal_from_number(
+                st.number_input(
+                    "Área (m²)",
+                    min_value=0.0,
+                    value=(
+                        float(current_environment.area_m2)
+                        if current_environment
+                        else 12.0
+                    ),
+                    step=0.5,
+                    key=f"environment_area_{form_suffix}",
+                )
+            )
+        with col_perimeter:
+            perimeter = _decimal_from_number(
+                st.number_input(
+                    "Perímetro (m)",
+                    min_value=0.0,
+                    value=(
+                        float(current_environment.perimetro_m)
+                        if current_environment
+                        else 14.0
+                    ),
+                    step=0.5,
+                    key=f"environment_perimeter_{form_suffix}",
+                )
+            )
+
+        loads: tuple[StreamlitLoadInput, ...] = ()
+        if current_environment is None:
+            add_specific_load = st.checkbox(
+                "Adicionar TUE/carga específica",
+                help=(
+                    "Marque para informar uma ou mais cargas antes de adicionar "
+                    "o ambiente."
+                ),
+                key=_ADD_SPECIFIC_LOAD_STATE_KEY,
+            )
+            if add_specific_load:
+                load_count = int(
+                    st.number_input(
+                        "Quantidade de cargas específicas neste ambiente",
+                        min_value=1,
+                        max_value=10,
+                        step=1,
+                        key=_LOAD_COUNT_STATE_KEY,
+                    )
+                )
+                loads = tuple(
+                    _render_load_fields(index, key_prefix="new_specific_load")
+                    for index in range(load_count)
+                )
+        else:
+            loads = current_environment.cargas
+
+        submitted = st.form_submit_button(
+            "Salvar alterações" if current_environment else "Adicionar ambiente",
+            type="primary",
         )
-    with col_type:
-        environment_type = st.selectbox(
-            "Tipo",
-            options=tuple(TipoAmbiente),
-            index=tuple(TipoAmbiente).index(TipoAmbiente.SALA),
-            format_func=format_streamlit_label,
+        cancelled = (
+            st.form_submit_button("Cancelar edição") if current_environment else False
         )
 
-    col_area, col_perimeter = st.columns(2)
-    with col_area:
-        area = _decimal_from_number(
-            st.number_input(
-                "Área (m²)",
-                min_value=0.0,
-                value=12.0,
-                step=0.5,
-            )
-        )
-    with col_perimeter:
-        perimeter = _decimal_from_number(
-            st.number_input(
-                "Perímetro (m)",
-                min_value=0.0,
-                value=14.0,
-                step=0.5,
-            )
-        )
+    if cancelled:
+        _clear_environment_edit_state()
+        _set_flash_message("info", "Edição de ambiente cancelada.")
+        st.rerun()
 
-    add_specific_load = st.checkbox(
-        "Adicionar TUE/carga específica",
-        help="Marque para informar uma ou mais cargas antes de adicionar o ambiente.",
-        key=_ADD_SPECIFIC_LOAD_STATE_KEY,
+    if not submitted:
+        return
+
+    candidate = StreamlitEnvironmentInput(
+        nome=name,
+        tipo=environment_type,
+        area_m2=area,
+        perimetro_m=perimeter,
+        cargas=loads,
     )
-    loads: tuple[StreamlitLoadInput, ...] = ()
-    if add_specific_load:
-        load_count = int(
-            st.number_input(
-                "Quantidade de cargas específicas neste ambiente",
-                min_value=1,
-                max_value=10,
-                step=1,
-                key=_LOAD_COUNT_STATE_KEY,
-            )
+    try:
+        updated_environments = (
+            add_streamlit_environment(environments, candidate)
+            if edit_index is None
+            else replace_streamlit_environment(environments, edit_index, candidate)
         )
-        loads = tuple(_render_load_fields(index) for index in range(load_count))
+    except StreamlitInputValidationError as exc:
+        _show_validation_issues(exc.issues)
+        return
 
-    if st.button("Adicionar ambiente"):
-        candidate = StreamlitEnvironmentInput(
-            nome=name,
-            tipo=environment_type,
-            area_m2=area,
-            perimetro_m=perimeter,
-            cargas=loads,
-        )
-        issues = validate_streamlit_environment_input(candidate)
-        if issues:
-            _show_validation_issues(issues)
-            return
-
-        environments.append(candidate)
-        st.session_state.pop(_RESULT_STATE_KEY, None)
+    _replace_environment_state(environments, updated_environments)
+    if edit_index is None:
         st.success("Ambiente adicionado ao projeto.")
+        return
 
-    if environments and st.button("Limpar ambientes"):
-        environments.clear()
-        st.session_state.pop(_RESULT_STATE_KEY, None)
-        st.info("Ambientes removidos.")
+    _clear_environment_edit_state()
+    _set_flash_message("success", "Ambiente atualizado com sucesso.")
+    st.rerun()
 
 
-def _render_load_fields(index: int) -> StreamlitLoadInput:
+def _render_load_fields(
+    index: int,
+    *,
+    key_prefix: str,
+    initial_load: StreamlitLoadInput | None = None,
+) -> StreamlitLoadInput:
     st.markdown(f"**Carga específica {index + 1}**")
     col_name, col_type = st.columns(2)
     with col_name:
         name = st.text_input(
             "Nome da carga",
-            value="Forno elétrico",
+            value=initial_load.nome if initial_load else "Forno elétrico",
             help="Obrigatório para identificar a TUE ou equipamento específico.",
-            key=f"specific_load_name_{index}",
+            key=f"{key_prefix}_name_{index}",
         )
     with col_type:
+        load_type_options = (TipoCarga.TUE, TipoCarga.EQUIPAMENTO_ESPECIFICO)
         load_type = st.selectbox(
             "Tipo da carga",
-            options=(TipoCarga.TUE, TipoCarga.EQUIPAMENTO_ESPECIFICO),
+            options=load_type_options,
+            index=load_type_options.index(initial_load.tipo) if initial_load else 0,
             format_func=format_streamlit_label,
-            key=f"specific_load_type_{index}",
+            key=f"{key_prefix}_type_{index}",
         )
 
     col_power, col_quantity, col_voltage = st.columns(3)
@@ -343,9 +431,9 @@ def _render_load_fields(index: int) -> StreamlitLoadInput:
             st.number_input(
                 "Potência aparente unitária (VA)",
                 min_value=0.0,
-                value=2200.0,
+                value=float(initial_load.potencia_va) if initial_load else 2200.0,
                 step=100.0,
-                key=f"specific_load_power_{index}",
+                key=f"{key_prefix}_power_{index}",
             )
         )
     with col_quantity:
@@ -353,25 +441,29 @@ def _render_load_fields(index: int) -> StreamlitLoadInput:
             st.number_input(
                 "Quantidade",
                 min_value=0,
-                value=1,
+                value=initial_load.quantidade if initial_load else 1,
                 step=1,
-                key=f"specific_load_quantity_{index}",
+                key=f"{key_prefix}_quantity_{index}",
             )
         )
     with col_voltage:
         inform_voltage = st.checkbox(
             "Informar tensão da carga",
-            value=True,
-            key=f"specific_load_inform_voltage_{index}",
+            value=initial_load.tensao_v is not None if initial_load else True,
+            key=f"{key_prefix}_inform_voltage_{index}",
         )
         voltage = (
             _decimal_from_number(
                 st.number_input(
                     "Tensão da carga (V)",
                     min_value=0.0,
-                    value=220.0,
+                    value=(
+                        float(initial_load.tensao_v)
+                        if initial_load and initial_load.tensao_v is not None
+                        else 220.0
+                    ),
                     step=1.0,
-                    key=f"specific_load_voltage_{index}",
+                    key=f"{key_prefix}_voltage_{index}",
                 )
             )
             if inform_voltage
@@ -406,6 +498,166 @@ def _render_environment_table(
             }
         )
     st.dataframe(rows, width="stretch", hide_index=True)
+    _render_environment_actions(environments)
+    _render_load_actions(environments)
+    _render_load_editor(environments)
+
+
+def _render_environment_actions(
+    environments: list[StreamlitEnvironmentInput],
+) -> None:
+    with st.container(border=True):
+        st.markdown("**Editar ou remover ambiente cadastrado**")
+        _clear_out_of_range_index(
+            _ENVIRONMENT_ACTION_INDEX_STATE_KEY, len(environments)
+        )
+        selected_index = int(
+            st.selectbox(
+                "Selecionar ambiente",
+                options=range(len(environments)),
+                format_func=lambda index: environments[index].nome,
+                key=_ENVIRONMENT_ACTION_INDEX_STATE_KEY,
+            )
+        )
+
+        col_edit, col_remove = st.columns(2)
+        if col_edit.button(
+            "Editar ambiente selecionado",
+            icon=":material/edit:",
+        ):
+            st.session_state[_ENVIRONMENT_EDIT_INDEX_STATE_KEY] = selected_index
+            _clear_load_edit_state()
+            _set_flash_message(
+                "info",
+                "Edite os dados no formulário de ambientes e salve as alterações.",
+            )
+            st.rerun()
+
+        if col_remove.button(
+            "Remover ambiente selecionado",
+            icon=":material/delete:",
+        ):
+            try:
+                updated_environments = remove_streamlit_environment(
+                    environments,
+                    selected_index,
+                )
+            except StreamlitInputValidationError as exc:
+                _show_validation_issues(exc.issues)
+                return
+
+            removed_name = environments[selected_index].nome
+            _replace_environment_state(environments, updated_environments)
+            _clear_environment_edit_state()
+            _clear_load_edit_state()
+            _set_flash_message(
+                "success",
+                f"Ambiente removido com sucesso: {removed_name}.",
+            )
+            st.rerun()
+
+
+def _render_load_actions(environments: list[StreamlitEnvironmentInput]) -> None:
+    load_targets = _specific_load_targets(environments)
+    with st.container(border=True):
+        st.markdown("**Cargas específicas cadastradas**")
+        if not load_targets:
+            st.info("Nenhuma carga específica/TUE cadastrada.")
+            return
+
+        _clear_out_of_range_index(_LOAD_ACTION_INDEX_STATE_KEY, len(load_targets))
+        selected_target_index = int(
+            st.selectbox(
+                "Selecionar carga específica/TUE",
+                options=range(len(load_targets)),
+                format_func=lambda index: _format_load_target(
+                    environments,
+                    load_targets[index],
+                ),
+                key=_LOAD_ACTION_INDEX_STATE_KEY,
+            )
+        )
+        environment_index, load_index = load_targets[selected_target_index]
+
+        col_edit, col_remove = st.columns(2)
+        if col_edit.button("Editar carga selecionada", icon=":material/edit:"):
+            st.session_state[_LOAD_EDIT_ENVIRONMENT_INDEX_STATE_KEY] = environment_index
+            st.session_state[_LOAD_EDIT_INDEX_STATE_KEY] = load_index
+            _clear_environment_edit_state()
+            _set_flash_message(
+                "info",
+                "Edite a carga específica no formulário abaixo e salve.",
+            )
+            st.rerun()
+
+        if col_remove.button("Remover carga selecionada", icon=":material/delete:"):
+            try:
+                updated_environments = remove_streamlit_load(
+                    environments,
+                    environment_index,
+                    load_index,
+                )
+            except StreamlitInputValidationError as exc:
+                _show_validation_issues(exc.issues)
+                return
+
+            removed_load = environments[environment_index].cargas[load_index]
+            _replace_environment_state(environments, updated_environments)
+            _clear_load_edit_state()
+            _set_flash_message(
+                "success",
+                f"Carga removida com sucesso: {removed_load.nome}.",
+            )
+            st.rerun()
+
+
+def _render_load_editor(environments: list[StreamlitEnvironmentInput]) -> None:
+    target = _current_load_edit_target(environments)
+    if target is None:
+        return
+
+    environment_index, load_index = target
+    environment = environments[environment_index]
+    current_load = environment.cargas[load_index]
+
+    with st.form("specific_load_editor_form", border=True):
+        st.markdown(f"**Editando carga: {current_load.nome} ({environment.nome})**")
+        edited_load = _render_load_fields(
+            load_index,
+            key_prefix=f"edit_specific_load_{environment_index}_{load_index}",
+            initial_load=current_load,
+        )
+        submitted = st.form_submit_button("Salvar carga", type="primary")
+        cancelled = st.form_submit_button("Cancelar edição da carga")
+
+    if cancelled:
+        _clear_load_edit_state()
+        _set_flash_message("info", "Edição de carga cancelada.")
+        st.rerun()
+
+    if not submitted:
+        return
+
+    issues = validate_streamlit_load_input(edited_load)
+    if issues:
+        _show_validation_issues(issues)
+        return
+
+    try:
+        updated_environments = replace_streamlit_load(
+            environments,
+            environment_index,
+            load_index,
+            edited_load,
+        )
+    except StreamlitInputValidationError as exc:
+        _show_validation_issues(exc.issues)
+        return
+
+    _replace_environment_state(environments, updated_environments)
+    _clear_load_edit_state()
+    _set_flash_message("success", "Carga atualizada com sucesso.")
+    st.rerun()
 
 
 def _render_execution(
@@ -559,6 +811,108 @@ def _environment_state() -> list[StreamlitEnvironmentInput]:
     return cast(
         list[StreamlitEnvironmentInput], st.session_state[_ENVIRONMENTS_STATE_KEY]
     )
+
+
+def _replace_environment_state(
+    environments: list[StreamlitEnvironmentInput],
+    updated_environments: tuple[StreamlitEnvironmentInput, ...],
+) -> None:
+    environments.clear()
+    environments.extend(updated_environments)
+    st.session_state[_ENVIRONMENTS_STATE_KEY] = environments
+    st.session_state.pop(_RESULT_STATE_KEY, None)
+
+
+def _current_environment_edit_index(
+    environments: list[StreamlitEnvironmentInput],
+) -> int | None:
+    raw_index = st.session_state.get(_ENVIRONMENT_EDIT_INDEX_STATE_KEY)
+    if isinstance(raw_index, int) and 0 <= raw_index < len(environments):
+        return raw_index
+
+    if raw_index is not None:
+        _clear_environment_edit_state()
+    return None
+
+
+def _current_load_edit_target(
+    environments: list[StreamlitEnvironmentInput],
+) -> tuple[int, int] | None:
+    raw_environment_index = st.session_state.get(
+        _LOAD_EDIT_ENVIRONMENT_INDEX_STATE_KEY,
+    )
+    raw_load_index = st.session_state.get(_LOAD_EDIT_INDEX_STATE_KEY)
+    if not isinstance(raw_environment_index, int) or not isinstance(
+        raw_load_index,
+        int,
+    ):
+        return None
+
+    if raw_environment_index < 0 or raw_environment_index >= len(environments):
+        _clear_load_edit_state()
+        return None
+
+    loads = environments[raw_environment_index].cargas
+    if raw_load_index < 0 or raw_load_index >= len(loads):
+        _clear_load_edit_state()
+        return None
+
+    return raw_environment_index, raw_load_index
+
+
+def _specific_load_targets(
+    environments: list[StreamlitEnvironmentInput],
+) -> list[tuple[int, int]]:
+    return [
+        (environment_index, load_index)
+        for environment_index, environment in enumerate(environments)
+        for load_index, _load in enumerate(environment.cargas)
+    ]
+
+
+def _format_load_target(
+    environments: list[StreamlitEnvironmentInput],
+    target: tuple[int, int],
+) -> str:
+    environment_index, load_index = target
+    environment = environments[environment_index]
+    load = environment.cargas[load_index]
+    return f"{environment.nome} - {load.nome}"
+
+
+def _clear_environment_edit_state() -> None:
+    st.session_state[_ENVIRONMENT_EDIT_INDEX_STATE_KEY] = None
+
+
+def _clear_load_edit_state() -> None:
+    st.session_state[_LOAD_EDIT_ENVIRONMENT_INDEX_STATE_KEY] = None
+    st.session_state[_LOAD_EDIT_INDEX_STATE_KEY] = None
+
+
+def _clear_out_of_range_index(key: str, length: int) -> None:
+    current = st.session_state.get(key)
+    if not isinstance(current, int) or current < 0 or current >= length:
+        st.session_state[key] = 0
+
+
+def _set_flash_message(kind: str, message: str) -> None:
+    st.session_state[_FLASH_MESSAGE_STATE_KEY] = (kind, message)
+
+
+def _render_flash_message() -> None:
+    message = st.session_state.pop(_FLASH_MESSAGE_STATE_KEY, None)
+    if message is None:
+        return
+
+    kind, text = cast(tuple[str, str], message)
+    if kind == "success":
+        st.success(text)
+    elif kind == "warning":
+        st.warning(text)
+    elif kind == "error":
+        st.error(text)
+    else:
+        st.info(text)
 
 
 def _decimal_from_number(value: int | float) -> Decimal:

@@ -203,6 +203,12 @@ criterios de classificacao, exemplos de issues e sequencia recomendada de
 proximas fases, sem adicionar colaboradores, configurar GitHub Actions, fazer
 push ou criar novas funcionalidades.
 
+## Fase 14
+
+Edicao e remocao de ambientes e cargas especificas/TUE na interface Streamlit,
+atuando apenas sobre dados de entrada em `session_state`, sem alterar motor de
+engenharia, calculos, regras normativas, PDF, IA, banco ou deploy.
+
 ## Fases futuras
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas

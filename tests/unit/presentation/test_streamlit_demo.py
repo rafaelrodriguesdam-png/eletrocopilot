@@ -8,10 +8,14 @@ from eletrocopilot.engineering.memorial.initial import (
     ConductorSizingMemorialStatusType,
 )
 from eletrocopilot.presentation.streamlit import (
+    StreamlitEnvironmentInput,
+    StreamlitProjectInput,
     build_project_dto,
     build_residential_demo_input,
     build_residential_demo_scenario,
     execute_streamlit_mvp_flow,
+    remove_streamlit_load,
+    replace_streamlit_environment,
     validate_streamlit_project_input,
 )
 
@@ -83,6 +87,47 @@ def test_demo_keeps_conductors_blocked_without_official_data() -> None:
         status.motivo == "ausencia_dados_oficiais_licenciados"
         for status in result.status_dimensionamento_condutores
     )
+
+
+def test_demo_remains_valid_after_interface_editing_operations() -> None:
+    demo = build_residential_demo_input()
+    kitchen_index = 2
+    bathroom_index = 3
+    edited_kitchen = StreamlitEnvironmentInput(
+        nome="Cozinha editada",
+        tipo=demo.ambientes[kitchen_index].tipo,
+        area_m2=demo.ambientes[kitchen_index].area_m2,
+        perimetro_m=demo.ambientes[kitchen_index].perimetro_m,
+        cargas=demo.ambientes[kitchen_index].cargas,
+    )
+    edited_environments = replace_streamlit_environment(
+        demo.ambientes,
+        kitchen_index,
+        edited_kitchen,
+    )
+    edited_environments = remove_streamlit_load(
+        edited_environments,
+        bathroom_index,
+        0,
+    )
+    edited_demo = StreamlitProjectInput(
+        nome=demo.nome,
+        tensao_padrao_v=demo.tensao_padrao_v,
+        ambientes=edited_environments,
+        criterios_condutor=demo.criterios_condutor,
+    )
+
+    result = execute_streamlit_mvp_flow(
+        edited_demo,
+        gerado_em=datetime(2026, 7, 10, 12, 0, tzinfo=UTC),
+    )
+
+    assert validate_streamlit_project_input(edited_demo) == ()
+    assert any(
+        item.ambiente.nome == "Cozinha editada"
+        for item in result.previsao_carga.ambientes
+    )
+    assert "Chuveiro elétrico" not in result.memorial_markdown
 
 
 def test_demo_interface_exposes_button_without_forbidden_layers() -> None:

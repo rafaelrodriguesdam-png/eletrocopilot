@@ -12,6 +12,7 @@ O projeto já possui:
 
 - interface Streamlit local;
 - dados de demonstração residencial;
+- edição e remoção de ambientes e cargas específicas;
 - previsão de iluminação;
 - previsão de TUG;
 - cargas específicas/TUE;

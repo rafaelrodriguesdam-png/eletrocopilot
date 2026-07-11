@@ -13,6 +13,7 @@ Ele não representa deploy online da interface.
 O projeto já possui uma interface Streamlit local com:
 
 - cadastro de projeto, ambientes e cargas específicas;
+- edição e remoção de ambientes e cargas específicas;
 - botão `Carregar exemplo residencial`;
 - previsão de iluminação;
 - previsão de tomadas de uso geral;

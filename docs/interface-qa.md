@@ -29,6 +29,14 @@ projeto elétrico.
   amigável.
 - Cadastrar ambiente com nome, tipo, área e perímetro válidos.
 - Confirmar que o ambiente aparece na tabela.
+- Selecionar um ambiente cadastrado e clicar em `Editar ambiente selecionado`.
+- Confirmar que o formulário entra em modo de edição e mostra os dados atuais.
+- Alterar nome, tipo, área ou perímetro e salvar.
+- Confirmar que o ambiente foi atualizado sem criar duplicata.
+- Entrar novamente em edição e clicar em `Cancelar edição`.
+- Selecionar um ambiente cadastrado e clicar em `Remover ambiente selecionado`.
+- Confirmar que apenas o ambiente selecionado foi removido.
+- Confirmar que as cargas do ambiente removido também saíram da lista.
 - Confirmar que labels aparecem como `Sala`, `Área`, `Perímetro` e não como
   identificadores de código.
 - Tentar cadastrar ambiente com nome vazio.
@@ -47,6 +55,14 @@ projeto elétrico.
   desmarcada.
 - Informar duas ou mais cargas específicas no mesmo ambiente.
 - Confirmar que a tabela mostra a quantidade correta e os nomes resumidos.
+- Selecionar uma carga em `Cargas específicas cadastradas`.
+- Clicar em `Editar carga selecionada`.
+- Alterar nome, potência, quantidade ou tensão e salvar.
+- Confirmar que a carga foi atualizada sem alterar regras de cálculo.
+- Entrar novamente em edição de carga e clicar em `Cancelar edição da carga`.
+- Selecionar uma carga e clicar em `Remover carga selecionada`.
+- Confirmar que apenas a carga selecionada foi removida.
+- Confirmar que ambientes sem cargas mostram `Nenhuma`.
 - Tentar carga com nome vazio, potência zero, quantidade zero e tensão zero
   quando informada.
 
@@ -76,6 +92,8 @@ projeto elétrico.
   `eletroduto_embutido` nas seções visuais.
 - Confirmar que condutores aparecem como pendentes, com explicação técnica do
   bloqueio.
+- Repetir a geração de resultados depois de editar/remover ambiente e carga.
+- Confirmar que as abas principais continuam abrindo sem erro.
 
 ## Limitações visíveis
 

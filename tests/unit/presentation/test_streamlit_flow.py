@@ -21,6 +21,7 @@ from eletrocopilot.presentation.streamlit import (
     StreamlitLoadInput,
     StreamlitProjectInput,
     StreamlitValidationIssue,
+    add_streamlit_environment,
     build_project_dto,
     execute_streamlit_mvp_flow,
     format_streamlit_current_a,
@@ -28,6 +29,10 @@ from eletrocopilot.presentation.streamlit import (
     format_streamlit_label,
     format_streamlit_power_va,
     format_streamlit_reason,
+    remove_streamlit_environment,
+    remove_streamlit_load,
+    replace_streamlit_environment,
+    replace_streamlit_load,
     summarize_streamlit_loads,
     validate_streamlit_environment_input,
     validate_streamlit_load_input,
@@ -202,6 +207,125 @@ def test_validate_streamlit_project_input_accepts_valid_flow_input() -> None:
     assert validate_streamlit_project_input(_sample_input()) == ()
 
 
+def test_add_streamlit_environment_appends_valid_environment() -> None:
+    environments = _sample_input().ambientes[:1]
+    bedroom = StreamlitEnvironmentInput(
+        nome="Quarto",
+        tipo=TipoAmbiente.DORMITORIO,
+        area_m2=Decimal("10"),
+        perimetro_m=Decimal("12"),
+    )
+
+    updated = add_streamlit_environment(environments, bedroom)
+
+    assert len(updated) == 2
+    assert updated[0].nome == "Sala"
+    assert updated[1].nome == "Quarto"
+
+
+def test_remove_streamlit_environment_removes_specific_environment_and_loads() -> None:
+    environments = _sample_input().ambientes
+
+    updated = remove_streamlit_environment(environments, 1)
+
+    assert len(updated) == 1
+    assert updated[0].nome == "Sala"
+    assert all(load.nome != "Forno eletrico" for load in updated[0].cargas)
+
+
+def test_replace_streamlit_environment_updates_without_duplicating() -> None:
+    environments = _sample_input().ambientes
+    updated_environment = StreamlitEnvironmentInput(
+        nome="Sala integrada",
+        tipo=TipoAmbiente.SALA,
+        area_m2=Decimal("15"),
+        perimetro_m=Decimal("18"),
+        cargas=environments[0].cargas,
+    )
+
+    updated = replace_streamlit_environment(environments, 0, updated_environment)
+
+    assert len(updated) == len(environments)
+    assert updated[0].nome == "Sala integrada"
+    assert updated[0].area_m2 == Decimal("15")
+    assert updated[1].nome == "Cozinha"
+
+
+def test_replace_streamlit_load_updates_specific_load() -> None:
+    environments = _sample_input().ambientes
+    updated_load = StreamlitLoadInput(
+        nome="Forno ajustado",
+        tipo=TipoCarga.TUE,
+        potencia_va=Decimal("2500"),
+        quantidade=2,
+        tensao_v=Decimal("220"),
+    )
+
+    updated = replace_streamlit_load(environments, 1, 0, updated_load)
+
+    assert updated[1].cargas[0].nome == "Forno ajustado"
+    assert updated[1].cargas[0].potencia_va == Decimal("2500")
+    assert updated[1].cargas[0].quantidade == 2
+    assert len(updated) == len(environments)
+
+
+def test_remove_streamlit_load_keeps_environment_and_other_loads() -> None:
+    environments = (
+        StreamlitEnvironmentInput(
+            nome="Cozinha",
+            tipo=TipoAmbiente.COZINHA,
+            area_m2=Decimal("9"),
+            perimetro_m=Decimal("12"),
+            cargas=(
+                StreamlitLoadInput(
+                    nome="Forno",
+                    tipo=TipoCarga.TUE,
+                    potencia_va=Decimal("2200"),
+                ),
+                StreamlitLoadInput(
+                    nome="Cooktop",
+                    tipo=TipoCarga.EQUIPAMENTO_ESPECIFICO,
+                    potencia_va=Decimal("4400"),
+                ),
+            ),
+        ),
+    )
+
+    updated = remove_streamlit_load(environments, 0, 0)
+
+    assert len(updated) == 1
+    assert len(updated[0].cargas) == 1
+    assert updated[0].cargas[0].nome == "Cooktop"
+
+
+def test_streamlit_edit_helpers_reject_invalid_indexes_and_data() -> None:
+    environments = _sample_input().ambientes
+
+    try:
+        remove_streamlit_environment(environments, 99)
+    except StreamlitInputValidationError as exc:
+        assert exc.issues[0].campo == "ambiente.indice"
+    else:
+        raise AssertionError("Indice invalido deveria gerar erro estruturado.")
+
+    invalid_load = StreamlitLoadInput(
+        nome="",
+        tipo=TipoCarga.TUE,
+        potencia_va=Decimal("0"),
+        quantidade=0,
+    )
+    try:
+        replace_streamlit_load(environments, 1, 0, invalid_load)
+    except StreamlitInputValidationError as exc:
+        assert {issue.campo for issue in exc.issues} >= {
+            "carga.nome",
+            "carga.potencia_va",
+            "carga.quantidade",
+        }
+    else:
+        raise AssertionError("Carga invalida deveria gerar erro estruturado.")
+
+
 def test_format_streamlit_label_returns_readable_labels() -> None:
     assert format_streamlit_label(TipoAmbiente.SALA) == "Sala"
     assert format_streamlit_label(MaterialCondutor.COBRE) == "Cobre"
@@ -284,6 +408,51 @@ def test_execute_streamlit_mvp_flow_uses_existing_pipeline() -> None:
     assert "# Pacote Consolidado de Relatórios" in result.relatorio_consolidado_markdown
 
 
+def test_execute_streamlit_flow_after_environment_edit() -> None:
+    environments = replace_streamlit_environment(
+        _sample_input().ambientes,
+        0,
+        StreamlitEnvironmentInput(
+            nome="Sala editada",
+            tipo=TipoAmbiente.SALA,
+            area_m2=Decimal("13"),
+            perimetro_m=Decimal("15"),
+        ),
+    )
+    project_input = StreamlitProjectInput(
+        nome="Casa editada",
+        tensao_padrao_v=Decimal("127"),
+        ambientes=environments,
+    )
+
+    result = execute_streamlit_mvp_flow(
+        project_input,
+        gerado_em=datetime(2026, 7, 10, 12, 0, tzinfo=UTC),
+    )
+
+    assert result.projeto.nome == "Casa editada"
+    assert any(
+        item.ambiente.nome == "Sala editada" for item in result.previsao_carga.ambientes
+    )
+
+
+def test_execute_streamlit_flow_after_environment_removal() -> None:
+    environments = remove_streamlit_environment(_sample_input().ambientes, 1)
+    project_input = StreamlitProjectInput(
+        nome="Casa reduzida",
+        tensao_padrao_v=Decimal("127"),
+        ambientes=environments,
+    )
+
+    result = execute_streamlit_mvp_flow(
+        project_input,
+        gerado_em=datetime(2026, 7, 10, 12, 0, tzinfo=UTC),
+    )
+
+    assert len(result.previsao_carga.ambientes) == 1
+    assert result.previsao_carga.ambientes[0].ambiente.nome == "Sala"
+
+
 def test_streamlit_layer_does_not_duplicate_normative_formulas() -> None:
     source = _read_streamlit_sources()
     forbidden_formula_fragments = (
@@ -304,6 +473,12 @@ def test_streamlit_interface_uses_friendly_action_text() -> None:
     assert "Gerar resultados do projeto" in source
     assert "Carregar exemplo residencial" in source
     assert "Quantidade de cargas específicas neste ambiente" in source
+    assert "Editar ambiente selecionado" in source
+    assert "Remover ambiente selecionado" in source
+    assert "Editar carga selecionada" in source
+    assert "Remover carga selecionada" in source
+    assert "Cancelar edição" in source
+    assert "Cancelar edição da carga" in source
     assert "Executar fluxo deterministico" not in source
 
 
