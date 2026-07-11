@@ -177,6 +177,12 @@ Guia de colaboracao privada para futuros integrantes do grupo, com fluxo de
 branches, regras de seguranca, orientacao para pessoas tecnicas e nao tecnicas,
 sem adicionar colaboradores, configurar deploy ou criar novas funcionalidades.
 
+## Fase 13.5
+
+Governanca de adicao de colaboradores, com perfis de acesso, checklist de
+convite, politica de revisao, remocao manual de acesso e alternativas para
+pessoas leigas ajudarem sem GitHub, sem alterar permissoes ou adicionar pessoas.
+
 ## Fases futuras
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas
