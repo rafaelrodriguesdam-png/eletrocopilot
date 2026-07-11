@@ -154,6 +154,12 @@ Preparacao para GitHub privado, com auditoria de arquivos rastreados,
 documentacao de seguranca do repositorio, `.gitattributes` e orientacao de
 colaboracao futura, sem push, deploy ou novas funcionalidades.
 
+## Fase 13.1
+
+Revisao pre-push para GitHub privado, com checklist final, auditoria de arquivos
+rastreados e plano de publicacao privada futura, sem remoto, push, deploy ou
+novas funcionalidades.
+
 ## Fases futuras
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas

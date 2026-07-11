@@ -99,6 +99,7 @@ Documentos úteis:
 - `docs/releases/mvp-local-v0-1.md`;
 - `docs/github-privado.md`;
 - `docs/preparacao-repositorio.md`;
+- `docs/pre-push-github.md`;
 - `docs/como-rodar.md`;
 - `docs/apresentacao-local.md`;
 - `docs/demo-roteiro.md`;
