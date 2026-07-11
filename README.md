@@ -108,6 +108,7 @@ Documentos úteis:
 - `docs/governanca-colaboradores.md`;
 - `docs/templates-github.md`;
 - `docs/protecao-main-pr.md`;
+- `docs/backlog-priorizacao.md`;
 - `docs/como-rodar.md`;
 - `docs/apresentacao-local.md`;
 - `docs/demo-roteiro.md`;

@@ -196,6 +196,13 @@ merge, classificacao de mudancas por risco e recomendacoes manuais de branch
 protection, sem adicionar colaboradores, configurar GitHub Actions, fazer push
 ou criar novas funcionalidades.
 
+## Fase 13.8
+
+Triagem e priorizacao de backlog/issues futuras, com categorias, prioridades,
+criterios de classificacao, exemplos de issues e sequencia recomendada de
+proximas fases, sem adicionar colaboradores, configurar GitHub Actions, fazer
+push ou criar novas funcionalidades.
+
 ## Fases futuras
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas
