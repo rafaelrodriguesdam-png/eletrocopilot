@@ -148,7 +148,13 @@ Congelamento da entrega academica local como MVP Local Academico v0.1, com nota
 de versao, consistencia documental, validacao automatizada e QA rapido da
 interface, sem novas funcionalidades tecnicas.
 
-## Fase 13+
+## Fase 13
+
+Preparacao para GitHub privado, com auditoria de arquivos rastreados,
+documentacao de seguranca do repositorio, `.gitattributes` e orientacao de
+colaboracao futura, sem push, deploy ou novas funcionalidades.
+
+## Fases futuras
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas
 separadas para protecoes, queda de tensao e demais verificacoes. Persistencia,

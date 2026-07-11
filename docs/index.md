@@ -39,6 +39,7 @@ O MVP ainda não implementa:
 ## Comece por aqui
 
 - Para ver a versao congelada: `MVP Local Academico v0.1`.
+- Para preparar backup privado: `GitHub Privado`.
 - Para executar: `Como Rodar Localmente`.
 - Para apresentar: `Apresentação Acadêmica Local`.
 - Para explicar ao grupo: `Resumo para o Grupo`.
