@@ -216,6 +216,12 @@ Streamlit, com schema versionado, validacao forte e rejeicao de campos
 desconhecidos, sem banco de dados, novos calculos ou alteracao do motor de
 engenharia.
 
+## Fase 15.0.1
+
+GitHub Actions minimo para rodar Black, Ruff, MyPy, Pytest e MkDocs em `push`
+e `pull_request` para `main`, apenas como validacao automatica, sem deploy,
+artefatos, secrets ou alteracao funcional.
+
 ## Fases futuras
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas

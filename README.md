@@ -115,6 +115,7 @@ Documentos úteis:
 - `docs/templates-github.md`;
 - `docs/protecao-main-pr.md`;
 - `docs/backlog-priorizacao.md`;
+- `docs/ci.md`;
 - `docs/json-local.md`;
 - `docs/como-rodar.md`;
 - `docs/apresentacao-local.md`;
@@ -140,6 +141,10 @@ uv run mypy src tests
 uv run pytest
 uv run mkdocs build --strict
 ```
+
+O repositorio tambem possui um workflow minimo de GitHub Actions que executa
+esses checks em `push` e `pull_request` para `main`. Isso e apenas validacao
+automatica; nao faz deploy nem publica a interface.
 
 ## Licença
 
