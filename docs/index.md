@@ -13,6 +13,7 @@ O projeto já possui:
 - interface Streamlit local;
 - dados de demonstração residencial;
 - edição e remoção de ambientes e cargas específicas;
+- exportação e importação local de dados de entrada em JSON;
 - previsão de iluminação;
 - previsão de TUG;
 - cargas específicas/TUE;
@@ -48,6 +49,7 @@ O MVP ainda não implementa:
 - Para usar issues e PRs: `Templates GitHub`.
 - Para proteger a main e revisar PRs: `Protecao da Main e PR`.
 - Para priorizar ideias futuras: `Backlog e Priorizacao`.
+- Para salvar/carregar dados locais: `JSON Local`.
 - Para executar: `Como Rodar Localmente`.
 - Para apresentar: `Apresentação Acadêmica Local`.
 - Para explicar ao grupo: `Resumo para o Grupo`.

@@ -209,8 +209,15 @@ Edicao e remocao de ambientes e cargas especificas/TUE na interface Streamlit,
 atuando apenas sobre dados de entrada em `session_state`, sem alterar motor de
 engenharia, calculos, regras normativas, PDF, IA, banco ou deploy.
 
+## Fase 15
+
+Exportacao e importacao local em JSON dos dados de entrada da interface
+Streamlit, com schema versionado, validacao forte e rejeicao de campos
+desconhecidos, sem banco de dados, novos calculos ou alteracao do motor de
+engenharia.
+
 ## Fases futuras
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas
-separadas para protecoes, queda de tensao e demais verificacoes. Persistencia,
+separadas para protecoes, queda de tensao e demais verificacoes. Banco de dados,
 PDF, IA, login, protecoes e queda de tensao permanecem posteriores.

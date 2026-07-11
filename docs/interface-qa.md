@@ -66,6 +66,23 @@ projeto elétrico.
 - Tentar carga com nome vazio, potência zero, quantidade zero e tensão zero
   quando informada.
 
+## JSON local
+
+- Confirmar que a área `Arquivo JSON local` aparece antes dos formulários.
+- Carregar o exemplo residencial.
+- Confirmar que `Exportar projeto JSON` fica disponível com dados válidos.
+- Baixar `eletrocopilot-projeto.json`.
+- Importar o JSON exportado.
+- Confirmar que nome do projeto, tensão, ambientes, cargas específicas e
+  critérios de condutores foram preenchidos.
+- Editar um ambiente importado.
+- Remover uma carga importada.
+- Gerar resultados depois da importação.
+- Tentar importar um JSON malformado.
+- Confirmar que a interface mostra mensagem amigável e não exibe traceback cru.
+- Confirmar que o arquivo JSON não é apresentado como banco de dados, deploy,
+  PDF ou relatório final.
+
 ## Entradas inválidas
 
 - Testar nome de projeto vazio.

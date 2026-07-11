@@ -44,6 +44,7 @@ nav:
   - Fase 13.7: fase-13-7.md
   - Fase 13.8: fase-13-8.md
   - Fase 14: fase-14.md
+  - Fase 15: fase-15.md
   - Releases:
       - MVP Local Academico v0.1: releases/mvp-local-v0-1.md
   - GitHub Privado: github-privado.md
@@ -55,6 +56,7 @@ nav:
   - Templates GitHub: templates-github.md
   - Protecao da Main e PR: protecao-main-pr.md
   - Backlog e Priorizacao: backlog-priorizacao.md
+  - JSON Local: json-local.md
   - Como Rodar: como-rodar.md
   - Apresentacao Local: apresentacao-local.md
   - Roteiro de Demonstracao: demo-roteiro.md

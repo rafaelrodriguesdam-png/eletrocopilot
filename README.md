@@ -15,6 +15,7 @@ O projeto já possui uma interface Streamlit local com:
 - cadastro de projeto, ambientes e cargas específicas;
 - edição e remoção de ambientes e cargas específicas;
 - botão `Carregar exemplo residencial`;
+- exportação e importação local de dados de entrada em JSON;
 - previsão de iluminação;
 - previsão de tomadas de uso geral;
 - soma de TUE/cargas específicas;
@@ -96,6 +97,10 @@ Na interface:
 3. Navegue pelas abas `Previsão`, `Circuitos`, `Condutores`, `Memorial`,
    `Materiais` e `Relatório`.
 
+Também é possível exportar os dados de entrada em `eletrocopilot-projeto.json`
+e importar esse arquivo depois. O JSON local não é banco de dados e não salva
+resultados calculados, PDFs, normas, senhas ou tabelas normativas.
+
 ## Documentação
 
 Documentos úteis:
@@ -110,6 +115,7 @@ Documentos úteis:
 - `docs/templates-github.md`;
 - `docs/protecao-main-pr.md`;
 - `docs/backlog-priorizacao.md`;
+- `docs/json-local.md`;
 - `docs/como-rodar.md`;
 - `docs/apresentacao-local.md`;
 - `docs/demo-roteiro.md`;

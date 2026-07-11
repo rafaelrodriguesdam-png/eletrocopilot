@@ -44,6 +44,12 @@ from eletrocopilot.presentation.streamlit.flow import (
     validate_streamlit_load_input,
     validate_streamlit_project_input,
 )
+from eletrocopilot.presentation.streamlit.json_local import (
+    STREAMLIT_PROJECT_JSON_FILE_NAME,
+    STREAMLIT_PROJECT_JSON_MIME_TYPE,
+    export_streamlit_project_to_json,
+    import_streamlit_project_from_json,
+)
 
 _ENVIRONMENTS_STATE_KEY = "eletrocopilot_streamlit_environments"
 _RESULT_STATE_KEY = "eletrocopilot_streamlit_result"
@@ -65,6 +71,7 @@ _LOAD_EDIT_ENVIRONMENT_INDEX_STATE_KEY = (
 _LOAD_EDIT_INDEX_STATE_KEY = "eletrocopilot_streamlit_load_edit_index"
 _LOAD_ACTION_INDEX_STATE_KEY = "eletrocopilot_streamlit_load_action_index"
 _FLASH_MESSAGE_STATE_KEY = "eletrocopilot_streamlit_flash_message"
+_PROJECT_JSON_UPLOAD_STATE_KEY = "eletrocopilot_streamlit_project_json_upload"
 
 
 def main() -> None:
@@ -93,10 +100,12 @@ def main() -> None:
     _render_flash_message()
 
     _render_demo_quickstart()
+    _render_json_import()
     environments = _environment_state()
     project_name, voltage, conductor_criteria = _render_sidebar()
     _render_environment_input(environments)
     _render_environment_table(environments)
+    _render_json_export(project_name, voltage, conductor_criteria, environments)
     _render_execution(project_name, voltage, conductor_criteria, environments)
     _render_result(
         cast(StreamlitFlowResult | None, st.session_state.get(_RESULT_STATE_KEY))
@@ -140,10 +149,12 @@ def _render_demo_quickstart() -> None:
         if st.button("Carregar exemplo residencial", icon=":material/home:"):
             demo = build_residential_demo_scenario()
             _load_demo_project(demo.projeto)
-            st.success(
+            _set_flash_message(
+                "success",
                 "Exemplo residencial carregado. Revise os ambientes e clique em "
-                "Gerar resultados do projeto."
+                "Gerar resultados do projeto.",
             )
+            st.rerun()
         st.caption(
             "O exemplo não ativa IA, banco, PDF, disjuntores, queda de tensão "
             "ou seleção final de cabos."
@@ -151,6 +162,10 @@ def _render_demo_quickstart() -> None:
 
 
 def _load_demo_project(project: StreamlitProjectInput) -> None:
+    _load_project_input(project)
+
+
+def _load_project_input(project: StreamlitProjectInput) -> None:
     st.session_state[_PROJECT_NAME_STATE_KEY] = project.nome
     st.session_state[_PROJECT_VOLTAGE_STATE_KEY] = float(project.tensao_padrao_v)
     st.session_state[_ENVIRONMENTS_STATE_KEY] = list(project.ambientes)
@@ -177,6 +192,87 @@ def _load_demo_project(project: StreamlitProjectInput) -> None:
     _clear_environment_edit_state()
     _clear_load_edit_state()
     st.session_state.pop(_RESULT_STATE_KEY, None)
+
+
+def _render_json_import() -> None:
+    with st.container(border=True):
+        st.subheader("Arquivo JSON local")
+        st.caption(
+            "Importe apenas arquivos JSON do EletroCopilot com dados de entrada. "
+            "O arquivo nao deve conter PDF, norma, senha, token ou resultado calculado."
+        )
+        uploaded_file = st.file_uploader(
+            "Importar projeto JSON",
+            type=("json",),
+            key=_PROJECT_JSON_UPLOAD_STATE_KEY,
+            help=(
+                "Carrega nome do projeto, tensao, ambientes, cargas especificas "
+                "e criterios de condutores para rastreabilidade."
+            ),
+            width="stretch",
+        )
+        if uploaded_file is None:
+            return
+
+        if st.button("Carregar JSON importado", icon=":material/upload_file:"):
+            try:
+                imported_project = import_streamlit_project_from_json(
+                    uploaded_file.getvalue()
+                )
+            except StreamlitInputValidationError as exc:
+                _show_validation_issues(exc.issues)
+                return
+
+            _load_project_input(imported_project)
+            _set_flash_message(
+                "success",
+                "Projeto JSON importado com sucesso. Revise os dados antes "
+                "de gerar resultados.",
+            )
+            st.rerun()
+
+
+def _render_json_export(
+    project_name: str,
+    voltage: Decimal,
+    conductor_criteria: StreamlitConductorCriteriaInput,
+    environments: list[StreamlitEnvironmentInput],
+) -> None:
+    with st.container(border=True):
+        st.subheader("Exportar projeto JSON")
+        st.caption(
+            "O arquivo exportado contem somente dados de entrada. Resultados, "
+            "memorial renderizado, relatorio, cache e dados de sessao nao sao salvos."
+        )
+        project_input = StreamlitProjectInput(
+            nome=project_name,
+            tensao_padrao_v=voltage,
+            ambientes=tuple(environments),
+            criterios_condutor=conductor_criteria,
+        )
+        issues = validate_streamlit_project_input(project_input)
+        if issues:
+            st.info(
+                "Cadastre um projeto valido com ao menos um ambiente para habilitar "
+                "a exportacao JSON."
+            )
+            return
+
+        try:
+            json_payload = export_streamlit_project_to_json(project_input)
+        except StreamlitInputValidationError as exc:
+            _show_validation_issues(exc.issues)
+            return
+
+        st.download_button(
+            "Exportar projeto JSON",
+            data=json_payload.encode("utf-8"),
+            file_name=STREAMLIT_PROJECT_JSON_FILE_NAME,
+            mime=STREAMLIT_PROJECT_JSON_MIME_TYPE,
+            icon=":material/download:",
+            width="stretch",
+            on_click="ignore",
+        )
 
 
 def _render_sidebar() -> tuple[str, Decimal, StreamlitConductorCriteriaInput]:

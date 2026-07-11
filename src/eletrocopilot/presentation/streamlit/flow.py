@@ -81,6 +81,16 @@ _ISSUE_FIELD_LABELS = {
     "carga.potencia_va": "Potência da carga",
     "carga.quantidade": "Quantidade",
     "carga.tensao_v": "Tensão da carga",
+    "json": "Arquivo JSON",
+    "json.arquivo": "Arquivo JSON",
+    "json.project": "Projeto no JSON",
+    "json.schema_version": "Versão do JSON",
+    "condutor.material": "Material do condutor",
+    "condutor.tipo_isolacao": "Isolação do condutor",
+    "condutor.metodo_instalacao": "Método de instalação",
+    "condutor.numero_condutores_carregados": "Condutores carregados",
+    "condutor.tipo_instalacao": "Tipo de instalação",
+    "condutor.temperatura_ambiente_c": "Temperatura ambiente",
 }
 
 
