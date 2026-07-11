@@ -136,6 +136,12 @@ Preparacao de entrega academica local, com guia de instalacao, execucao,
 apresentacao, resumo para o grupo e atualizacao do README, sem novas
 funcionalidades tecnicas.
 
+## Fase 12.9
+
+Ensaio final e QA da apresentacao local, com checklist operacional, revisao de
+clareza dos documentos e validacao manual da interface, sem novas
+funcionalidades tecnicas.
+
 ## Fase 13+
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas

@@ -74,6 +74,9 @@ O MVP ainda não implementa:
 
 ## Checklist final de apresentação
 
+Para ensaio detalhado antes da apresentação, use também
+`docs/checklist-ensaio-final.md`.
+
 Antes de apresentar:
 
 1. Abra o PowerShell.

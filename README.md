@@ -99,6 +99,7 @@ Documentos úteis:
 - `docs/como-rodar.md`;
 - `docs/apresentacao-local.md`;
 - `docs/demo-roteiro.md`;
+- `docs/checklist-ensaio-final.md`;
 - `docs/resumo-para-grupo.md`;
 - `docs/roadmap.md`.
 

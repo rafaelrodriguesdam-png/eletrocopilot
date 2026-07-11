@@ -1,0 +1,93 @@
+# Checklist de Ensaio Final
+
+Use este checklist antes da apresentacao para reduzir improviso e confirmar que
+o fluxo local esta pronto.
+
+## Preparacao
+
+- Confirmar que a branch correta esta ativa.
+- Confirmar que nao ha alteracoes inesperadas no Git.
+- Abrir o PowerShell.
+- Entrar na pasta do projeto:
+
+  ```powershell
+  cd "C:\Users\Rafael\Desktop\Projeto integrador"
+  ```
+
+- Rodar os testes:
+
+  ```powershell
+  uv run pytest
+  ```
+
+- Iniciar a interface:
+
+  ```powershell
+  uv run streamlit run streamlit_app.py
+  ```
+
+- Abrir no navegador:
+
+  ```text
+  http://127.0.0.1:8501
+  ```
+
+## Demonstracao
+
+- Confirmar que a pagina inicial carregou sem erro.
+- Explicar que o endereco `127.0.0.1` e local e funciona apenas no computador
+  que esta executando o Streamlit.
+- Explicar que GitHub privado guarda o codigo, mas nao publica a interface como
+  site online.
+- Clicar em `Carregar exemplo residencial`.
+- Conferir que projeto, tensao, ambientes e cargas especificas foram
+  carregados.
+- Clicar em `Gerar resultados do projeto`.
+- Conferir a aba `Previsao`.
+- Conferir a aba `Circuitos`.
+- Conferir a aba `Condutores`.
+- Explicar que condutores estao pendentes porque dependem de dados
+  oficiais/licenciados parametrizados.
+- Conferir a aba `Memorial`.
+- Conferir a aba `Materiais`.
+- Conferir a aba `Relatorio`.
+
+## Pontos de fala obrigatorios
+
+- O EletroCopilot e um MVP academico.
+- O sistema e um copiloto tecnico e nao substitui profissional habilitado.
+- A IA nao faz calculos de engenharia.
+- Os calculos existentes sao deterministicos e executados em Python.
+- O sistema nao implementa a NBR 5410 completa.
+- Condutores finais, protecoes e queda de tensao ainda nao estao implementados.
+- A lista de materiais e preliminar e nao e lista final de compra.
+
+## Conferencia de escopo
+
+Confirmar verbalmente que ainda nao existe:
+
+- PDF;
+- IA integrada;
+- banco de dados;
+- login;
+- deploy online;
+- disjuntores;
+- queda de tensao;
+- DR, DPS ou eletrodutos;
+- diagrama unifilar;
+- planta eletrica;
+- selecao final de cabos.
+
+## Encerramento
+
+- Voltar ao terminal onde o Streamlit esta rodando.
+- Encerrar com:
+
+  ```text
+  Ctrl+C
+  ```
+
+- Confirmar que o servidor parou.
+- Anotar perguntas, dificuldades e sugestoes para fases futuras.
+- Nao aceitar mudancas que removam avisos de responsabilidade ou limitacoes do
+  MVP.

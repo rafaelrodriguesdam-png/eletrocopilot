@@ -49,6 +49,10 @@ GitHub é o lugar onde o código fica guardado e versionado.
 Ele não significa que o sistema está publicado na internet. Por enquanto, a
 interface roda localmente no computador de quem executa o projeto.
 
+Mesmo que o repositório esteja privado no GitHub, isso não cria um link público
+da interface. Outras pessoas só conseguem usar o MVP se rodarem o projeto
+localmente ou se, no futuro, o grupo fizer um deploy aprovado.
+
 Para abrir a interface, usamos:
 
 ```powershell

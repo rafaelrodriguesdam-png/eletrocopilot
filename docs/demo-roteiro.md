@@ -87,6 +87,9 @@ cuidadosa:
 
 ## Checklist da demonstração
 
+Para o ensaio final, use `docs/checklist-ensaio-final.md` como checklist
+operacional. Esta seção continua como resumo do fluxo da fala.
+
 Antes de apresentar:
 
 - confirmar que a branch correta está aberta;
