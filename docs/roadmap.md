@@ -142,6 +142,12 @@ Ensaio final e QA da apresentacao local, com checklist operacional, revisao de
 clareza dos documentos e validacao manual da interface, sem novas
 funcionalidades tecnicas.
 
+## Fase 12.10
+
+Congelamento da entrega academica local como MVP Local Academico v0.1, com nota
+de versao, consistencia documental, validacao automatizada e QA rapido da
+interface, sem novas funcionalidades tecnicas.
+
 ## Fase 13+
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas

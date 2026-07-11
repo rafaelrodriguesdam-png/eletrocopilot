@@ -96,6 +96,7 @@ Na interface:
 
 Documentos úteis:
 
+- `docs/releases/mvp-local-v0-1.md`;
 - `docs/como-rodar.md`;
 - `docs/apresentacao-local.md`;
 - `docs/demo-roteiro.md`;
