@@ -160,6 +160,17 @@ Revisao pre-push para GitHub privado, com checklist final, auditoria de arquivos
 rastreados e plano de publicacao privada futura, sem remoto, push, deploy ou
 novas funcionalidades.
 
+## Fase 13.2
+
+Criacao manual do repositorio privado no GitHub e primeiro push controlado,
+mantendo o projeto privado e sem deploy online.
+
+## Fase 13.3
+
+Revisao pos-push do GitHub privado, com documentacao do estado remoto, fluxo
+futuro de trabalho e nova auditoria local de arquivos sensiveis, sem adicionar
+colaboradores, configurar deploy ou publicar release.
+
 ## Fases futuras
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas

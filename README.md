@@ -5,6 +5,9 @@ Assistente técnico para apoiar a organização de projetos elétricos residenci
 O EletroCopilot é um MVP acadêmico. Ele não substitui validação profissional e
 não declara conformidade completa com a ABNT NBR 5410.
 
+Este repositório privado no GitHub é usado como backup e organização do código.
+Ele não representa deploy online da interface.
+
 ## Status atual
 
 O projeto já possui uma interface Streamlit local com:
@@ -100,6 +103,7 @@ Documentos úteis:
 - `docs/github-privado.md`;
 - `docs/preparacao-repositorio.md`;
 - `docs/pre-push-github.md`;
+- `docs/pos-push-github.md`;
 - `docs/como-rodar.md`;
 - `docs/apresentacao-local.md`;
 - `docs/demo-roteiro.md`;
