@@ -171,6 +171,12 @@ Revisao pos-push do GitHub privado, com documentacao do estado remoto, fluxo
 futuro de trabalho e nova auditoria local de arquivos sensiveis, sem adicionar
 colaboradores, configurar deploy ou publicar release.
 
+## Fase 13.4
+
+Guia de colaboracao privada para futuros integrantes do grupo, com fluxo de
+branches, regras de seguranca, orientacao para pessoas tecnicas e nao tecnicas,
+sem adicionar colaboradores, configurar deploy ou criar novas funcionalidades.
+
 ## Fases futuras
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas

@@ -38,12 +38,14 @@ nav:
   - Fase 13: fase-13.md
   - Fase 13.1: fase-13-1.md
   - Fase 13.3: fase-13-3.md
+  - Fase 13.4: fase-13-4.md
   - Releases:
       - MVP Local Academico v0.1: releases/mvp-local-v0-1.md
   - GitHub Privado: github-privado.md
   - Preparacao do Repositorio: preparacao-repositorio.md
   - Pre-Push GitHub: pre-push-github.md
   - Pos-Push GitHub: pos-push-github.md
+  - Colaboracao Privada: colaboracao-privada.md
   - Como Rodar: como-rodar.md
   - Apresentacao Local: apresentacao-local.md
   - Roteiro de Demonstracao: demo-roteiro.md
