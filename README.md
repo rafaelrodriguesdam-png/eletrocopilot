@@ -15,9 +15,11 @@ O projeto já possui uma interface Streamlit local com:
 - cadastro de projeto, ambientes e cargas específicas;
 - edição e remoção de ambientes e cargas específicas;
 - botão `Carregar exemplo residencial`;
+- seção de modo apresentação para demonstração acadêmica local;
 - exportação e importação local de dados de entrada em JSON;
 - exportação CSV simples para quadro de cargas, circuitos, correntes e materiais
   preliminares;
+- gráficos simples no Streamlit para potência e corrente;
 - previsão de iluminação;
 - previsão de tomadas de uso geral;
 - soma de TUE/cargas específicas;
@@ -96,8 +98,8 @@ Na interface:
 
 1. Clique em `Carregar exemplo residencial`.
 2. Clique em `Gerar resultados do projeto`.
-3. Navegue pelas abas `Previsão`, `Circuitos`, `Condutores`, `Memorial`,
-   `Materiais` e `Relatório`.
+3. Navegue pelas abas `Previsão`, `Gráficos`, `Circuitos`, `Condutores`,
+   `Memorial`, `Materiais` e `Relatório`.
 
 Também é possível exportar os dados de entrada em `eletrocopilot-projeto.json`
 e importar esse arquivo depois. O JSON local não é banco de dados e não salva

@@ -101,22 +101,11 @@ def main() -> None:
         layout="wide",
     )
     _initialize_session_state()
-    st.title("EletroCopilot - Interface MVP")
-    st.caption(
-        "Assistente acadêmico para organizar dados e gerar resultados "
-        "preliminares de projetos elétricos residenciais."
-    )
-    st.warning(
-        "Copiloto técnico: não substitui validação profissional, não implementa "
-        "a NBR 5410 completa e não calcula disjuntores, queda de tensão ou "
-        "cabos finais."
-    )
-    st.info(
-        "Preencha os dados do projeto, cadastre os ambientes e clique em "
-        "Adicionar ambiente. Depois use Gerar resultados do projeto."
-    )
+    st.title("EletroCopilot - MVP acadêmico local")
+    _render_intro()
     _render_flash_message()
 
+    _render_presentation_mode()
     _render_demo_quickstart()
     _render_json_import()
     environments = _environment_state()
@@ -128,6 +117,54 @@ def main() -> None:
     _render_result(
         cast(StreamlitFlowResult | None, st.session_state.get(_RESULT_STATE_KEY))
     )
+
+
+def _render_intro() -> None:
+    st.caption(
+        "Copiloto técnico para organizar dados de projetos elétricos residenciais "
+        "e apresentar resultados determinísticos já implementados."
+    )
+    st.warning(
+        "Resultados preliminares: o sistema não substitui validação profissional, "
+        "não implementa a NBR 5410 completa e ainda não calcula disjuntores, "
+        "queda de tensão ou cabos finais."
+    )
+    with st.expander("O que este MVP faz", expanded=True):
+        col_scope, col_limits = st.columns(2)
+        with col_scope:
+            st.markdown("**Fluxo disponível**")
+            st.markdown(
+                "- Cadastro local de projeto, ambientes e cargas específicas.\n"
+                "- Previsão de iluminação, TUG e TUE/equipamentos.\n"
+                "- Divisão lógica de circuitos e corrente aparente por circuito.\n"
+                "- Memorial, materiais preliminares, relatório, gráficos, JSON e CSV."
+            )
+        with col_limits:
+            st.markdown("**Limites importantes**")
+            st.markdown(
+                "- Sem IA, banco, PDF, autenticação ou publicação online.\n"
+                "- Sem disjuntores, queda de tensão, DR, DPS ou eletrodutos.\n"
+                "- Condutores permanecem bloqueados sem dados oficiais/licenciados.\n"
+                "- A lista de materiais não é lista definitiva de compra."
+            )
+
+
+def _render_presentation_mode() -> None:
+    with st.expander("Modo apresentação", expanded=True):
+        st.caption(
+            "Roteiro curto para demonstrar o MVP em sala sem precisar digitar "
+            "todos os dados manualmente."
+        )
+        st.markdown(
+            "1. Clique em **Carregar exemplo residencial**.\n"
+            "2. Confira os ambientes e cargas específicas carregados.\n"
+            "3. Clique em **Gerar resultados do projeto**.\n"
+            "4. Mostre as abas **Previsão**, **Gráficos**, **Circuitos** e "
+            "**Condutores**.\n"
+            "5. Mostre **Memorial**, **Materiais**, **Relatório**, JSON e CSV.\n"
+            "6. Explique que condutores, proteções e queda de tensão ficam para "
+            "fases futuras."
+        )
 
 
 def _initialize_session_state() -> None:
@@ -161,8 +198,8 @@ def _render_demo_quickstart() -> None:
     with st.container(border=True):
         st.subheader("Demonstração rápida")
         st.caption(
-            "Carrega um exemplo residencial acadêmico para apresentar o fluxo "
-            "sem digitar dados manualmente."
+            "Use esta opção em sala para preencher um projeto residencial "
+            "acadêmico e mostrar o fluxo principal em poucos minutos."
         )
         if st.button("Carregar exemplo residencial", icon=":material/home:"):
             demo = build_residential_demo_scenario()
@@ -174,8 +211,8 @@ def _render_demo_quickstart() -> None:
             )
             st.rerun()
         st.caption(
-            "O exemplo não ativa IA, banco, PDF, disjuntores, queda de tensão "
-            "ou seleção final de cabos."
+            "O exemplo é apenas dado de entrada. Ele não ativa IA, banco, PDF, "
+            "disjuntores, queda de tensão ou seleção final de cabos."
         )
 
 
@@ -213,19 +250,20 @@ def _load_project_input(project: StreamlitProjectInput) -> None:
 
 
 def _render_json_import() -> None:
-    with st.container(border=True):
+    with st.expander("Carregar projeto JSON local", expanded=False):
         st.subheader("Arquivo JSON local")
         st.caption(
             "Importe apenas arquivos JSON do EletroCopilot com dados de entrada. "
-            "O arquivo nao deve conter PDF, norma, senha, token ou resultado calculado."
+            "O arquivo não deve conter PDF, norma, senha, token ou resultado "
+            "calculado."
         )
         uploaded_file = st.file_uploader(
             "Importar projeto JSON",
             type=("json",),
             key=_PROJECT_JSON_UPLOAD_STATE_KEY,
             help=(
-                "Carrega nome do projeto, tensao, ambientes, cargas especificas "
-                "e criterios de condutores para rastreabilidade."
+                "Carrega nome do projeto, tensão, ambientes, cargas específicas "
+                "e critérios de condutores para rastreabilidade."
             ),
             width="stretch",
         )
@@ -256,11 +294,12 @@ def _render_json_export(
     conductor_criteria: StreamlitConductorCriteriaInput,
     environments: list[StreamlitEnvironmentInput],
 ) -> None:
-    with st.container(border=True):
+    with st.expander("Salvar projeto JSON local", expanded=False):
         st.subheader("Exportar projeto JSON")
         st.caption(
-            "O arquivo exportado contem somente dados de entrada. Resultados, "
-            "memorial renderizado, relatorio, cache e dados de sessao nao sao salvos."
+            "O arquivo exportado contém somente dados de entrada. Resultados, "
+            "memorial renderizado, relatório, cache e dados de sessão não são "
+            "salvos."
         )
         project_input = StreamlitProjectInput(
             nome=project_name,
@@ -271,8 +310,8 @@ def _render_json_export(
         issues = validate_streamlit_project_input(project_input)
         if issues:
             st.info(
-                "Cadastre um projeto valido com ao menos um ambiente para habilitar "
-                "a exportacao JSON."
+                "Cadastre um projeto válido com ao menos um ambiente para habilitar "
+                "a exportação JSON."
             )
             return
 
@@ -780,39 +819,48 @@ def _render_execution(
     conductor_criteria: StreamlitConductorCriteriaInput,
     environments: list[StreamlitEnvironmentInput],
 ) -> None:
-    if not environments:
-        st.info(
-            "Adicione ao menos um ambiente para habilitar a geração dos resultados."
+    with st.container(border=True):
+        st.subheader("Gerar resultados")
+        st.caption(
+            "Executa o fluxo determinístico já implementado e atualiza as abas "
+            "de previsão, gráficos, circuitos, condutores e relatórios."
         )
-
-    if st.button("Gerar resultados do projeto", type="primary"):
-        project_input = StreamlitProjectInput(
-            nome=project_name,
-            tensao_padrao_v=voltage,
-            ambientes=tuple(environments),
-            criterios_condutor=conductor_criteria,
-        )
-        issues = validate_streamlit_project_input(project_input)
-        if issues:
-            _show_validation_issues(issues)
-            return
-
-        try:
-            result = execute_streamlit_mvp_flow(
-                project_input,
-                gerado_em=datetime.now(UTC),
+        if not environments:
+            st.info(
+                "Adicione ao menos um ambiente para habilitar a geração dos "
+                "resultados."
             )
-        except StreamlitInputValidationError as exc:
-            _show_validation_issues(exc.issues)
-            return
-        except Exception as exc:
-            st.error("Não foi possível gerar os resultados com os dados informados.")
-            with st.expander("Detalhes técnicos"):
-                st.code(str(exc))
-            return
 
-        st.session_state[_RESULT_STATE_KEY] = result
-        st.success("Resultados do projeto gerados com sucesso.")
+        if st.button("Gerar resultados do projeto", type="primary"):
+            project_input = StreamlitProjectInput(
+                nome=project_name,
+                tensao_padrao_v=voltage,
+                ambientes=tuple(environments),
+                criterios_condutor=conductor_criteria,
+            )
+            issues = validate_streamlit_project_input(project_input)
+            if issues:
+                _show_validation_issues(issues)
+                return
+
+            try:
+                result = execute_streamlit_mvp_flow(
+                    project_input,
+                    gerado_em=datetime.now(UTC),
+                )
+            except StreamlitInputValidationError as exc:
+                _show_validation_issues(exc.issues)
+                return
+            except Exception as exc:
+                st.error(
+                    "Não foi possível gerar os resultados com os dados informados."
+                )
+                with st.expander("Detalhes técnicos"):
+                    st.code(str(exc))
+                return
+
+            st.session_state[_RESULT_STATE_KEY] = result
+            st.success("Resultados do projeto gerados com sucesso.")
 
 
 def _render_result(result: StreamlitFlowResult | None) -> None:
@@ -820,6 +868,10 @@ def _render_result(result: StreamlitFlowResult | None) -> None:
         return
 
     st.subheader("Resultados")
+    st.caption(
+        "Use as abas para explicar o caminho do MVP: previsão, visualização, "
+        "circuitos lógicos, bloqueios de condutores e relatórios preliminares."
+    )
     col_power, col_circuits, col_blocks = st.columns(3)
     col_power.metric(
         "Potência prevista",
@@ -834,6 +886,7 @@ def _render_result(result: StreamlitFlowResult | None) -> None:
             if status.status.value == "bloqueado"
         ),
     )
+    _render_result_guidance()
 
     tabs = st.tabs(
         [
@@ -864,11 +917,27 @@ def _render_result(result: StreamlitFlowResult | None) -> None:
     _render_csv_exports(result)
 
 
+def _render_result_guidance() -> None:
+    with st.expander("Como ler estes resultados", expanded=False):
+        st.markdown(
+            "- **Previsão** mostra as cargas mínimas e cargas específicas já "
+            "declaradas.\n"
+            "- **Gráficos** transforma os mesmos resultados em visualizações "
+            "rápidas para apresentação.\n"
+            "- **Circuitos** mostra apenas agrupamento lógico, sem proteção ou "
+            "condutor final.\n"
+            "- **Condutores** registra o bloqueio por ausência de dados "
+            "oficiais/licenciados parametrizados.\n"
+            "- **Memorial**, **Materiais** e **Relatório** são saídas "
+            "preliminares para revisão técnica."
+        )
+
+
 def _render_csv_exports(result: StreamlitFlowResult) -> None:
-    with st.container(border=True):
+    with st.expander("Exportar tabelas CSV", expanded=False):
         st.subheader("Exportar CSV")
         st.caption(
-            "CSV e uma saida tabular para conferencia em planilhas. Para salvar "
+            "CSV é uma saída tabular para conferência em planilhas. Para salvar "
             "e carregar projeto, continue usando JSON local."
         )
         col_forecast, col_circuits, col_currents, col_materials = st.columns(4)

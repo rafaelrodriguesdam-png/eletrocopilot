@@ -259,6 +259,13 @@ distribuicao por tipo de carga, corrente por circuito e potencia por circuito,
 usando apenas dados ja calculados e exibidos. A fase nao altera JSON, Pydantic,
 CSV, motor de engenharia ou calculos eletricos.
 
+## Fase 18
+
+Melhorias de UX e modo apresentacao na interface Streamlit, com tela inicial
+mais clara, roteiro de demonstracao, avisos de escopo preliminar, organizacao
+de JSON/CSV em secoes expansiveis e orientacao de leitura dos resultados, sem
+alterar motor de engenharia, JSON, Pydantic, CSV ou calculos eletricos.
+
 ## Fases futuras
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas
