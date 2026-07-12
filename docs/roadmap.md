@@ -294,6 +294,13 @@ acoes de verificar, finalizar e integrar com confirmacoes explicitas, validacao
 completa, fast-forward obrigatorio e testes em repositorios temporarios, sem
 alterar motor, calculos ou interface.
 
+## Fase 18.2.1a
+
+Simplificacao das confirmacoes do fluxo Git local, reduzindo `finalizar` para
+uma confirmacao antes de add/commit e `integrar` para uma confirmacao antes de
+checkout/pull/merge/push, aceitando `S`, `SIM` e `CONFIRMAR` sem diferenciar
+maiusculas, minusculas ou espacos externos.
+
 ## Fases futuras
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas

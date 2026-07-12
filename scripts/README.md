@@ -13,8 +13,9 @@ Helper PowerShell para reduzir comandos manuais do fluxo Git:
 .\scripts\git-flow.ps1 integrar
 ```
 
-O script exige confirmações explícitas para `git add`, commit e push. Ele não
-executa `reset`, `restore`, `clean`, push forçado, rebase automático ou exclusão
-automática de branches.
+O script exige uma confirmação em `finalizar` antes de preparar arquivos e criar
+commit, e uma confirmação em `integrar` antes de checkout, pull, merge e push.
+Ele não executa `reset`, `restore`, `clean`, push forçado, rebase automático ou
+exclusão automática de branches.
 
 Manual detalhado: `docs/fluxo-git-automatizado.md`.

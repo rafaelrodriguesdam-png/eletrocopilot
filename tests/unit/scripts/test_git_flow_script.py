@@ -56,6 +56,7 @@ def test_verify_on_main_warns_and_does_not_change_repository() -> None:
     assert result.returncode == 0
     assert "Você está na main" in result.stdout
     assert "Nenhuma alteração foi realizada" in result.stdout
+    assert "[S/N]" not in result.stdout
     assert _git(repo, "status", "--porcelain=v1").stdout == before_status
     assert _git(repo, "rev-parse", "HEAD").stdout == before_head
 
@@ -69,6 +70,7 @@ def test_verify_on_phase_branch_reports_phase_branch() -> None:
     assert result.returncode == 0
     assert "Branch atual: fase-teste" in result.stdout
     assert "branch de fase" in result.stdout
+    assert "[S/N]" not in result.stdout
 
 
 def test_finalize_is_refused_on_main_and_does_not_commit() -> None:
@@ -104,58 +106,57 @@ def test_finalize_rejects_blank_message() -> None:
     assert "Mensagem de commit vazia" in result.stdout
 
 
-def test_finalize_cancel_before_git_add_leaves_files_unstaged() -> None:
+@pytest.mark.parametrize(
+    ("answer", "branch"),
+    (
+        ("S\n", "fase-finalizar-s"),
+        ("SIM\n", "fase-finalizar-sim"),
+        ("CONFIRMAR\n", "fase-finalizar-confirmar"),
+        ("s\n", "fase-finalizar-minuscula"),
+        ("  sim  \n", "fase-finalizar-espacos"),
+    ),
+)
+def test_finalize_accepts_confirmation_answers(answer: str, branch: str) -> None:
     repo = _make_repo()
-    _git(repo, "switch", "-c", "fase-cancelar-add")
-    _write(repo / "change.txt", "mudanca\n")
+    _git(repo, "switch", "-c", branch)
+    _write(repo / "change.txt", f"{branch}\n")
 
     result = _run_script(
         repo,
-        ("finalizar", "-Mensagem", "feat: cancelar add"),
-        stdin="NAO\n",
+        ("finalizar", "-Mensagem", f"feat: {branch}"),
+        stdin=answer,
         with_fake_uv=True,
     )
 
     assert result.returncode == 0
+    assert result.stdout.count("[S/N]") == 1
+    assert "[CONFIRMADO]" in result.stdout
+    assert "Criando commit" in result.stdout
+    assert _git(repo, "log", "-1", "--pretty=%s").stdout.strip() == f"feat: {branch}"
+    assert _git(repo, "branch", "--show-current").stdout.strip() == branch
+    assert _git(repo, "status", "--porcelain=v1").stdout == ""
+
+
+@pytest.mark.parametrize("answer", ("N\n", "talvez\n"))
+def test_finalize_cancels_without_git_add_or_commit(answer: str) -> None:
+    repo = _make_repo()
+    _git(repo, "switch", "-c", "fase-cancelar-finalizar")
+    _write(repo / "change.txt", "mudanca\n")
+    before_head = _git(repo, "rev-parse", "HEAD").stdout
+
+    result = _run_script(
+        repo,
+        ("finalizar", "-Mensagem", "feat: cancelar"),
+        stdin=answer,
+        with_fake_uv=True,
+    )
+
+    assert result.returncode == 0
+    assert result.stdout.count("[S/N]") == 1
+    assert "[CANCELADO]" in result.stdout
     assert "Nenhuma alteração foi adicionada" in result.stdout
+    assert _git(repo, "rev-parse", "HEAD").stdout == before_head
     assert "?? change.txt" in _git(repo, "status", "--porcelain=v1").stdout
-
-
-def test_finalize_cancel_before_commit_keeps_files_staged() -> None:
-    repo = _make_repo()
-    _git(repo, "switch", "-c", "fase-cancelar-commit")
-    _write(repo / "change.txt", "mudanca\n")
-
-    result = _run_script(
-        repo,
-        ("finalizar", "-Mensagem", "feat: cancelar commit"),
-        stdin="CONFIRMAR\nNAO\n",
-        with_fake_uv=True,
-    )
-
-    assert result.returncode == 0
-    assert "arquivos permanecem staged" in result.stdout.lower()
-    assert "A  change.txt" in _git(repo, "status", "--porcelain=v1").stdout
-    assert "git diff --cached" in result.stdout
-
-
-def test_finalize_preserves_commit_message() -> None:
-    repo = _make_repo()
-    _git(repo, "switch", "-c", "fase-commit")
-    _write(repo / "change.txt", "mudanca\n")
-
-    result = _run_script(
-        repo,
-        ("finalizar", "-Mensagem", "feat: mensagem preservada"),
-        stdin="CONFIRMAR\nCONFIRMAR\n",
-        with_fake_uv=True,
-    )
-
-    assert result.returncode == 0
-    assert _git(repo, "log", "-1", "--pretty=%s").stdout.strip() == (
-        "feat: mensagem preservada"
-    )
-    assert _git(repo, "branch", "--show-current").stdout.strip() == "fase-commit"
 
 
 def test_integrate_refuses_dirty_tree() -> None:
@@ -179,31 +180,45 @@ def test_integrate_refuses_branch_without_own_commit() -> None:
     assert "não possui commit próprio" in result.stdout
 
 
-def test_integrate_cancel_before_checkout_keeps_phase_branch() -> None:
+@pytest.mark.parametrize("answer", ("N\n", "desconhecido\n"))
+def test_integrate_cancel_before_checkout_keeps_phase_branch(answer: str) -> None:
     repo, _origin = _make_repo_with_origin()
-    _make_phase_commit(repo, "fase-cancelar-checkout")
+    _make_phase_commit(repo, "fase-cancelar-integrar")
+    before_branch = _git(repo, "branch", "--show-current").stdout.strip()
+    before_head = _git(repo, "rev-parse", "HEAD").stdout
 
-    result = _run_script(repo, ("integrar",), stdin="NAO\n")
+    result = _run_script(repo, ("integrar",), stdin=answer)
 
     assert result.returncode == 0
+    assert result.stdout.count("[S/N]") == 1
     assert "cancelada antes de trocar de branch" in result.stdout.lower()
-    assert _git(repo, "branch", "--show-current").stdout.strip() == (
-        "fase-cancelar-checkout"
-    )
+    assert _git(repo, "branch", "--show-current").stdout.strip() == before_branch
+    assert _git(repo, "rev-parse", "HEAD").stdout == before_head
 
 
-def test_integrate_fast_forward_and_cancel_push_leaves_main_clean() -> None:
-    repo, _origin = _make_repo_with_origin()
-    _make_phase_commit(repo, "fase-ff")
+@pytest.mark.parametrize(
+    ("answer", "branch"),
+    (
+        ("S\n", "fase-integrar-s"),
+        ("SIM\n", "fase-integrar-sim"),
+        ("CONFIRMAR\n", "fase-integrar-confirmar"),
+        ("confirmar\n", "fase-integrar-minuscula"),
+    ),
+)
+def test_integrate_accepts_confirmation_and_pushes(answer: str, branch: str) -> None:
+    repo, origin = _make_repo_with_origin()
+    _make_phase_commit(repo, branch)
     phase_head = _git(repo, "rev-parse", "HEAD").stdout.strip()
 
-    result = _run_script(repo, ("integrar",), stdin="CONFIRMAR\nNAO\n")
+    result = _run_script(repo, ("integrar",), stdin=answer)
 
     assert result.returncode == 0
-    assert "Push cancelado" in result.stdout
-    assert "git push origin main" in result.stdout
+    assert result.stdout.count("[S/N]") == 1
+    assert "[CONFIRMADO]" in result.stdout
+    assert "main local enviada" in result.stdout
     assert _git(repo, "branch", "--show-current").stdout.strip() == "main"
     assert _git(repo, "rev-parse", "main").stdout.strip() == phase_head
+    assert _git(origin, "rev-parse", "main").stdout.strip() == phase_head
     assert _git(repo, "status", "--porcelain=v1").stdout == ""
 
 
@@ -211,24 +226,11 @@ def test_integrate_does_not_delete_phase_branch() -> None:
     repo, _origin = _make_repo_with_origin()
     _make_phase_commit(repo, "fase-preservada")
 
-    result = _run_script(repo, ("integrar",), stdin="CONFIRMAR\nNAO\n")
+    result = _run_script(repo, ("integrar",), stdin="S\n")
 
     assert result.returncode == 0
     branches = _git(repo, "branch", "--format=%(refname:short)").stdout.splitlines()
     assert "fase-preservada" in branches
-
-
-def test_integrate_success_can_push_to_temporary_origin() -> None:
-    repo, origin = _make_repo_with_origin()
-    _make_phase_commit(repo, "fase-push-local")
-    phase_head = _git(repo, "rev-parse", "HEAD").stdout.strip()
-
-    result = _run_script(repo, ("integrar",), stdin="CONFIRMAR\nCONFIRMAR\n")
-
-    assert result.returncode == 0
-    assert "main local enviada" in result.stdout
-    origin_main = _git(origin, "rev-parse", "main").stdout.strip()
-    assert origin_main == phase_head
 
 
 def test_git_failure_interrupts_script() -> None:
@@ -240,8 +242,21 @@ def test_git_failure_interrupts_script() -> None:
     assert "repositório" in result.stdout.lower()
 
 
+def test_script_does_not_contain_public_confirmation_bypass_options() -> None:
+    source = SCRIPT.read_text(encoding="utf-8").casefold()
+    forbidden_options = (
+        "-force",
+        "-sim",
+        "-naointerativo",
+        "-pularconfirmacao",
+        "-pulartestes",
+    )
+
+    assert all(option not in source for option in forbidden_options)
+
+
 def test_script_does_not_contain_prohibited_operations() -> None:
-    source = SCRIPT.read_text(encoding="utf-8").lower()
+    source = SCRIPT.read_text(encoding="utf-8").casefold()
     forbidden_fragments = (
         "invoke-expression",
         "git reset",
@@ -257,12 +272,20 @@ def test_script_does_not_contain_prohibited_operations() -> None:
     assert all(fragment not in source for fragment in forbidden_fragments)
 
 
-def test_script_uses_explicit_confirmations() -> None:
+def test_script_uses_single_prompt_copy_for_sensitive_actions() -> None:
     source = SCRIPT.read_text(encoding="utf-8")
 
-    assert "CONFIRMAR" in source
-    assert "git add --all" in source
-    assert "A main local será enviada para origin/main" in source
+    assert "Adicionar os arquivos e criar o commit? [S/N]" not in source
+    assert "Adicionar os arquivos e criar o commit?" in source
+    assert "Integrar a branch na main e enviar ao GitHub?" in source
+    assert "A ação terminou. O PowerShell está pronto para um novo comando." in source
+    assert "A main local será enviada para origin/main" not in source
+
+
+def test_temporary_repositories_are_created_outside_real_repository() -> None:
+    temp_repo = _make_temp_dir()
+
+    assert not temp_repo.is_relative_to(PROJECT_ROOT)
 
 
 def _run_script(

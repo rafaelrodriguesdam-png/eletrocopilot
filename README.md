@@ -163,7 +163,8 @@ Para reduzir comandos manuais repetitivos, existe um helper PowerShell seguro:
 .\scripts\git-flow.ps1 integrar
 ```
 
-Ele pede confirmacao antes de `git add`, commit e push. O manual detalhado esta
+Ele pede uma confirmacao em `finalizar` e uma confirmacao em `integrar`, sem
+opcao para pular testes ou executar em modo silencioso. O manual detalhado esta
 em `docs/fluxo-git-automatizado.md`.
 
 ## Licença

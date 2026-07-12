@@ -11,7 +11,7 @@ $OutputEncoding = [System.Text.UTF8Encoding]::new()
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new()
 
 $MainBranch = "main"
-$ConfirmText = "CONFIRMAR"
+$AcceptedConfirmationTexts = @("S", "SIM", "CONFIRMAR")
 
 function Write-Info {
     param([string]$Message)
@@ -36,6 +36,15 @@ function Write-ErrorMessage {
 function Write-Cancelled {
     param([string]$Message)
     Write-Host "[CANCELADO] $Message" -ForegroundColor Yellow
+}
+
+function Write-Confirmed {
+    param([string]$Message)
+    Write-Host "[CONFIRMADO] $Message" -ForegroundColor Green
+}
+
+function Write-ActionFinished {
+    Write-Host "A ação terminou. O PowerShell está pronto para um novo comando."
 }
 
 function Show-Usage {
@@ -301,9 +310,16 @@ function Show-GitCommand {
 function Request-ExplicitConfirmation {
     param([string]$Message)
 
-    Write-WarningMessage $Message
-    $answer = Read-Host "Digite $ConfirmText para continuar"
-    return $answer -eq $ConfirmText
+    Write-WarningMessage "$Message [S/N]"
+    $answer = Read-Host
+    $normalized = $answer.Trim().ToUpperInvariant()
+    if ($AcceptedConfirmationTexts -contains $normalized) {
+        Write-Confirmed "Ação confirmada pelo usuário."
+        return $true
+    }
+
+    Write-Cancelled "Ação cancelada pelo usuário."
+    return $false
 }
 
 function Show-BranchRelationToMain {
@@ -404,8 +420,10 @@ function Invoke-FinalizeAction {
     Show-GitCommand -Git $Git -Arguments @("diff", "--stat") -Title "git diff --stat após validação:"
     Show-StatusGroups -Git $Git
 
-    if (-not (Request-ExplicitConfirmation -Message "Os arquivos listados serão adicionados com git add --all.")) {
-        Write-Cancelled "Nenhuma alteração foi adicionada."
+    Write-Info "Mensagem do commit: $CommitMessage"
+    Write-Info "Resumo: executar git add --all, conferir staged e criar commit na branch $Branch."
+    if (-not (Request-ExplicitConfirmation -Message "Adicionar os arquivos e criar o commit?")) {
+        Write-Cancelled "Nenhuma alteração foi adicionada e nenhum commit foi criado."
         return
     }
 
@@ -416,14 +434,6 @@ function Invoke-FinalizeAction {
 
     if (-not (Test-StagedChanges -Git $Git)) {
         throw "Não há alterações staged. Commit não será criado."
-    }
-
-    Write-Info "Mensagem do commit: $CommitMessage"
-    if (-not (Request-ExplicitConfirmation -Message "O commit será criado com a mensagem acima.")) {
-        Write-Cancelled "Commit cancelado. Os arquivos permanecem staged."
-        Write-Host "Revise com: git status"
-        Write-Host "Revise o staged com: git diff --cached"
-        return
     }
 
     Invoke-Required -Executable $Git -Arguments @("commit", "-m", $CommitMessage) -Description "Criando commit."
@@ -462,8 +472,9 @@ function Invoke-IntegrateAction {
     Write-Info "Branch de origem: $Branch"
     Write-Info "Destino: $MainBranch"
     Show-GitCommand -Git $Git -Arguments @("log", "$MainBranch..HEAD", "--oneline") -Title "Commits que serão integrados:"
+    Write-Info "Resumo: trocar para main, atualizar com pull --ff-only, integrar por merge --ff-only e enviar origin/main."
 
-    if (-not (Request-ExplicitConfirmation -Message "A branch será trocada para main.")) {
+    if (-not (Request-ExplicitConfirmation -Message "Integrar a branch na main e enviar ao GitHub?")) {
         Write-Cancelled "Integração cancelada antes de trocar de branch."
         return
     }
@@ -479,12 +490,6 @@ function Invoke-IntegrateAction {
     Show-GitCommand -Git $Git -Arguments @("branch", "--show-current") -Title "Branch atual:"
     Show-GitCommand -Git $Git -Arguments @("status", "--short", "--branch") -Title "git status após merge:"
     Show-GitCommand -Git $Git -Arguments @("log", "--oneline", "-5") -Title "Últimos cinco commits:"
-
-    if (-not (Request-ExplicitConfirmation -Message "A main local será enviada para origin/main.")) {
-        Write-Cancelled "Push cancelado. A main local já foi integrada."
-        Write-Host "Para continuar manualmente: git push origin main"
-        return
-    }
 
     Invoke-Required -Executable $Git -Arguments @("push", "origin", $MainBranch) -Description "Enviando main para origin/main."
     Write-Ok "main local enviada para origin/main."
@@ -526,8 +531,10 @@ try {
             Invoke-IntegrateAction -Git $git -Branch $branch
         }
     }
+    Write-ActionFinished
 }
 catch {
     Write-ErrorMessage $_.Exception.Message
+    Write-ActionFinished
     exit 1
 }

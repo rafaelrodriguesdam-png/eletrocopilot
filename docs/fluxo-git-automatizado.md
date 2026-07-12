@@ -80,20 +80,23 @@ git diff --check
 ```
 
 Depois da validação, o script mostra novamente o status e pede confirmação antes
-de executar:
+de executar a sequência de finalização:
 
 ```powershell
 git add --all
+git diff --cached --check
+git commit -m "<mensagem>"
 ```
 
-A confirmação aceita exatamente:
+O script faz uma única pergunta:
 
 ```text
-CONFIRMAR
+Adicionar os arquivos e criar o commit? [S/N]
 ```
 
-Depois do `git add`, o script mostra o staged e pede nova confirmação antes de
-criar o commit com a mensagem recebida em `-Mensagem`.
+Se a resposta for aceita, ele prepara arquivos, confere o staged e cria o
+commit com a mensagem recebida em `-Mensagem`. Ele não faz checkout, merge ou
+push nesta ação.
 
 ## Ação integrar
 
@@ -112,48 +115,48 @@ Antes de trocar de branch, mostra:
 git log main..HEAD --oneline
 ```
 
+O script faz uma única pergunta antes de qualquer `checkout`, `pull`, `merge` ou
+`push`:
+
+```text
+Integrar a branch na main e enviar ao GitHub? [S/N]
+```
+
 Após confirmação explícita, executa:
 
 ```powershell
 git checkout main
 git pull --ff-only origin main
 git merge --ff-only <branch-da-fase>
-```
-
-O push não é automático. O script pede uma segunda confirmação antes de executar:
-
-```powershell
 git push origin main
 ```
 
 ## Confirmações
 
-Ações importantes exigem digitar exatamente:
+As ações `finalizar` e `integrar` fazem uma pergunta cada. As respostas aceitas
+são:
 
 ```text
+S
+SIM
 CONFIRMAR
 ```
 
-Qualquer outra resposta cancela a etapa atual.
+A confirmação ignora maiúsculas/minúsculas e espaços externos. Exemplos válidos:
+`s`, `SIM`, `Confirmar` e `  sim  `.
+
+Qualquer outra resposta cancela a ação.
 
 ## Cancelamentos
 
-Se cancelar antes do `git add`, nada é adicionado.
+Se cancelar `finalizar`, nada é adicionado e nenhum commit é criado.
 
-Se cancelar depois do `git add`, os arquivos permanecem staged. O script não
-executa `reset`, `restore` ou `clean`. Revise manualmente com:
+Se cancelar `integrar`, o script não troca de branch, não faz pull, não faz
+merge e não faz push.
 
-```powershell
-git status
-git diff --cached
-```
-
-Se cancelar o push após integrar, a `main` local permanece integrada. Para
-continuar manualmente:
-
-```powershell
-git push origin main
-```
+O script não executa `reset`, `restore` ou `clean` para desfazer
+automaticamente nenhum estado. Se uma falha ocorrer depois de `git add`, ele
+interrompe claramente e deixa a revisão manual para o usuário.
 
 ## Falhas
 
