@@ -30,10 +30,16 @@ projeto elétrico.
 - Cadastrar ambiente com nome, tipo, área e perímetro válidos.
 - Confirmar que o ambiente aparece na tabela.
 - Selecionar um ambiente cadastrado e clicar em `Editar ambiente selecionado`.
+- Confirmar que a interface mostra `Modo edição ativo - Ambiente: <nome>`.
 - Confirmar que o formulário entra em modo de edição e mostra os dados atuais.
+- Confirmar que o botão principal é `Salvar alterações`.
+- Confirmar que existe o botão `Cancelar edição`.
+- Confirmar que ações conflitantes ficam temporariamente desabilitadas enquanto
+  o ambiente está em edição.
 - Alterar nome, tipo, área ou perímetro e salvar.
 - Confirmar que o ambiente foi atualizado sem criar duplicata.
 - Entrar novamente em edição e clicar em `Cancelar edição`.
+- Confirmar que o modo de edição foi encerrado após salvar ou cancelar.
 - Selecionar um ambiente cadastrado e clicar em `Remover ambiente selecionado`.
 - Confirmar que apenas o ambiente selecionado foi removido.
 - Confirmar que as cargas do ambiente removido também saíram da lista.
@@ -60,9 +66,18 @@ projeto elétrico.
 - Confirmar que a tabela mostra a quantidade correta e os nomes resumidos.
 - Selecionar uma carga em `Cargas específicas cadastradas`.
 - Clicar em `Editar carga selecionada`.
+- Confirmar que a interface mostra
+  `Modo edição ativo - Carga específica/TUE: <nome>`.
+- Confirmar que o ambiente associado aparece como `Ambiente: <nome>`.
+- Confirmar que o botão principal é `Salvar alterações`.
+- Confirmar que existe o botão `Cancelar edição`.
+- Confirmar que ações conflitantes ficam temporariamente desabilitadas enquanto
+  a carga está em edição.
 - Alterar nome, potência, quantidade ou tensão e salvar.
 - Confirmar que a carga foi atualizada sem alterar regras de cálculo.
-- Entrar novamente em edição de carga e clicar em `Cancelar edição da carga`.
+- Confirmar que a quantidade total de cargas não aumentou após salvar a edição.
+- Entrar novamente em edição de carga e clicar em `Cancelar edição`.
+- Confirmar que o modo de edição foi encerrado após salvar ou cancelar.
 - Selecionar uma carga e clicar em `Remover carga selecionada`.
 - Confirmar que apenas a carga selecionada foi removida.
 - Confirmar que ambientes sem cargas mostram `Nenhuma`.
@@ -85,8 +100,12 @@ projeto elétrico.
 - Confirmar que apenas a segunda TUE mudou e que a lista continua com três
   itens.
 - Iniciar edição de outra TUE, alterar um campo e clicar em
-  `Cancelar edição da carga`.
+  `Cancelar edição`.
 - Confirmar que nenhum dado foi alterado.
+- Iniciar edição de ambiente e confirmar que não é possível iniciar edição de
+  carga ao mesmo tempo.
+- Cancelar a edição de ambiente, iniciar edição de carga e confirmar que não é
+  possível iniciar edição de ambiente ao mesmo tempo.
 - Remover uma TUE.
 - Confirmar que apenas a TUE selecionada foi removida e que a quantidade passou
   para 2.

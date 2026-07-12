@@ -97,7 +97,7 @@ def test_streamlit_app_edits_selected_tue_without_duplication() -> None:
     app = _set_selectbox(app, "selecionar carga especifica/tue", 1)
     app = _click_button(app, "editar carga selecionada")
     app = _set_text_input(app, "nome da carga", "Forno revisado")
-    app = _click_button(app, "salvar carga")
+    app = _click_button(app, "salvar alteracoes")
 
     assert _specific_load_names(app) == ("Chuveiro", "Forno revisado", "Secadora")
     assert _specific_load_count(app) == 3
@@ -131,7 +131,7 @@ def test_streamlit_app_cancels_tue_edit_without_changing_data() -> None:
     app = _set_selectbox(app, "selecionar carga especifica/tue", 2)
     app = _click_button(app, "editar carga selecionada")
     app = _set_text_input(app, "nome da carga", "Secadora nao salva")
-    app = _click_button(app, "cancelar edicao da carga")
+    app = _click_button(app, "cancelar edicao")
 
     assert _specific_load_names(app) == ("Chuveiro", "Forno", "Secadora")
     assert _specific_load_count(app) == 3

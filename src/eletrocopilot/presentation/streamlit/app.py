@@ -80,18 +80,23 @@ _CONDUCTOR_METHOD_STATE_KEY = "eletrocopilot_streamlit_conductor_method"
 _CONDUCTOR_LOADED_STATE_KEY = "eletrocopilot_streamlit_conductor_loaded"
 _CONDUCTOR_INSTALLATION_STATE_KEY = "eletrocopilot_streamlit_conductor_installation"
 _CONDUCTOR_TEMPERATURE_STATE_KEY = "eletrocopilot_streamlit_conductor_temperature"
-_ENVIRONMENT_EDIT_INDEX_STATE_KEY = "eletrocopilot_streamlit_environment_edit_index"
-_ENVIRONMENT_ACTION_INDEX_STATE_KEY = "eletrocopilot_streamlit_environment_action_index"
-_LOAD_EDIT_ENVIRONMENT_INDEX_STATE_KEY = (
-    "eletrocopilot_streamlit_load_edit_environment_index"
+_EDIT_TARGET_STATE_KEY = "eletrocopilot_streamlit_edit_target"
+_EDIT_KIND_ENVIRONMENT = "environment"
+_EDIT_KIND_LOAD = "load"
+_LEGACY_EDIT_STATE_KEYS = (
+    "eletrocopilot_streamlit_environment_edit_index",
+    "eletrocopilot_streamlit_load_edit_environment_index",
+    "eletrocopilot_streamlit_load_edit_index",
 )
-_LOAD_EDIT_INDEX_STATE_KEY = "eletrocopilot_streamlit_load_edit_index"
+_ENVIRONMENT_ACTION_INDEX_STATE_KEY = "eletrocopilot_streamlit_environment_action_index"
 _LOAD_ACTION_INDEX_STATE_KEY = "eletrocopilot_streamlit_load_action_index"
 _LOAD_CREATE_ENVIRONMENT_INDEX_STATE_KEY = (
     "eletrocopilot_streamlit_load_create_environment_index"
 )
 _FLASH_MESSAGE_STATE_KEY = "eletrocopilot_streamlit_flash_message"
 _PROJECT_JSON_UPLOAD_STATE_KEY = "eletrocopilot_streamlit_project_json_upload"
+
+type EditTarget = tuple[str, int, int | None]
 
 
 def main() -> None:
@@ -187,10 +192,10 @@ def _initialize_session_state() -> None:
         _CONDUCTOR_INSTALLATION_STATE_KEY, TipoInstalacao.INTERNA
     )
     st.session_state.setdefault(_CONDUCTOR_TEMPERATURE_STATE_KEY, 30.0)
-    st.session_state.setdefault(_ENVIRONMENT_EDIT_INDEX_STATE_KEY, None)
+    for key in _LEGACY_EDIT_STATE_KEYS:
+        st.session_state.pop(key, None)
+    st.session_state.setdefault(_EDIT_TARGET_STATE_KEY, None)
     st.session_state.setdefault(_ENVIRONMENT_ACTION_INDEX_STATE_KEY, 0)
-    st.session_state.setdefault(_LOAD_EDIT_ENVIRONMENT_INDEX_STATE_KEY, None)
-    st.session_state.setdefault(_LOAD_EDIT_INDEX_STATE_KEY, None)
     st.session_state.setdefault(_LOAD_ACTION_INDEX_STATE_KEY, 0)
     st.session_state.setdefault(_LOAD_CREATE_ENVIRONMENT_INDEX_STATE_KEY, 0)
 
@@ -244,8 +249,7 @@ def _load_project_input(project: StreamlitProjectInput) -> None:
         project.criterios_condutor.temperatura_ambiente_c
     )
     st.session_state[_LOAD_CREATE_ENVIRONMENT_INDEX_STATE_KEY] = 0
-    _clear_environment_edit_state()
-    _clear_load_edit_state()
+    _clear_edit_state()
     st.session_state.pop(_RESULT_STATE_KEY, None)
 
 
@@ -419,13 +423,24 @@ def _render_environment_input(
 
     edit_index = _current_environment_edit_index(environments)
     current_environment = environments[edit_index] if edit_index is not None else None
+    editing_other_item = (
+        _current_edit_target(environments) is not None and current_environment is None
+    )
     form_suffix = "new" if current_environment is None else f"edit_{edit_index}"
+
+    if current_environment is not None:
+        st.info(f"Modo edição ativo - Ambiente: {current_environment.nome}")
+    elif editing_other_item:
+        st.info(
+            "Modo edição ativo - salve ou cancele a edição atual antes de "
+            "cadastrar outro ambiente."
+        )
 
     with st.form("environment_editor_form", border=True):
         if current_environment is None:
             st.markdown("**Adicionar novo ambiente**")
         else:
-            st.markdown(f"**Editando ambiente: {current_environment.nome}**")
+            st.markdown(f"**Modo edição ativo - Ambiente: {current_environment.nome}**")
             st.caption(
                 "As cargas específicas deste ambiente são editadas na seção "
                 "Cargas específicas cadastradas."
@@ -488,13 +503,14 @@ def _render_environment_input(
         submitted = st.form_submit_button(
             "Salvar alterações" if current_environment else "Adicionar ambiente",
             type="primary",
+            disabled=editing_other_item,
         )
         cancelled = (
             st.form_submit_button("Cancelar edição") if current_environment else False
         )
 
     if cancelled:
-        _clear_environment_edit_state()
+        _clear_edit_state()
         _set_flash_message("info", "Edição de ambiente cancelada.")
         st.rerun()
 
@@ -526,7 +542,7 @@ def _render_environment_input(
         st.success("Ambiente adicionado ao projeto.")
         return
 
-    _clear_environment_edit_state()
+    _clear_edit_state()
     _set_flash_message("success", "Ambiente atualizado com sucesso.")
     st.rerun()
 
@@ -640,6 +656,12 @@ def _render_environment_actions(
 ) -> None:
     with st.container(border=True):
         st.markdown("**Editar ou remover ambiente cadastrado**")
+        active_edit = _has_active_edit(environments)
+        if active_edit:
+            st.info(
+                "Modo edição ativo - salve ou cancele a edição atual antes de "
+                "editar ou remover outro ambiente."
+            )
         _clear_out_of_range_index(
             _ENVIRONMENT_ACTION_INDEX_STATE_KEY, len(environments)
         )
@@ -656,18 +678,20 @@ def _render_environment_actions(
         if col_edit.button(
             "Editar ambiente selecionado",
             icon=":material/edit:",
+            disabled=active_edit,
         ):
-            st.session_state[_ENVIRONMENT_EDIT_INDEX_STATE_KEY] = selected_index
-            _clear_load_edit_state()
+            _set_environment_edit_target(selected_index)
             _set_flash_message(
                 "info",
-                "Edite os dados no formulário de ambientes e salve as alterações.",
+                "Modo edição ativo - ajuste o ambiente no formulário e salve "
+                "as alterações.",
             )
             st.rerun()
 
         if col_remove.button(
             "Remover ambiente selecionado",
             icon=":material/delete:",
+            disabled=active_edit,
         ):
             try:
                 updated_environments = remove_streamlit_environment(
@@ -680,8 +704,7 @@ def _render_environment_actions(
 
             removed_name = environments[selected_index].nome
             _replace_environment_state(environments, updated_environments)
-            _clear_environment_edit_state()
-            _clear_load_edit_state()
+            _clear_edit_state()
             _set_flash_message(
                 "success",
                 f"Ambiente removido com sucesso: {removed_name}.",
@@ -702,10 +725,16 @@ def _render_add_load_to_environment(
 
     with st.container(border=True):
         st.markdown("**Adicionar carga específica/TUE a ambiente existente**")
+        active_edit = _has_active_edit(environments)
         st.caption(
             "Use esta seção para incluir uma ou mais TUEs sem cadastrar outro "
             "ambiente."
         )
+        if active_edit:
+            st.info(
+                "Modo edição ativo - salve ou cancele a edição atual antes de "
+                "adicionar nova carga."
+            )
         st.metric("Cargas específicas cadastradas", len(load_targets))
 
         with st.form("specific_load_add_form", border=False):
@@ -724,6 +753,7 @@ def _render_add_load_to_environment(
             submitted = st.form_submit_button(
                 "Adicionar carga específica",
                 type="primary",
+                disabled=active_edit,
             )
 
     if not submitted:
@@ -740,7 +770,7 @@ def _render_add_load_to_environment(
         return
 
     _replace_environment_state(environments, updated_environments)
-    _clear_load_edit_state()
+    _clear_edit_state()
     _set_flash_message("success", f"Carga específica adicionada: {load.nome}.")
     st.rerun()
 
@@ -752,6 +782,12 @@ def _render_load_actions(environments: list[StreamlitEnvironmentInput]) -> None:
         if not load_targets:
             st.info("Nenhuma carga específica/TUE cadastrada.")
             return
+        active_edit = _has_active_edit(environments)
+        if active_edit:
+            st.info(
+                "Modo edição ativo - salve ou cancele a edição atual antes de "
+                "editar ou remover outra carga."
+            )
 
         _clear_out_of_range_index(_LOAD_ACTION_INDEX_STATE_KEY, len(load_targets))
         selected_target_index = int(
@@ -768,17 +804,24 @@ def _render_load_actions(environments: list[StreamlitEnvironmentInput]) -> None:
         environment_index, load_index = load_targets[selected_target_index]
 
         col_edit, col_remove = st.columns(2)
-        if col_edit.button("Editar carga selecionada", icon=":material/edit:"):
-            st.session_state[_LOAD_EDIT_ENVIRONMENT_INDEX_STATE_KEY] = environment_index
-            st.session_state[_LOAD_EDIT_INDEX_STATE_KEY] = load_index
-            _clear_environment_edit_state()
+        if col_edit.button(
+            "Editar carga selecionada",
+            icon=":material/edit:",
+            disabled=active_edit,
+        ):
+            _set_load_edit_target(environment_index, load_index)
             _set_flash_message(
                 "info",
-                "Edite a carga específica no formulário abaixo e salve.",
+                "Modo edição ativo - ajuste a carga específica no formulário "
+                "abaixo e salve as alterações.",
             )
             st.rerun()
 
-        if col_remove.button("Remover carga selecionada", icon=":material/delete:"):
+        if col_remove.button(
+            "Remover carga selecionada",
+            icon=":material/delete:",
+            disabled=active_edit,
+        ):
             try:
                 updated_environments = remove_streamlit_load(
                     environments,
@@ -791,7 +834,7 @@ def _render_load_actions(environments: list[StreamlitEnvironmentInput]) -> None:
 
             removed_load = environments[environment_index].cargas[load_index]
             _replace_environment_state(environments, updated_environments)
-            _clear_load_edit_state()
+            _clear_edit_state()
             _set_flash_message(
                 "success",
                 f"Carga removida com sucesso: {removed_load.nome}.",
@@ -808,18 +851,24 @@ def _render_load_editor(environments: list[StreamlitEnvironmentInput]) -> None:
     environment = environments[environment_index]
     current_load = environment.cargas[load_index]
 
+    st.info(f"Modo edição ativo - Carga específica/TUE: {current_load.nome}")
+    st.caption(f"Ambiente: {environment.nome}")
+
     with st.form("specific_load_editor_form", border=True):
-        st.markdown(f"**Editando carga: {current_load.nome} ({environment.nome})**")
+        st.markdown(
+            f"**Modo edição ativo - Carga específica/TUE: {current_load.nome}**"
+        )
+        st.caption(f"Ambiente associado: {environment.nome}")
         edited_load = _render_load_fields(
             load_index,
             key_prefix=f"edit_specific_load_{environment_index}_{load_index}",
             initial_load=current_load,
         )
-        submitted = st.form_submit_button("Salvar carga", type="primary")
-        cancelled = st.form_submit_button("Cancelar edição da carga")
+        submitted = st.form_submit_button("Salvar alterações", type="primary")
+        cancelled = st.form_submit_button("Cancelar edição")
 
     if cancelled:
-        _clear_load_edit_state()
+        _clear_edit_state()
         _set_flash_message("info", "Edição de carga cancelada.")
         st.rerun()
 
@@ -843,7 +892,7 @@ def _render_load_editor(environments: list[StreamlitEnvironmentInput]) -> None:
         return
 
     _replace_environment_state(environments, updated_environments)
-    _clear_load_edit_state()
+    _clear_edit_state()
     _set_flash_message("success", "Carga atualizada com sucesso.")
     st.rerun()
 
@@ -1172,38 +1221,78 @@ def _replace_environment_state(
 def _current_environment_edit_index(
     environments: list[StreamlitEnvironmentInput],
 ) -> int | None:
-    raw_index = st.session_state.get(_ENVIRONMENT_EDIT_INDEX_STATE_KEY)
-    if isinstance(raw_index, int) and 0 <= raw_index < len(environments):
-        return raw_index
-
-    if raw_index is not None:
-        _clear_environment_edit_state()
+    target = _current_edit_target(environments)
+    if target is not None and target[0] == _EDIT_KIND_ENVIRONMENT:
+        return target[1]
     return None
 
 
 def _current_load_edit_target(
     environments: list[StreamlitEnvironmentInput],
 ) -> tuple[int, int] | None:
-    raw_environment_index = st.session_state.get(
-        _LOAD_EDIT_ENVIRONMENT_INDEX_STATE_KEY,
-    )
-    raw_load_index = st.session_state.get(_LOAD_EDIT_INDEX_STATE_KEY)
-    if not isinstance(raw_environment_index, int) or not isinstance(
-        raw_load_index,
-        int,
+    target = _current_edit_target(environments)
+    if target is None or target[0] != _EDIT_KIND_LOAD:
+        return None
+
+    environment_index, load_index = target[1], target[2]
+    if isinstance(load_index, int):
+        return environment_index, load_index
+    return None
+
+
+def _current_edit_target(
+    environments: list[StreamlitEnvironmentInput],
+) -> EditTarget | None:
+    raw_target = st.session_state.get(_EDIT_TARGET_STATE_KEY)
+    if raw_target is None:
+        return None
+
+    if (
+        not isinstance(raw_target, tuple)
+        or len(raw_target) != 3
+        or not isinstance(raw_target[0], str)
+        or not isinstance(raw_target[1], int)
     ):
+        _clear_edit_state()
         return None
 
-    if raw_environment_index < 0 or raw_environment_index >= len(environments):
-        _clear_load_edit_state()
+    kind, environment_index, load_index = raw_target
+    if kind == _EDIT_KIND_ENVIRONMENT:
+        if load_index is None and 0 <= environment_index < len(environments):
+            return kind, environment_index, None
+        _clear_edit_state()
         return None
 
-    loads = environments[raw_environment_index].cargas
-    if raw_load_index < 0 or raw_load_index >= len(loads):
-        _clear_load_edit_state()
+    if kind == _EDIT_KIND_LOAD and isinstance(load_index, int):
+        if 0 <= environment_index < len(environments) and 0 <= load_index < len(
+            environments[environment_index].cargas
+        ):
+            return kind, environment_index, load_index
+        _clear_edit_state()
         return None
 
-    return raw_environment_index, raw_load_index
+    _clear_edit_state()
+    return None
+
+
+def _has_active_edit(environments: list[StreamlitEnvironmentInput]) -> bool:
+    return _current_edit_target(environments) is not None
+
+
+def _set_environment_edit_target(environment_index: int) -> None:
+    st.session_state[_EDIT_TARGET_STATE_KEY] = (
+        _EDIT_KIND_ENVIRONMENT,
+        environment_index,
+        None,
+    )
+
+
+def _set_load_edit_target(environment_index: int, load_index: int) -> None:
+    st.session_state[_EDIT_TARGET_STATE_KEY] = (
+        _EDIT_KIND_LOAD,
+        environment_index,
+        load_index,
+    )
 
 
 def _specific_load_targets(
@@ -1226,13 +1315,10 @@ def _format_load_target(
     return f"{environment.nome} - {load.nome}"
 
 
-def _clear_environment_edit_state() -> None:
-    st.session_state[_ENVIRONMENT_EDIT_INDEX_STATE_KEY] = None
-
-
-def _clear_load_edit_state() -> None:
-    st.session_state[_LOAD_EDIT_ENVIRONMENT_INDEX_STATE_KEY] = None
-    st.session_state[_LOAD_EDIT_INDEX_STATE_KEY] = None
+def _clear_edit_state() -> None:
+    st.session_state[_EDIT_TARGET_STATE_KEY] = None
+    for key in _LEGACY_EDIT_STATE_KEYS:
+        st.session_state.pop(key, None)
 
 
 def _clear_out_of_range_index(key: str, length: int) -> None:

@@ -581,8 +581,12 @@ def test_streamlit_interface_uses_friendly_action_text() -> None:
     assert "Remover ambiente selecionado" in source
     assert "Editar carga selecionada" in source
     assert "Remover carga selecionada" in source
+    assert "Modo edição ativo - Ambiente:" in source
+    assert "Modo edição ativo - Carga específica/TUE:" in source
+    assert "Salvar alterações" in source
     assert "Cancelar edição" in source
-    assert "Cancelar edição da carga" in source
+    assert "Salvar carga" not in source
+    assert "Cancelar edição da carga" not in source
     assert "Executar fluxo deterministico" not in source
 
 

@@ -273,6 +273,13 @@ permitindo adicionar varias cargas a um ambiente existente, editar, cancelar
 edicao, remover e adicionar novamente sem criar novo ambiente, com contador
 derivado da lista real e testes de regressao via AppTest.
 
+## Fase 18.1b
+
+Clareza e seguranca do modo de edicao da interface Streamlit, com uma unica
+fonte de verdade no `session_state`, banners explicitos para ambiente e
+carga/TUE, botao `Salvar alteracoes`, cancelamento claro e bloqueio de acoes
+conflitantes enquanto ha edicao ativa, sem alterar motor de engenharia.
+
 ## Fases futuras
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas
