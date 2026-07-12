@@ -287,6 +287,13 @@ area recolhida, exigindo confirmacao antes de substituir dados existentes e
 usando `st.toast` para sucessos simples, sem alterar motor de engenharia, JSON,
 CSV, graficos ou calculos eletricos.
 
+## Fase 18.2
+
+QA ampliado da interface Streamlit, com jornadas completas via AppTest,
+regressoes de `session_state`, validacoes, JSON, CSV, graficos, exemplo
+residencial e documentacao de smoke test manual, sem alterar motor de
+engenharia, calculos ou comportamento visual.
+
 ## Fase 18.2.1
 
 Automacao segura do fluxo Git local com `scripts/git-flow.ps1`, oferecendo

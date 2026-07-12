@@ -53,6 +53,21 @@ o fluxo local esta pronto.
 - Conferir a aba `Materiais`.
 - Conferir a aba `Relatorio`.
 
+## Smoke test ampliado opcional
+
+- Criar dois ambientes manualmente.
+- Adicionar tres TUEs pelo fluxo unico de carga especifica.
+- Editar uma TUE e salvar.
+- Iniciar edicao de outra TUE e cancelar.
+- Remover uma TUE e adicionar uma nova.
+- Gerar resultados e conferir graficos.
+- Conferir botoes CSV.
+- Exportar JSON e importar o mesmo JSON.
+- Tentar carregar o exemplo residencial sobre dados existentes.
+- Cancelar a substituicao e confirmar que os dados foram preservados.
+- Repetir o carregamento do exemplo e confirmar a substituicao.
+- Provocar um erro de validacao e confirmar que a mensagem fica visivel.
+
 ## Pontos de fala obrigatorios
 
 - O EletroCopilot e um MVP academico.

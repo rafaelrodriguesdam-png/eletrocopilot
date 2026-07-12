@@ -55,6 +55,7 @@ nav:
   - Fase 18.1a: fase-18-1a.md
   - Fase 18.1b: fase-18-1b.md
   - Fase 18.1c: fase-18-1c.md
+  - Fase 18.2: fase-18-2.md
   - Fase 18.2.1: fase-18-2-1.md
   - Fase 18.2.1a: fase-18-2-1a.md
   - Releases:
@@ -77,6 +78,7 @@ nav:
   - Checklist de Ensaio Final: checklist-ensaio-final.md
   - Resumo para o Grupo: resumo-para-grupo.md
   - QA da Interface: interface-qa.md
+  - QA Ampliado da Interface: qa-interface-ampliado.md
   - Seguranca: security.md
   - Roadmap: roadmap.md
   - ADRs:

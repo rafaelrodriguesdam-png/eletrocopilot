@@ -1,0 +1,321 @@
+"""Shared helpers for Streamlit AppTest regression tests."""
+
+from __future__ import annotations
+
+from collections.abc import Iterable
+from decimal import Decimal
+from pathlib import Path
+from typing import Protocol, cast
+from unicodedata import normalize
+
+from streamlit.testing.v1 import AppTest
+
+from eletrocopilot.presentation.streamlit import (
+    StreamlitEnvironmentInput,
+    StreamlitFlowResult,
+    StreamlitProjectInput,
+    export_streamlit_project_to_json,
+)
+
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+
+ENVIRONMENTS_STATE_KEY = "eletrocopilot_streamlit_environments"
+RESULT_STATE_KEY = "eletrocopilot_streamlit_result"
+PROJECT_NAME_STATE_KEY = "eletrocopilot_streamlit_project_name"
+PROJECT_VOLTAGE_STATE_KEY = "eletrocopilot_streamlit_project_voltage"
+EDIT_TARGET_STATE_KEY = "eletrocopilot_streamlit_edit_target"
+DEMO_CONFIRMATION_STATE_KEY = "eletrocopilot_streamlit_demo_load_confirmation_pending"
+
+LEGACY_EDIT_STATE_KEYS = (
+    "eletrocopilot_streamlit_environment_edit_index",
+    "eletrocopilot_streamlit_load_edit_environment_index",
+    "eletrocopilot_streamlit_load_edit_index",
+)
+
+
+class LabeledElement(Protocol):
+    """Minimal protocol for AppTest elements selected by label."""
+
+    label: str
+
+
+def start_app() -> AppTest:
+    """Start the Streamlit app in AppTest without a real browser."""
+
+    app = AppTest.from_file(str(PROJECT_ROOT / "streamlit_app.py"))
+    return app.run(timeout=20)
+
+
+def restart_with_current_inputs(app: AppTest) -> AppTest:
+    """Restart AppTest with the current input state to drop stale widget nodes."""
+
+    restarted = AppTest.from_file(str(PROJECT_ROOT / "streamlit_app.py"))
+    restarted.session_state[PROJECT_NAME_STATE_KEY] = app.session_state[
+        PROJECT_NAME_STATE_KEY
+    ]
+    restarted.session_state[PROJECT_VOLTAGE_STATE_KEY] = app.session_state[
+        PROJECT_VOLTAGE_STATE_KEY
+    ]
+    restarted.session_state[ENVIRONMENTS_STATE_KEY] = list(environments(app))
+    restarted.session_state[EDIT_TARGET_STATE_KEY] = None
+    restarted.session_state[DEMO_CONFIRMATION_STATE_KEY] = demo_confirmation_pending(
+        app
+    )
+    return restarted.run(timeout=20)
+
+
+def click_button(app: AppTest, label_key: str) -> AppTest:
+    """Click the latest button matching a normalized visible label."""
+
+    button = last_element_by_label(app.button, label_key)
+    return button.click().run(timeout=20)
+
+
+def set_text_input(app: AppTest, label_key: str, value: str) -> AppTest:
+    """Set a text input selected by visible label."""
+
+    text_input = last_element_by_label(app.text_input, label_key)
+    return text_input.set_value(value).run(timeout=20)
+
+
+def set_number_input(app: AppTest, label_key: str, value: int | float) -> AppTest:
+    """Set a number input selected by visible label."""
+
+    number_input = last_element_by_label(app.number_input, label_key)
+    return number_input.set_value(value).run(timeout=20)
+
+
+def set_checkbox(app: AppTest, label_key: str, value: bool) -> AppTest:
+    """Set a checkbox selected by visible label."""
+
+    checkbox = last_element_by_label(app.checkbox, label_key)
+    return checkbox.set_value(value).run(timeout=20)
+
+
+def set_selectbox(app: AppTest, label_key: str, value: int) -> AppTest:
+    """Set a selectbox by option index."""
+
+    selectbox = last_element_by_label(app.selectbox, label_key)
+    return selectbox.set_value(value).run(timeout=20)
+
+
+def add_environment(
+    app: AppTest,
+    name: str,
+    *,
+    area_m2: float = 12.0,
+    perimeter_m: float = 14.0,
+) -> AppTest:
+    """Add an environment through the official environment form."""
+
+    app = set_text_input(app, "nome do ambiente", name)
+    app = set_number_input(app, "area (m2)", area_m2)
+    app = set_number_input(app, "perimetro (m)", perimeter_m)
+    return click_button(app, "adicionar ambiente")
+
+
+def add_specific_load(
+    app: AppTest,
+    name: str,
+    power_va: float,
+    *,
+    quantity: int = 1,
+    voltage_v: float | None = 220.0,
+    environment_index: int | None = None,
+) -> AppTest:
+    """Add a specific load/TUE through the single official load form."""
+
+    if environment_index is not None:
+        app = set_selectbox(app, "ambiente da carga", environment_index)
+    app = set_text_input(app, "nome da carga", name)
+    app = set_number_input(app, "potencia aparente unitaria (va)", power_va)
+    app = set_number_input(app, "quantidade", quantity)
+    if voltage_v is None:
+        app = set_checkbox(app, "informar tensao da carga", False)
+    else:
+        app = set_checkbox(app, "informar tensao da carga", True)
+        app = set_number_input(app, "tensao da carga (v)", voltage_v)
+    return click_button(app, "adicionar carga especifica")
+
+
+def generate_results(app: AppTest) -> AppTest:
+    """Execute the Streamlit MVP flow from the interface."""
+
+    return click_button(app, "gerar resultados do projeto")
+
+
+def upload_json(
+    app: AppTest, payload: str | bytes, *, name: str = "projeto.json"
+) -> AppTest:
+    """Upload a JSON payload through the Streamlit file uploader."""
+
+    data = payload.encode("utf-8") if isinstance(payload, str) else payload
+    return app.file_uploader[0].upload(name, data, "application/json").run(timeout=20)
+
+
+def import_uploaded_json(app: AppTest) -> AppTest:
+    """Submit the JSON import button after a file upload."""
+
+    return click_button(app, "carregar json importado")
+
+
+def export_current_project_json(app: AppTest) -> str:
+    """Export current input-only session data using the production JSON exporter."""
+
+    return export_streamlit_project_to_json(project_input_from_app(app))
+
+
+def project_input_from_app(app: AppTest) -> StreamlitProjectInput:
+    """Build the Streamlit project input currently held in session state."""
+
+    return StreamlitProjectInput(
+        nome=cast(str, app.session_state[PROJECT_NAME_STATE_KEY]),
+        tensao_padrao_v=Decimal(str(app.session_state[PROJECT_VOLTAGE_STATE_KEY])),
+        ambientes=tuple(environments(app)),
+    )
+
+
+def environments(app: AppTest) -> list[StreamlitEnvironmentInput]:
+    """Return environments from the Streamlit session state."""
+
+    return cast(
+        list[StreamlitEnvironmentInput],
+        app.session_state[ENVIRONMENTS_STATE_KEY],
+    )
+
+
+def result(app: AppTest) -> StreamlitFlowResult:
+    """Return the last generated result from session state."""
+
+    return cast(StreamlitFlowResult, app.session_state[RESULT_STATE_KEY])
+
+
+def environment_names(app: AppTest) -> tuple[str, ...]:
+    """Return environment names currently registered in the app."""
+
+    return tuple(environment.nome for environment in environments(app))
+
+
+def specific_load_names(app: AppTest) -> tuple[str, ...]:
+    """Return all specific load names currently registered in the app."""
+
+    return tuple(
+        load.nome for environment in environments(app) for load in environment.cargas
+    )
+
+
+def specific_load_count(app: AppTest) -> int:
+    """Return the total number of specific loads in session state."""
+
+    return sum(len(environment.cargas) for environment in environments(app))
+
+
+def metric_value(app: AppTest, label_key: str) -> str:
+    """Return a metric value selected by visible label."""
+
+    metric = last_element_by_label(app.metric, label_key)
+    return str(metric.value)
+
+
+def selectbox_value(app: AppTest, label_key: str) -> int:
+    """Return the selected option index for a selectbox."""
+
+    selectbox = last_element_by_label(app.selectbox, label_key)
+    return cast(int, selectbox.value)
+
+
+def selectbox_options(app: AppTest, label_key: str) -> tuple[str, ...]:
+    """Return visible options for a selectbox selected by label."""
+
+    selectbox = last_element_by_label(app.selectbox, label_key)
+    return tuple(str(option) for option in selectbox.options)
+
+
+def button_disabled(app: AppTest, label_key: str) -> bool:
+    """Return whether a visible button is disabled."""
+
+    button = last_element_by_label(app.button, label_key)
+    return bool(getattr(button, "disabled", False))
+
+
+def edit_target(app: AppTest) -> object:
+    """Return the active edit target from session state."""
+
+    return app.session_state[EDIT_TARGET_STATE_KEY]
+
+
+def demo_confirmation_pending(app: AppTest) -> bool:
+    """Return whether demo replacement confirmation is pending."""
+
+    return bool(app.session_state[DEMO_CONFIRMATION_STATE_KEY])
+
+
+def assert_no_residual_edit_state(app: AppTest) -> None:
+    """Assert that edit state was fully cleared after a user action."""
+
+    assert edit_target(app) is None
+    for key in LEGACY_EDIT_STATE_KEYS:
+        assert key not in app.session_state
+
+
+def markdown_values(app: AppTest) -> set[str]:
+    """Return visible markdown values."""
+
+    return {str(markdown.value) for markdown in app.markdown}
+
+
+def visible_texts(app: AppTest) -> tuple[str, ...]:
+    """Return common visible text emitted by the Streamlit app."""
+
+    values: list[str] = []
+    for elements in (
+        app.markdown,
+        app.info,
+        app.warning,
+        app.error,
+        app.success,
+        app.caption,
+        app.toast,
+    ):
+        values.extend(str(element.value) for element in elements)
+    return tuple(values)
+
+
+def text_contains(app: AppTest, expected_fragment: str) -> bool:
+    """Return whether a normalized visible text fragment is present."""
+
+    normalized_fragment = label_key(expected_fragment)
+    return any(normalized_fragment in label_key(text) for text in visible_texts(app))
+
+
+def download_button_labels(app: AppTest) -> set[str]:
+    """Return normalized labels from visible download buttons."""
+
+    return {label_key(button.label) for button in app.download_button}
+
+
+def last_element_by_label[T: LabeledElement](
+    elements: Iterable[T],
+    label: str,
+) -> T:
+    """Find the latest AppTest element matching a normalized label."""
+
+    elements_list = list(elements)
+    matches = [
+        element for element in elements_list if label_key(element.label) == label
+    ]
+    if not matches:
+        available = [
+            label_key(element.label)
+            for element in elements_list
+            if hasattr(element, "label")
+        ]
+        msg = f"Elemento nao encontrado: {label}. Disponiveis: {available}"
+        raise AssertionError(msg)
+    return matches[-1]
+
+
+def label_key(label: str) -> str:
+    """Normalize labels to make tests resilient to accents and case."""
+
+    return normalize("NFKD", label).encode("ascii", "ignore").decode("ascii").casefold()

@@ -1,5 +1,17 @@
 # Checklist de QA da interface Streamlit
 
+## QA ampliado automatizado
+
+- Rodar `uv run pytest tests/unit/presentation/ -q` antes de revisar mudancas na
+  interface.
+- Conferir que as jornadas de cadastro manual, exemplo residencial, erros,
+  `session_state`, JSON, CSV e graficos continuam passando.
+- Rodar `uv run pytest --cov=src/eletrocopilot --cov-report=term-missing` quando
+  for util diagnosticar lacunas de cobertura.
+- Tratar cobertura como informacao tecnica; ela nao substitui revisao de
+  comportamento nem smoke test manual.
+- Consultar `docs/qa-interface-ampliado.md` para o roteiro completo.
+
 Este checklist orienta a revisão visual/manual da interface MVP do
 EletroCopilot. Ele não substitui testes automatizados nem validação técnica do
 projeto elétrico.
