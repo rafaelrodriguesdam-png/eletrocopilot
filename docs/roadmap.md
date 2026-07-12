@@ -229,6 +229,13 @@ rejeitando schema invalido, tipos incorretos e campos extras antes de converter
 para os modelos internos da interface, sem alterar motor de engenharia ou
 calculos.
 
+## Fase 15.2
+
+QA pesado do JSON local, cobrindo arquivos vazios, JSON malformado, UTF-8
+invalido, tipos estruturais errados, campos extras, valores invalidos,
+preservacao do `session_state` e importacao valida apos falha, sem criar
+funcionalidade nova ou alterar o motor de engenharia.
+
 ## Fases futuras
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas

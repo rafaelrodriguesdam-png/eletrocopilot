@@ -66,6 +66,28 @@ pelo Pydantic e convertido para o modelo interno da interface. Se o arquivo tive
 erro, a tela mostra mensagem amigavel e os dados ja carregados permanecem como
 estavam.
 
+## Robustez e QA
+
+A Fase 15.2 ampliou a cobertura de casos adversos do JSON local. O contrato
+rejeita, entre outros exemplos:
+
+- arquivo vazio;
+- JSON malformado;
+- conteudo que nao esteja em UTF-8;
+- raiz que nao seja objeto JSON;
+- `schema_version` ausente, desconhecido ou com tipo errado;
+- campos extras em qualquer nivel do arquivo;
+- listas obrigatorias enviadas como objeto ou texto;
+- campos obrigatorios ausentes;
+- nomes vazios;
+- area, perimetro, tensao, potencia ou quantidade com valor zero ou negativo;
+- quantidade decimal, pois o contrato atual exige inteiro;
+- tipos de ambiente, carga ou criterios de condutor desconhecidos.
+
+Esses erros geram mensagens amigaveis, sem traceback cru para o usuario. Quando
+um arquivo e rejeitado, a interface preserva o projeto que ja estava carregado.
+Depois de uma falha, um JSON valido pode ser importado normalmente.
+
 ## Papel do Pydantic
 
 Pydantic atua apenas como porteiro do arquivo externo. Ele nao substitui DTOs

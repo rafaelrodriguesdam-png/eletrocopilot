@@ -96,6 +96,19 @@ def _payload_with_extra(path: tuple[str | int, ...], key: str) -> str:
     return json.dumps(data)
 
 
+def _assert_rejected(
+    payload: str | bytes,
+    expected_field: str,
+    expected_message_fragment: str,
+) -> None:
+    with pytest.raises(StreamlitInputValidationError) as exc_info:
+        import_streamlit_project_from_json(payload)
+
+    issue = exc_info.value.issues[0]
+    assert issue.campo == expected_field
+    assert expected_message_fragment in issue.mensagem
+
+
 def test_export_streamlit_project_to_json_contains_schema_and_inputs_only() -> None:
     payload = export_streamlit_project_to_json(_sample_project())
     data = json.loads(payload)
@@ -108,13 +121,18 @@ def test_export_streamlit_project_to_json_contains_schema_and_inputs_only() -> N
     forbidden_terms = (
         "memorial",
         "relatorio",
+        "relatorio_consolidado",
         "resultado",
         "corrente_circuitos",
         "previsao_carga",
+        "materiais",
+        "lista_materiais",
         "pdf",
         "norma",
+        "tabela_normativa",
         "senha",
         "token",
+        "chave",
         "cache",
         "session_state",
     )
@@ -142,30 +160,48 @@ def test_import_streamlit_project_from_json_accepts_utf8_bytes() -> None:
 
 
 def test_import_streamlit_project_from_json_rejects_malformed_json() -> None:
-    with pytest.raises(StreamlitInputValidationError) as exc_info:
-        import_streamlit_project_from_json("{")
+    _assert_rejected("{", "json.arquivo", "malformado")
 
-    assert exc_info.value.issues[0].campo == "json.arquivo"
+
+def test_import_streamlit_project_from_json_rejects_empty_file() -> None:
+    _assert_rejected("", "json.arquivo", "malformado")
+
+
+def test_import_streamlit_project_from_json_rejects_blank_file() -> None:
+    _assert_rejected("   ", "json.arquivo", "malformado")
+
+
+def test_import_streamlit_project_from_json_rejects_invalid_utf8() -> None:
+    _assert_rejected(b"\xff\xfe\x00", "json.arquivo", "UTF-8")
+
+
+@pytest.mark.parametrize("payload", ["[]", '"texto"', "null"])
+def test_import_streamlit_project_from_json_rejects_non_object_root(
+    payload: str,
+) -> None:
+    _assert_rejected(payload, "json", "objeto")
+
+
+def test_import_streamlit_project_from_json_rejects_empty_json_object() -> None:
+    _assert_rejected("{}", "json.schema_version", "Campo obrigatorio")
 
 
 def test_import_streamlit_project_from_json_rejects_missing_schema_version() -> None:
     payload = _payload_without(("schema_version",))
 
-    with pytest.raises(StreamlitInputValidationError) as exc_info:
-        import_streamlit_project_from_json(payload)
-
-    assert exc_info.value.issues[0].campo == "json.schema_version"
-    assert "Campo obrigatorio" in exc_info.value.issues[0].mensagem
+    _assert_rejected(payload, "json.schema_version", "Campo obrigatorio")
 
 
 def test_import_streamlit_project_from_json_rejects_unknown_schema_version() -> None:
     payload = _mutated_payload(("schema_version",), "2.0")
 
-    with pytest.raises(StreamlitInputValidationError) as exc_info:
-        import_streamlit_project_from_json(payload)
+    _assert_rejected(payload, "json.schema_version", "Versao")
 
-    assert exc_info.value.issues[0].campo == "json.schema_version"
-    assert "Versao" in exc_info.value.issues[0].mensagem
+
+def test_import_streamlit_project_from_json_rejects_wrong_schema_type() -> None:
+    payload = _mutated_payload(("schema_version",), 1)
+
+    _assert_rejected(payload, "json.schema_version", "Versao")
 
 
 def test_import_streamlit_project_from_json_rejects_unknown_root_field() -> None:
@@ -212,16 +248,94 @@ def test_import_streamlit_project_from_json_rejects_extra_load_field() -> None:
     assert "corrente_calculada" in exc_info.value.issues[0].mensagem
 
 
+def test_import_streamlit_project_from_json_rejects_extra_conductor_field() -> None:
+    payload = _payload_with_extra(
+        ("project", "criterios_condutor"),
+        "tabela_normativa",
+    )
+
+    with pytest.raises(StreamlitInputValidationError) as exc_info:
+        import_streamlit_project_from_json(payload)
+
+    assert exc_info.value.issues[0].campo == "json.project.criterios_condutor"
+    assert "tabela_normativa" in exc_info.value.issues[0].mensagem
+
+
 def test_import_streamlit_project_from_json_rejects_wrong_environment_list_type() -> (
     None
 ):
     payload = _mutated_payload(("project", "ambientes"), "sala")
 
-    with pytest.raises(StreamlitInputValidationError) as exc_info:
-        import_streamlit_project_from_json(payload)
+    _assert_rejected(payload, "projeto.ambientes", "lista")
 
-    assert exc_info.value.issues[0].campo == "projeto.ambientes"
-    assert "lista" in exc_info.value.issues[0].mensagem
+
+def test_import_json_rejects_environment_object_instead_list() -> None:
+    payload = _mutated_payload(("project", "ambientes"), {"nome": "Sala"})
+
+    _assert_rejected(payload, "projeto.ambientes", "lista")
+
+
+def test_import_streamlit_project_from_json_rejects_missing_environment_name() -> None:
+    payload = _payload_without(("project", "ambientes", 0, "nome"))
+
+    _assert_rejected(payload, "ambientes[0].nome", "Campo obrigatorio")
+
+
+def test_import_streamlit_project_from_json_rejects_blank_environment_name() -> None:
+    payload = _mutated_payload(("project", "ambientes", 0, "nome"), " ")
+
+    _assert_rejected(payload, "ambientes[0].nome", "texto obrigatorio")
+
+
+def test_import_streamlit_project_from_json_rejects_missing_load_name() -> None:
+    payload = _payload_without(("project", "ambientes", 1, "cargas", 0, "nome"))
+
+    _assert_rejected(payload, "ambientes[1].cargas[0].nome", "Campo obrigatorio")
+
+
+def test_import_streamlit_project_from_json_rejects_blank_load_name() -> None:
+    payload = _mutated_payload(("project", "ambientes", 1, "cargas", 0, "nome"), " ")
+
+    _assert_rejected(payload, "ambientes[1].cargas[0].nome", "texto obrigatorio")
+
+
+def test_import_streamlit_project_from_json_rejects_missing_conductor_criteria() -> (
+    None
+):
+    payload = _payload_without(("project", "criterios_condutor"))
+
+    _assert_rejected(
+        payload,
+        "json.project.criterios_condutor",
+        "Campo obrigatorio",
+    )
+
+
+def test_import_streamlit_project_from_json_rejects_wrong_conductor_type() -> None:
+    payload = _mutated_payload(("project", "criterios_condutor"), "cobre")
+
+    _assert_rejected(payload, "json.project.criterios_condutor", "objeto")
+
+
+def test_import_streamlit_project_from_json_rejects_wrong_loads_list_type() -> None:
+    payload = _mutated_payload(("project", "ambientes", 1, "cargas"), {"nome": "X"})
+
+    _assert_rejected(payload, "ambientes[1].cargas", "lista")
+
+
+def test_import_streamlit_project_from_json_rejects_wrong_load_type_value() -> None:
+    payload = _mutated_payload(("project", "ambientes", 1, "cargas", 0, "tipo"), 123)
+
+    _assert_rejected(payload, "ambientes[1].cargas[0].tipo", "Valor nao reconhecido")
+
+
+def test_import_streamlit_project_from_json_rejects_unknown_load_type() -> None:
+    payload = _mutated_payload(
+        ("project", "ambientes", 1, "cargas", 0, "tipo"),
+        "carga_futura",
+    )
+
+    _assert_rejected(payload, "ambientes[1].cargas[0].tipo", "Valor nao reconhecido")
 
 
 @pytest.mark.parametrize(
@@ -234,6 +348,11 @@ def test_import_streamlit_project_from_json_rejects_wrong_environment_list_type(
         (
             ("project", "ambientes", 0, "perimetro_m"),
             "0",
+            "ambientes[0].perimetro_m",
+        ),
+        (
+            ("project", "ambientes", 0, "perimetro_m"),
+            "-1",
             "ambientes[0].perimetro_m",
         ),
         (
@@ -250,6 +369,26 @@ def test_import_streamlit_project_from_json_rejects_wrong_environment_list_type(
             ("project", "ambientes", 1, "cargas", 0, "quantidade"),
             0,
             "ambientes[1].cargas[0].quantidade",
+        ),
+        (
+            ("project", "ambientes", 1, "cargas", 0, "quantidade"),
+            -1,
+            "ambientes[1].cargas[0].quantidade",
+        ),
+        (
+            ("project", "ambientes", 1, "cargas", 0, "quantidade"),
+            1.5,
+            "ambientes[1].cargas[0].quantidade",
+        ),
+        (
+            ("project", "ambientes", 1, "cargas", 0, "tensao_v"),
+            "0",
+            "ambientes[1].cargas[0].tensao_v",
+        ),
+        (
+            ("project", "ambientes", 1, "cargas", 0, "tensao_v"),
+            "-220",
+            "ambientes[1].cargas[0].tensao_v",
         ),
     ],
 )
@@ -275,18 +414,6 @@ def test_import_streamlit_project_from_json_rejects_unknown_environment_type() -
     assert exc_info.value.issues[0].campo == "ambientes[0].tipo"
 
 
-def test_import_streamlit_project_from_json_rejects_invalid_load_voltage() -> None:
-    payload = _mutated_payload(
-        ("project", "ambientes", 1, "cargas", 0, "tensao_v"),
-        "-220",
-    )
-
-    with pytest.raises(StreamlitInputValidationError) as exc_info:
-        import_streamlit_project_from_json(payload)
-
-    assert exc_info.value.issues[0].campo == "ambientes[1].cargas[0].tensao_v"
-
-
 def test_import_json_rejects_unknown_conductor_criteria() -> None:
     payload = _mutated_payload(
         ("project", "criterios_condutor", "material"),
@@ -297,6 +424,68 @@ def test_import_json_rejects_unknown_conductor_criteria() -> None:
         import_streamlit_project_from_json(payload)
 
     assert exc_info.value.issues[0].campo == "condutor.material"
+
+
+def test_import_streamlit_project_from_json_preserves_special_characters() -> None:
+    project = StreamlitProjectInput(
+        nome="Casa São João - QA #15.2",
+        tensao_padrao_v=Decimal("127"),
+        ambientes=(
+            StreamlitEnvironmentInput(
+                nome="Cozinha gourmet / área social",
+                tipo=TipoAmbiente.COZINHA,
+                area_m2=Decimal("14.5"),
+                perimetro_m=Decimal("16.25"),
+                cargas=(
+                    StreamlitLoadInput(
+                        nome="Forno elétrico inox 220 V",
+                        tipo=TipoCarga.TUE,
+                        potencia_va=Decimal("3200"),
+                        quantidade=1,
+                        tensao_v=Decimal("220"),
+                    ),
+                ),
+            ),
+        ),
+    )
+
+    imported = import_streamlit_project_from_json(
+        export_streamlit_project_to_json(project)
+    )
+
+    assert imported == project
+
+
+def test_import_streamlit_project_from_json_accepts_reasonably_long_names() -> None:
+    long_name = "Projeto residencial QA " + ("A" * 160)
+    project = StreamlitProjectInput(
+        nome=long_name,
+        tensao_padrao_v=Decimal("127"),
+        ambientes=(
+            StreamlitEnvironmentInput(
+                nome="Ambiente com nome longo " + ("B" * 120),
+                tipo=TipoAmbiente.SALA,
+                area_m2=Decimal("20"),
+                perimetro_m=Decimal("18"),
+                cargas=(
+                    StreamlitLoadInput(
+                        nome="Carga especifica longa " + ("C" * 120),
+                        tipo=TipoCarga.EQUIPAMENTO_ESPECIFICO,
+                        potencia_va=Decimal("800"),
+                        quantidade=1,
+                    ),
+                ),
+            ),
+        ),
+    )
+
+    imported = import_streamlit_project_from_json(
+        export_streamlit_project_to_json(project)
+    )
+
+    assert imported.nome == long_name
+    assert imported.ambientes[0].nome.startswith("Ambiente com nome longo")
+    assert imported.ambientes[0].cargas[0].nome.startswith("Carga especifica longa")
 
 
 def test_residential_demo_can_be_exported_and_imported() -> None:
@@ -314,6 +503,27 @@ def test_flow_generates_results_after_imported_json() -> None:
     imported = import_streamlit_project_from_json(
         export_streamlit_project_to_json(_sample_project())
     )
+
+    result = execute_streamlit_mvp_flow(imported)
+
+    assert result.projeto.nome == "Casa JSON"
+    assert result.divisao_circuitos.circuitos
+    assert all(
+        status.status.value == "bloqueado"
+        for status in result.status_dimensionamento_condutores
+    )
+
+
+def test_import_valid_json_after_invalid_json_succeeds() -> None:
+    invalid_payload = _mutated_payload(("project", "ambientes", 0, "area_m2"), "-1")
+    with pytest.raises(StreamlitInputValidationError):
+        import_streamlit_project_from_json(invalid_payload)
+
+    imported = import_streamlit_project_from_json(
+        export_streamlit_project_to_json(_sample_project())
+    )
+
+    assert imported == _sample_project()
 
     result = execute_streamlit_mvp_flow(imported)
 
