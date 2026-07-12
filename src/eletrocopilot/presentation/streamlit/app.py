@@ -17,6 +17,17 @@ from eletrocopilot.domain.enums import (
     TipoInstalacao,
     TipoIsolacao,
 )
+from eletrocopilot.presentation.streamlit.csv_export import (
+    CIRCUITS_CSV_FILE_NAME,
+    CURRENTS_CSV_FILE_NAME,
+    LOAD_FORECAST_CSV_FILE_NAME,
+    PRELIMINARY_MATERIALS_CSV_FILE_NAME,
+    STREAMLIT_CSV_MIME_TYPE,
+    export_circuits_csv,
+    export_currents_csv,
+    export_load_forecast_csv,
+    export_preliminary_materials_csv,
+)
 from eletrocopilot.presentation.streamlit.demo import build_residential_demo_scenario
 from eletrocopilot.presentation.streamlit.flow import (
     StreamlitConductorCriteriaInput,
@@ -839,6 +850,58 @@ def _render_result(result: StreamlitFlowResult | None) -> None:
         st.markdown(result.lista_materiais_markdown)
     with tabs[5]:
         st.markdown(result.relatorio_consolidado_markdown)
+
+    _render_csv_exports(result)
+
+
+def _render_csv_exports(result: StreamlitFlowResult) -> None:
+    with st.container(border=True):
+        st.subheader("Exportar CSV")
+        st.caption(
+            "CSV e uma saida tabular para conferencia em planilhas. Para salvar "
+            "e carregar projeto, continue usando JSON local."
+        )
+        col_forecast, col_circuits, col_currents, col_materials = st.columns(4)
+        col_forecast.download_button(
+            "Baixar quadro de cargas CSV",
+            data=export_load_forecast_csv(result),
+            file_name=LOAD_FORECAST_CSV_FILE_NAME,
+            mime=STREAMLIT_CSV_MIME_TYPE,
+            icon=":material/download:",
+            width="stretch",
+            key="eletrocopilot_download_load_forecast_csv",
+            on_click="ignore",
+        )
+        col_circuits.download_button(
+            "Baixar circuitos CSV",
+            data=export_circuits_csv(result),
+            file_name=CIRCUITS_CSV_FILE_NAME,
+            mime=STREAMLIT_CSV_MIME_TYPE,
+            icon=":material/download:",
+            width="stretch",
+            key="eletrocopilot_download_circuits_csv",
+            on_click="ignore",
+        )
+        col_currents.download_button(
+            "Baixar correntes CSV",
+            data=export_currents_csv(result),
+            file_name=CURRENTS_CSV_FILE_NAME,
+            mime=STREAMLIT_CSV_MIME_TYPE,
+            icon=":material/download:",
+            width="stretch",
+            key="eletrocopilot_download_currents_csv",
+            on_click="ignore",
+        )
+        col_materials.download_button(
+            "Baixar materiais CSV",
+            data=export_preliminary_materials_csv(result),
+            file_name=PRELIMINARY_MATERIALS_CSV_FILE_NAME,
+            mime=STREAMLIT_CSV_MIME_TYPE,
+            icon=":material/download:",
+            width="stretch",
+            key="eletrocopilot_download_materials_csv",
+            on_click="ignore",
+        )
 
 
 def _render_forecast(result: StreamlitFlowResult) -> None:

@@ -14,6 +14,7 @@ O projeto já possui:
 - dados de demonstração residencial;
 - edição e remoção de ambientes e cargas específicas;
 - exportação e importação local de dados de entrada em JSON;
+- exportação CSV simples dos resultados tabulares;
 - previsão de iluminação;
 - previsão de TUG;
 - cargas específicas/TUE;

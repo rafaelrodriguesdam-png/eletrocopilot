@@ -16,6 +16,8 @@ O projeto já possui uma interface Streamlit local com:
 - edição e remoção de ambientes e cargas específicas;
 - botão `Carregar exemplo residencial`;
 - exportação e importação local de dados de entrada em JSON;
+- exportação CSV simples para quadro de cargas, circuitos, correntes e materiais
+  preliminares;
 - previsão de iluminação;
 - previsão de tomadas de uso geral;
 - soma de TUE/cargas específicas;

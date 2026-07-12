@@ -1,5 +1,16 @@
 """Streamlit presentation package for the MVP interface."""
 
+from eletrocopilot.presentation.streamlit.csv_export import (
+    CIRCUITS_CSV_FILE_NAME,
+    CURRENTS_CSV_FILE_NAME,
+    LOAD_FORECAST_CSV_FILE_NAME,
+    PRELIMINARY_MATERIALS_CSV_FILE_NAME,
+    STREAMLIT_CSV_MIME_TYPE,
+    export_circuits_csv,
+    export_currents_csv,
+    export_load_forecast_csv,
+    export_preliminary_materials_csv,
+)
 from eletrocopilot.presentation.streamlit.demo import (
     RESIDENTIAL_DEMO_DESCRIPTION,
     RESIDENTIAL_DEMO_TITLE,
@@ -51,8 +62,13 @@ from eletrocopilot.presentation.streamlit.json_local import (
 )
 
 __all__ = [
+    "CIRCUITS_CSV_FILE_NAME",
+    "CURRENTS_CSV_FILE_NAME",
+    "LOAD_FORECAST_CSV_FILE_NAME",
+    "PRELIMINARY_MATERIALS_CSV_FILE_NAME",
     "RESIDENTIAL_DEMO_DESCRIPTION",
     "RESIDENTIAL_DEMO_TITLE",
+    "STREAMLIT_CSV_MIME_TYPE",
     "STREAMLIT_PROJECT_JSON_FILE_NAME",
     "STREAMLIT_PROJECT_JSON_MIME_TYPE",
     "STREAMLIT_PROJECT_JSON_SCHEMA_VERSION",
@@ -76,6 +92,10 @@ __all__ = [
     "build_residential_demo_scenario",
     "build_streamlit_project_json_data",
     "execute_streamlit_mvp_flow",
+    "export_circuits_csv",
+    "export_currents_csv",
+    "export_load_forecast_csv",
+    "export_preliminary_materials_csv",
     "export_streamlit_project_to_json",
     "format_streamlit_area_m2",
     "format_streamlit_current_a",

@@ -243,8 +243,19 @@ motor deterministico, bloqueio de condutores sem dados oficiais/licenciados,
 JSON antes de banco, Pydantic na borda do JSON, GitHub Actions minimo e limite
 de conformidade completa com a NBR 5410, sem alterar codigo de producao.
 
+## Fase 16
+
+Exportacao CSV simples dos dados tabulares ja calculados e exibidos pela
+interface Streamlit, incluindo quadro de cargas, circuitos, correntes e lista
+preliminar de materiais, sem alterar JSON, Pydantic, motor de engenharia ou
+calculos eletricos. A lista de materiais continua preliminar; orcamento,
+marketplace, fornecedores, planta visual e pontos editaveis ficam para fases
+futuras separadas.
+
 ## Fases futuras
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas
-separadas para protecoes, queda de tensao e demais verificacoes. Banco de dados,
-PDF, IA, login, protecoes e queda de tensao permanecem posteriores.
+separadas para protecoes, queda de tensao e demais verificacoes. Tambem
+permanecem posteriores: lista de materiais mais forte, orcamento, integracao com
+fornecedores, marketplace, planta visual, pontos editaveis, banco de dados, PDF,
+IA, login, protecoes e queda de tensao.

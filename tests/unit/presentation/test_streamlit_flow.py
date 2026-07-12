@@ -50,6 +50,12 @@ STREAMLIT_SOURCE_FILES = (
     / "eletrocopilot"
     / "presentation"
     / "streamlit"
+    / "csv_export.py",
+    PROJECT_ROOT
+    / "src"
+    / "eletrocopilot"
+    / "presentation"
+    / "streamlit"
     / "json_local.py",
 )
 STREAMLIT_CONFIG = PROJECT_ROOT / ".streamlit" / "config.toml"
@@ -516,6 +522,11 @@ def test_streamlit_layer_has_no_ai_database_or_pdf_dependency() -> None:
         "dimensionar_disjuntor",
         "calcular_queda",
         "queda_tensao",
+        "marketplace",
+        "fornecedor",
+        "orcamento",
+        "planta_visual",
+        "pontos_editaveis",
     )
 
     assert all(fragment not in source for fragment in forbidden_fragments)
