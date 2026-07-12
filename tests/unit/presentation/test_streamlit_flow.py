@@ -22,6 +22,7 @@ from eletrocopilot.presentation.streamlit import (
     StreamlitProjectInput,
     StreamlitValidationIssue,
     add_streamlit_environment,
+    add_streamlit_load,
     build_project_dto,
     execute_streamlit_mvp_flow,
     format_streamlit_current_a,
@@ -234,6 +235,94 @@ def test_add_streamlit_environment_appends_valid_environment() -> None:
     assert len(updated) == 2
     assert updated[0].nome == "Sala"
     assert updated[1].nome == "Quarto"
+
+
+def test_add_streamlit_load_appends_one_specific_load_to_existing_environment() -> None:
+    environments = _sample_input().ambientes[:1]
+    load = StreamlitLoadInput(
+        nome="Chuveiro",
+        tipo=TipoCarga.TUE,
+        potencia_va=Decimal("5500"),
+        quantidade=1,
+        tensao_v=Decimal("220"),
+    )
+
+    updated = add_streamlit_load(environments, 0, load)
+
+    assert len(updated) == 1
+    assert len(updated[0].cargas) == 1
+    assert updated[0].cargas[0].nome == "Chuveiro"
+
+
+def test_add_streamlit_load_appends_multiple_loads_without_new_environment() -> None:
+    environments = _sample_input().ambientes[:1]
+    loads = (
+        StreamlitLoadInput(
+            nome="Chuveiro",
+            tipo=TipoCarga.TUE,
+            potencia_va=Decimal("5500"),
+            tensao_v=Decimal("220"),
+        ),
+        StreamlitLoadInput(
+            nome="Forno",
+            tipo=TipoCarga.TUE,
+            potencia_va=Decimal("2200"),
+            tensao_v=Decimal("220"),
+        ),
+        StreamlitLoadInput(
+            nome="Secadora",
+            tipo=TipoCarga.EQUIPAMENTO_ESPECIFICO,
+            potencia_va=Decimal("1800"),
+            tensao_v=Decimal("127"),
+        ),
+    )
+
+    updated = environments
+    for load in loads:
+        updated = add_streamlit_load(updated, 0, load)
+
+    assert len(updated) == 1
+    assert [load.nome for load in updated[0].cargas] == [
+        "Chuveiro",
+        "Forno",
+        "Secadora",
+    ]
+    assert summarize_streamlit_loads(updated[0].cargas) == (
+        "3 cargas específicas: Chuveiro, Forno, Secadora"
+    )
+
+
+def test_add_streamlit_load_rejects_invalid_index_and_invalid_load() -> None:
+    environments = _sample_input().ambientes[:1]
+    valid_load = StreamlitLoadInput(
+        nome="Chuveiro",
+        tipo=TipoCarga.TUE,
+        potencia_va=Decimal("5500"),
+    )
+    invalid_load = StreamlitLoadInput(
+        nome="",
+        tipo=TipoCarga.TUE,
+        potencia_va=Decimal("0"),
+        quantidade=0,
+    )
+
+    try:
+        add_streamlit_load(environments, 99, valid_load)
+    except StreamlitInputValidationError as exc:
+        assert exc.issues[0].campo == "ambiente.indice"
+    else:
+        raise AssertionError("Indice invalido deveria gerar erro estruturado.")
+
+    try:
+        add_streamlit_load(environments, 0, invalid_load)
+    except StreamlitInputValidationError as exc:
+        assert {issue.campo for issue in exc.issues} >= {
+            "carga.nome",
+            "carga.potencia_va",
+            "carga.quantidade",
+        }
+    else:
+        raise AssertionError("Carga invalida deveria gerar erro estruturado.")
 
 
 def test_remove_streamlit_environment_removes_specific_environment_and_loads() -> None:
@@ -485,7 +574,9 @@ def test_streamlit_interface_uses_friendly_action_text() -> None:
 
     assert "Gerar resultados do projeto" in source
     assert "Carregar exemplo residencial" in source
-    assert "Quantidade de cargas específicas neste ambiente" in source
+    assert "Adicionar carga específica/TUE a ambiente existente" in source
+    assert "Quantidade de cargas específicas neste ambiente" not in source
+    assert "Adicionar TUE/carga específica" not in source
     assert "Editar ambiente selecionado" in source
     assert "Remover ambiente selecionado" in source
     assert "Editar carga selecionada" in source

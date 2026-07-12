@@ -266,6 +266,13 @@ mais clara, roteiro de demonstracao, avisos de escopo preliminar, organizacao
 de JSON/CSV em secoes expansiveis e orientacao de leitura dos resultados, sem
 alterar motor de engenharia, JSON, Pydantic, CSV ou calculos eletricos.
 
+## Fase 18.1a
+
+Correcao do fluxo de multiplas TUEs/cargas especificas na interface Streamlit,
+permitindo adicionar varias cargas a um ambiente existente, editar, cancelar
+edicao, remover e adicionar novamente sem criar novo ambiente, com contador
+derivado da lista real e testes de regressao via AppTest.
+
 ## Fases futuras
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas

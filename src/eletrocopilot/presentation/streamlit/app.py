@@ -45,6 +45,7 @@ from eletrocopilot.presentation.streamlit.flow import (
     StreamlitProjectInput,
     StreamlitValidationIssue,
     add_streamlit_environment,
+    add_streamlit_load,
     execute_streamlit_mvp_flow,
     format_streamlit_area_m2,
     format_streamlit_current_a,
@@ -79,8 +80,6 @@ _CONDUCTOR_METHOD_STATE_KEY = "eletrocopilot_streamlit_conductor_method"
 _CONDUCTOR_LOADED_STATE_KEY = "eletrocopilot_streamlit_conductor_loaded"
 _CONDUCTOR_INSTALLATION_STATE_KEY = "eletrocopilot_streamlit_conductor_installation"
 _CONDUCTOR_TEMPERATURE_STATE_KEY = "eletrocopilot_streamlit_conductor_temperature"
-_ADD_SPECIFIC_LOAD_STATE_KEY = "eletrocopilot_streamlit_add_specific_load"
-_LOAD_COUNT_STATE_KEY = "eletrocopilot_streamlit_specific_load_count"
 _ENVIRONMENT_EDIT_INDEX_STATE_KEY = "eletrocopilot_streamlit_environment_edit_index"
 _ENVIRONMENT_ACTION_INDEX_STATE_KEY = "eletrocopilot_streamlit_environment_action_index"
 _LOAD_EDIT_ENVIRONMENT_INDEX_STATE_KEY = (
@@ -88,6 +87,9 @@ _LOAD_EDIT_ENVIRONMENT_INDEX_STATE_KEY = (
 )
 _LOAD_EDIT_INDEX_STATE_KEY = "eletrocopilot_streamlit_load_edit_index"
 _LOAD_ACTION_INDEX_STATE_KEY = "eletrocopilot_streamlit_load_action_index"
+_LOAD_CREATE_ENVIRONMENT_INDEX_STATE_KEY = (
+    "eletrocopilot_streamlit_load_create_environment_index"
+)
 _FLASH_MESSAGE_STATE_KEY = "eletrocopilot_streamlit_flash_message"
 _PROJECT_JSON_UPLOAD_STATE_KEY = "eletrocopilot_streamlit_project_json_upload"
 
@@ -185,13 +187,12 @@ def _initialize_session_state() -> None:
         _CONDUCTOR_INSTALLATION_STATE_KEY, TipoInstalacao.INTERNA
     )
     st.session_state.setdefault(_CONDUCTOR_TEMPERATURE_STATE_KEY, 30.0)
-    st.session_state.setdefault(_ADD_SPECIFIC_LOAD_STATE_KEY, False)
-    st.session_state.setdefault(_LOAD_COUNT_STATE_KEY, 1)
     st.session_state.setdefault(_ENVIRONMENT_EDIT_INDEX_STATE_KEY, None)
     st.session_state.setdefault(_ENVIRONMENT_ACTION_INDEX_STATE_KEY, 0)
     st.session_state.setdefault(_LOAD_EDIT_ENVIRONMENT_INDEX_STATE_KEY, None)
     st.session_state.setdefault(_LOAD_EDIT_INDEX_STATE_KEY, None)
     st.session_state.setdefault(_LOAD_ACTION_INDEX_STATE_KEY, 0)
+    st.session_state.setdefault(_LOAD_CREATE_ENVIRONMENT_INDEX_STATE_KEY, 0)
 
 
 def _render_demo_quickstart() -> None:
@@ -242,8 +243,7 @@ def _load_project_input(project: StreamlitProjectInput) -> None:
     st.session_state[_CONDUCTOR_TEMPERATURE_STATE_KEY] = float(
         project.criterios_condutor.temperatura_ambiente_c
     )
-    st.session_state[_ADD_SPECIFIC_LOAD_STATE_KEY] = False
-    st.session_state[_LOAD_COUNT_STATE_KEY] = 1
+    st.session_state[_LOAD_CREATE_ENVIRONMENT_INDEX_STATE_KEY] = 0
     _clear_environment_edit_state()
     _clear_load_edit_state()
     st.session_state.pop(_RESULT_STATE_KEY, None)
@@ -483,32 +483,7 @@ def _render_environment_input(
                 )
             )
 
-        loads: tuple[StreamlitLoadInput, ...] = ()
-        if current_environment is None:
-            add_specific_load = st.checkbox(
-                "Adicionar TUE/carga específica",
-                help=(
-                    "Marque para informar uma ou mais cargas antes de adicionar "
-                    "o ambiente."
-                ),
-                key=_ADD_SPECIFIC_LOAD_STATE_KEY,
-            )
-            if add_specific_load:
-                load_count = int(
-                    st.number_input(
-                        "Quantidade de cargas específicas neste ambiente",
-                        min_value=1,
-                        max_value=10,
-                        step=1,
-                        key=_LOAD_COUNT_STATE_KEY,
-                    )
-                )
-                loads = tuple(
-                    _render_load_fields(index, key_prefix="new_specific_load")
-                    for index in range(load_count)
-                )
-        else:
-            loads = current_environment.cargas
+        loads = current_environment.cargas if current_environment else ()
 
         submitted = st.form_submit_button(
             "Salvar alterações" if current_environment else "Adicionar ambiente",
@@ -545,6 +520,9 @@ def _render_environment_input(
 
     _replace_environment_state(environments, updated_environments)
     if edit_index is None:
+        st.session_state[_LOAD_CREATE_ENVIRONMENT_INDEX_STATE_KEY] = (
+            len(updated_environments) - 1
+        )
         st.success("Ambiente adicionado ao projeto.")
         return
 
@@ -652,6 +630,7 @@ def _render_environment_table(
         )
     st.dataframe(rows, width="stretch", hide_index=True)
     _render_environment_actions(environments)
+    _render_add_load_to_environment(environments)
     _render_load_actions(environments)
     _render_load_editor(environments)
 
@@ -708,6 +687,62 @@ def _render_environment_actions(
                 f"Ambiente removido com sucesso: {removed_name}.",
             )
             st.rerun()
+
+
+def _render_add_load_to_environment(
+    environments: list[StreamlitEnvironmentInput],
+) -> None:
+    if not environments:
+        return
+
+    load_targets = _specific_load_targets(environments)
+    environment_key = _LOAD_CREATE_ENVIRONMENT_INDEX_STATE_KEY
+    st.session_state.setdefault(environment_key, 0)
+    _clear_out_of_range_index(environment_key, len(environments))
+
+    with st.container(border=True):
+        st.markdown("**Adicionar carga específica/TUE a ambiente existente**")
+        st.caption(
+            "Use esta seção para incluir uma ou mais TUEs sem cadastrar outro "
+            "ambiente."
+        )
+        st.metric("Cargas específicas cadastradas", len(load_targets))
+
+        with st.form("specific_load_add_form", border=False):
+            environment_index = int(
+                st.selectbox(
+                    "Ambiente da carga",
+                    options=range(len(environments)),
+                    format_func=lambda index: environments[index].nome,
+                    key=environment_key,
+                )
+            )
+            load = _render_load_fields(
+                0,
+                key_prefix="existing_specific_load",
+            )
+            submitted = st.form_submit_button(
+                "Adicionar carga específica",
+                type="primary",
+            )
+
+    if not submitted:
+        return
+
+    try:
+        updated_environments = add_streamlit_load(
+            environments,
+            environment_index,
+            load,
+        )
+    except StreamlitInputValidationError as exc:
+        _show_validation_issues(exc.issues)
+        return
+
+    _replace_environment_state(environments, updated_environments)
+    _clear_load_edit_state()
+    _set_flash_message("success", f"Carga específica adicionada: {load.nome}.")
+    st.rerun()
 
 
 def _render_load_actions(environments: list[StreamlitEnvironmentInput]) -> None:

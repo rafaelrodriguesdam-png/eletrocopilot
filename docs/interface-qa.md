@@ -46,8 +46,11 @@ projeto elétrico.
 
 ## Cargas específicas
 
-- Marcar a opção de adicionar TUE/carga específica.
-- Confirmar que os campos da TUE aparecem imediatamente após marcar a opção.
+- Confirmar que o formulário `Adicionar novo ambiente` cadastra somente
+  ambientes, sem controle de TUE/carga específica.
+- Cadastrar um ambiente válido.
+- Confirmar que o ambiente recém-cadastrado aparece em `Ambiente da carga`.
+- Usar somente a seção `Adicionar carga específica/TUE a ambiente existente`.
 - Preencher nome, tipo, potência, quantidade e tensão.
 - Confirmar que `Equipamento específico`, `Potência` e `Tensão` aparecem com
   linguagem legível.
@@ -65,6 +68,35 @@ projeto elétrico.
 - Confirmar que ambientes sem cargas mostram `Nenhuma`.
 - Tentar carga com nome vazio, potência zero, quantidade zero e tensão zero
   quando informada.
+
+## Regressão de múltiplas TUEs
+
+- Cadastrar um ambiente válido.
+- Usar `Adicionar carga específica/TUE a ambiente existente`.
+- Adicionar a primeira TUE sem criar outro ambiente.
+- Confirmar que o contador mostra 1 carga e que a lista mostra o nome correto.
+- Adicionar a segunda TUE no mesmo ambiente sem cadastrar novo ambiente.
+- Confirmar que o contador mostra 2 cargas e que a lista mostra as duas cargas.
+- Adicionar a terceira TUE sem cadastrar novo ambiente.
+- Confirmar que o contador mostra 3 cargas e que a lista mostra as três cargas.
+- Confirmar que a contagem vem da lista real de cargas, não de campo manual
+  independente.
+- Editar a segunda TUE.
+- Confirmar que apenas a segunda TUE mudou e que a lista continua com três
+  itens.
+- Iniciar edição de outra TUE, alterar um campo e clicar em
+  `Cancelar edição da carga`.
+- Confirmar que nenhum dado foi alterado.
+- Remover uma TUE.
+- Confirmar que apenas a TUE selecionada foi removida e que a quantidade passou
+  para 2.
+- Adicionar nova TUE após a remoção.
+- Confirmar que a quantidade voltou para 3.
+- Gerar resultados e confirmar que as TUEs aparecem na previsão e nos circuitos.
+- Conferir que os gráficos continuam abrindo.
+- Conferir que os botões CSV continuam disponíveis.
+- Exportar JSON, importar o JSON exportado e confirmar que as TUEs foram
+  restauradas.
 
 ## JSON local
 

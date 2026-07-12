@@ -220,6 +220,29 @@ def add_streamlit_environment(
     return (*environments, environment)
 
 
+def add_streamlit_load(
+    environments: Sequence[StreamlitEnvironmentInput],
+    environment_index: int,
+    load: StreamlitLoadInput,
+) -> tuple[StreamlitEnvironmentInput, ...]:
+    """Return environments with a validated load appended to one environment."""
+
+    environment = _get_environment(environments, environment_index)
+    issues = validate_streamlit_load_input(load)
+    if issues:
+        raise StreamlitInputValidationError(issues)
+
+    updated_environment = _copy_environment_with_loads(
+        environment,
+        (*environment.cargas, load),
+    )
+    return replace_streamlit_environment(
+        environments,
+        environment_index,
+        updated_environment,
+    )
+
+
 def replace_streamlit_environment(
     environments: Sequence[StreamlitEnvironmentInput],
     index: int,
