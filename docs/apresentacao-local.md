@@ -107,17 +107,18 @@ Antes de apresentar:
 Durante a apresentação:
 
 1. Mostre o aviso de responsabilidade do sistema.
-2. Clique em `Carregar exemplo residencial`.
-3. Mostre que ambientes e cargas foram carregados.
-4. Clique em `Gerar resultados do projeto`.
-5. Mostre a aba `Previsão`.
-6. Mostre a aba `Circuitos`.
-7. Mostre a aba `Condutores`.
-8. Explique que condutores estão pendentes por falta de dados
+2. Abra `Exemplos e demonstração`.
+3. Clique em `Carregar exemplo residencial`.
+4. Mostre que ambientes e cargas foram carregados.
+5. Clique em `Gerar resultados do projeto`.
+6. Mostre a aba `Previsão`.
+7. Mostre a aba `Circuitos`.
+8. Mostre a aba `Condutores`.
+9. Explique que condutores estão pendentes por falta de dados
    oficiais/licenciados parametrizados.
-9. Mostre `Memorial`.
-10. Mostre `Materiais`.
-11. Mostre `Relatório`.
+10. Mostre `Memorial`.
+11. Mostre `Materiais`.
+12. Mostre `Relatório`.
 
 Depois de apresentar:
 

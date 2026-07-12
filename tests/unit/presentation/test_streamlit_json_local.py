@@ -580,7 +580,7 @@ def test_streamlit_invalid_json_import_preserves_session_state() -> None:
         payload,
         "application/json",
     ).run(timeout=10)
-    app.button[1].click().run(timeout=10)
+    app = _click_button(app, "Carregar JSON importado")
     before_name = app.session_state["eletrocopilot_streamlit_project_name"]
     before_environments = tuple(
         environment.nome
@@ -593,7 +593,7 @@ def test_streamlit_invalid_json_import_preserves_session_state() -> None:
         invalid_payload,
         "application/json",
     ).run(timeout=10)
-    app.button[1].click().run(timeout=10)
+    app = _click_button(app, "Carregar JSON importado")
 
     after_name = app.session_state["eletrocopilot_streamlit_project_name"]
     after_environments = tuple(
@@ -608,3 +608,12 @@ def test_streamlit_invalid_json_import_preserves_session_state() -> None:
         "Versao do arquivo JSON nao reconhecida" in warning.value
         for warning in app.warning
     )
+
+
+def _click_button(app: AppTest, label: str) -> AppTest:
+    for button in app.button:
+        if button.label == label:
+            return button.click().run(timeout=20)
+    labels = [button.label for button in app.button]
+    msg = f"Botao nao encontrado: {label}. Disponiveis: {labels}"
+    raise AssertionError(msg)

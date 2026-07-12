@@ -280,6 +280,13 @@ fonte de verdade no `session_state`, banners explicitos para ambiente e
 carga/TUE, botao `Salvar alteracoes`, cancelamento claro e bloqueio de acoes
 conflitantes enquanto ha edicao ativa, sem alterar motor de engenharia.
 
+## Fase 18.1c
+
+Organizacao inicial da interface Streamlit, separando exemplos e demonstracao em
+area recolhida, exigindo confirmacao antes de substituir dados existentes e
+usando `st.toast` para sucessos simples, sem alterar motor de engenharia, JSON,
+CSV, graficos ou calculos eletricos.
+
 ## Fase 18.2.1
 
 Automacao segura do fluxo Git local com `scripts/git-flow.ps1`, oferecendo

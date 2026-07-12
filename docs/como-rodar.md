@@ -67,10 +67,11 @@ Esse endereço funciona no próprio computador que está rodando o Streamlit.
 
 Na interface:
 
-1. Clique em `Carregar exemplo residencial`.
-2. Confira que o projeto e os ambientes foram carregados.
-3. Clique em `Gerar resultados do projeto`.
-4. Mostre as abas:
+1. Abra `Exemplos e demonstração`.
+2. Clique em `Carregar exemplo residencial`.
+3. Confira que o projeto e os ambientes foram carregados.
+4. Clique em `Gerar resultados do projeto`.
+5. Mostre as abas:
    - `Previsão`;
    - `Circuitos`;
    - `Condutores`;

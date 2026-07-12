@@ -95,6 +95,9 @@ _LOAD_CREATE_ENVIRONMENT_INDEX_STATE_KEY = (
 )
 _FLASH_MESSAGE_STATE_KEY = "eletrocopilot_streamlit_flash_message"
 _PROJECT_JSON_UPLOAD_STATE_KEY = "eletrocopilot_streamlit_project_json_upload"
+_DEMO_LOAD_CONFIRMATION_PENDING_STATE_KEY = (
+    "eletrocopilot_streamlit_demo_load_confirmation_pending"
+)
 
 type EditTarget = tuple[str, int, int | None]
 
@@ -112,8 +115,6 @@ def main() -> None:
     _render_intro()
     _render_flash_message()
 
-    _render_presentation_mode()
-    _render_demo_quickstart()
     _render_json_import()
     environments = _environment_state()
     project_name, voltage, conductor_criteria = _render_sidebar()
@@ -124,6 +125,7 @@ def main() -> None:
     _render_result(
         cast(StreamlitFlowResult | None, st.session_state.get(_RESULT_STATE_KEY))
     )
+    _render_examples_and_demo(environments)
 
 
 def _render_intro() -> None:
@@ -136,7 +138,7 @@ def _render_intro() -> None:
         "não implementa a NBR 5410 completa e ainda não calcula disjuntores, "
         "queda de tensão ou cabos finais."
     )
-    with st.expander("O que este MVP faz", expanded=True):
+    with st.expander("O que este MVP faz", expanded=False):
         col_scope, col_limits = st.columns(2)
         with col_scope:
             st.markdown("**Fluxo disponível**")
@@ -154,24 +156,6 @@ def _render_intro() -> None:
                 "- Condutores permanecem bloqueados sem dados oficiais/licenciados.\n"
                 "- A lista de materiais não é lista definitiva de compra."
             )
-
-
-def _render_presentation_mode() -> None:
-    with st.expander("Modo apresentação", expanded=True):
-        st.caption(
-            "Roteiro curto para demonstrar o MVP em sala sem precisar digitar "
-            "todos os dados manualmente."
-        )
-        st.markdown(
-            "1. Clique em **Carregar exemplo residencial**.\n"
-            "2. Confira os ambientes e cargas específicas carregados.\n"
-            "3. Clique em **Gerar resultados do projeto**.\n"
-            "4. Mostre as abas **Previsão**, **Gráficos**, **Circuitos** e "
-            "**Condutores**.\n"
-            "5. Mostre **Memorial**, **Materiais**, **Relatório**, JSON e CSV.\n"
-            "6. Explique que condutores, proteções e queda de tensão ficam para "
-            "fases futuras."
-        )
 
 
 def _initialize_session_state() -> None:
@@ -198,28 +182,93 @@ def _initialize_session_state() -> None:
     st.session_state.setdefault(_ENVIRONMENT_ACTION_INDEX_STATE_KEY, 0)
     st.session_state.setdefault(_LOAD_ACTION_INDEX_STATE_KEY, 0)
     st.session_state.setdefault(_LOAD_CREATE_ENVIRONMENT_INDEX_STATE_KEY, 0)
+    st.session_state.setdefault(_DEMO_LOAD_CONFIRMATION_PENDING_STATE_KEY, False)
 
 
-def _render_demo_quickstart() -> None:
-    with st.container(border=True):
-        st.subheader("Demonstração rápida")
+def _render_examples_and_demo(environments: list[StreamlitEnvironmentInput]) -> None:
+    with st.expander("Exemplos e demonstração", expanded=False):
+        st.markdown("**Modo apresentação**")
         st.caption(
-            "Use esta opção em sala para preencher um projeto residencial "
-            "acadêmico e mostrar o fluxo principal em poucos minutos."
+            "Roteiro curto para demonstrar o MVP em sala sem precisar digitar "
+            "todos os dados manualmente."
         )
-        if st.button("Carregar exemplo residencial", icon=":material/home:"):
-            demo = build_residential_demo_scenario()
-            _load_demo_project(demo.projeto)
-            _set_flash_message(
-                "success",
-                "Exemplo residencial carregado. Revise os ambientes e clique em "
-                "Gerar resultados do projeto.",
+        st.markdown(
+            "1. Clique em **Carregar exemplo residencial**.\n"
+            "2. Confira os ambientes e cargas específicas carregados.\n"
+            "3. Clique em **Gerar resultados do projeto**.\n"
+            "4. Mostre as abas **Previsão**, **Gráficos**, **Circuitos** e "
+            "**Condutores**.\n"
+            "5. Mostre **Memorial**, **Materiais**, **Relatório**, JSON e CSV.\n"
+            "6. Explique que condutores, proteções e queda de tensão ficam para "
+            "fases futuras."
+        )
+
+        st.markdown("**Demonstração rápida**")
+        st.caption(
+            "O exemplo residencial preenche dados acadêmicos para demonstração. "
+            "Ao carregá-lo, os ambientes e cargas atuais serão substituídos."
+        )
+        st.button(
+            "Carregar exemplo residencial",
+            icon=":material/home:",
+            on_click=_request_demo_project_load,
+            args=(list(environments),),
+        )
+
+        if st.session_state.get(_DEMO_LOAD_CONFIRMATION_PENDING_STATE_KEY, False):
+            st.warning(
+                "Este projeto já possui ambientes ou cargas cadastradas. Confirme "
+                "para substituir os dados atuais pelo exemplo residencial.",
+                icon=":material/warning:",
             )
-            st.rerun()
+            col_confirm, col_cancel = st.columns(2)
+            col_confirm.button(
+                "Confirmar carregamento",
+                type="primary",
+                icon=":material/check:",
+                on_click=_confirm_demo_project_load,
+            )
+            col_cancel.button(
+                "Cancelar",
+                icon=":material/close:",
+                on_click=_clear_demo_load_confirmation,
+            )
+
         st.caption(
             "O exemplo é apenas dado de entrada. Ele não ativa IA, banco, PDF, "
-            "disjuntores, queda de tensão ou seleção final de cabos."
+            "disjuntores, queda de tensão, resultados automáticos ou seleção final "
+            "de cabos."
         )
+
+
+def _request_demo_project_load(
+    environments: list[StreamlitEnvironmentInput],
+) -> None:
+    if _project_has_demo_replacement_risk(environments):
+        st.session_state[_DEMO_LOAD_CONFIRMATION_PENDING_STATE_KEY] = True
+        return
+
+    _confirm_demo_project_load()
+
+
+def _confirm_demo_project_load() -> None:
+    demo = build_residential_demo_scenario()
+    _load_demo_project(demo.projeto)
+    _set_flash_message(
+        "success",
+        "Exemplo residencial carregado. Revise os ambientes e clique em "
+        "Gerar resultados do projeto.",
+    )
+
+
+def _project_has_demo_replacement_risk(
+    environments: list[StreamlitEnvironmentInput],
+) -> bool:
+    return bool(environments) or any(environment.cargas for environment in environments)
+
+
+def _clear_demo_load_confirmation() -> None:
+    st.session_state[_DEMO_LOAD_CONFIRMATION_PENDING_STATE_KEY] = False
 
 
 def _load_demo_project(project: StreamlitProjectInput) -> None:
@@ -249,6 +298,7 @@ def _load_project_input(project: StreamlitProjectInput) -> None:
         project.criterios_condutor.temperatura_ambiente_c
     )
     st.session_state[_LOAD_CREATE_ENVIRONMENT_INDEX_STATE_KEY] = 0
+    _clear_demo_load_confirmation()
     _clear_edit_state()
     st.session_state.pop(_RESULT_STATE_KEY, None)
 
@@ -539,7 +589,7 @@ def _render_environment_input(
         st.session_state[_LOAD_CREATE_ENVIRONMENT_INDEX_STATE_KEY] = (
             len(updated_environments) - 1
         )
-        st.success("Ambiente adicionado ao projeto.")
+        _show_success_notification("Ambiente adicionado ao projeto.")
         return
 
     _clear_edit_state()
@@ -944,7 +994,7 @@ def _render_execution(
                 return
 
             st.session_state[_RESULT_STATE_KEY] = result
-            st.success("Resultados do projeto gerados com sucesso.")
+            _show_success_notification("Resultados do projeto gerados com sucesso.")
 
 
 def _render_result(result: StreamlitFlowResult | None) -> None:
@@ -1215,6 +1265,7 @@ def _replace_environment_state(
     environments.clear()
     environments.extend(updated_environments)
     st.session_state[_ENVIRONMENTS_STATE_KEY] = environments
+    _clear_demo_load_confirmation()
     st.session_state.pop(_RESULT_STATE_KEY, None)
 
 
@@ -1338,13 +1389,17 @@ def _render_flash_message() -> None:
 
     kind, text = cast(tuple[str, str], message)
     if kind == "success":
-        st.success(text)
+        _show_success_notification(text)
     elif kind == "warning":
         st.warning(text)
     elif kind == "error":
         st.error(text)
     else:
         st.info(text)
+
+
+def _show_success_notification(message: str) -> None:
+    st.toast(message, icon=":material/check_circle:")
 
 
 def _decimal_from_number(value: int | float) -> Decimal:

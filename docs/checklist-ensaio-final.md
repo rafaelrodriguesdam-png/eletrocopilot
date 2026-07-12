@@ -39,6 +39,7 @@ o fluxo local esta pronto.
   que esta executando o Streamlit.
 - Explicar que GitHub privado guarda o codigo, mas nao publica a interface como
   site online.
+- Abrir `Exemplos e demonstracao`.
 - Clicar em `Carregar exemplo residencial`.
 - Conferir que projeto, tensao, ambientes e cargas especificas foram
   carregados.

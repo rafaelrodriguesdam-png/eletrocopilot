@@ -34,10 +34,11 @@ Nesta versão, não há IA implementada.
 ### 4. Demonstração da interface
 
 1. Abrir a interface Streamlit local.
-2. Clicar em `Carregar exemplo residencial`.
-3. Mostrar que a interface preenche projeto, ambientes e cargas específicas.
-4. Clicar em `Gerar resultados do projeto`.
-5. Navegar pelas abas:
+2. Abrir `Exemplos e demonstração`.
+3. Clicar em `Carregar exemplo residencial`.
+4. Mostrar que a interface preenche projeto, ambientes e cargas específicas.
+5. Clicar em `Gerar resultados do projeto`.
+6. Navegar pelas abas:
    - previsão;
    - circuitos;
    - condutores;
@@ -100,6 +101,7 @@ Antes de apresentar:
 
 Durante a apresentação:
 
+- abrir `Exemplos e demonstração`;
 - clicar em `Carregar exemplo residencial`;
 - conferir ambientes carregados;
 - conferir que há TUE/cargas específicas;

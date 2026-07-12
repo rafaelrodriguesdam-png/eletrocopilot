@@ -14,6 +14,23 @@ projeto elétrico.
 - Confirmar que a toolbar nativa do Streamlit não apresenta o deploy online como
   fluxo principal do MVP.
 
+## Organização inicial
+
+- Confirmar que o aviso técnico preliminar continua visível e permanente.
+- Confirmar que `O que este MVP faz` fica disponível em área recolhida.
+- Confirmar que o cadastro principal aparece antes da área
+  `Exemplos e demonstração`.
+- Confirmar que `Exemplos e demonstração` fica separado do cadastro principal e
+  recolhido por padrão.
+- Abrir `Exemplos e demonstração` e confirmar que contém o modo apresentação, o
+  roteiro curto, o botão `Carregar exemplo residencial` e o aviso de
+  substituição dos dados atuais.
+- Confirmar que o exemplo não carrega automaticamente ao abrir a tela.
+- Confirmar que sucessos simples aparecem como notificações pequenas, sem faixa
+  verde permanente.
+- Confirmar que erros, avisos normativos, JSON inválido, bloqueios de condutores
+  e validações continuam fixos e visíveis.
+
 ## Cadastro básico
 
 - Preencher nome do projeto.
@@ -119,7 +136,9 @@ projeto elétrico.
 
 ## JSON local
 
-- Confirmar que a área `Arquivo JSON local` aparece antes dos formulários.
+- Confirmar que a área `Arquivo JSON local` fica em expander recolhido.
+- Confirmar que a importação JSON continua funcionando e preenche os campos do
+  projeto sem traceback.
 - Carregar o exemplo residencial.
 - Confirmar que `Exportar projeto JSON` fica disponível com dados válidos.
 - Baixar `eletrocopilot-projeto.json`.
@@ -133,6 +152,24 @@ projeto elétrico.
 - Confirmar que a interface mostra mensagem amigável e não exibe traceback cru.
 - Confirmar que o arquivo JSON não é apresentado como banco de dados, deploy,
   PDF ou relatório final.
+
+## Exemplo residencial
+
+- Abrir `Exemplos e demonstração`.
+- Em projeto sem ambientes, clicar em `Carregar exemplo residencial`.
+- Confirmar que ambientes e cargas aparecem, mas resultados não são gerados
+  automaticamente.
+- Confirmar que o usuário ainda precisa clicar em `Gerar resultados do projeto`.
+- Criar ou manter dados próprios e clicar novamente em
+  `Carregar exemplo residencial`.
+- Confirmar que os dados não são substituídos no primeiro clique.
+- Confirmar que aparecem `Confirmar carregamento` e `Cancelar`.
+- Clicar em `Cancelar` e confirmar que ambientes, cargas e resultados existentes
+  foram preservados.
+- Tentar novamente, clicar em `Confirmar carregamento` e confirmar que os dados
+  foram substituídos pelo exemplo residencial.
+- Confirmar que nenhum estado de confirmação fica pendente após confirmar ou
+  cancelar.
 
 ## Entradas inválidas
 

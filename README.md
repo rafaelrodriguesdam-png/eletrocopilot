@@ -96,9 +96,10 @@ não é um deploy online.
 
 Na interface:
 
-1. Clique em `Carregar exemplo residencial`.
-2. Clique em `Gerar resultados do projeto`.
-3. Navegue pelas abas `Previsão`, `Gráficos`, `Circuitos`, `Condutores`,
+1. Abra `Exemplos e demonstração`.
+2. Clique em `Carregar exemplo residencial`.
+3. Clique em `Gerar resultados do projeto`.
+4. Navegue pelas abas `Previsão`, `Gráficos`, `Circuitos`, `Condutores`,
    `Memorial`, `Materiais` e `Relatório`.
 
 Também é possível exportar os dados de entrada em `eletrocopilot-projeto.json`
