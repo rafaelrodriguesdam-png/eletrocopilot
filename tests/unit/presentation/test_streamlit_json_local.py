@@ -8,10 +8,12 @@ from pathlib import Path
 from typing import Any, cast
 
 import pytest
+from streamlit.testing.v1 import AppTest
 
 from eletrocopilot.domain.enums import TipoAmbiente, TipoCarga
 from eletrocopilot.presentation.streamlit import (
     STREAMLIT_PROJECT_JSON_SCHEMA_VERSION,
+    JsonProjectFileModel,
     StreamlitEnvironmentInput,
     StreamlitInputValidationError,
     StreamlitLoadInput,
@@ -76,6 +78,24 @@ def _mutated_payload(path: tuple[str | int, ...], value: object) -> str:
     return json.dumps(data)
 
 
+def _payload_without(path: tuple[str | int, ...]) -> str:
+    data = _exported_data()
+    current: Any = data
+    for key in path[:-1]:
+        current = current[key]
+    del current[path[-1]]
+    return json.dumps(data)
+
+
+def _payload_with_extra(path: tuple[str | int, ...], key: str) -> str:
+    data = _exported_data()
+    current: Any = data
+    for path_item in path:
+        current = current[path_item]
+    current[key] = "nao permitido"
+    return json.dumps(data)
+
+
 def test_export_streamlit_project_to_json_contains_schema_and_inputs_only() -> None:
     payload = export_streamlit_project_to_json(_sample_project())
     data = json.loads(payload)
@@ -92,10 +112,17 @@ def test_export_streamlit_project_to_json_contains_schema_and_inputs_only() -> N
         "corrente_circuitos",
         "previsao_carga",
         "pdf",
+        "norma",
+        "senha",
+        "token",
         "cache",
         "session_state",
     )
     assert all(term not in payload.lower() for term in forbidden_terms)
+
+
+def test_json_project_file_model_forbids_extra_fields() -> None:
+    assert JsonProjectFileModel.model_config["extra"] == "forbid"
 
 
 def test_import_streamlit_project_from_json_round_trips_valid_project() -> None:
@@ -121,6 +148,26 @@ def test_import_streamlit_project_from_json_rejects_malformed_json() -> None:
     assert exc_info.value.issues[0].campo == "json.arquivo"
 
 
+def test_import_streamlit_project_from_json_rejects_missing_schema_version() -> None:
+    payload = _payload_without(("schema_version",))
+
+    with pytest.raises(StreamlitInputValidationError) as exc_info:
+        import_streamlit_project_from_json(payload)
+
+    assert exc_info.value.issues[0].campo == "json.schema_version"
+    assert "Campo obrigatorio" in exc_info.value.issues[0].mensagem
+
+
+def test_import_streamlit_project_from_json_rejects_unknown_schema_version() -> None:
+    payload = _mutated_payload(("schema_version",), "2.0")
+
+    with pytest.raises(StreamlitInputValidationError) as exc_info:
+        import_streamlit_project_from_json(payload)
+
+    assert exc_info.value.issues[0].campo == "json.schema_version"
+    assert "Versao" in exc_info.value.issues[0].mensagem
+
+
 def test_import_streamlit_project_from_json_rejects_unknown_root_field() -> None:
     data = _exported_data()
     data["resultado_calculado"] = {"nao": "permitido"}
@@ -132,12 +179,58 @@ def test_import_streamlit_project_from_json_rejects_unknown_root_field() -> None
     assert "Campo desconhecido" in exc_info.value.issues[0].mensagem
 
 
+def test_import_streamlit_project_from_json_rejects_extra_project_field() -> None:
+    payload = _payload_with_extra(("project",), "resultado_calculado")
+
+    with pytest.raises(StreamlitInputValidationError) as exc_info:
+        import_streamlit_project_from_json(payload)
+
+    assert exc_info.value.issues[0].campo == "json.project"
+    assert "resultado_calculado" in exc_info.value.issues[0].mensagem
+
+
+def test_import_streamlit_project_from_json_rejects_extra_environment_field() -> None:
+    payload = _payload_with_extra(("project", "ambientes", 0), "resultado")
+
+    with pytest.raises(StreamlitInputValidationError) as exc_info:
+        import_streamlit_project_from_json(payload)
+
+    assert exc_info.value.issues[0].campo == "ambientes[0]"
+    assert "resultado" in exc_info.value.issues[0].mensagem
+
+
+def test_import_streamlit_project_from_json_rejects_extra_load_field() -> None:
+    payload = _payload_with_extra(
+        ("project", "ambientes", 1, "cargas", 0),
+        "corrente_calculada",
+    )
+
+    with pytest.raises(StreamlitInputValidationError) as exc_info:
+        import_streamlit_project_from_json(payload)
+
+    assert exc_info.value.issues[0].campo == "ambientes[1].cargas[0]"
+    assert "corrente_calculada" in exc_info.value.issues[0].mensagem
+
+
+def test_import_streamlit_project_from_json_rejects_wrong_environment_list_type() -> (
+    None
+):
+    payload = _mutated_payload(("project", "ambientes"), "sala")
+
+    with pytest.raises(StreamlitInputValidationError) as exc_info:
+        import_streamlit_project_from_json(payload)
+
+    assert exc_info.value.issues[0].campo == "projeto.ambientes"
+    assert "lista" in exc_info.value.issues[0].mensagem
+
+
 @pytest.mark.parametrize(
     ("path", "value", "expected_field"),
     [
         (("project", "nome"), " ", "projeto.nome"),
         (("project", "tensao_padrao_v"), "0", "projeto.tensao_padrao_v"),
         (("project", "ambientes", 0, "area_m2"), "0", "ambientes[0].area_m2"),
+        (("project", "ambientes", 0, "area_m2"), "-1", "ambientes[0].area_m2"),
         (
             ("project", "ambientes", 0, "perimetro_m"),
             "0",
@@ -146,6 +239,11 @@ def test_import_streamlit_project_from_json_rejects_unknown_root_field() -> None
         (
             ("project", "ambientes", 1, "cargas", 0, "potencia_va"),
             "0",
+            "ambientes[1].cargas[0].potencia_va",
+        ),
+        (
+            ("project", "ambientes", 1, "cargas", 0, "potencia_va"),
+            "-10",
             "ambientes[1].cargas[0].potencia_va",
         ),
         (
@@ -259,3 +357,44 @@ def test_streamlit_import_applies_state_only_after_valid_json() -> None:
     state_load = source.index("_load_project_input(imported_project)", import_call)
 
     assert import_call < error_handler < state_load
+
+
+def test_streamlit_invalid_json_import_preserves_session_state() -> None:
+    payload = export_streamlit_project_to_json(build_residential_demo_input()).encode(
+        "utf-8"
+    )
+    app = AppTest.from_file(str(PROJECT_ROOT / "streamlit_app.py"))
+    app.run(timeout=10)
+    app.file_uploader[0].upload(
+        "eletrocopilot-projeto.json",
+        payload,
+        "application/json",
+    ).run(timeout=10)
+    app.button[1].click().run(timeout=10)
+    before_name = app.session_state["eletrocopilot_streamlit_project_name"]
+    before_environments = tuple(
+        environment.nome
+        for environment in app.session_state["eletrocopilot_streamlit_environments"]
+    )
+
+    invalid_payload = _mutated_payload(("schema_version",), "2.0").encode("utf-8")
+    app.file_uploader[0].upload(
+        "invalido.json",
+        invalid_payload,
+        "application/json",
+    ).run(timeout=10)
+    app.button[1].click().run(timeout=10)
+
+    after_name = app.session_state["eletrocopilot_streamlit_project_name"]
+    after_environments = tuple(
+        environment.nome
+        for environment in app.session_state["eletrocopilot_streamlit_environments"]
+    )
+
+    assert after_name == before_name
+    assert after_environments == before_environments
+    assert app.exception == []
+    assert any(
+        "Versao do arquivo JSON nao reconhecida" in warning.value
+        for warning in app.warning
+    )

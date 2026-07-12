@@ -222,6 +222,13 @@ GitHub Actions minimo para rodar Black, Ruff, MyPy, Pytest e MkDocs em `push`
 e `pull_request` para `main`, apenas como validacao automatica, sem deploy,
 artefatos, secrets ou alteracao funcional.
 
+## Fase 15.1
+
+Blindagem da importacao JSON local com modelos Pydantic v2 na borda externa,
+rejeitando schema invalido, tipos incorretos e campos extras antes de converter
+para os modelos internos da interface, sem alterar motor de engenharia ou
+calculos.
+
 ## Fases futuras
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas

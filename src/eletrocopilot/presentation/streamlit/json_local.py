@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
 from decimal import Decimal, InvalidOperation
-from enum import StrEnum
-from typing import NoReturn, cast
+from typing import Annotated, Literal, NoReturn
+
+from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict
+from pydantic import ValidationError as PydanticValidationError
+from pydantic_core import ErrorDetails
 
 from eletrocopilot.domain.enums import (
     MaterialCondutor,
@@ -31,13 +33,179 @@ STREAMLIT_PROJECT_JSON_SCHEMA_VERSION = "1.0"
 STREAMLIT_PROJECT_JSON_FILE_NAME = "eletrocopilot-projeto.json"
 STREAMLIT_PROJECT_JSON_MIME_TYPE = "application/json"
 
+_JSON_MODEL_CONFIG = ConfigDict(extra="forbid", frozen=True)
+
+
+def _parse_decimal_value(value: object) -> Decimal:
+    if isinstance(value, Decimal):
+        decimal = value
+    elif isinstance(value, bool) or not isinstance(value, int | float | str):
+        raise ValueError("Informe numero valido no arquivo JSON.")
+    else:
+        try:
+            decimal = Decimal(str(value))
+        except InvalidOperation as exc:
+            raise ValueError("Informe numero valido no arquivo JSON.") from exc
+
+    if not decimal.is_finite():
+        raise ValueError("Informe numero finito no arquivo JSON.")
+    return decimal
+
+
+def _validate_positive_decimal(value: Decimal) -> Decimal:
+    if value <= Decimal("0"):
+        raise ValueError("Informe numero maior que zero no arquivo JSON.")
+    return value
+
+
+def _parse_int_value(value: object) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError("Informe numero inteiro valido no arquivo JSON.")
+    return value
+
+
+def _validate_positive_int(value: int) -> int:
+    if value <= 0:
+        raise ValueError("Informe quantidade maior que zero no arquivo JSON.")
+    return value
+
+
+def _validate_required_text(value: str) -> str:
+    if not value.strip():
+        raise ValueError("Informe texto obrigatorio no arquivo JSON.")
+    return value
+
+
+JsonDecimal = Annotated[Decimal, BeforeValidator(_parse_decimal_value)]
+JsonPositiveDecimal = Annotated[
+    Decimal,
+    BeforeValidator(_parse_decimal_value),
+    AfterValidator(_validate_positive_decimal),
+]
+JsonPositiveInt = Annotated[
+    int,
+    BeforeValidator(_parse_int_value),
+    AfterValidator(_validate_positive_int),
+]
+JsonRequiredText = Annotated[str, AfterValidator(_validate_required_text)]
+
+
+class JsonCargaModel(BaseModel):
+    """Pydantic contract for one specific load in the local JSON file."""
+
+    model_config = _JSON_MODEL_CONFIG
+
+    nome: JsonRequiredText
+    tipo: TipoCarga
+    potencia_va: JsonPositiveDecimal
+    quantidade: JsonPositiveInt
+    tensao_v: JsonPositiveDecimal | None = None
+
+    def to_streamlit_input(self) -> StreamlitLoadInput:
+        """Convert validated JSON load input to the internal Streamlit input."""
+
+        return StreamlitLoadInput(
+            nome=self.nome,
+            tipo=self.tipo,
+            potencia_va=self.potencia_va,
+            quantidade=self.quantidade,
+            tensao_v=self.tensao_v,
+        )
+
+
+class JsonAmbienteModel(BaseModel):
+    """Pydantic contract for one environment in the local JSON file."""
+
+    model_config = _JSON_MODEL_CONFIG
+
+    nome: JsonRequiredText
+    tipo: TipoAmbiente
+    area_m2: JsonPositiveDecimal
+    perimetro_m: JsonPositiveDecimal
+    cargas: list[JsonCargaModel]
+
+    def to_streamlit_input(self) -> StreamlitEnvironmentInput:
+        """Convert validated JSON environment input to Streamlit input."""
+
+        return StreamlitEnvironmentInput(
+            nome=self.nome,
+            tipo=self.tipo,
+            area_m2=self.area_m2,
+            perimetro_m=self.perimetro_m,
+            cargas=tuple(load.to_streamlit_input() for load in self.cargas),
+        )
+
+
+class JsonConductorCriteriaModel(BaseModel):
+    """Pydantic contract for conductor criteria stored only for traceability."""
+
+    model_config = _JSON_MODEL_CONFIG
+
+    material: MaterialCondutor
+    tipo_isolacao: TipoIsolacao
+    metodo_instalacao: MetodoInstalacao
+    numero_condutores_carregados: NumeroCondutoresCarregados
+    tipo_instalacao: TipoInstalacao
+    temperatura_ambiente_c: JsonDecimal
+
+    def to_streamlit_input(self) -> StreamlitConductorCriteriaInput:
+        """Convert validated JSON conductor criteria to Streamlit input."""
+
+        return StreamlitConductorCriteriaInput(
+            material=self.material,
+            tipo_isolacao=self.tipo_isolacao,
+            metodo_instalacao=self.metodo_instalacao,
+            numero_condutores_carregados=self.numero_condutores_carregados,
+            tipo_instalacao=self.tipo_instalacao,
+            temperatura_ambiente_c=self.temperatura_ambiente_c,
+        )
+
+
+class JsonProjectModel(BaseModel):
+    """Pydantic contract for project input stored in the local JSON file."""
+
+    model_config = _JSON_MODEL_CONFIG
+
+    nome: JsonRequiredText
+    tensao_padrao_v: JsonPositiveDecimal
+    criterios_condutor: JsonConductorCriteriaModel
+    ambientes: list[JsonAmbienteModel]
+
+    def to_streamlit_input(self) -> StreamlitProjectInput:
+        """Convert validated JSON project input to Streamlit input."""
+
+        return StreamlitProjectInput(
+            nome=self.nome,
+            tensao_padrao_v=self.tensao_padrao_v,
+            criterios_condutor=self.criterios_condutor.to_streamlit_input(),
+            ambientes=tuple(
+                environment.to_streamlit_input() for environment in self.ambientes
+            ),
+        )
+
+
+class JsonProjectFileModel(BaseModel):
+    """Pydantic contract for the versioned local JSON project file."""
+
+    model_config = _JSON_MODEL_CONFIG
+
+    schema_version: Literal["1.0"]
+    project: JsonProjectModel
+
+    def to_streamlit_input(self) -> StreamlitProjectInput:
+        """Convert validated JSON file input to Streamlit input."""
+
+        return self.project.to_streamlit_input()
+
 
 def export_streamlit_project_to_json(project: StreamlitProjectInput) -> str:
     """Serialize valid Streamlit input data to a local JSON document."""
 
     ensure_valid_streamlit_project_input(project)
+    data = build_streamlit_project_json_data(project)
+    _validate_json_data_with_pydantic(data)
     return json.dumps(
-        build_streamlit_project_json_data(project),
+        data,
         ensure_ascii=False,
         indent=2,
         sort_keys=True,
@@ -66,173 +234,17 @@ def import_streamlit_project_from_json(payload: str | bytes) -> StreamlitProject
     """Parse, validate and rebuild Streamlit input data from local JSON."""
 
     data = _loads_json_payload(payload)
-    root = _require_mapping(data, "json")
-    _reject_unknown_fields(root, {"schema_version", "project"}, "json")
-
-    schema_version = _required_text(root, "schema_version", "json.schema_version")
-    if schema_version != STREAMLIT_PROJECT_JSON_SCHEMA_VERSION:
-        _raise_issue(
-            "json.schema_version",
-            "Versao do arquivo JSON nao reconhecida.",
-        )
-
-    project_data = _require_mapping(
-        _required(root, "project", "json.project"),
-        "json.project",
-    )
-    project = _parse_project(project_data)
+    json_file = _validate_json_data_with_pydantic(data)
+    project = json_file.to_streamlit_input()
     ensure_valid_streamlit_project_input(project)
     return project
 
 
-def _parse_project(data: Mapping[str, object]) -> StreamlitProjectInput:
-    _reject_unknown_fields(
-        data,
-        {"nome", "tensao_padrao_v", "criterios_condutor", "ambientes"},
-        "json.project",
-    )
-    ambientes_data = _require_list(
-        _required(data, "ambientes", "json.project.ambientes"),
-        "json.project.ambientes",
-    )
-    return StreamlitProjectInput(
-        nome=_required_text(data, "nome", "projeto.nome"),
-        tensao_padrao_v=_required_decimal(
-            data,
-            "tensao_padrao_v",
-            "projeto.tensao_padrao_v",
-        ),
-        criterios_condutor=_parse_conductor_criteria(
-            _require_mapping(
-                _required(
-                    data,
-                    "criterios_condutor",
-                    "json.project.criterios_condutor",
-                ),
-                "json.project.criterios_condutor",
-            )
-        ),
-        ambientes=tuple(
-            _parse_environment(
-                _require_mapping(item, f"ambientes[{index}]"),
-                index,
-            )
-            for index, item in enumerate(ambientes_data)
-        ),
-    )
-
-
-def _parse_conductor_criteria(
-    data: Mapping[str, object],
-) -> StreamlitConductorCriteriaInput:
-    _reject_unknown_fields(
-        data,
-        {
-            "material",
-            "tipo_isolacao",
-            "metodo_instalacao",
-            "numero_condutores_carregados",
-            "tipo_instalacao",
-            "temperatura_ambiente_c",
-        },
-        "json.project.criterios_condutor",
-    )
-    return StreamlitConductorCriteriaInput(
-        material=_required_enum(
-            data, "material", MaterialCondutor, "condutor.material"
-        ),
-        tipo_isolacao=_required_enum(
-            data,
-            "tipo_isolacao",
-            TipoIsolacao,
-            "condutor.tipo_isolacao",
-        ),
-        metodo_instalacao=_required_enum(
-            data,
-            "metodo_instalacao",
-            MetodoInstalacao,
-            "condutor.metodo_instalacao",
-        ),
-        numero_condutores_carregados=_required_enum(
-            data,
-            "numero_condutores_carregados",
-            NumeroCondutoresCarregados,
-            "condutor.numero_condutores_carregados",
-        ),
-        tipo_instalacao=_required_enum(
-            data,
-            "tipo_instalacao",
-            TipoInstalacao,
-            "condutor.tipo_instalacao",
-        ),
-        temperatura_ambiente_c=_required_decimal(
-            data,
-            "temperatura_ambiente_c",
-            "condutor.temperatura_ambiente_c",
-        ),
-    )
-
-
-def _parse_environment(
-    data: Mapping[str, object],
-    index: int,
-) -> StreamlitEnvironmentInput:
-    _reject_unknown_fields(
-        data,
-        {"nome", "tipo", "area_m2", "perimetro_m", "cargas"},
-        f"ambientes[{index}]",
-    )
-    loads_data = _require_list(
-        _required(data, "cargas", f"ambientes[{index}].cargas"),
-        f"ambientes[{index}].cargas",
-    )
-    return StreamlitEnvironmentInput(
-        nome=_required_text(data, "nome", f"ambientes[{index}].nome"),
-        tipo=_required_enum(
-            data,
-            "tipo",
-            TipoAmbiente,
-            f"ambientes[{index}].tipo",
-        ),
-        area_m2=_required_decimal(data, "area_m2", f"ambientes[{index}].area_m2"),
-        perimetro_m=_required_decimal(
-            data,
-            "perimetro_m",
-            f"ambientes[{index}].perimetro_m",
-        ),
-        cargas=tuple(
-            _parse_load(
-                _require_mapping(load_item, f"ambientes[{index}].cargas[{load_index}]"),
-                index,
-                load_index,
-            )
-            for load_index, load_item in enumerate(loads_data)
-        ),
-    )
-
-
-def _parse_load(
-    data: Mapping[str, object],
-    environment_index: int,
-    load_index: int,
-) -> StreamlitLoadInput:
-    field_prefix = f"ambientes[{environment_index}].cargas[{load_index}]"
-    _reject_unknown_fields(
-        data,
-        {"nome", "tipo", "potencia_va", "quantidade", "tensao_v"},
-        field_prefix,
-    )
-    return StreamlitLoadInput(
-        nome=_required_text(data, "nome", f"{field_prefix}.nome"),
-        tipo=_required_enum(data, "tipo", TipoCarga, f"{field_prefix}.tipo"),
-        potencia_va=_required_decimal(
-            data,
-            "potencia_va",
-            f"{field_prefix}.potencia_va",
-        ),
-        quantidade=_required_int(data, "quantidade", f"{field_prefix}.quantidade"),
-        tensao_v=_optional_decimal(data.get("tensao_v"), f"{field_prefix}.tensao_v"),
-    )
+def _validate_json_data_with_pydantic(data: object) -> JsonProjectFileModel:
+    try:
+        return JsonProjectFileModel.model_validate(data)
+    except PydanticValidationError as exc:
+        raise StreamlitInputValidationError(_pydantic_errors_to_issues(exc)) from exc
 
 
 def _conductor_criteria_to_json(
@@ -280,99 +292,111 @@ def _loads_json_payload(payload: str | bytes) -> object:
         _raise_issue("json.arquivo", "Arquivo JSON malformado.")
 
 
-def _required(
-    data: Mapping[str, object],
-    key: str,
-    field: str,
-) -> object:
-    if key not in data:
-        _raise_issue(field, "Campo obrigatorio ausente no arquivo JSON.")
-    return data[key]
+def _pydantic_errors_to_issues(
+    exc: PydanticValidationError,
+) -> tuple[StreamlitValidationIssue, ...]:
+    return tuple(_pydantic_error_to_issue(error) for error in exc.errors())
 
 
-def _required_text(
-    data: Mapping[str, object],
-    key: str,
-    field: str,
+def _pydantic_error_to_issue(error: ErrorDetails) -> StreamlitValidationIssue:
+    loc = tuple(error.get("loc", ()))
+    if error.get("type") == "extra_forbidden":
+        field = _field_from_loc(loc[:-1])
+    else:
+        field = _field_from_loc(loc)
+    return StreamlitValidationIssue(field, _message_from_pydantic_error(error))
+
+
+def _field_from_loc(loc: tuple[object, ...]) -> str:
+    if not loc:
+        return "json"
+    if loc[0] == "schema_version":
+        return "json.schema_version"
+    if loc[0] != "project":
+        return "json"
+    if len(loc) == 1:
+        return "json.project"
+
+    head = loc[1]
+    if head == "nome":
+        return "projeto.nome"
+    if head == "tensao_padrao_v":
+        return "projeto.tensao_padrao_v"
+    if head == "criterios_condutor":
+        return _conductor_field_from_loc(loc[2:])
+    if head == "ambientes":
+        return _environment_field_from_loc(loc[2:])
+    return "json.project"
+
+
+def _conductor_field_from_loc(loc: tuple[object, ...]) -> str:
+    if not loc:
+        return "json.project.criterios_condutor"
+    return f"condutor.{loc[0]}"
+
+
+def _environment_field_from_loc(loc: tuple[object, ...]) -> str:
+    if not loc:
+        return "projeto.ambientes"
+    environment_index = loc[0]
+    if len(loc) == 1:
+        return f"ambientes[{environment_index}]"
+
+    head = loc[1]
+    if head == "cargas":
+        return _load_field_from_loc(environment_index, loc[2:])
+    return f"ambientes[{environment_index}].{head}"
+
+
+def _load_field_from_loc(
+    environment_index: object,
+    loc: tuple[object, ...],
 ) -> str:
-    value = _required(data, key, field)
-    if not isinstance(value, str):
-        _raise_issue(field, "Informe texto valido no arquivo JSON.")
-    return value
+    if not loc:
+        return f"ambientes[{environment_index}].cargas"
+    load_index = loc[0]
+    if len(loc) == 1:
+        return f"ambientes[{environment_index}].cargas[{load_index}]"
+    return f"ambientes[{environment_index}].cargas[{load_index}].{loc[1]}"
 
 
-def _required_decimal(
-    data: Mapping[str, object],
-    key: str,
-    field: str,
-) -> Decimal:
-    return _parse_decimal(_required(data, key, field), field)
+def _message_from_pydantic_error(error: ErrorDetails) -> str:
+    error_type = str(error.get("type", ""))
+    loc = tuple(error.get("loc", ()))
+    if error_type == "extra_forbidden":
+        return _unknown_field_message(loc)
+    if error_type == "missing":
+        return "Campo obrigatorio ausente no arquivo JSON."
+    if error_type == "literal_error" and loc == ("schema_version",):
+        return "Versao do arquivo JSON nao reconhecida."
+    if error_type in {"model_type", "dict_type"}:
+        return "Estrutura JSON precisa ser um objeto."
+    if error_type == "list_type":
+        return "Estrutura JSON precisa ser uma lista."
+    if error_type == "enum":
+        return "Valor nao reconhecido no arquivo JSON."
+    if error_type == "string_type":
+        return "Informe texto valido no arquivo JSON."
+    if error_type == "int_type":
+        return "Informe numero inteiro valido no arquivo JSON."
+    if error_type == "value_error":
+        return _value_error_message(error)
+
+    return "Valor invalido no arquivo JSON."
 
 
-def _optional_decimal(value: object, field: str) -> Decimal | None:
-    if value is None:
-        return None
-    return _parse_decimal(value, field)
+def _unknown_field_message(loc: tuple[object, ...]) -> str:
+    unknown = loc[-1] if loc else "campo"
+    return f"Campo desconhecido no arquivo JSON: {unknown}."
 
 
-def _required_int(
-    data: Mapping[str, object],
-    key: str,
-    field: str,
-) -> int:
-    value = _required(data, key, field)
-    if isinstance(value, bool) or not isinstance(value, int):
-        _raise_issue(field, "Informe numero inteiro valido no arquivo JSON.")
-    return value
+def _value_error_message(error: ErrorDetails) -> str:
+    ctx = error.get("ctx")
+    if isinstance(ctx, dict) and "error" in ctx:
+        return str(ctx["error"])
 
-
-def _required_enum[EnumT: StrEnum](
-    data: Mapping[str, object],
-    key: str,
-    enum_type: type[EnumT],
-    field: str,
-) -> EnumT:
-    value = _required_text(data, key, field)
-    try:
-        return enum_type(value)
-    except ValueError:
-        _raise_issue(field, "Valor nao reconhecido no arquivo JSON.")
-
-
-def _parse_decimal(value: object, field: str) -> Decimal:
-    if isinstance(value, bool) or not isinstance(value, int | float | str):
-        _raise_issue(field, "Informe numero valido no arquivo JSON.")
-    try:
-        decimal = Decimal(str(value))
-    except InvalidOperation:
-        _raise_issue(field, "Informe numero valido no arquivo JSON.")
-
-    if not decimal.is_finite():
-        _raise_issue(field, "Informe numero finito no arquivo JSON.")
-    return decimal
-
-
-def _require_mapping(value: object, field: str) -> Mapping[str, object]:
-    if not isinstance(value, Mapping):
-        _raise_issue(field, "Estrutura JSON precisa ser um objeto.")
-    return cast(Mapping[str, object], value)
-
-
-def _require_list(value: object, field: str) -> list[object]:
-    if not isinstance(value, list):
-        _raise_issue(field, "Estrutura JSON precisa ser uma lista.")
-    return value
-
-
-def _reject_unknown_fields(
-    data: Mapping[str, object],
-    allowed_fields: set[str],
-    field: str,
-) -> None:
-    unknown_fields = sorted(set(data) - allowed_fields)
-    if unknown_fields:
-        unknown = ", ".join(unknown_fields)
-        _raise_issue(field, f"Campo desconhecido no arquivo JSON: {unknown}.")
+    message = str(error.get("msg", "Valor invalido no arquivo JSON."))
+    return message.removeprefix("Value error, ")
 
 
 def _decimal_to_json(value: Decimal) -> str:

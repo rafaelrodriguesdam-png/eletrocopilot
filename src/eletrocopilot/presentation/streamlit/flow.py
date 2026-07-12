@@ -84,6 +84,7 @@ _ISSUE_FIELD_LABELS = {
     "json": "Arquivo JSON",
     "json.arquivo": "Arquivo JSON",
     "json.project": "Projeto no JSON",
+    "json.project.criterios_condutor": "Critérios de condutores no JSON",
     "json.schema_version": "Versão do JSON",
     "condutor.material": "Material do condutor",
     "condutor.tipo_isolacao": "Isolação do condutor",

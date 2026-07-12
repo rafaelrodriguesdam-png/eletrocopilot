@@ -42,6 +42,11 @@ EletroCopilot. Ele foi criado para uso local e academico, sem banco de dados.
 4. Revise os dados importados antes de gerar resultados.
 5. Gere os resultados usando o mesmo fluxo do MVP.
 
+Antes de atualizar a tela, o arquivo passa por modelos Pydantic especificos do
+contrato JSON. Esses modelos validam estrutura, tipos, campos obrigatorios,
+campos desconhecidos e versao do schema. Somente depois da validacao o arquivo e
+convertido para os objetos internos da interface.
+
 ## Versao do schema
 
 A versao atual e `1.0`. Esse campo existe para permitir migracoes futuras. Se o
@@ -50,9 +55,22 @@ mensagem amigavel.
 
 ## Campos desconhecidos
 
-Campos desconhecidos sao rejeitados. A decisao e conservadora: se um arquivo tem
-dados fora do contrato, o usuario precisa revisar a origem antes de carregar no
-MVP.
+Campos desconhecidos sao rejeitados por `ConfigDict(extra="forbid")`. A decisao
+e conservadora: se um arquivo tem dados fora do contrato, o usuario precisa
+revisar a origem antes de carregar no MVP.
+
+## Importacao tudo-ou-nada
+
+A importacao so atualiza o `session_state` depois que o JSON foi lido, validado
+pelo Pydantic e convertido para o modelo interno da interface. Se o arquivo tiver
+erro, a tela mostra mensagem amigavel e os dados ja carregados permanecem como
+estavam.
+
+## Papel do Pydantic
+
+Pydantic atua apenas como porteiro do arquivo externo. Ele nao substitui DTOs
+internos, nao entra no motor de engenharia e nao executa calculos. O motor
+deterministico em Python continua sendo a unica fonte de calculos do sistema.
 
 ## Segurança e cuidados
 
