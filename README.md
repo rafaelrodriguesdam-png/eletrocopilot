@@ -117,6 +117,7 @@ Documentos úteis:
 - `docs/backlog-priorizacao.md`;
 - `docs/ci.md`;
 - `docs/json-local.md`;
+- `docs/adrs/index.md`;
 - `docs/como-rodar.md`;
 - `docs/apresentacao-local.md`;
 - `docs/demo-roteiro.md`;

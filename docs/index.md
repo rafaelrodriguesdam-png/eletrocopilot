@@ -50,6 +50,7 @@ O MVP ainda não implementa:
 - Para proteger a main e revisar PRs: `Protecao da Main e PR`.
 - Para priorizar ideias futuras: `Backlog e Priorizacao`.
 - Para salvar/carregar dados locais: `JSON Local`.
+- Para entender decisoes arquiteturais: `ADRs`.
 - Para executar: `Como Rodar Localmente`.
 - Para apresentar: `Apresentação Acadêmica Local`.
 - Para explicar ao grupo: `Resumo para o Grupo`.

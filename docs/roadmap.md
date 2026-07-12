@@ -236,6 +236,13 @@ invalido, tipos estruturais errados, campos extras, valores invalidos,
 preservacao do `session_state` e importacao valida apos falha, sem criar
 funcionalidade nova ou alterar o motor de engenharia.
 
+## Fase 15.3
+
+Registro de decisoes arquiteturais em ADRs curtos, cobrindo Streamlit local,
+motor deterministico, bloqueio de condutores sem dados oficiais/licenciados,
+JSON antes de banco, Pydantic na borda do JSON, GitHub Actions minimo e limite
+de conformidade completa com a NBR 5410, sem alterar codigo de producao.
+
 ## Fases futuras
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas

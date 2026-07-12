@@ -48,6 +48,7 @@ nav:
   - Fase 15.0.1: fase-15-0-1.md
   - Fase 15.1: fase-15-1.md
   - Fase 15.2: fase-15-2.md
+  - Fase 15.3: fase-15-3.md
   - Releases:
       - MVP Local Academico v0.1: releases/mvp-local-v0-1.md
   - GitHub Privado: github-privado.md
@@ -69,5 +70,14 @@ nav:
   - QA da Interface: interface-qa.md
   - Seguranca: security.md
   - Roadmap: roadmap.md
+  - ADRs:
+      - Indice: adrs/index.md
+      - ADR 0001 - Streamlit local: adrs/0001-streamlit-interface-local.md
+      - ADR 0002 - Motor deterministico: adrs/0002-motor-engenharia-deterministico.md
+      - ADR 0003 - Condutores bloqueados: adrs/0003-bloquear-condutores-sem-dados-oficiais.md
+      - ADR 0004 - JSON antes de banco: adrs/0004-json-local-antes-de-banco.md
+      - ADR 0005 - Pydantic no JSON: adrs/0005-pydantic-porteiro-json.md
+      - ADR 0006 - GitHub Actions minimo: adrs/0006-github-actions-minimo.md
+      - ADR 0007 - Limite NBR 5410: adrs/0007-nao-conformidade-completa-nbr5410.md
   - Decisoes:
       - ADR 0001: adr/0001-base-arquitetural.md
