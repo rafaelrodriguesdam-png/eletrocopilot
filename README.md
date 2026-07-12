@@ -119,6 +119,7 @@ Documentos úteis:
 - `docs/templates-github.md`;
 - `docs/protecao-main-pr.md`;
 - `docs/backlog-priorizacao.md`;
+- `docs/fluxo-git-automatizado.md`;
 - `docs/ci.md`;
 - `docs/json-local.md`;
 - `docs/adrs/index.md`;
@@ -150,6 +151,19 @@ uv run mkdocs build --strict
 O repositorio tambem possui um workflow minimo de GitHub Actions que executa
 esses checks em `push` e `pull_request` para `main`. Isso e apenas validacao
 automatica; nao faz deploy nem publica a interface.
+
+## Fluxo Git local
+
+Para reduzir comandos manuais repetitivos, existe um helper PowerShell seguro:
+
+```powershell
+.\scripts\git-flow.ps1 verificar
+.\scripts\git-flow.ps1 finalizar -Mensagem "feat: descricao da fase"
+.\scripts\git-flow.ps1 integrar
+```
+
+Ele pede confirmacao antes de `git add`, commit e push. O manual detalhado esta
+em `docs/fluxo-git-automatizado.md`.
 
 ## Licença
 

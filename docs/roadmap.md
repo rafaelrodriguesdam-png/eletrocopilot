@@ -280,6 +280,13 @@ fonte de verdade no `session_state`, banners explicitos para ambiente e
 carga/TUE, botao `Salvar alteracoes`, cancelamento claro e bloqueio de acoes
 conflitantes enquanto ha edicao ativa, sem alterar motor de engenharia.
 
+## Fase 18.2.1
+
+Automacao segura do fluxo Git local com `scripts/git-flow.ps1`, oferecendo
+acoes de verificar, finalizar e integrar com confirmacoes explicitas, validacao
+completa, fast-forward obrigatorio e testes em repositorios temporarios, sem
+alterar motor, calculos ou interface.
+
 ## Fases futuras
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas
