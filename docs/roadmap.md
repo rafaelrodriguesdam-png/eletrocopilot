@@ -252,6 +252,13 @@ calculos eletricos. A lista de materiais continua preliminar; orcamento,
 marketplace, fornecedores, planta visual e pontos editaveis ficam para fases
 futuras separadas.
 
+## Fase 17
+
+Graficos simples no Streamlit para visualizar potencia por ambiente,
+distribuicao por tipo de carga, corrente por circuito e potencia por circuito,
+usando apenas dados ja calculados e exibidos. A fase nao altera JSON, Pydantic,
+CSV, motor de engenharia ou calculos eletricos.
+
 ## Fases futuras
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas

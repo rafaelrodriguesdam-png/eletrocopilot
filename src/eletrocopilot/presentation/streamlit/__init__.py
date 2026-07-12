@@ -1,5 +1,13 @@
 """Streamlit presentation package for the MVP interface."""
 
+from eletrocopilot.presentation.streamlit.charts import (
+    ChartRow,
+    ChartScalar,
+    build_current_by_circuit_chart_data,
+    build_load_type_distribution_chart_data,
+    build_power_by_circuit_chart_data,
+    build_power_by_environment_chart_data,
+)
 from eletrocopilot.presentation.streamlit.csv_export import (
     CIRCUITS_CSV_FILE_NAME,
     CURRENTS_CSV_FILE_NAME,
@@ -72,6 +80,8 @@ __all__ = [
     "STREAMLIT_PROJECT_JSON_FILE_NAME",
     "STREAMLIT_PROJECT_JSON_MIME_TYPE",
     "STREAMLIT_PROJECT_JSON_SCHEMA_VERSION",
+    "ChartRow",
+    "ChartScalar",
     "JsonAmbienteModel",
     "JsonCargaModel",
     "JsonConductorCriteriaModel",
@@ -87,6 +97,10 @@ __all__ = [
     "StreamlitValidationIssue",
     "add_streamlit_environment",
     "build_conductor_criteria",
+    "build_current_by_circuit_chart_data",
+    "build_load_type_distribution_chart_data",
+    "build_power_by_circuit_chart_data",
+    "build_power_by_environment_chart_data",
     "build_project_dto",
     "build_residential_demo_input",
     "build_residential_demo_scenario",

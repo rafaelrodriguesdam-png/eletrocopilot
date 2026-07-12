@@ -45,6 +45,7 @@ STREAMLIT_SOURCE_FILES = (
     PROJECT_ROOT / "src" / "eletrocopilot" / "presentation" / "streamlit" / "app.py",
     PROJECT_ROOT / "src" / "eletrocopilot" / "presentation" / "streamlit" / "demo.py",
     PROJECT_ROOT / "src" / "eletrocopilot" / "presentation" / "streamlit" / "flow.py",
+    PROJECT_ROOT / "src" / "eletrocopilot" / "presentation" / "streamlit" / "charts.py",
     PROJECT_ROOT
     / "src"
     / "eletrocopilot"

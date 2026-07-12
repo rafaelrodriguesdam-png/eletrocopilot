@@ -17,6 +17,13 @@ from eletrocopilot.domain.enums import (
     TipoInstalacao,
     TipoIsolacao,
 )
+from eletrocopilot.presentation.streamlit.charts import (
+    ChartRow,
+    build_current_by_circuit_chart_data,
+    build_load_type_distribution_chart_data,
+    build_power_by_circuit_chart_data,
+    build_power_by_environment_chart_data,
+)
 from eletrocopilot.presentation.streamlit.csv_export import (
     CIRCUITS_CSV_FILE_NAME,
     CURRENTS_CSV_FILE_NAME,
@@ -831,6 +838,7 @@ def _render_result(result: StreamlitFlowResult | None) -> None:
     tabs = st.tabs(
         [
             "Previsão",
+            "Gráficos",
             "Circuitos",
             "Condutores",
             "Memorial",
@@ -841,14 +849,16 @@ def _render_result(result: StreamlitFlowResult | None) -> None:
     with tabs[0]:
         _render_forecast(result)
     with tabs[1]:
-        _render_circuits(result)
+        _render_charts(result)
     with tabs[2]:
-        _render_conductors(result)
+        _render_circuits(result)
     with tabs[3]:
-        st.markdown(result.memorial_markdown)
+        _render_conductors(result)
     with tabs[4]:
-        st.markdown(result.lista_materiais_markdown)
+        st.markdown(result.memorial_markdown)
     with tabs[5]:
+        st.markdown(result.lista_materiais_markdown)
+    with tabs[6]:
         st.markdown(result.relatorio_consolidado_markdown)
 
     _render_csv_exports(result)
@@ -921,6 +931,79 @@ def _render_forecast(result: StreamlitFlowResult) -> None:
         for item in result.previsao_carga.ambientes
     ]
     st.dataframe(rows, width="stretch", hide_index=True)
+
+
+def _render_charts(result: StreamlitFlowResult) -> None:
+    st.caption(
+        "Visualizações preliminares geradas a partir dos resultados já calculados. "
+        "Os gráficos não adicionam regras de engenharia nem substituem validação "
+        "profissional."
+    )
+    col_environment, col_load_type = st.columns(2)
+    with col_environment:
+        _render_bar_chart(
+            title="Potência por ambiente",
+            caption="Potência aparente total prevista para cada ambiente.",
+            data=build_power_by_environment_chart_data(result),
+            x="Ambiente",
+            y="Potência total (VA)",
+            y_label="Potência (VA)",
+        )
+    with col_load_type:
+        _render_bar_chart(
+            title="Distribuição por tipo de carga",
+            caption="Soma visual das parcelas de iluminação, TUG e TUE/equipamentos.",
+            data=build_load_type_distribution_chart_data(result),
+            x="Tipo de carga",
+            y="Potência (VA)",
+            y_label="Potência (VA)",
+        )
+
+    col_current, col_circuit_power = st.columns(2)
+    with col_current:
+        _render_bar_chart(
+            title="Corrente por circuito",
+            caption="Corrente aparente já calculada para cada circuito sugerido.",
+            data=build_current_by_circuit_chart_data(result),
+            x="Circuito",
+            y="Corrente (A)",
+            y_label="Corrente (A)",
+        )
+    with col_circuit_power:
+        _render_bar_chart(
+            title="Potência por circuito",
+            caption="Potência aparente total associada aos circuitos sugeridos.",
+            data=build_power_by_circuit_chart_data(result),
+            x="Circuito",
+            y="Potência total (VA)",
+            y_label="Potência (VA)",
+        )
+
+
+def _render_bar_chart(
+    *,
+    title: str,
+    caption: str,
+    data: list[ChartRow],
+    x: str,
+    y: str,
+    y_label: str,
+) -> None:
+    with st.container(border=True):
+        st.markdown(f"**{title}**")
+        st.caption(caption)
+        if not data:
+            st.info("Não há dados suficientes para exibir este gráfico.")
+            return
+
+        st.bar_chart(
+            data,
+            x=x,
+            y=y,
+            x_label=x,
+            y_label=y_label,
+            width="stretch",
+        )
 
 
 def _render_circuits(result: StreamlitFlowResult) -> None:
