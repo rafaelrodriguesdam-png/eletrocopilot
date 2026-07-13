@@ -124,7 +124,9 @@ Para outro dispositivo acessar a interface, seria necessário:
 - configurar o Streamlit para aceitar acesso externo, se necessário;
 - liberar o firewall do Windows, se necessário.
 
-Isso não é deploy online. O projeto ainda roda apenas localmente.
+Isso não é deploy online. O acesso local continua útil para desenvolvimento e
+apresentações, mesmo quando existir uma beta privada publicada em ambiente
+remoto.
 
 ## O que ainda não existe
 

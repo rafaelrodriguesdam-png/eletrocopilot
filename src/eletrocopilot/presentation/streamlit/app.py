@@ -128,7 +128,7 @@ def main() -> None:
     )
     _initialize_session_state()
     _apply_pending_project_input_load()
-    st.title("EletroCopilot - MVP acadêmico local")
+    st.title("EletroCopilot - MVP acadêmico")
     _render_beta_notice()
     _render_intro()
     _render_flash_message()
@@ -191,7 +191,7 @@ def _render_intro() -> None:
         with col_limits:
             st.markdown("**Limites importantes**")
             st.markdown(
-                "- Sem IA, banco, PDF, autenticação ou publicação online.\n"
+                "- Sem IA, banco, PDF, autenticação ou acesso público aberto.\n"
                 "- Sem disjuntores, queda de tensão, DR, DPS ou eletrodutos.\n"
                 "- Condutores permanecem bloqueados sem dados oficiais/licenciados.\n"
                 "- A lista de materiais não é lista definitiva de compra."

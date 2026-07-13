@@ -225,7 +225,7 @@ class StreamlitProjectInputSignature:
 class StreamlitResultState(StrEnum):
     """Freshness state of the result currently held by the interface."""
 
-    NAO_GERADOS = "NÃ£o gerados"
+    NAO_GERADOS = "Não gerados"
     ATUALIZADOS = "Atualizados"
     DESATUALIZADOS = "Desatualizados"
 

@@ -66,6 +66,31 @@ def test_beta_identification_and_fictitious_data_notice_are_visible_once() -> No
     assert app.exception == []
 
 
+def test_beta_title_and_result_states_keep_correct_utf8_text() -> None:
+    app = start_app()
+    title_values = {str(title.value) for title in app.title}
+    mojibake_nao_gerados = "N" + chr(0x00C3) + chr(0x00A3) + "o gerados"
+    double_mojibake_nao_gerados = (
+        "N" + chr(0x00C3) + chr(0x0192) + chr(0x00C2) + chr(0x00A3) + "o gerados"
+    )
+
+    assert "EletroCopilot - MVP acadêmico" in title_values
+    assert "EletroCopilot - MVP acadêmico local" not in title_values
+    assert metric_value(app, "resultados") == "Não gerados"
+    assert metric_value(app, "resultados") != mojibake_nao_gerados
+    assert metric_value(app, "resultados") != double_mojibake_nao_gerados
+
+    app = click_button(app, "carregar exemplo residencial")
+    app = click_button(app, "gerar resultados do projeto")
+
+    assert metric_value(app, "resultados") == "Atualizados"
+
+    app = set_text_input(app, "nome do projeto", "Projeto beta alterado")
+
+    assert metric_value(app, "resultados") == "Desatualizados"
+    assert app.exception == []
+
+
 def test_beta_smoke_flow_keeps_example_json_csv_reports_and_stale_blocking() -> None:
     app = start_app()
 
@@ -145,6 +170,24 @@ def test_streamlit_source_keeps_mobile_smoke_with_app_test_boundaries() -> None:
     assert "unsafe_allow_html=True" not in source
     assert text_contains(app, "Versão beta para testes")
     assert app.exception == []
+
+
+def test_streamlit_production_interface_sources_have_no_known_mojibake() -> None:
+    forbidden_fragments = (
+        "N" + chr(0x00C3),
+        chr(0x00C3) + chr(0x0192),
+        chr(0x00C3) + chr(0x201A),
+        chr(0xFFFD),
+        "N" + chr(0x00C3) + chr(0x00A3) + "o gerados",
+        "N" + chr(0x00C3) + chr(0x0192) + chr(0x00C2) + chr(0x00A3) + "o gerados",
+    )
+    interface_path = (
+        PROJECT_ROOT / "src" / "eletrocopilot" / "presentation" / "streamlit"
+    )
+
+    for path in sorted(interface_path.rglob("*.py")):
+        source = path.read_text(encoding="utf-8")
+        assert all(fragment not in source for fragment in forbidden_fragments), path
 
 
 def _production_python_files() -> tuple[Path, ...]:
