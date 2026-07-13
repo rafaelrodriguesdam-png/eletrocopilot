@@ -1,0 +1,53 @@
+# Roteiro para testadores beta
+
+Tempo estimado: 20 a 30 minutos.
+
+Use somente dados ficticios. Nao use o resultado como projeto executivo e nao
+use nenhuma informacao para executar instalacao real.
+
+## Antes de comecar
+
+- Use computador, tablet ou celular disponivel.
+- Nao informe nome real de cliente, endereco real ou dados pessoais.
+- Se fizer captura de tela, confirme que ela nao contem dado pessoal.
+- Se a sessao for importante, exporte JSON antes de fechar o app.
+
+## Roteiro
+
+1. Abrir o aplicativo.
+2. Explicar, com suas palavras, o que acredita que ele faz.
+3. Criar um projeto ficticio.
+4. Cadastrar dois ambientes ficticios.
+5. Adicionar tres TUEs/cargas especificas, sendo duas no mesmo ambiente.
+6. Editar uma carga.
+7. Remover uma carga.
+8. Gerar resultados.
+9. Localizar circuitos, correntes e graficos.
+10. Abrir memorial e relatorio.
+11. Alterar um dado de entrada.
+12. Perceber o estado `Desatualizados`.
+13. Gerar novamente.
+14. Exportar JSON.
+15. Importar o JSON exportado.
+16. Provocar um erro de validacao, por exemplo campo obrigatorio vazio.
+17. Testar pelo celular ou tela estreita, quando possivel.
+18. Informar onde ficou confuso.
+
+## O que observar
+
+- O aviso `Versao beta para testes` ficou claro?
+- Voce entendeu que deve usar somente dados ficticios?
+- Voce entendeu que o sistema nao substitui validacao profissional?
+- Voce conseguiu cadastrar ambientes sem ajuda?
+- Voce conseguiu adicionar mais de uma TUE no mesmo ambiente?
+- Voce entendeu quando os resultados ficaram `Desatualizados`?
+- Voce conseguiu encontrar JSON, CSV, graficos, memorial e relatorio?
+- Alguma mensagem parece tecnica demais?
+- Alguma parte parece prometer mais do que o MVP entrega?
+
+## Limites importantes
+
+O EletroCopilot ainda nao implementa PDF, IA, banco, login, disjuntores, queda de
+tensao, DR, DPS, eletrodutos, planta eletrica, diagrama unifilar ou cabos finais.
+
+Os resultados sao preliminares e devem ser revisados por profissional habilitado.

@@ -28,7 +28,7 @@ Se esse caminho não existir, usa `Get-Command git`.
 ## Abrir o PowerShell na raiz
 
 ```powershell
-cd "C:\Users\Rafael\Desktop\Projeto integrador"
+cd "<pasta-do-repositorio>"
 ```
 
 Os comandos abaixo devem ser executados na raiz do repositório.

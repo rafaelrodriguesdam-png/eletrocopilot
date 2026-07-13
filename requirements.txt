@@ -1,4 +1,0 @@
-# Compatibility fallback for environments that do not use uv.
-# Preferred setup:
-#   uv sync --group dev
--e .

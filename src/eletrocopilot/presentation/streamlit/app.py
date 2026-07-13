@@ -108,6 +108,12 @@ _DEMO_LOAD_CONFIRMATION_PENDING_STATE_KEY = (
 _PENDING_PROJECT_INPUT_LOAD_STATE_KEY = (
     "eletrocopilot_streamlit_pending_project_input_load"
 )
+BETA_VERSION = "Beta fechada 0.1"
+BETA_NOTICE_TITLE = "Versão beta para testes"
+BETA_NOTICE_TEXT = (
+    "Use somente dados fictícios. Esta versão produz resultados preliminares "
+    "e não substitui validação profissional."
+)
 
 type EditTarget = tuple[str, int, int | None]
 
@@ -123,6 +129,7 @@ def main() -> None:
     _initialize_session_state()
     _apply_pending_project_input_load()
     st.title("EletroCopilot - MVP acadêmico local")
+    _render_beta_notice()
     _render_intro()
     _render_flash_message()
 
@@ -152,6 +159,13 @@ def main() -> None:
     _render_execution(project_input, project_summary.estado_resultados)
     _render_result(result, project_summary.estado_resultados)
     _render_examples_and_demo(environments)
+
+
+def _render_beta_notice() -> None:
+    st.info(
+        f"**{BETA_NOTICE_TITLE}** - {BETA_VERSION}. {BETA_NOTICE_TEXT}",
+        icon=":material/science:",
+    )
 
 
 def _render_intro() -> None:

@@ -29,7 +29,10 @@ jobs:
         uses: astral-sh/setup-uv@v5
 
       - name: Install dependencies
-        run: uv sync --group dev
+        run: uv sync --frozen --group dev
+
+      - name: Smoke import Streamlit entrypoint
+        run: uv run --frozen python -c "import streamlit_app"
 
       - name: Check formatting with Black
         run: uv run black . --check

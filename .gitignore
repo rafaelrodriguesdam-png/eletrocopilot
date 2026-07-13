@@ -53,6 +53,7 @@ tmp/
 temp/
 
 # Secrets and local credentials
+.streamlit/secrets.toml
 *.pem
 *.key
 *.crt

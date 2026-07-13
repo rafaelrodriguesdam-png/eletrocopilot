@@ -27,7 +27,8 @@ eletricos, IA, banco de dados, interface ou PDF.
 - `.gitignore`: exclusoes de Python, ferramentas, banco local e scratch.
 - `.editorconfig`: convencoes de editor.
 - `LICENSE`: licenca MIT.
-- `requirements.txt`: fallback para ambientes sem uv.
+- `requirements.txt`: removido na Fase 20; dependencias oficiais ficam em
+  `pyproject.toml` e `uv.lock`.
 - `mkdocs.yml`: configuracao da documentacao.
 - `streamlit_app.py`: placeholder do futuro entrypoint Streamlit.
 

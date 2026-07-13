@@ -15,7 +15,7 @@ apresentação acadêmica local.
 No PowerShell, entre na pasta do projeto:
 
 ```powershell
-cd "C:\Users\Rafael\Desktop\Projeto integrador"
+cd "<pasta-do-repositorio>"
 ```
 
 Se o projeto estiver em outra pasta, ajuste o caminho.

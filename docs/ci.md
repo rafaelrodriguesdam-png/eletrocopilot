@@ -8,12 +8,19 @@ do codigo no repositorio privado.
 O workflow `CI` executa os mesmos checks usados localmente:
 
 ```powershell
+uv sync --frozen --group dev
+uv run --frozen python -c "import streamlit_app"
 uv run black . --check
 uv run ruff check .
 uv run mypy src tests
 uv run pytest
 uv run mkdocs build --strict
 ```
+
+O primeiro comando sincroniza o ambiente com `uv.lock` sem atualizar a resolucao
+de dependencias. O segundo comando e um smoke test: ele confirma que o
+entrypoint `streamlit_app.py` pode ser importado sem iniciar servidor real e sem
+depender de `requirements.txt`.
 
 Se qualquer comando falhar, o workflow falha.
 

@@ -11,7 +11,7 @@ o fluxo local esta pronto.
 - Entrar na pasta do projeto:
 
   ```powershell
-  cd "C:\Users\Rafael\Desktop\Projeto integrador"
+  cd "<pasta-do-repositorio>"
   ```
 
 - Rodar os testes:
@@ -35,6 +35,8 @@ o fluxo local esta pronto.
 ## Demonstracao
 
 - Confirmar que a pagina inicial carregou sem erro.
+- Confirmar que o aviso `Versao beta para testes` aparece uma unica vez.
+- Confirmar que o aviso orienta usar somente dados ficticios.
 - Explicar que o endereco `127.0.0.1` e local e funciona apenas no computador
   que esta executando o Streamlit.
 - Explicar que GitHub privado guarda o codigo, mas nao publica a interface como

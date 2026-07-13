@@ -23,6 +23,8 @@ O projeto já possui:
 - memorial descritivo e de cálculo preliminar;
 - levantamento preliminar de pontos, cargas e circuitos;
 - relatório preliminar do projeto elétrico em Markdown;
+- identificacao visual de beta para testadores;
+- documentacao de preparacao para beta remota privada;
 - documentação para apresentação acadêmica local.
 
 ## Limitações atuais
@@ -50,6 +52,10 @@ O MVP ainda não implementa:
 - Para usar issues e PRs: `Templates GitHub`.
 - Para proteger a main e revisar PRs: `Protecao da Main e PR`.
 - Para priorizar ideias futuras: `Backlog e Priorizacao`.
+- Para preparar beta remota privada: `Beta Remota`.
+- Para orientar testadores beta: `Roteiro para Testadores Beta`.
+- Para registrar feedback beta: `Modelo de Feedback Beta`.
+- Para publicar manualmente no futuro: `Checklist Deploy Streamlit`.
 - Para salvar/carregar dados locais: `JSON Local`.
 - Para entender decisoes arquiteturais: `ADRs`.
 - Para entender a estrutura dos documentos Markdown: `Estrutura dos Relatorios Markdown`.

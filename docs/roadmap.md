@@ -323,10 +323,18 @@ formatacao brasileira, pluralizacao, avisos centralizados e ECOP-* concentrado
 no apendice de rastreabilidade, sem PDF, novas regras normativas ou alteracao
 do motor de engenharia.
 
+## Fase 20
+
+Preparacao para beta remota privada no Streamlit Community Cloud, com revisao de
+entrypoint, dependencias, portabilidade, seguranca, aviso visual de beta,
+roteiro de testadores, modelo de feedback e checklist de deploy manual, sem
+executar deploy ou criar novas funcionalidades eletricas.
+
 ## Fases futuras
 
-Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas
-separadas para protecoes, queda de tensao e demais verificacoes. Tambem
-permanecem posteriores: lista de materiais mais forte, orcamento, integracao com
-fornecedores, marketplace, planta visual, pontos editaveis, banco de dados, PDF,
-IA, login, protecoes e queda de tensao.
+Publicacao manual da beta privada apos revisao, seguida de coleta de feedback e
+triagem de melhorias. Tambem permanecem posteriores: carga auditavel de dados
+oficiais/licenciados de condutores, protecoes, queda de tensao, lista de
+materiais mais forte, orcamento, integracao com fornecedores, marketplace,
+planta visual, pontos editaveis, banco de dados, PDF, IA, login e demais
+verificacoes.

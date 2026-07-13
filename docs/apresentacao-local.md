@@ -83,7 +83,7 @@ Antes de apresentar:
 2. Entre na pasta do projeto:
 
    ```powershell
-   cd "C:\Users\Rafael\Desktop\Projeto integrador"
+   cd "<pasta-do-repositorio>"
    ```
 
 3. Rode os testes:

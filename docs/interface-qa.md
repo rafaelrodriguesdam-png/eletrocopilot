@@ -22,6 +22,9 @@ projeto elétrico.
 - Rodar `uv run streamlit run streamlit_app.py`.
 - Abrir `http://127.0.0.1:8501` no mesmo computador.
 - Confirmar que a tela inicial abre sem erro.
+- Confirmar que `Versao beta para testes` aparece perto do inicio.
+- Confirmar que o aviso de usar somente dados ficticios aparece perto do inicio
+  e nao fica repetido em varios pontos da tela.
 - Confirmar que o endereço local não é tratado como deploy online.
 - Confirmar que a toolbar nativa do Streamlit não apresenta o deploy online como
   fluxo principal do MVP.

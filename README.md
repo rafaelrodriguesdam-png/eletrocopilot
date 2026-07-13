@@ -6,7 +6,9 @@ O EletroCopilot é um MVP acadêmico. Ele não substitui validação profissiona
 não declara conformidade completa com a ABNT NBR 5410.
 
 Este repositório privado no GitHub é usado como backup e organização do código.
-Ele não representa deploy online da interface.
+Ele não representa deploy online da interface. A beta remota esta apenas
+preparada para publicacao manual futura no Streamlit Community Cloud, apos
+revisao e integracao.
 
 ## Status atual
 
@@ -28,6 +30,7 @@ O projeto já possui uma interface Streamlit local com:
 - memorial de cálculo inicial;
 - levantamento preliminar de pontos, cargas e circuitos;
 - relatório preliminar do projeto elétrico em Markdown;
+- identificacao visual de beta para testadores;
 - bloqueio de condutores sem dados oficiais/licenciados parametrizados.
 
 Ainda não há:
@@ -62,7 +65,7 @@ Requisitos:
 Entre na pasta do projeto:
 
 ```powershell
-cd "C:\Users\Rafael\Desktop\Projeto integrador"
+cd "<pasta-do-repositorio>"
 ```
 
 Instale as dependências:
@@ -122,6 +125,10 @@ Documentos úteis:
 - `docs/backlog-priorizacao.md`;
 - `docs/fluxo-git-automatizado.md`;
 - `docs/ci.md`;
+- `docs/beta-remota.md`;
+- `docs/roteiro-testadores-beta.md`;
+- `docs/modelo-feedback-beta.md`;
+- `docs/checklist-deploy-streamlit.md`;
 - `docs/json-local.md`;
 - `docs/adrs/index.md`;
 - `docs/como-rodar.md`;
