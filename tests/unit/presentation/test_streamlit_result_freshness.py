@@ -299,6 +299,9 @@ def _assert_not_generated_with_outputs_blocked(app: AppTest) -> None:
 def _assert_derived_outputs_blocked(app: AppTest) -> None:
     assert not (download_button_labels(app) & CSV_BUTTONS)
     assert not text_contains(app, "visualizacoes preliminares geradas")
-    assert not text_contains(app, "memorial de calculo inicial")
-    assert not text_contains(app, "lista de materiais inicial")
-    assert not text_contains(app, "pacote consolidado de relatorios")
+    assert not text_contains(app, "memorial descritivo e de calculo preliminar")
+    assert not text_contains(
+        app,
+        "levantamento preliminar de pontos, cargas e circuitos",
+    )
+    assert not text_contains(app, "relatorio preliminar do projeto eletrico")

@@ -22,6 +22,8 @@ regressoes de `session_state`.
 - Edicao, cancelamento, remocao e nova inclusao de TUE.
 - Geracao de resultados.
 - Conferencia de previsao, circuitos, correntes, graficos, CSV e JSON.
+- Conferencia dos documentos Markdown refinados: memorial, levantamento
+  preliminar e relatorio preliminar.
 - Exportacao e reimportacao JSON preservando dados de entrada.
 - Exemplo residencial carregado sem gerar resultados automaticamente.
 - Confirmacao/cancelamento antes de substituir dados existentes pelo exemplo.
@@ -95,8 +97,12 @@ Os testes de regressao verificam:
 15. Confirmar substituicao.
 16. Provocar um erro de validacao.
 17. Confirmar que o erro fica visivel.
-18. Encerrar o servidor com `Ctrl+C`.
-19. Confirmar que a porta 8501 ficou livre.
+18. Conferir que o levantamento nao usa mais o titulo `Lista de Materiais
+    Inicial`.
+19. Conferir que `Nao calculada nesta fase mm2` nao aparece.
+20. Conferir que `ECOP-*` fica no apendice de rastreabilidade.
+21. Encerrar o servidor com `Ctrl+C`.
+22. Confirmar que a porta 8501 ficou livre.
 
 ## Como rodar testes focados
 

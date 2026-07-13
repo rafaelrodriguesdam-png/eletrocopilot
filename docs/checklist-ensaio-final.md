@@ -55,6 +55,14 @@ o fluxo local esta pronto.
 - Conferir a aba `Memorial`.
 - Conferir a aba `Materiais`.
 - Conferir a aba `Relatorio`.
+- Confirmar que `Materiais` apresenta
+  `Levantamento preliminar de pontos, cargas e circuitos`.
+- Confirmar que `Relatorio` apresenta
+  `Relatorio preliminar do projeto eletrico`.
+- Confirmar data em formato brasileiro, plurais corretos e acentuacao legivel.
+- Confirmar que condutores aparecem como `Secao do condutor: nao dimensionada`.
+- Confirmar que `Nao calculada nesta fase mm2` nao aparece.
+- Confirmar que referencias `ECOP-*` ficam no apendice de rastreabilidade.
 
 ## Smoke test ampliado opcional
 

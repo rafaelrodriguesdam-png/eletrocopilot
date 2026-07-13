@@ -228,8 +228,17 @@ projeto elétrico.
 - Confirmar que `Não declarada` aparece quando não houver TUE/carga específica.
 - Confirmar que correntes aparecem com no máximo duas casas decimais.
 - Confirmar que potências usam formato legível, como `2.200 VA`.
-- Confirmar que memorial, materiais e relatório consolidado usam tabelas
-  legíveis.
+- Confirmar que memorial, levantamento preliminar e relatório preliminar usam
+  tabelas legíveis.
+- Confirmar que o levantamento usa o título
+  `Levantamento preliminar de pontos, cargas e circuitos`.
+- Confirmar que o relatório usa o título
+  `Relatório preliminar do projeto elétrico`.
+- Confirmar que condutores bloqueados aparecem como
+  `Seção do condutor: não dimensionada`.
+- Confirmar que `Não calculada nesta fase mm2` não aparece.
+- Confirmar que referências `ECOP-*` ficam concentradas no apêndice de
+  rastreabilidade.
 - Confirmar que não aparecem textos crus como `tipo=sala`,
   `ausencia_dados_oficiais_licenciados`, `origem_tensao=projeto` ou
   `eletroduto_embutido` nas seções visuais.

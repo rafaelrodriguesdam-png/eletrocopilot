@@ -59,6 +59,7 @@ nav:
   - Fase 18.2.1: fase-18-2-1.md
   - Fase 18.2.1a: fase-18-2-1a.md
   - Fase 18.3: fase-18-3.md
+  - Fase 19: fase-19.md
   - Releases:
       - MVP Local Academico v0.1: releases/mvp-local-v0-1.md
   - GitHub Privado: github-privado.md
@@ -81,6 +82,7 @@ nav:
   - QA da Interface: interface-qa.md
   - QA Ampliado da Interface: qa-interface-ampliado.md
   - Resultados Desatualizados: resultados-desatualizados.md
+  - Estrutura dos Relatorios Markdown: estrutura-relatorio-markdown.md
   - Seguranca: security.md
   - Roadmap: roadmap.md
   - ADRs:

@@ -26,8 +26,8 @@ O projeto já possui uma interface Streamlit local com:
 - divisão lógica inicial de circuitos;
 - corrente por circuito;
 - memorial de cálculo inicial;
-- lista de materiais preliminar;
-- relatório consolidado em Markdown;
+- levantamento preliminar de pontos, cargas e circuitos;
+- relatório preliminar do projeto elétrico em Markdown;
 - bloqueio de condutores sem dados oficiais/licenciados parametrizados.
 
 Ainda não há:

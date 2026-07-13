@@ -228,18 +228,93 @@ def test_markdown_da_lista_de_materiais(
 ) -> None:
     markdown = material_list_scenario.markdown
 
-    assert markdown.startswith("# Lista de Materiais Inicial")
-    assert "## Itens Preliminares" in markdown
-    assert "Ponto lógico preliminar de iluminação - Sala" in markdown
-    assert "Pontos mínimos de TUG - Cozinha" in markdown
-    assert "Carga específica/TUE - Forno eletrico" in markdown
-    assert "Circuito sugerido CIR-ILU-01" in markdown
+    assert markdown.startswith(
+        "# Levantamento preliminar de pontos, cargas e circuitos"
+    )
+    assert "## Pontos previstos" in markdown
+    assert "| Ponto de iluminação | Sala | 1 ponto lógico |" in markdown
+    assert "| Ponto de tomada de uso geral | Cozinha | 4 pontos |" in markdown
+    assert "## Cargas específicas cadastradas" in markdown
+    assert "Forno eletrico" in markdown
+    assert "## Circuitos preliminares" in markdown
+    assert "Circuito preliminar CIR-ILU-01" in markdown
     assert "2,05 A" in markdown
-    assert "## Observações sobre Condutores" in markdown
+    assert "## Situação dos condutores" in markdown
+    assert "Seção do condutor: não dimensionada." in markdown
     assert "Ausência de dados oficiais/licenciados parametrizados" in markdown
-    assert "Itens abaixo não foram incluídos como materiais finais." in markdown
-    assert "PDF, IA, banco e interface não são usados nesta renderização." in markdown
+    assert "## Materiais físicos ainda não quantificados" in markdown
+    assert (
+        "Esta saída Markdown não gera PDF, não usa IA e não acessa banco." in markdown
+    )
     assert "tipo=ponto_iluminacao" not in markdown
+    assert "Lista de Materiais Inicial" not in markdown
+
+
+def test_levantamento_nao_inventa_materiais_fisicos_quantificados(
+    material_list_scenario: MaterialListScenario,
+) -> None:
+    markdown = material_list_scenario.markdown
+    preliminary_circuits_section = _section_between(
+        markdown,
+        "## Circuitos preliminares",
+        "## Situação dos condutores",
+    )
+    physical_materials_section = _section_between(
+        markdown,
+        "## Materiais físicos ainda não quantificados",
+        "## Limitações",
+    )
+
+    assert "## Materiais físicos ainda não quantificados" in markdown
+    assert (
+        "A quantificação de cabos, eletrodutos, caixas, proteções, quadros, "
+        "conectores e acessórios não faz parte desta fase preliminar."
+    ) in physical_materials_section
+    assert "| Item | Motivo |" in physical_materials_section
+    assert "| Item | Motivo | Quantidade |" not in physical_materials_section
+    assert "Cabos com bitola final" in physical_materials_section
+    assert "Eletrodutos" in physical_materials_section
+    assert "Disjuntores definitivos" in physical_materials_section
+    assert "1 cabo" not in markdown.casefold()
+    assert "1 eletroduto" not in markdown.casefold()
+    assert "1 disjuntor" not in markdown.casefold()
+    assert "circuitos preliminares representam organização elétrica lógica" in (
+        preliminary_circuits_section.casefold()
+    )
+    assert "não são materiais físicos de compra" in preliminary_circuits_section
+    assert "Circuito preliminar" in preliminary_circuits_section
+    assert "Circuito preliminar" not in physical_materials_section
+    assert "| Ponto de tomada de uso geral | Cozinha | 4 pontos |" in markdown
+    assert "| Forno eletrico | Cozinha | 1 unidade |" in markdown
+
+
+def test_levantamento_exibe_mensagem_quando_nao_ha_cargas_especificas() -> None:
+    projeto = CriarProjetoResidencial().executar(
+        ProjetoDTO(
+            nome="Casa sem TUE",
+            tensao_padrao_v=Decimal("127"),
+            ambientes=[
+                AmbienteDTO(
+                    nome="Sala",
+                    tipo=TipoAmbiente.SALA,
+                    area_m2=Decimal("12"),
+                    perimetro_m=Decimal("14"),
+                )
+            ],
+        )
+    )
+    lista = InitialMaterialList(
+        projeto=projeto,
+        aviso_preliminar="Levantamento preliminar para teste.",
+        itens_preliminares=(),
+        observacoes_condutores=(),
+        itens_pendentes=(),
+        limitacoes=(),
+    )
+
+    markdown = renderizar_lista_materiais_markdown(lista)
+
+    assert "Nenhuma carga específica/TUE foi cadastrada neste projeto." in markdown
 
 
 def test_lista_nao_implementa_pdf_ia_banco_interface_ou_novos_calculos(
@@ -261,3 +336,13 @@ def _items_by_type(
     item_type: MaterialListItemType,
 ) -> tuple[PreliminaryMaterialItem, ...]:
     return tuple(item for item in lista.itens_preliminares if item.tipo == item_type)
+
+
+def _section_between(markdown: str, start: str, end: str) -> str:
+    start_index = markdown.find(start)
+    end_index = markdown.find(end)
+
+    assert start_index >= 0, f"Seção não encontrada: {start}"
+    assert end_index >= 0, f"Seção não encontrada: {end}"
+    assert start_index < end_index
+    return markdown[start_index:end_index]

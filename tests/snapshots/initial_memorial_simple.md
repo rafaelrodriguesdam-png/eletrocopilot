@@ -1,70 +1,58 @@
-# Memorial de Cálculo Inicial
+# Memorial descritivo e de cálculo preliminar
 
-## Avisos e Responsabilidade
-
-- O EletroCopilot é um copiloto técnico para organização e rastreabilidade de cálculos determinísticos. Ele não substitui validação profissional.
-- Validação profissional é obrigatória.
-- Este memorial não afirma conformidade completa com a NBR 5410.
-- PDF ainda não foi implementado.
-- Dados normativos protegidos não são copiados no código; condutores permanecem bloqueados sem parametrização oficial/licenciada.
-
-## Escopo do Documento
-
-- Contrato textual para futuras saídas de PDF e interface.
-- Não gera arquivos.
-- Não usa IA para cálculos.
-- Não acessa banco de dados.
-- Não acessa interface.
-- Não dimensiona disjuntores.
-- Não calcula queda de tensão.
-- Não implementa DR, DPS, eletrodutos, diagrama unifilar ou planta elétrica.
-
-## Norma Base Adotada
-
-- Norma: ABNT NBR 5410.
-- Edição: 2004.
-- Versão corrigida: 2008.
-- Identificação: ABNT NBR 5410:2004 Versão Corrigida:2008.
-- Uso: referência técnica do MVP.
-- Limitação: não representa implementação completa da NBR 5410.
-
-## Identificação do Projeto
+## 1. Identificação do projeto
 
 - Nome: Casa Memorial.
 - Tipo: Residencial.
 - Tensão padrão: 127 V.
+- Norma de referência: ABNT NBR 5410.
+- Edição: 2004.
+- Versão corrigida: 2008.
 
-## Ambientes
+## 2. Escopo, premissas e responsabilidade
+
+- O EletroCopilot é um copiloto técnico para organização e rastreabilidade de cálculos determinísticos. Ele não substitui validação profissional.
+- Validação profissional é obrigatória.
+- Este memorial não afirma conformidade completa com a NBR 5410.
+- Dados normativos protegidos não são copiados no código; condutores permanecem bloqueados sem parametrização oficial/licenciada.
+- PDF, IA, banco de dados e interface não são executados por esta renderização.
+- Disjuntores, queda de tensão, DR, DPS e eletrodutos não foram dimensionados.
+
+## 3. Ambientes e cargas cadastradas
 
 | Ambiente | Tipo | Área | Perímetro |
 | --- | --- | --- | --- |
 | Sala | Sala | 12,00 m² | 14,00 m |
 | Cozinha | Cozinha | 9,00 m² | 12,00 m |
 
-## Cargas Cadastradas
+### Cargas específicas/TUE
 
 | Carga | Ambiente | Tipo | Potência unitária | Quantidade | Potência total | Tensão |
 | --- | --- | --- | --- | --- | --- | --- |
 | Forno eletrico | Cozinha | TUE | 2.200 VA | 1 | 2.200 VA | 220 V |
 
-## Previsão de Carga
+## 4. Previsão de carga por ambiente
 
-| Ambiente | Iluminação | TUG | Potência TUG | TUE/equipamentos | Total |
+| Ambiente | Iluminação | Tomadas de uso geral | Potência TUG | Cargas específicas | Total |
 | --- | --- | --- | --- | --- | --- |
-| Sala | 160 VA | 3 | 300 VA | Não declarada | 460 VA |
-| Cozinha | 100 VA | 4 | 1.900 VA | 2.200 VA | 4.200 VA |
+| Sala | 160 VA | 3 pontos | 300 VA | Não declarada | 460 VA |
+| Cozinha | 100 VA | 4 pontos | 1.900 VA | 2.200 VA | 4.200 VA |
 
-- Total do projeto: 4.660 VA.
+- Potência aparente total prevista: 4.660 VA.
 
-## Divisão Lógica de Circuitos
+## 5. Circuitos preliminares
 
-| Circuito | Tipo | Ambientes | Potência |
+Os circuitos abaixo representam agrupamento lógico preliminar. Eles não são materiais físicos e não definem cabo, proteção ou queda de tensão.
+
+| Circuito | Tipo | Ambientes | Potência prevista |
 | --- | --- | --- | --- |
 | CIR-ILU-01 | Iluminação | Sala, Cozinha | 260 VA |
 | CIR-TUG-01 | Tomadas de uso geral | Sala, Cozinha | 2.200 VA |
 | CIR-ESP-01 | Uso específico | Cozinha | 2.200 VA |
 
-## Corrente por Circuito
+## 6. Correntes calculadas
+
+A corrente aparente foi calculada para os circuitos preliminares já listados. Esta etapa não escolhe proteção, condutor ou eletroduto.
 
 | Circuito | Potência | Tensão | Corrente | Origem da tensão |
 | --- | --- | --- | --- | --- |
@@ -72,9 +60,12 @@
 | CIR-TUG-01 | 2.200 VA | 127 V | 17,32 A | Tensão definida pelo projeto |
 | CIR-ESP-01 | 2.200 VA | 220 V | 10,00 A | Tensão definida pelas cargas associadas |
 
-## Condutores
+## 7. Situação dos condutores
 
-### Critérios de Instalação
+Seção do condutor: não dimensionada.
+Seleção bloqueada até que os critérios e dados normativos necessários estejam disponíveis e validados.
+
+### Critérios de instalação registrados
 
 | Circuito | Material | Isolação | Método | Condutores carregados | Tipo de instalação | Temperatura |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -82,7 +73,7 @@
 | CIR-TUG-01 | Cobre | PVC | Eletroduto embutido | 2 condutores carregados | Interna | 30 °C |
 | CIR-ESP-01 | Cobre | PVC | Eletroduto embutido | 2 condutores carregados | Interna | 30 °C |
 
-### Status do Dimensionamento
+### Bloqueios de dimensionamento
 
 | Circuito | Status | Motivo | Mensagem |
 | --- | --- | --- | --- |
@@ -90,9 +81,9 @@
 | CIR-TUG-01 | Pendente | Ausência de dados oficiais/licenciados parametrizados | política de dimensionamento preliminar não possui tabela de capacidade parametrizada. |
 | CIR-ESP-01 | Pendente | Ausência de dados oficiais/licenciados parametrizados | política de dimensionamento preliminar não possui tabela de capacidade parametrizada. |
 
-## Hipóteses e Limitações
+## 8. Hipóteses e limitações
 
-### Hipóteses
+### Hipóteses adotadas
 
 - O MVP calcula apenas previsão mínima de carga residencial por ambiente.
 - Posicionamento físico de tomadas não é modelado nesta fase.
@@ -126,7 +117,11 @@
 - A Fase 8.5 não carrega dados reais da NBR 5410 no código produtivo e não habilita uso profissional com dados demonstrativos.
 - O registro da fonte normativa não autoriza cópia de tabelas completas, versionamento do PDF da norma ou declaração de conformidade integral.
 
-## Referências Internas
+## 9. Conclusão preliminar
+
+O memorial organiza os resultados determinísticos disponíveis para revisão técnica. A entrega ainda não representa projeto executivo nem substitui validação profissional.
+
+## Apêndice A - Referências internas
 
 - ECOP-SPECIFIC-LOAD-TOTAL: Agregação de potência aparente de cargas específicas declaradas (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.9).
 - ECOP-LOAD-FORECAST-AGGREGATION: Agregação das parcelas da previsão de carga do ambiente (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.9).
@@ -138,7 +133,9 @@
 - ECOP-CONDUCTOR-PARAMETERIZATION-GOVERNANCE: Governança de parametrização oficial para condutores (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.9).
 - ECOP-NORMATIVE-SOURCE-REGISTRATION: Registro da fonte normativa de referência do MVP (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.9).
 
-## Rastreabilidade dos Cálculos
+## Apêndice B - Calculation Ledger
+
+O Calculation Ledger abaixo preserva entradas, fórmulas, regras internas, resultados e justificativas técnicas dos cálculos determinísticos.
 
 ### Previsão de carga - Casa Memorial
 
@@ -297,7 +294,7 @@
 
 - Passo: Preparação dos dados de instalação para o circuito CIR-ILU-01.
   - Fórmula: `sem selecao de secao nesta fase`.
-  - Resultado: Não calculada nesta fase mm2.
+  - Resultado: Não calculada nesta fase.
   - Regras/referências: ECOP-CONDUCTOR-SIZING-PREPARATION.
   - Justificativa: Os critérios de instalação foram associados ao circuito para permitir dimensionamento futuro. Nenhuma bitola foi selecionada.
 
@@ -305,7 +302,7 @@
 
 - Passo: Preparação dos dados de instalação para o circuito CIR-TUG-01.
   - Fórmula: `sem selecao de secao nesta fase`.
-  - Resultado: Não calculada nesta fase mm2.
+  - Resultado: Não calculada nesta fase.
   - Regras/referências: ECOP-CONDUCTOR-SIZING-PREPARATION.
   - Justificativa: Os critérios de instalação foram associados ao circuito para permitir dimensionamento futuro. Nenhuma bitola foi selecionada.
 
@@ -313,7 +310,7 @@
 
 - Passo: Preparação dos dados de instalação para o circuito CIR-ESP-01.
   - Fórmula: `sem selecao de secao nesta fase`.
-  - Resultado: Não calculada nesta fase mm2.
+  - Resultado: Não calculada nesta fase.
   - Regras/referências: ECOP-CONDUCTOR-SIZING-PREPARATION.
   - Justificativa: Os critérios de instalação foram associados ao circuito para permitir dimensionamento futuro. Nenhuma bitola foi selecionada.
 
@@ -321,7 +318,7 @@
 
 - Passo: Preparação dos dados de instalação para o circuito CIR-ILU-01.
   - Fórmula: `sem selecao de secao nesta fase`.
-  - Resultado: Não calculada nesta fase mm2.
+  - Resultado: Não calculada nesta fase.
   - Regras/referências: ECOP-CONDUCTOR-SIZING-PREPARATION.
   - Justificativa: Os critérios de instalação foram associados ao circuito para permitir dimensionamento futuro. Nenhuma bitola foi selecionada.
 
@@ -329,7 +326,7 @@
 
 - Passo: Preparação dos dados de instalação para o circuito CIR-TUG-01.
   - Fórmula: `sem selecao de secao nesta fase`.
-  - Resultado: Não calculada nesta fase mm2.
+  - Resultado: Não calculada nesta fase.
   - Regras/referências: ECOP-CONDUCTOR-SIZING-PREPARATION.
   - Justificativa: Os critérios de instalação foram associados ao circuito para permitir dimensionamento futuro. Nenhuma bitola foi selecionada.
 
@@ -337,6 +334,6 @@
 
 - Passo: Preparação dos dados de instalação para o circuito CIR-ESP-01.
   - Fórmula: `sem selecao de secao nesta fase`.
-  - Resultado: Não calculada nesta fase mm2.
+  - Resultado: Não calculada nesta fase.
   - Regras/referências: ECOP-CONDUCTOR-SIZING-PREPARATION.
   - Justificativa: Os critérios de instalação foram associados ao circuito para permitir dimensionamento futuro. Nenhuma bitola foi selecionada.

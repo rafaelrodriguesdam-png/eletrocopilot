@@ -61,9 +61,9 @@ Durante a apresentação, destacar:
 - divisão lógica inicial de circuitos;
 - corrente por circuito;
 - condutores pendentes por ausência de dados oficiais/licenciados;
-- memorial de cálculo;
-- lista de materiais preliminar;
-- relatório consolidado.
+- memorial descritivo e de cálculo preliminar;
+- levantamento preliminar de pontos, cargas e circuitos;
+- relatório preliminar do projeto elétrico.
 
 ### 6. Limitações atuais
 
@@ -119,6 +119,9 @@ Durante a apresentação:
 - mostrar `Memorial`;
 - mostrar `Materiais`;
 - mostrar `Relatório`;
+- explicar que `Materiais` agora é um levantamento preliminar, não lista final
+  de compra;
+- mostrar que o relatório concentra referências `ECOP-*` no apêndice;
 - reforçar as limitações do MVP.
 
 Depois da apresentação:

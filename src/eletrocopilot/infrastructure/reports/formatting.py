@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from datetime import datetime
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from enum import StrEnum
 
@@ -65,9 +66,9 @@ _FRIENDLY_LABELS: dict[StrEnum, str] = {
         "Dimensionado preliminar"
     ),
     MaterialListItemType.PONTO_ILUMINACAO: "Ponto de iluminação",
-    MaterialListItemType.PONTO_TUG: "Ponto de TUG",
+    MaterialListItemType.PONTO_TUG: "Ponto de tomada de uso geral",
     MaterialListItemType.CARGA_ESPECIFICA: "Carga específica/TUE",
-    MaterialListItemType.CIRCUITO_SUGERIDO: "Circuito sugerido",
+    MaterialListItemType.CIRCUITO_SUGERIDO: "Circuito preliminar",
 }
 
 _TEXT_LABELS = {item.value: label for item, label in _FRIENDLY_LABELS.items()} | {
@@ -239,6 +240,34 @@ def format_integer_br(value: Decimal | int | str) -> str:
     return f"{int(decimal_value):,}".replace(",", ".")
 
 
+def format_datetime_br(value: datetime | None) -> str:
+    """Format a deterministic datetime for user-facing Brazilian reports."""
+
+    if value is None:
+        return "Não informado"
+    return value.strftime("%d/%m/%Y às %H:%M")
+
+
+def pluralize_pt(quantity: int, singular: str, plural: str | None = None) -> str:
+    """Return a Brazilian Portuguese singular/plural noun for a quantity."""
+
+    if quantity == 1:
+        return singular
+    if plural is not None:
+        return plural
+    return f"{singular}s"
+
+
+def format_count_pt(
+    quantity: int,
+    singular: str,
+    plural: str | None = None,
+) -> str:
+    """Format a count with a Portuguese noun."""
+
+    return f"{format_integer_br(quantity)} {pluralize_pt(quantity, singular, plural)}"
+
+
 def format_power_va(quantity: QuantityLike) -> str:
     """Format apparent power for display without changing internal precision."""
 
@@ -281,7 +310,7 @@ def format_quantity_by_unit(quantity: QuantityLike) -> str:
     unit = str(getattr(quantity, "unidade", "")).strip()
     value = _quantity_value(quantity)
     if not _is_numeric(value):
-        return f"{format_code_label(str(value))} {unit}".strip()
+        return format_code_label(str(value))
 
     if unit == "VA":
         return format_power_va(quantity)

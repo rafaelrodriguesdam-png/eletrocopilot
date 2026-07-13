@@ -315,6 +315,14 @@ uteis e controle de resultados desatualizados por assinatura deterministica das
 entradas, bloqueando exibicao de graficos, CSV e relatorios antigos ate nova
 geracao, sem alterar motor de engenharia, calculos, JSON, CSV ou graficos.
 
+## Fase 19
+
+Refinamento textual e estrutural dos documentos Markdown: memorial descritivo,
+levantamento preliminar de pontos/cargas/circuitos e relatorio consolidado, com
+formatacao brasileira, pluralizacao, avisos centralizados e ECOP-* concentrado
+no apendice de rastreabilidade, sem PDF, novas regras normativas ou alteracao
+do motor de engenharia.
+
 ## Fases futuras
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas

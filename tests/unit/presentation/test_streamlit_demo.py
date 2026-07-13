@@ -69,7 +69,9 @@ def test_demo_uses_existing_dto_boundary_and_flow() -> None:
     assert result.divisao_circuitos.circuitos
     assert result.correntes_circuitos.circuitos
     assert "Chuveiro elétrico" in result.memorial_markdown
-    assert "# Pacote Consolidado de Relatórios" in result.relatorio_consolidado_markdown
+    assert "# Relatório preliminar do projeto elétrico" in (
+        result.relatorio_consolidado_markdown
+    )
 
 
 def test_demo_keeps_conductors_blocked_without_official_data() -> None:

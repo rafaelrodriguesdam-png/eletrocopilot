@@ -158,23 +158,28 @@ def test_markdown_consolidado_corresponde_ao_snapshot_esperado(
 @pytest.mark.parametrize(
     "expected",
     (
-        "# Pacote Consolidado de Relatórios",
-        "## Memorial de Cálculo Inicial",
-        "## Lista de Materiais Inicial",
-        "## Norma e Política Interna",
-        "## Avisos de Responsabilidade",
-        "## Limitações do MVP",
-        "## Referências Internas",
-        "## Status de Bloqueios",
+        "# Relatório preliminar do projeto elétrico",
+        "## 1. Identificação do projeto",
+        "## 2. Resumo executivo",
+        "## 3. Premissas, escopo e limitações",
+        "## 6. Circuitos preliminares",
+        "## 8. Situação do dimensionamento de condutores",
+        "## 9. Levantamento preliminar de pontos, cargas e circuitos",
+        "## 11. Apêndice de rastreabilidade",
         "ABNT NBR 5410",
         "EletroCopilot NBR5410 residencial MVP v0.9",
-        "Condutores seguem bloqueados sem dados oficiais/licenciados.",
+        (
+            "Condutores seguem bloqueados sem dados oficiais/licenciados "
+            "completos e validados."
+        ),
         "ECOP-CIRCUIT-APPARENT-CURRENT",
         "Ausência de dados oficiais/licenciados parametrizados",
-        "PDF não foi implementado.",
-        "IA não executa cálculos de engenharia.",
-        "Banco de dados e interface não são acessados por este pacote.",
-        "Disjuntores e queda de tensão não foram implementados.",
+        (
+            "PDF, IA, banco de dados, login e deploy não foram implementados "
+            "por este relatório."
+        ),
+        "Seção do condutor: não dimensionada.",
+        "Gerado em: 10/07/2026 às 12:00.",
     ),
 )
 def test_snapshot_consolidado_contem_contrato_essencial(
@@ -224,6 +229,145 @@ def test_snapshot_consolidado_nao_declara_camadas_como_implementadas(
     )
 
     assert all(claim not in snapshot for claim in forbidden_claims)
+
+
+def test_markdown_consolidado_tem_titulo_principal_unico(
+    report_package_scenario: ReportPackageScenario,
+) -> None:
+    headings = [
+        line
+        for line in report_package_scenario.markdown.splitlines()
+        if line.startswith("# ")
+    ]
+
+    assert headings == ["# Relatório preliminar do projeto elétrico"]
+
+
+def test_markdown_consolidado_mantem_ordem_principal_das_secoes(
+    report_package_scenario: ReportPackageScenario,
+) -> None:
+    markdown = report_package_scenario.markdown
+    expected_order = (
+        "## 1. Identificação do projeto",
+        "## 2. Resumo executivo",
+        "## 3. Premissas, escopo e limitações",
+        "## 4. Ambientes e previsão de cargas",
+        "## 5. Cargas específicas cadastradas",
+        "## 6. Circuitos preliminares",
+        "## 7. Correntes calculadas",
+        "## 8. Situação do dimensionamento de condutores",
+        "## 9. Levantamento preliminar de pontos, cargas e circuitos",
+        "## 10. Observações técnicas",
+        "## 11. Apêndice de rastreabilidade",
+    )
+
+    positions = [_section_index(markdown, section) for section in expected_order]
+
+    assert positions == sorted(positions)
+
+
+def test_markdown_consolidado_centraliza_avisos_gerais(
+    report_package_scenario: ReportPackageScenario,
+) -> None:
+    markdown = report_package_scenario.markdown
+
+    assert markdown.count("não substitui validação profissional") == 1
+    assert markdown.count("A NBR 5410 completa não está implementada.") == 1
+    assert (
+        "O relatório é preliminar e não representa projeto executivo pronto."
+        in markdown
+    )
+    assert "## 8. Situação do dimensionamento de condutores" in markdown
+    assert "Seção do condutor: não dimensionada." in markdown
+    assert (
+        "Seleção bloqueada até que os critérios e dados normativos necessários "
+        "estejam disponíveis e validados."
+    ) in markdown
+
+
+def test_resumo_executivo_nao_e_poluido_por_ecop_ou_ledger(
+    report_package_scenario: ReportPackageScenario,
+) -> None:
+    summary = _section_between(
+        report_package_scenario.markdown,
+        "## 2. Resumo executivo",
+        "## 3. Premissas, escopo e limitações",
+    )
+
+    assert "ECOP-" not in summary
+    assert "Calculation Ledger" not in summary
+
+
+def test_ecop_e_ledger_ficam_no_apendice_de_rastreabilidade(
+    report_package_scenario: ReportPackageScenario,
+) -> None:
+    markdown = report_package_scenario.markdown
+    appendix_title = "## 11. Apêndice de rastreabilidade"
+    body = markdown[: _section_index(markdown, appendix_title)]
+    appendix = markdown[_section_index(markdown, appendix_title) :]
+
+    assert "ECOP-" not in body
+    assert "ECOP-CIRCUIT-APPARENT-CURRENT" in appendix
+    assert appendix.count("### Calculation Ledger") == 1
+    assert markdown.count("### Calculation Ledger") == 1
+
+
+def test_markdown_consolidado_nao_duplica_tabela_de_correntes(
+    report_package_scenario: ReportPackageScenario,
+) -> None:
+    markdown = report_package_scenario.markdown
+
+    assert "| Circuito | Potência | Tensão | Corrente |" not in markdown
+    assert (
+        markdown.count(
+            "| Circuito | Descrição | Tipo | Ambientes ou cargas | Potência | "
+            "Tensão | Corrente calculada | Situação do condutor |"
+        )
+        == 1
+    )
+
+
+def test_condutor_bloqueado_nao_recebe_unidade_mm2(
+    report_package_scenario: ReportPackageScenario,
+) -> None:
+    markdown = report_package_scenario.markdown
+
+    assert "Não calculada nesta fase mm2" not in markdown
+    assert "Não calculada nesta fase mm²" not in markdown
+    assert "Seção do condutor: não dimensionada" in markdown
+
+
+def test_levantamento_nao_trata_circuitos_como_materiais_fisicos(
+    report_package_scenario: ReportPackageScenario,
+) -> None:
+    markdown = report_package_scenario.markdown
+    circuit_section = _section_between(
+        markdown,
+        "## 6. Circuitos preliminares",
+        "## 7. Correntes calculadas",
+    )
+    physical_materials_section = _section_between(
+        markdown,
+        "### 9.4 Materiais ainda não quantificados",
+        "## 10. Observações técnicas",
+    )
+
+    assert "não são materiais físicos de compra" in circuit_section
+    assert "Circuito preliminar" in circuit_section
+    assert "Circuito preliminar" not in physical_materials_section
+    assert "Cabos com bitola final" in physical_materials_section
+    assert "Disjuntores definitivos" in physical_materials_section
+
+
+def test_markdown_consolidado_preserva_valores_calculados(
+    report_package_scenario: ReportPackageScenario,
+) -> None:
+    markdown = report_package_scenario.markdown
+
+    assert "4.660 VA" in markdown
+    assert "2,05 A" in markdown
+    assert "17,32 A" in markdown
+    assert "10,00 A" in markdown
 
 
 def test_pacote_contem_norma_base(
@@ -286,15 +430,16 @@ def test_markdown_consolidado_contem_memorial_e_lista(
 ) -> None:
     markdown = report_package_scenario.markdown
 
-    assert markdown.startswith("# Pacote Consolidado de Relatórios")
-    assert "## Norma e Política Interna" in markdown
-    assert "## Status de Bloqueios" in markdown
-    assert "## Memorial de Cálculo Inicial" in markdown
-    assert "## Lista de Materiais Inicial" in markdown
-    assert "### Rastreabilidade dos Cálculos" in markdown
-    assert "### Itens Preliminares" in markdown
+    assert markdown.startswith("# Relatório preliminar do projeto elétrico")
+    assert "## 2. Resumo executivo" in markdown
+    assert "## 3. Premissas, escopo e limitações" in markdown
+    assert "## 9. Levantamento preliminar de pontos, cargas e circuitos" in markdown
+    assert "### Calculation Ledger" in markdown
+    assert "### 9.1 Pontos previstos" in markdown
     assert "Forno eletrico" in markdown
-    assert FIXED_GENERATED_AT.isoformat() in markdown
+    assert "10/07/2026 às 12:00" in markdown
+    assert FIXED_GENERATED_AT.isoformat() not in markdown
+    assert "Lista de Materiais Inicial" not in markdown
 
 
 def test_pacote_nao_gera_pdf_ou_acessa_camadas_proibidas(
@@ -304,9 +449,8 @@ def test_pacote_nao_gera_pdf_ou_acessa_camadas_proibidas(
     markdown = report_package_scenario.markdown
 
     assert isinstance(markdown, str)
-    assert "PDF não foi implementado" in markdown
-    assert "IA não executa cálculos" in markdown
-    assert "Banco de dados e interface não são acessados" in markdown
+    assert "PDF, IA, banco de dados, login e deploy não foram implementados" in markdown
+    assert "Disjuntores, queda de tensão, DR, DPS e eletrodutos" in markdown
     assert not hasattr(pacote, "pdf")
     assert not hasattr(pacote, "ia")
     assert not hasattr(pacote, "banco")
@@ -329,3 +473,16 @@ def test_markdown_consolidado_nao_exibe_identificadores_crus(
         "corrente=2.047244094488188976377952756 A",
     )
     assert all(fragment not in markdown for fragment in forbidden_fragments)
+
+
+def _section_index(markdown: str, title: str) -> int:
+    index = markdown.find(title)
+    assert index >= 0, f"Seção não encontrada: {title}"
+    return index
+
+
+def _section_between(markdown: str, start: str, end: str) -> str:
+    start_index = _section_index(markdown, start)
+    end_index = _section_index(markdown, end)
+    assert start_index < end_index
+    return markdown[start_index:end_index]

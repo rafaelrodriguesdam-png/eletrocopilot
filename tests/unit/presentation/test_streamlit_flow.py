@@ -711,9 +711,15 @@ def test_execute_streamlit_mvp_flow_uses_existing_pipeline() -> None:
         status.status.value == "bloqueado"
         for status in result.status_dimensionamento_condutores
     )
-    assert "# Memorial de Cálculo Inicial" in result.memorial_markdown
-    assert "# Lista de Materiais Inicial" in result.lista_materiais_markdown
-    assert "# Pacote Consolidado de Relatórios" in result.relatorio_consolidado_markdown
+    assert "# Memorial descritivo e de cálculo preliminar" in result.memorial_markdown
+    assert (
+        "# Levantamento preliminar de pontos, cargas e circuitos"
+        in result.lista_materiais_markdown
+    )
+    assert (
+        "# Relatório preliminar do projeto elétrico"
+        in result.relatorio_consolidado_markdown
+    )
 
 
 def test_execute_streamlit_flow_after_environment_edit() -> None:

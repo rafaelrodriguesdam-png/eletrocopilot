@@ -20,9 +20,9 @@ O projeto já possui:
 - cargas específicas/TUE;
 - divisão lógica inicial de circuitos;
 - corrente por circuito;
-- memorial de cálculo inicial;
-- lista de materiais preliminar;
-- relatório consolidado em Markdown;
+- memorial descritivo e de cálculo preliminar;
+- levantamento preliminar de pontos, cargas e circuitos;
+- relatório preliminar do projeto elétrico em Markdown;
 - documentação para apresentação acadêmica local.
 
 ## Limitações atuais
@@ -52,6 +52,7 @@ O MVP ainda não implementa:
 - Para priorizar ideias futuras: `Backlog e Priorizacao`.
 - Para salvar/carregar dados locais: `JSON Local`.
 - Para entender decisoes arquiteturais: `ADRs`.
+- Para entender a estrutura dos documentos Markdown: `Estrutura dos Relatorios Markdown`.
 - Para executar: `Como Rodar Localmente`.
 - Para apresentar: `Apresentação Acadêmica Local`.
 - Para explicar ao grupo: `Resumo para o Grupo`.
