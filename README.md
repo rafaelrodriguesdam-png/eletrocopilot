@@ -5,14 +5,15 @@ Assistente técnico para apoiar a organização de projetos elétricos residenci
 O EletroCopilot é um MVP acadêmico. Ele não substitui validação profissional e
 não declara conformidade completa com a ABNT NBR 5410.
 
-Este repositório privado no GitHub é usado como backup e organização do código.
-Ele não representa deploy online da interface. A beta remota esta apenas
-preparada para publicacao manual futura no Streamlit Community Cloud, apos
-revisao e integracao.
+Este repositório privado no GitHub armazena o código, mas não hospeda
+diretamente a interface. A interface pode rodar localmente e também está
+publicada como beta privada no Streamlit Community Cloud, restrita a testadores
+autorizados. Não existe deploy público.
 
 ## Status atual
 
-O projeto já possui uma interface Streamlit local com:
+O projeto já possui uma interface Streamlit que roda localmente e também está
+publicada como beta privada com:
 
 - cadastro de projeto, ambientes e cargas específicas;
 - edição e remoção de ambientes e cargas específicas;
@@ -39,7 +40,7 @@ Ainda não há:
 - IA;
 - banco de dados;
 - login;
-- deploy online;
+- deploy publico;
 - disjuntores;
 - queda de tensão;
 - DR, DPS ou eletrodutos;
@@ -125,6 +126,8 @@ Documentos úteis:
 - `docs/backlog-priorizacao.md`;
 - `docs/fluxo-git-automatizado.md`;
 - `docs/ci.md`;
+- `docs/governanca-agentes.md`;
+- `docs/portao-aprovacao-ia.md`;
 - `docs/beta-remota.md`;
 - `docs/roteiro-testadores-beta.md`;
 - `docs/modelo-feedback-beta.md`;
@@ -159,6 +162,13 @@ uv run mkdocs build --strict
 O repositorio tambem possui um workflow minimo de GitHub Actions que executa
 esses checks em `push` e `pull_request` para `main`. Isso e apenas validacao
 automatica; nao faz deploy nem publica a interface.
+
+## Governanca de agentes
+
+O desenvolvimento assistido por IA usa `AGENTS.md` como fonte principal de
+instrucoes, OpenSpec em modo piloto e loops supervisionados em `.agent/loops/`.
+Agentes nao podem executar Git de escrita, deploy ou integracao sem autorizacao
+humana explicita.
 
 ## Fluxo Git local
 

@@ -1,15 +1,17 @@
 # Beta remota privada
 
-Este documento prepara a beta remota privada do EletroCopilot. Ele nao executa
-deploy e nao substitui a revisao tecnica antes da publicacao manual.
+Este documento registra e orienta a beta remota privada do EletroCopilot. Esta
+fase nao executa deploy e nao substitui revisao tecnica antes de futuras
+publicacoes ou correcoes.
 
-Estado atual: **preparado para publicacao manual apos revisao**.
+Estado atual: **beta privada publicada, com acesso restrito a testadores
+autorizados**.
 
-## Plataforma planejada
+## Plataforma
 
-A plataforma planejada e o Streamlit Community Cloud.
+A plataforma usada para a beta privada e o Streamlit Community Cloud.
 
-Configuracao manual prevista:
+Configuracao registrada:
 
 - repositorio privado do EletroCopilot;
 - branch: `main`;
@@ -33,8 +35,9 @@ reproduzivel e e a fonte esperada para a instalacao no Streamlit Community
 Cloud.
 
 `requirements.txt` foi removido para evitar resolucao divergente. A confirmacao
-real de que o Community Cloud usou `uv.lock` deve ser feita nos logs do primeiro
-deploy, junto da verificacao de Python 3.13 e da versao resolvida do Streamlit.
+de que o Community Cloud usou `uv.lock` deve ser feita nos logs da beta
+publicada e de futuras publicacoes, junto da verificacao de Python 3.13 e da
+versao resolvida do Streamlit.
 
 Nao ha `packages.txt`, pois a aplicacao nao exige pacote externo de sistema
 nesta fase.
@@ -48,7 +51,8 @@ nesta fase.
 - **Validado**: smoke remoto, logs, versoes, exemplo, JSON, CSV, graficos,
   relatorios e estado `Desatualizados` testados.
 
-Estado atual: **preparado para publicacao manual apos revisao**.
+Estado atual: **beta privada publicada, com acesso restrito a testadores
+autorizados**.
 
 ## Estado, sessao e privacidade
 
@@ -92,7 +96,7 @@ A beta nao entrega:
 
 ## Comando local de referencia
 
-Para rodar localmente antes da publicacao manual:
+Para reproduzir, validar ou corrigir localmente antes de uma nova publicacao:
 
 ```powershell
 uv run --frozen streamlit run streamlit_app.py
@@ -100,7 +104,7 @@ uv run --frozen streamlit run streamlit_app.py
 
 Esse comando deve ser executado na raiz do repositorio.
 
-## Reversao de publicacao futura
+## Reversao ou suspensao da beta publicada
 
 Se uma beta publicada apresentar problema critico, o responsavel deve:
 

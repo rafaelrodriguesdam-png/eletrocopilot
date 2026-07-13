@@ -61,6 +61,7 @@ nav:
   - Fase 18.3: fase-18-3.md
   - Fase 19: fase-19.md
   - Fase 20: fase-20.md
+  - Fase 21: fase-21.md
   - Releases:
       - MVP Local Academico v0.1: releases/mvp-local-v0-1.md
   - GitHub Privado: github-privado.md
@@ -74,6 +75,8 @@ nav:
   - Backlog e Priorizacao: backlog-priorizacao.md
   - Fluxo Git Automatizado: fluxo-git-automatizado.md
   - Integracao Continua: ci.md
+  - Governanca de Agentes: governanca-agentes.md
+  - Portao de Aprovacao IA: portao-aprovacao-ia.md
   - Beta Remota: beta-remota.md
   - Roteiro para Testadores Beta: roteiro-testadores-beta.md
   - Modelo de Feedback Beta: modelo-feedback-beta.md

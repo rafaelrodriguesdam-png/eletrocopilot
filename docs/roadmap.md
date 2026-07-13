@@ -249,8 +249,7 @@ Exportacao CSV simples dos dados tabulares ja calculados e exibidos pela
 interface Streamlit, incluindo quadro de cargas, circuitos, correntes e lista
 preliminar de materiais, sem alterar JSON, Pydantic, motor de engenharia ou
 calculos eletricos. A lista de materiais continua preliminar; orcamento,
-marketplace, fornecedores, planta visual e pontos editaveis ficam para fases
-futuras separadas.
+planta visual e pontos editaveis ficam para fases futuras separadas.
 
 ## Fase 17
 
@@ -330,11 +329,21 @@ entrypoint, dependencias, portabilidade, seguranca, aviso visual de beta,
 roteiro de testadores, modelo de feedback e checklist de deploy manual, sem
 executar deploy ou criar novas funcionalidades eletricas.
 
+## Fase 20.1
+
+Correcao de encoding do estado `Nao gerados` e ajuste do titulo visivel da beta
+para `EletroCopilot - MVP academico`, sem alterar motor, calculos, JSON ou CSV.
+
+## Fase 21
+
+Governanca do desenvolvimento assistido por IA, com `AGENTS.md`, adaptador
+`CLAUDE.md`, OpenSpec em modo piloto, loops supervisionados, portao de aprovacao
+humana e testes leves de consistencia, sem alterar comportamento do produto.
+
 ## Fases futuras
 
-Publicacao manual da beta privada apos revisao, seguida de coleta de feedback e
+Auditoria AppSec somente leitura da beta, seguida de coleta de feedback e
 triagem de melhorias. Tambem permanecem posteriores: carga auditavel de dados
 oficiais/licenciados de condutores, protecoes, queda de tensao, lista de
-materiais mais forte, orcamento, integracao com fornecedores, marketplace,
-planta visual, pontos editaveis, banco de dados, PDF, IA, login e demais
-verificacoes.
+materiais mais forte, orcamento, planta visual, pontos editaveis, banco de
+dados, PDF, IA, login e demais verificacoes.

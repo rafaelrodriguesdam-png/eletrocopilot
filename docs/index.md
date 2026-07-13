@@ -10,7 +10,7 @@ profissional.
 
 O projeto já possui:
 
-- interface Streamlit local;
+- interface Streamlit com execução local e beta privada publicada;
 - dados de demonstração residencial;
 - edição e remoção de ambientes e cargas específicas;
 - exportação e importação local de dados de entrada em JSON;
@@ -24,7 +24,8 @@ O projeto já possui:
 - levantamento preliminar de pontos, cargas e circuitos;
 - relatório preliminar do projeto elétrico em Markdown;
 - identificacao visual de beta para testadores;
-- documentacao de preparacao para beta remota privada;
+- documentacao de operacao e validacao da beta remota privada;
+- governanca para desenvolvimento assistido por IA;
 - documentação para apresentação acadêmica local.
 
 ## Limitações atuais
@@ -35,7 +36,7 @@ O MVP ainda não implementa:
 - IA;
 - banco de dados;
 - login;
-- deploy online;
+- deploy publico;
 - disjuntores;
 - queda de tensão;
 - DR, DPS ou eletrodutos;
@@ -52,7 +53,9 @@ O MVP ainda não implementa:
 - Para usar issues e PRs: `Templates GitHub`.
 - Para proteger a main e revisar PRs: `Protecao da Main e PR`.
 - Para priorizar ideias futuras: `Backlog e Priorizacao`.
-- Para preparar beta remota privada: `Beta Remota`.
+- Para orientar agentes de IA: `Governanca de Agentes`.
+- Para revisar antes de commit assistido por IA: `Portao de Aprovacao IA`.
+- Para operar ou validar beta remota privada: `Beta Remota`.
 - Para orientar testadores beta: `Roteiro para Testadores Beta`.
 - Para registrar feedback beta: `Modelo de Feedback Beta`.
 - Para publicar manualmente no futuro: `Checklist Deploy Streamlit`.
