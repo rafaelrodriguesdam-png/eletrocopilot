@@ -178,6 +178,68 @@ class StreamlitFlowResult:
     relatorio_consolidado_markdown: str
 
 
+@dataclass(frozen=True, slots=True)
+class StreamlitLoadInputSignature:
+    """Deterministic signature of one specific load input."""
+
+    nome: str
+    tipo: str
+    potencia_va: str
+    quantidade: int
+    tensao_v: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class StreamlitEnvironmentInputSignature:
+    """Deterministic signature of one environment input."""
+
+    nome: str
+    tipo: str
+    area_m2: str
+    perimetro_m: str
+    cargas: tuple[StreamlitLoadInputSignature, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class StreamlitConductorCriteriaInputSignature:
+    """Deterministic signature of conductor traceability criteria."""
+
+    material: str
+    tipo_isolacao: str
+    metodo_instalacao: str
+    numero_condutores_carregados: str
+    tipo_instalacao: str
+    temperatura_ambiente_c: str
+
+
+@dataclass(frozen=True, slots=True)
+class StreamlitProjectInputSignature:
+    """Deterministic, immutable signature of all Streamlit input data."""
+
+    nome: str
+    tensao_padrao_v: str
+    criterios_condutor: StreamlitConductorCriteriaInputSignature
+    ambientes: tuple[StreamlitEnvironmentInputSignature, ...]
+
+
+class StreamlitResultState(StrEnum):
+    """Freshness state of the result currently held by the interface."""
+
+    NAO_GERADOS = "NÃ£o gerados"
+    ATUALIZADOS = "Atualizados"
+    DESATUALIZADOS = "Desatualizados"
+
+
+@dataclass(frozen=True, slots=True)
+class StreamlitProjectSummary:
+    """Compact project state shown near the top of the Streamlit page."""
+
+    quantidade_ambientes: int
+    quantidade_cargas_especificas: int
+    estado_resultados: StreamlitResultState
+    proximo_passo: str
+
+
 def build_project_dto(data: StreamlitProjectInput) -> ProjetoDTO:
     """Convert presentation input into the application DTO boundary."""
 
@@ -488,6 +550,126 @@ def summarize_streamlit_loads(loads: Sequence[StreamlitLoadInput]) -> str:
     return f"{count_label}: {names}"
 
 
+def build_streamlit_input_signature(
+    data: StreamlitProjectInput,
+) -> StreamlitProjectInputSignature:
+    """Build a deterministic signature for the current presentation input.
+
+    The signature preserves the order currently used by the interface for
+    environments and loads. It contains only user input and traceability
+    criteria; it does not include rendered reports, calculated results, JSON
+    state, toasts, timestamps or transient edit state.
+    """
+
+    criteria = data.criterios_condutor
+    return StreamlitProjectInputSignature(
+        nome=data.nome,
+        tensao_padrao_v=_decimal_signature(data.tensao_padrao_v),
+        criterios_condutor=StreamlitConductorCriteriaInputSignature(
+            material=criteria.material.value,
+            tipo_isolacao=criteria.tipo_isolacao.value,
+            metodo_instalacao=criteria.metodo_instalacao.value,
+            numero_condutores_carregados=criteria.numero_condutores_carregados.value,
+            tipo_instalacao=criteria.tipo_instalacao.value,
+            temperatura_ambiente_c=_decimal_signature(criteria.temperatura_ambiente_c),
+        ),
+        ambientes=tuple(
+            StreamlitEnvironmentInputSignature(
+                nome=environment.nome,
+                tipo=environment.tipo.value,
+                area_m2=_decimal_signature(environment.area_m2),
+                perimetro_m=_decimal_signature(environment.perimetro_m),
+                cargas=tuple(
+                    StreamlitLoadInputSignature(
+                        nome=load.nome,
+                        tipo=load.tipo.value,
+                        potencia_va=_decimal_signature(load.potencia_va),
+                        quantidade=load.quantidade,
+                        tensao_v=(
+                            _decimal_signature(load.tensao_v)
+                            if load.tensao_v is not None
+                            else None
+                        ),
+                    )
+                    for load in environment.cargas
+                ),
+            )
+            for environment in data.ambientes
+        ),
+    )
+
+
+def count_streamlit_specific_loads(
+    environments: Sequence[StreamlitEnvironmentInput],
+) -> int:
+    """Count specific loads/TUEs from the real environment list."""
+
+    return sum(len(environment.cargas) for environment in environments)
+
+
+def determine_streamlit_result_state(
+    *,
+    result: StreamlitFlowResult | None,
+    current_signature: StreamlitProjectInputSignature,
+    generated_signature: StreamlitProjectInputSignature | None,
+) -> StreamlitResultState:
+    """Determine whether displayed results are missing, current or stale."""
+
+    if result is None or generated_signature is None:
+        return StreamlitResultState.NAO_GERADOS
+    if current_signature == generated_signature:
+        return StreamlitResultState.ATUALIZADOS
+    return StreamlitResultState.DESATUALIZADOS
+
+
+def can_display_streamlit_outputs(state: StreamlitResultState) -> bool:
+    """Return whether derived outputs can be shown as current."""
+
+    return state == StreamlitResultState.ATUALIZADOS
+
+
+def recommend_streamlit_next_step(
+    *,
+    quantidade_ambientes: int,
+    estado_resultados: StreamlitResultState,
+) -> str:
+    """Return a short next-step recommendation for the project summary."""
+
+    if quantidade_ambientes == 0:
+        return "Comece cadastrando o primeiro ambiente."
+    if estado_resultados == StreamlitResultState.NAO_GERADOS:
+        return "Revise os ambientes e cargas e gere os resultados."
+    if estado_resultados == StreamlitResultState.ATUALIZADOS:
+        return "Os resultados correspondem aos dados atuais do projeto."
+    return "Os dados foram alterados. Gere os resultados novamente."
+
+
+def build_streamlit_project_summary(
+    *,
+    data: StreamlitProjectInput,
+    result: StreamlitFlowResult | None,
+    generated_signature: StreamlitProjectInputSignature | None,
+) -> StreamlitProjectSummary:
+    """Build the compact project summary from current input and result state."""
+
+    current_signature = build_streamlit_input_signature(data)
+    result_state = determine_streamlit_result_state(
+        result=result,
+        current_signature=current_signature,
+        generated_signature=generated_signature,
+    )
+    environment_count = len(data.ambientes)
+    return StreamlitProjectSummary(
+        quantidade_ambientes=environment_count,
+        quantidade_cargas_especificas=count_streamlit_specific_loads(data.ambientes),
+        estado_resultados=result_state,
+        proximo_passo=recommend_streamlit_next_step(
+            quantidade_ambientes=environment_count,
+            estado_resultados=result_state,
+        ),
+    )
+
+
 def ensure_valid_streamlit_project_input(data: StreamlitProjectInput) -> None:
     """Raise a structured error when project input is invalid."""
 
@@ -644,6 +826,10 @@ def _has_text(value: str) -> bool:
 
 def _is_positive_decimal(value: Decimal) -> bool:
     return value.is_finite() and value > Decimal("0")
+
+
+def _decimal_signature(value: Decimal) -> str:
+    return format(value.normalize(), "f")
 
 
 def _normalize_issue_field(campo: str) -> str:

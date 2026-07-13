@@ -308,6 +308,13 @@ uma confirmacao antes de add/commit e `integrar` para uma confirmacao antes de
 checkout/pull/merge/push, aceitando `S`, `SIM` e `CONFIRMAR` sem diferenciar
 maiusculas, minusculas ou espacos externos.
 
+## Fase 18.3
+
+Navegacao operacional da interface Streamlit com resumo compacto, estados vazios
+uteis e controle de resultados desatualizados por assinatura deterministica das
+entradas, bloqueando exibicao de graficos, CSV e relatorios antigos ate nova
+geracao, sem alterar motor de engenharia, calculos, JSON, CSV ou graficos.
+
 ## Fases futuras
 
 Carga auditavel de dados oficiais/licenciados de condutores, seguida de etapas

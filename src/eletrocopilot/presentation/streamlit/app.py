@@ -43,9 +43,15 @@ from eletrocopilot.presentation.streamlit.flow import (
     StreamlitInputValidationError,
     StreamlitLoadInput,
     StreamlitProjectInput,
+    StreamlitProjectInputSignature,
+    StreamlitProjectSummary,
+    StreamlitResultState,
     StreamlitValidationIssue,
     add_streamlit_environment,
     add_streamlit_load,
+    build_streamlit_input_signature,
+    build_streamlit_project_summary,
+    can_display_streamlit_outputs,
     execute_streamlit_mvp_flow,
     format_streamlit_area_m2,
     format_streamlit_current_a,
@@ -72,6 +78,7 @@ from eletrocopilot.presentation.streamlit.json_local import (
 
 _ENVIRONMENTS_STATE_KEY = "eletrocopilot_streamlit_environments"
 _RESULT_STATE_KEY = "eletrocopilot_streamlit_result"
+_RESULT_INPUT_SIGNATURE_STATE_KEY = "eletrocopilot_streamlit_result_input_signature"
 _PROJECT_NAME_STATE_KEY = "eletrocopilot_streamlit_project_name"
 _PROJECT_VOLTAGE_STATE_KEY = "eletrocopilot_streamlit_project_voltage"
 _CONDUCTOR_MATERIAL_STATE_KEY = "eletrocopilot_streamlit_conductor_material"
@@ -98,6 +105,9 @@ _PROJECT_JSON_UPLOAD_STATE_KEY = "eletrocopilot_streamlit_project_json_upload"
 _DEMO_LOAD_CONFIRMATION_PENDING_STATE_KEY = (
     "eletrocopilot_streamlit_demo_load_confirmation_pending"
 )
+_PENDING_PROJECT_INPUT_LOAD_STATE_KEY = (
+    "eletrocopilot_streamlit_pending_project_input_load"
+)
 
 type EditTarget = tuple[str, int, int | None]
 
@@ -111,20 +121,36 @@ def main() -> None:
         layout="wide",
     )
     _initialize_session_state()
+    _apply_pending_project_input_load()
     st.title("EletroCopilot - MVP acadêmico local")
     _render_intro()
     _render_flash_message()
 
-    _render_json_import()
     environments = _environment_state()
     project_name, voltage, conductor_criteria = _render_sidebar()
+    project_input = _build_current_project_input(
+        project_name,
+        voltage,
+        conductor_criteria,
+        environments,
+    )
+    result = cast(StreamlitFlowResult | None, st.session_state.get(_RESULT_STATE_KEY))
+    generated_signature = cast(
+        StreamlitProjectInputSignature | None,
+        st.session_state.get(_RESULT_INPUT_SIGNATURE_STATE_KEY),
+    )
+    project_summary = build_streamlit_project_summary(
+        data=project_input,
+        result=result,
+        generated_signature=generated_signature,
+    )
+    _render_project_summary(project_summary)
     _render_environment_input(environments)
     _render_environment_table(environments)
+    _render_json_import()
     _render_json_export(project_name, voltage, conductor_criteria, environments)
-    _render_execution(project_name, voltage, conductor_criteria, environments)
-    _render_result(
-        cast(StreamlitFlowResult | None, st.session_state.get(_RESULT_STATE_KEY))
-    )
+    _render_execution(project_input, project_summary.estado_resultados)
+    _render_result(result, project_summary.estado_resultados)
     _render_examples_and_demo(environments)
 
 
@@ -158,10 +184,35 @@ def _render_intro() -> None:
             )
 
 
+def _render_project_summary(summary: StreamlitProjectSummary) -> None:
+    with st.container(border=True):
+        st.markdown("**Resumo do projeto**")
+        col_environments, col_loads, col_results = st.columns(3)
+        col_environments.metric("Ambientes", summary.quantidade_ambientes)
+        col_loads.metric(
+            "Cargas específicas/TUEs",
+            summary.quantidade_cargas_especificas,
+        )
+        col_results.metric("Resultados", summary.estado_resultados.value)
+        st.caption(f"Próximo passo: {summary.proximo_passo}")
+        if summary.quantidade_ambientes == 0:
+            st.info(
+                "Nenhum ambiente cadastrado. Cadastre o primeiro ambiente para "
+                "iniciar o projeto."
+            )
+        elif summary.quantidade_cargas_especificas == 0:
+            st.info(
+                "Nenhuma carga específica/TUE cadastrada. Você pode adicionar "
+                "equipamentos como chuveiro, forno ou ar-condicionado, ou "
+                "continuar caso o projeto não possua cargas específicas."
+            )
+
+
 def _initialize_session_state() -> None:
     st.session_state.setdefault(_PROJECT_NAME_STATE_KEY, "Projeto residencial")
     st.session_state.setdefault(_PROJECT_VOLTAGE_STATE_KEY, 127.0)
     st.session_state.setdefault(_ENVIRONMENTS_STATE_KEY, [])
+    st.session_state.setdefault(_RESULT_INPUT_SIGNATURE_STATE_KEY, None)
     st.session_state.setdefault(_CONDUCTOR_MATERIAL_STATE_KEY, MaterialCondutor.COBRE)
     st.session_state.setdefault(_CONDUCTOR_INSULATION_STATE_KEY, TipoIsolacao.PVC)
     st.session_state.setdefault(
@@ -183,6 +234,7 @@ def _initialize_session_state() -> None:
     st.session_state.setdefault(_LOAD_ACTION_INDEX_STATE_KEY, 0)
     st.session_state.setdefault(_LOAD_CREATE_ENVIRONMENT_INDEX_STATE_KEY, 0)
     st.session_state.setdefault(_DEMO_LOAD_CONFIRMATION_PENDING_STATE_KEY, False)
+    st.session_state.setdefault(_PENDING_PROJECT_INPUT_LOAD_STATE_KEY, None)
 
 
 def _render_examples_and_demo(environments: list[StreamlitEnvironmentInput]) -> None:
@@ -271,6 +323,18 @@ def _clear_demo_load_confirmation() -> None:
     st.session_state[_DEMO_LOAD_CONFIRMATION_PENDING_STATE_KEY] = False
 
 
+def _apply_pending_project_input_load() -> None:
+    project = cast(
+        StreamlitProjectInput | None,
+        st.session_state.get(_PENDING_PROJECT_INPUT_LOAD_STATE_KEY),
+    )
+    if project is None:
+        return
+
+    st.session_state[_PENDING_PROJECT_INPUT_LOAD_STATE_KEY] = None
+    _load_project_input(project)
+
+
 def _load_demo_project(project: StreamlitProjectInput) -> None:
     _load_project_input(project)
 
@@ -301,6 +365,7 @@ def _load_project_input(project: StreamlitProjectInput) -> None:
     _clear_demo_load_confirmation()
     _clear_edit_state()
     st.session_state.pop(_RESULT_STATE_KEY, None)
+    st.session_state[_RESULT_INPUT_SIGNATURE_STATE_KEY] = None
 
 
 def _render_json_import() -> None:
@@ -333,7 +398,7 @@ def _render_json_import() -> None:
                 _show_validation_issues(exc.issues)
                 return
 
-            _load_project_input(imported_project)
+            st.session_state[_PENDING_PROJECT_INPUT_LOAD_STATE_KEY] = imported_project
             _set_flash_message(
                 "success",
                 "Projeto JSON importado com sucesso. Revise os dados antes "
@@ -355,11 +420,11 @@ def _render_json_export(
             "memorial renderizado, relatório, cache e dados de sessão não são "
             "salvos."
         )
-        project_input = StreamlitProjectInput(
-            nome=project_name,
-            tensao_padrao_v=voltage,
-            ambientes=tuple(environments),
-            criterios_condutor=conductor_criteria,
+        project_input = _build_current_project_input(
+            project_name,
+            voltage,
+            conductor_criteria,
+            environments,
         )
         issues = validate_streamlit_project_input(project_input)
         if issues:
@@ -384,6 +449,20 @@ def _render_json_export(
             width="stretch",
             on_click="ignore",
         )
+
+
+def _build_current_project_input(
+    project_name: str,
+    voltage: Decimal,
+    conductor_criteria: StreamlitConductorCriteriaInput,
+    environments: list[StreamlitEnvironmentInput],
+) -> StreamlitProjectInput:
+    return StreamlitProjectInput(
+        nome=project_name,
+        tensao_padrao_v=voltage,
+        ambientes=tuple(environments),
+        criterios_condutor=conductor_criteria,
+    )
 
 
 def _render_sidebar() -> tuple[str, Decimal, StreamlitConductorCriteriaInput]:
@@ -589,8 +668,8 @@ def _render_environment_input(
         st.session_state[_LOAD_CREATE_ENVIRONMENT_INDEX_STATE_KEY] = (
             len(updated_environments) - 1
         )
-        _show_success_notification("Ambiente adicionado ao projeto.")
-        return
+        _set_flash_message("success", "Ambiente adicionado ao projeto.")
+        st.rerun()
 
     _clear_edit_state()
     _set_flash_message("success", "Ambiente atualizado com sucesso.")
@@ -680,7 +759,10 @@ def _render_environment_table(
     environments: list[StreamlitEnvironmentInput],
 ) -> None:
     if not environments:
-        st.info("Cadastre ao menos um ambiente para gerar resultados do projeto.")
+        st.info(
+            "Nenhum ambiente cadastrado. Cadastre o primeiro ambiente para "
+            "iniciar o projeto."
+        )
         return
 
     rows = []
@@ -830,7 +912,11 @@ def _render_load_actions(environments: list[StreamlitEnvironmentInput]) -> None:
     with st.container(border=True):
         st.markdown("**Cargas específicas cadastradas**")
         if not load_targets:
-            st.info("Nenhuma carga específica/TUE cadastrada.")
+            st.info(
+                "Nenhuma carga específica/TUE cadastrada. Você pode adicionar "
+                "equipamentos como chuveiro, forno ou ar-condicionado, ou "
+                "continuar caso o projeto não possua cargas específicas."
+            )
             return
         active_edit = _has_active_edit(environments)
         if active_edit:
@@ -948,10 +1034,8 @@ def _render_load_editor(environments: list[StreamlitEnvironmentInput]) -> None:
 
 
 def _render_execution(
-    project_name: str,
-    voltage: Decimal,
-    conductor_criteria: StreamlitConductorCriteriaInput,
-    environments: list[StreamlitEnvironmentInput],
+    project_input: StreamlitProjectInput,
+    result_state: StreamlitResultState,
 ) -> None:
     with st.container(border=True):
         st.subheader("Gerar resultados")
@@ -959,19 +1043,19 @@ def _render_execution(
             "Executa o fluxo determinístico já implementado e atualiza as abas "
             "de previsão, gráficos, circuitos, condutores e relatórios."
         )
-        if not environments:
+        if result_state == StreamlitResultState.DESATUALIZADOS:
+            st.warning(
+                "Os dados do projeto foram alterados após a última geração. "
+                "Gere os resultados novamente para atualizar tabelas, gráficos "
+                "e exportações."
+            )
+        if not project_input.ambientes:
             st.info(
                 "Adicione ao menos um ambiente para habilitar a geração dos "
                 "resultados."
             )
 
         if st.button("Gerar resultados do projeto", type="primary"):
-            project_input = StreamlitProjectInput(
-                nome=project_name,
-                tensao_padrao_v=voltage,
-                ambientes=tuple(environments),
-                criterios_condutor=conductor_criteria,
-            )
             issues = validate_streamlit_project_input(project_input)
             if issues:
                 _show_validation_issues(issues)
@@ -994,14 +1078,41 @@ def _render_execution(
                 return
 
             st.session_state[_RESULT_STATE_KEY] = result
-            _show_success_notification("Resultados do projeto gerados com sucesso.")
+            st.session_state[_RESULT_INPUT_SIGNATURE_STATE_KEY] = (
+                build_streamlit_input_signature(project_input)
+            )
+            _set_flash_message("success", "Resultados do projeto gerados com sucesso.")
+            st.rerun()
 
 
-def _render_result(result: StreamlitFlowResult | None) -> None:
-    if result is None:
+def _render_result(
+    result: StreamlitFlowResult | None,
+    result_state: StreamlitResultState,
+) -> None:
+    st.subheader("Resultados")
+    if result_state == StreamlitResultState.NAO_GERADOS:
+        st.info(
+            "Os resultados ainda não foram gerados. Revise os dados e clique em "
+            "Gerar resultados do projeto."
+        )
+        st.info("Os gráficos ficam disponíveis depois que os resultados forem gerados.")
+        st.info(
+            "As exportações CSV ficam disponíveis depois que os resultados forem "
+            "gerados."
+        )
         return
 
-    st.subheader("Resultados")
+    if not can_display_streamlit_outputs(result_state) or result is None:
+        st.warning(
+            "Os dados do projeto foram alterados após a última geração. Gere os "
+            "resultados novamente para atualizar tabelas, gráficos e exportações."
+        )
+        st.info(
+            "Gráficos, CSV, memorial, materiais e relatório ficam ocultos até uma "
+            "nova geração de resultados."
+        )
+        return
+
     st.caption(
         "Use as abas para explicar o caminho do MVP: previsão, visualização, "
         "circuitos lógicos, bloqueios de condutores e relatórios preliminares."
@@ -1266,7 +1377,6 @@ def _replace_environment_state(
     environments.extend(updated_environments)
     st.session_state[_ENVIRONMENTS_STATE_KEY] = environments
     _clear_demo_load_confirmation()
-    st.session_state.pop(_RESULT_STATE_KEY, None)
 
 
 def _current_environment_edit_index(

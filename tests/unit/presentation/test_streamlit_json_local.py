@@ -564,9 +564,15 @@ def test_streamlit_import_applies_state_only_after_valid_json() -> None:
 
     import_call = source.index("imported_project = import_streamlit_project_from_json")
     error_handler = source.index("except StreamlitInputValidationError", import_call)
-    state_load = source.index("_load_project_input(imported_project)", import_call)
+    state_load = source.index(
+        "st.session_state[_PENDING_PROJECT_INPUT_LOAD_STATE_KEY] = imported_project",
+        import_call,
+    )
+    pending_handler = source.index("def _apply_pending_project_input_load")
+    pending_state_load = source.index("_load_project_input(project)", pending_handler)
 
     assert import_call < error_handler < state_load
+    assert pending_handler < pending_state_load
 
 
 def test_streamlit_invalid_json_import_preserves_session_state() -> None:

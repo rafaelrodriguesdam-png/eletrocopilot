@@ -192,6 +192,32 @@ projeto elétrico.
 - Confirmar que a interface mostra erro amigável.
 - Confirmar que nenhum traceback cru aparece para o usuário.
 
+## Resumo e resultados desatualizados
+
+- Confirmar que `Resumo do projeto` aparece perto do topo da tela.
+- Confirmar que o resumo mostra contagem real de ambientes.
+- Confirmar que o resumo mostra contagem real de TUE/cargas específicas.
+- Confirmar que o estado inicial aparece como `Não gerados`.
+- Confirmar que, sem ambientes, a interface orienta cadastrar o primeiro
+  ambiente.
+- Confirmar que, com ambiente e sem resultados, a interface orienta revisar os
+  dados e gerar resultados.
+- Gerar resultados e confirmar que o estado muda para `Atualizados`.
+- Alterar nome do projeto, tensão, critérios de condutores, ambiente ou TUE.
+- Confirmar que o estado muda para `Desatualizados`.
+- Confirmar que aparece aviso pedindo nova geração de resultados.
+- Confirmar que gráficos, CSV, memorial, materiais e relatório antigos ficam
+  ocultos enquanto os resultados estão desatualizados.
+- Confirmar que JSON continua disponível porque exporta dados de entrada atuais.
+- Gerar resultados novamente e confirmar que as saídas voltam a aparecer como
+  atuais.
+- Importar JSON válido e confirmar que o estado volta para `Não gerados`.
+- Importar JSON inválido e confirmar que estado, resultados e dados atuais foram
+  preservados.
+- Carregar exemplo residencial e confirmar que resultados antigos foram limpos.
+- Cancelar carregamento do exemplo e confirmar que resultados existentes foram
+  preservados.
+
 ## Resultados
 
 - Clicar em `Gerar resultados do projeto`.

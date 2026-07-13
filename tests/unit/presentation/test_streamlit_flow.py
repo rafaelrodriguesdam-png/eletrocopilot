@@ -7,6 +7,7 @@ from pathlib import Path
 from eletrocopilot.domain.enums import (
     MaterialCondutor,
     MetodoInstalacao,
+    NumeroCondutoresCarregados,
     TipoAmbiente,
     TipoCarga,
     TipoInstalacao,
@@ -16,20 +17,28 @@ from eletrocopilot.engineering.memorial.initial import (
     ConductorSizingMemorialStatusType,
 )
 from eletrocopilot.presentation.streamlit import (
+    StreamlitConductorCriteriaInput,
     StreamlitEnvironmentInput,
     StreamlitInputValidationError,
     StreamlitLoadInput,
     StreamlitProjectInput,
+    StreamlitResultState,
     StreamlitValidationIssue,
     add_streamlit_environment,
     add_streamlit_load,
     build_project_dto,
+    build_streamlit_input_signature,
+    build_streamlit_project_summary,
+    can_display_streamlit_outputs,
+    count_streamlit_specific_loads,
+    determine_streamlit_result_state,
     execute_streamlit_mvp_flow,
     format_streamlit_current_a,
     format_streamlit_issue,
     format_streamlit_label,
     format_streamlit_power_va,
     format_streamlit_reason,
+    recommend_streamlit_next_step,
     remove_streamlit_environment,
     remove_streamlit_load,
     replace_streamlit_environment,
@@ -219,6 +228,203 @@ def test_build_project_dto_raises_structured_error_for_invalid_input() -> None:
 
 def test_validate_streamlit_project_input_accepts_valid_flow_input() -> None:
     assert validate_streamlit_project_input(_sample_input()) == ()
+
+
+def test_build_streamlit_input_signature_is_deterministic_for_equivalent_decimals() -> (
+    None
+):
+    base = _sample_input()
+    equivalent = StreamlitProjectInput(
+        nome=base.nome,
+        tensao_padrao_v=Decimal("127.00"),
+        ambientes=(
+            StreamlitEnvironmentInput(
+                nome="Sala",
+                tipo=TipoAmbiente.SALA,
+                area_m2=Decimal("12.0"),
+                perimetro_m=Decimal("14.00"),
+            ),
+            StreamlitEnvironmentInput(
+                nome="Cozinha",
+                tipo=TipoAmbiente.COZINHA,
+                area_m2=Decimal("9.00"),
+                perimetro_m=Decimal("12.0"),
+                cargas=(
+                    StreamlitLoadInput(
+                        nome="Forno eletrico",
+                        tipo=TipoCarga.TUE,
+                        potencia_va=Decimal("2200.00"),
+                        quantidade=1,
+                        tensao_v=Decimal("220.0"),
+                    ),
+                ),
+            ),
+        ),
+    )
+
+    assert build_streamlit_input_signature(base) == build_streamlit_input_signature(
+        equivalent
+    )
+
+
+def test_build_streamlit_input_signature_changes_when_inputs_change() -> None:
+    base = _sample_input()
+    base_signature = build_streamlit_input_signature(base)
+    changed_criteria = StreamlitConductorCriteriaInput(
+        material=MaterialCondutor.ALUMINIO,
+        tipo_isolacao=TipoIsolacao.PVC,
+        metodo_instalacao=MetodoInstalacao.ELETRODUTO_EMBUTIDO,
+        numero_condutores_carregados=NumeroCondutoresCarregados.DOIS,
+        tipo_instalacao=TipoInstalacao.INTERNA,
+        temperatura_ambiente_c=Decimal("30"),
+    )
+    changed_projects = (
+        StreamlitProjectInput(
+            nome="Outro projeto",
+            tensao_padrao_v=base.tensao_padrao_v,
+            ambientes=base.ambientes,
+        ),
+        StreamlitProjectInput(
+            nome=base.nome,
+            tensao_padrao_v=Decimal("220"),
+            ambientes=base.ambientes,
+        ),
+        StreamlitProjectInput(
+            nome=base.nome,
+            tensao_padrao_v=base.tensao_padrao_v,
+            ambientes=(
+                StreamlitEnvironmentInput(
+                    nome="Sala alterada",
+                    tipo=TipoAmbiente.SALA,
+                    area_m2=Decimal("12"),
+                    perimetro_m=Decimal("14"),
+                ),
+                base.ambientes[1],
+            ),
+        ),
+        StreamlitProjectInput(
+            nome=base.nome,
+            tensao_padrao_v=base.tensao_padrao_v,
+            ambientes=(
+                base.ambientes[0],
+                StreamlitEnvironmentInput(
+                    nome="Cozinha",
+                    tipo=TipoAmbiente.COZINHA,
+                    area_m2=Decimal("9"),
+                    perimetro_m=Decimal("12"),
+                    cargas=(
+                        StreamlitLoadInput(
+                            nome="Forno eletrico",
+                            tipo=TipoCarga.TUE,
+                            potencia_va=Decimal("2500"),
+                            quantidade=1,
+                            tensao_v=Decimal("220"),
+                        ),
+                    ),
+                ),
+            ),
+        ),
+        StreamlitProjectInput(
+            nome=base.nome,
+            tensao_padrao_v=base.tensao_padrao_v,
+            ambientes=base.ambientes,
+            criterios_condutor=changed_criteria,
+        ),
+    )
+
+    assert all(
+        build_streamlit_input_signature(project) != base_signature
+        for project in changed_projects
+    )
+
+
+def test_streamlit_result_state_and_summary_follow_input_signature() -> None:
+    project_input = _sample_input()
+    signature = build_streamlit_input_signature(project_input)
+    result = execute_streamlit_mvp_flow(
+        project_input,
+        gerado_em=datetime(2026, 7, 10, 12, 0, tzinfo=UTC),
+    )
+    changed_signature = build_streamlit_input_signature(
+        StreamlitProjectInput(
+            nome=project_input.nome,
+            tensao_padrao_v=Decimal("220"),
+            ambientes=project_input.ambientes,
+        )
+    )
+
+    assert (
+        determine_streamlit_result_state(
+            result=None,
+            current_signature=signature,
+            generated_signature=None,
+        )
+        == StreamlitResultState.NAO_GERADOS
+    )
+    assert (
+        determine_streamlit_result_state(
+            result=result,
+            current_signature=signature,
+            generated_signature=signature,
+        )
+        == StreamlitResultState.ATUALIZADOS
+    )
+    assert (
+        determine_streamlit_result_state(
+            result=result,
+            current_signature=changed_signature,
+            generated_signature=signature,
+        )
+        == StreamlitResultState.DESATUALIZADOS
+    )
+    assert can_display_streamlit_outputs(StreamlitResultState.ATUALIZADOS)
+    assert not can_display_streamlit_outputs(StreamlitResultState.DESATUALIZADOS)
+
+    summary = build_streamlit_project_summary(
+        data=project_input,
+        result=result,
+        generated_signature=signature,
+    )
+
+    assert summary.quantidade_ambientes == 2
+    assert summary.quantidade_cargas_especificas == 1
+    assert summary.estado_resultados == StreamlitResultState.ATUALIZADOS
+
+
+def test_streamlit_next_step_messages_cover_result_states() -> None:
+    assert (
+        recommend_streamlit_next_step(
+            quantidade_ambientes=0,
+            estado_resultados=StreamlitResultState.NAO_GERADOS,
+        )
+        == "Comece cadastrando o primeiro ambiente."
+    )
+    assert (
+        recommend_streamlit_next_step(
+            quantidade_ambientes=1,
+            estado_resultados=StreamlitResultState.NAO_GERADOS,
+        )
+        == "Revise os ambientes e cargas e gere os resultados."
+    )
+    assert (
+        recommend_streamlit_next_step(
+            quantidade_ambientes=1,
+            estado_resultados=StreamlitResultState.ATUALIZADOS,
+        )
+        == "Os resultados correspondem aos dados atuais do projeto."
+    )
+    assert (
+        recommend_streamlit_next_step(
+            quantidade_ambientes=1,
+            estado_resultados=StreamlitResultState.DESATUALIZADOS,
+        )
+        == "Os dados foram alterados. Gere os resultados novamente."
+    )
+
+
+def test_count_streamlit_specific_loads_uses_real_environment_list() -> None:
+    assert count_streamlit_specific_loads(_sample_input().ambientes) == 1
+    assert count_streamlit_specific_loads(()) == 0
 
 
 def test_add_streamlit_environment_appends_valid_environment() -> None:

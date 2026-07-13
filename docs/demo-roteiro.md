@@ -46,6 +46,12 @@ Nesta versão, não há IA implementada.
    - materiais;
    - relatório.
 
+Antes de navegar pelas abas, mostre o `Resumo do projeto`: apos carregar o
+exemplo ele deve indicar `Nao gerados`; depois de clicar em
+`Gerar resultados do projeto`, deve indicar `Atualizados`. Se algum dado for
+alterado depois da geracao, explique que o estado muda para `Desatualizados` e
+que as saidas antigas ficam ocultas ate nova geracao.
+
 ### 5. Resultados gerados
 
 Durante a apresentação, destacar:

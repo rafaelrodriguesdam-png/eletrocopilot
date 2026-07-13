@@ -43,7 +43,10 @@ o fluxo local esta pronto.
 - Clicar em `Carregar exemplo residencial`.
 - Conferir que projeto, tensao, ambientes e cargas especificas foram
   carregados.
+- Conferir o `Resumo do projeto` e explicar que os resultados ainda aparecem
+  como `Nao gerados`.
 - Clicar em `Gerar resultados do projeto`.
+- Conferir que o resumo mudou para `Atualizados`.
 - Conferir a aba `Previsao`.
 - Conferir a aba `Circuitos`.
 - Conferir a aba `Condutores`.
@@ -62,6 +65,11 @@ o fluxo local esta pronto.
 - Remover uma TUE e adicionar uma nova.
 - Gerar resultados e conferir graficos.
 - Conferir botoes CSV.
+- Alterar um dado de entrada e confirmar que o resumo muda para
+  `Desatualizados`.
+- Confirmar que graficos, CSV, memorial, materiais e relatorio antigos ficam
+  ocultos ate nova geracao.
+- Gerar resultados novamente.
 - Exportar JSON e importar o mesmo JSON.
 - Tentar carregar o exemplo residencial sobre dados existentes.
 - Cancelar a substituicao e confirmar que os dados foram preservados.

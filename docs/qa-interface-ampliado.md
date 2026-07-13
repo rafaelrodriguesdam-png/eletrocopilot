@@ -25,6 +25,10 @@ regressoes de `session_state`.
 - Exportacao e reimportacao JSON preservando dados de entrada.
 - Exemplo residencial carregado sem gerar resultados automaticamente.
 - Confirmacao/cancelamento antes de substituir dados existentes pelo exemplo.
+- Resumo compacto com contagens reais de ambientes e TUE/cargas especificas.
+- Estados `Nao gerados`, `Atualizados` e `Desatualizados`.
+- Bloqueio de graficos, CSV, memorial, materiais e relatorio antigos quando as
+  entradas mudam apos a ultima geracao.
 
 ## Fluxo de erros
 
@@ -67,6 +71,10 @@ Os testes de regressao verificam:
 - importacao JSON limpa confirmacao pendente do exemplo;
 - formulario de carga permanece utilizavel apos remocao e rerun;
 - contadores derivam da lista real de cargas.
+- resultado salvo usa assinatura deterministica da entrada;
+- mudancas em projeto, tensao, criterios, ambientes ou TUE deixam o resultado
+  como desatualizado;
+- cancelamento de edicao e erro de validacao nao alteram a assinatura gerada.
 
 ## Smoke test manual curto
 

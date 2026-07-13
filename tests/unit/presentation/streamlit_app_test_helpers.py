@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from decimal import Decimal
 from pathlib import Path
 from typing import Protocol, cast
@@ -10,10 +10,19 @@ from unicodedata import normalize
 
 from streamlit.testing.v1 import AppTest
 
+from eletrocopilot.domain.enums import (
+    MaterialCondutor,
+    MetodoInstalacao,
+    NumeroCondutoresCarregados,
+    TipoInstalacao,
+    TipoIsolacao,
+)
 from eletrocopilot.presentation.streamlit import (
+    StreamlitConductorCriteriaInput,
     StreamlitEnvironmentInput,
     StreamlitFlowResult,
     StreamlitProjectInput,
+    StreamlitProjectInputSignature,
     export_streamlit_project_to_json,
 )
 
@@ -21,8 +30,15 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 ENVIRONMENTS_STATE_KEY = "eletrocopilot_streamlit_environments"
 RESULT_STATE_KEY = "eletrocopilot_streamlit_result"
+RESULT_INPUT_SIGNATURE_STATE_KEY = "eletrocopilot_streamlit_result_input_signature"
 PROJECT_NAME_STATE_KEY = "eletrocopilot_streamlit_project_name"
 PROJECT_VOLTAGE_STATE_KEY = "eletrocopilot_streamlit_project_voltage"
+CONDUCTOR_MATERIAL_STATE_KEY = "eletrocopilot_streamlit_conductor_material"
+CONDUCTOR_INSULATION_STATE_KEY = "eletrocopilot_streamlit_conductor_insulation"
+CONDUCTOR_METHOD_STATE_KEY = "eletrocopilot_streamlit_conductor_method"
+CONDUCTOR_LOADED_STATE_KEY = "eletrocopilot_streamlit_conductor_loaded"
+CONDUCTOR_INSTALLATION_STATE_KEY = "eletrocopilot_streamlit_conductor_installation"
+CONDUCTOR_TEMPERATURE_STATE_KEY = "eletrocopilot_streamlit_conductor_temperature"
 EDIT_TARGET_STATE_KEY = "eletrocopilot_streamlit_edit_target"
 DEMO_CONFIRMATION_STATE_KEY = "eletrocopilot_streamlit_demo_load_confirmation_pending"
 
@@ -57,46 +73,76 @@ def restart_with_current_inputs(app: AppTest) -> AppTest:
         PROJECT_VOLTAGE_STATE_KEY
     ]
     restarted.session_state[ENVIRONMENTS_STATE_KEY] = list(environments(app))
+    for key in (
+        CONDUCTOR_MATERIAL_STATE_KEY,
+        CONDUCTOR_INSULATION_STATE_KEY,
+        CONDUCTOR_METHOD_STATE_KEY,
+        CONDUCTOR_LOADED_STATE_KEY,
+        CONDUCTOR_INSTALLATION_STATE_KEY,
+        CONDUCTOR_TEMPERATURE_STATE_KEY,
+    ):
+        restarted.session_state[key] = app.session_state[key]
     restarted.session_state[EDIT_TARGET_STATE_KEY] = None
     restarted.session_state[DEMO_CONFIRMATION_STATE_KEY] = demo_confirmation_pending(
         app
     )
+    if RESULT_STATE_KEY in app.session_state:
+        restarted.session_state[RESULT_STATE_KEY] = app.session_state[RESULT_STATE_KEY]
+    if RESULT_INPUT_SIGNATURE_STATE_KEY in app.session_state:
+        restarted.session_state[RESULT_INPUT_SIGNATURE_STATE_KEY] = app.session_state[
+            RESULT_INPUT_SIGNATURE_STATE_KEY
+        ]
     return restarted.run(timeout=20)
 
 
 def click_button(app: AppTest, label_key: str) -> AppTest:
     """Click the latest button matching a normalized visible label."""
 
-    button = last_element_by_label(app.button, label_key)
-    return button.click().run(timeout=20)
+    def action(current_app: AppTest) -> AppTest:
+        button = last_element_by_label(current_app.button, label_key)
+        return button.click().run(timeout=20)
+
+    return _run_interaction(app, action)
 
 
 def set_text_input(app: AppTest, label_key: str, value: str) -> AppTest:
     """Set a text input selected by visible label."""
 
-    text_input = last_element_by_label(app.text_input, label_key)
-    return text_input.set_value(value).run(timeout=20)
+    def action(current_app: AppTest) -> AppTest:
+        text_input = last_element_by_label(current_app.text_input, label_key)
+        return text_input.set_value(value).run(timeout=20)
+
+    return _run_interaction(app, action)
 
 
 def set_number_input(app: AppTest, label_key: str, value: int | float) -> AppTest:
     """Set a number input selected by visible label."""
 
-    number_input = last_element_by_label(app.number_input, label_key)
-    return number_input.set_value(value).run(timeout=20)
+    def action(current_app: AppTest) -> AppTest:
+        number_input = last_element_by_label(current_app.number_input, label_key)
+        return number_input.set_value(value).run(timeout=20)
+
+    return _run_interaction(app, action)
 
 
 def set_checkbox(app: AppTest, label_key: str, value: bool) -> AppTest:
     """Set a checkbox selected by visible label."""
 
-    checkbox = last_element_by_label(app.checkbox, label_key)
-    return checkbox.set_value(value).run(timeout=20)
+    def action(current_app: AppTest) -> AppTest:
+        checkbox = last_element_by_label(current_app.checkbox, label_key)
+        return checkbox.set_value(value).run(timeout=20)
+
+    return _run_interaction(app, action)
 
 
 def set_selectbox(app: AppTest, label_key: str, value: int) -> AppTest:
     """Set a selectbox by option index."""
 
-    selectbox = last_element_by_label(app.selectbox, label_key)
-    return selectbox.set_value(value).run(timeout=20)
+    def action(current_app: AppTest) -> AppTest:
+        selectbox = last_element_by_label(current_app.selectbox, label_key)
+        return selectbox.set_value(value).run(timeout=20)
+
+    return _run_interaction(app, action)
 
 
 def add_environment(
@@ -172,6 +218,30 @@ def project_input_from_app(app: AppTest) -> StreamlitProjectInput:
         nome=cast(str, app.session_state[PROJECT_NAME_STATE_KEY]),
         tensao_padrao_v=Decimal(str(app.session_state[PROJECT_VOLTAGE_STATE_KEY])),
         ambientes=tuple(environments(app)),
+        criterios_condutor=StreamlitConductorCriteriaInput(
+            material=cast(
+                MaterialCondutor, app.session_state[CONDUCTOR_MATERIAL_STATE_KEY]
+            ),
+            tipo_isolacao=cast(
+                TipoIsolacao,
+                app.session_state[CONDUCTOR_INSULATION_STATE_KEY],
+            ),
+            metodo_instalacao=cast(
+                MetodoInstalacao,
+                app.session_state[CONDUCTOR_METHOD_STATE_KEY],
+            ),
+            numero_condutores_carregados=cast(
+                NumeroCondutoresCarregados,
+                app.session_state[CONDUCTOR_LOADED_STATE_KEY],
+            ),
+            tipo_instalacao=cast(
+                TipoInstalacao,
+                app.session_state[CONDUCTOR_INSTALLATION_STATE_KEY],
+            ),
+            temperatura_ambiente_c=Decimal(
+                str(app.session_state[CONDUCTOR_TEMPERATURE_STATE_KEY])
+            ),
+        ),
     )
 
 
@@ -188,6 +258,17 @@ def result(app: AppTest) -> StreamlitFlowResult:
     """Return the last generated result from session state."""
 
     return cast(StreamlitFlowResult, app.session_state[RESULT_STATE_KEY])
+
+
+def generated_signature(app: AppTest) -> StreamlitProjectInputSignature | None:
+    """Return the input signature saved with the last generated result."""
+
+    if RESULT_INPUT_SIGNATURE_STATE_KEY not in app.session_state:
+        return None
+    return cast(
+        StreamlitProjectInputSignature | None,
+        app.session_state[RESULT_INPUT_SIGNATURE_STATE_KEY],
+    )
 
 
 def environment_names(app: AppTest) -> tuple[str, ...]:
@@ -236,6 +317,16 @@ def button_disabled(app: AppTest, label_key: str) -> bool:
 
     button = last_element_by_label(app.button, label_key)
     return bool(getattr(button, "disabled", False))
+
+
+def _run_interaction(
+    app: AppTest,
+    action: Callable[[AppTest], AppTest],
+) -> AppTest:
+    try:
+        return action(app)
+    except (AttributeError, KeyError):
+        return action(restart_with_current_inputs(app))
 
 
 def edit_target(app: AppTest) -> object:
