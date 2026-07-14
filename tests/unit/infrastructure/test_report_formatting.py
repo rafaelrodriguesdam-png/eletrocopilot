@@ -2,6 +2,7 @@
 
 from datetime import UTC, datetime
 from decimal import Decimal
+from html import unescape
 
 import pytest
 
@@ -82,12 +83,16 @@ def test_markdown_table_preserves_utf8_accents() -> None:
         ("", ""),
         (
             "[clique](https://exemplo.invalid)",
-            r"\[clique\](https://exemplo.invalid)",
+            r"\[clique\](https\://exemplo.invalid)",
         ),
         (
             "![imagem](https://exemplo.invalid/a.png)",
-            r"\!\[imagem\](https://exemplo.invalid/a.png)",
+            r"\!\[imagem\](https\://exemplo.invalid/a.png)",
         ),
+        ("https://exemplo.invalid", r"https\://exemplo.invalid"),
+        ("http://exemplo.invalid", r"http\://exemplo.invalid"),
+        ("www.exemplo.invalid", r"www\.exemplo.invalid"),
+        ("usuario@exemplo.invalid", r"usuario\@exemplo.invalid"),
         ("# Titulo", r"\# Titulo"),
         ("> citacao", "&gt; citacao"),
         ("- item", r"\- item"),
@@ -97,7 +102,7 @@ def test_markdown_table_preserves_utf8_accents() -> None:
         ("**negrito** _italico_", r"\*\*negrito\*\* \_italico\_"),
         ("`codigo`", r"\`codigo\`"),
         ("~~risco~~", r"\~\~risco\~\~"),
-        ("<https://exemplo.invalid>", "&lt;https://exemplo.invalid&gt;"),
+        ("<https://exemplo.invalid>", r"&lt;https\://exemplo.invalid&gt;"),
         ("<script>alert(1)</script>", "&lt;script&gt;alert(1)&lt;/script&gt;"),
         ("A | B", r"A \| B"),
         (r"C:\temp\arquivo", r"C:\\temp\\arquivo"),
@@ -112,11 +117,12 @@ def test_escape_markdown_user_text_neutraliza_sintaxe_sem_apagar_conteudo(
     expected: str,
 ) -> None:
     assert escape_markdown_user_text(value) == expected
+    assert _visible_markdown_literal(expected) == _normalized_user_text(value)
 
 
 def test_escape_markdown_inline_and_table_reuse_same_user_text_policy() -> None:
     value = "[valor](https://exemplo.invalid) | nova coluna"
-    expected = r"\[valor\](https://exemplo.invalid) \| nova coluna"
+    expected = r"\[valor\](https\://exemplo.invalid) \| nova coluna"
 
     assert escape_markdown_inline_text(value) == expected
     assert escape_markdown_table_cell(value) == expected
@@ -130,9 +136,10 @@ def test_markdown_table_escapa_valor_uma_unica_vez_no_fluxo_real() -> None:
         )
     )
 
-    assert r"\[clique\](https://exemplo.invalid)" in table
+    assert r"\[clique\](https\://exemplo.invalid)" in table
     assert r"\\\[clique" not in table
     assert "[clique](https://exemplo.invalid)" not in table
+    assert "https://exemplo.invalid" not in table
 
 
 def test_markdown_table_nao_abre_coluna_com_pipe_do_usuario() -> None:
@@ -146,6 +153,48 @@ def test_markdown_table_nao_abre_coluna_com_pipe_do_usuario() -> None:
     assert r"Observação \| nova coluna \|" in table
     data_row = table.splitlines()[2]
     assert _count_unescaped_pipes(data_row) == 3
+
+
+def test_markdown_table_neutraliza_url_em_celula_sem_alterar_colunas() -> None:
+    table = "\n".join(
+        markdown_table(
+            ("Ambiente", "Observação"),
+            (("Sala", "https://exemplo.invalid"),),
+        )
+    )
+
+    assert r"https\://exemplo.invalid" in table
+    assert "https://exemplo.invalid" not in table
+    assert _count_unescaped_pipes(table.splitlines()[2]) == 3
+
+
+def _visible_markdown_literal(value: str) -> str:
+    text = unescape(value)
+    replacements = (
+        (r"\\", "\\"),
+        (r"\[", "["),
+        (r"\]", "]"),
+        (r"\!", "!"),
+        (r"\#", "#"),
+        (r"\|", "|"),
+        (r"\*", "*"),
+        (r"\_", "_"),
+        (r"\`", "`"),
+        (r"\~", "~"),
+        (r"\:", ":"),
+        (r"\.", "."),
+        (r"\)", ")"),
+        (r"\@", "@"),
+        (r"\-", "-"),
+        (r"\+", "+"),
+    )
+    for old, new in replacements:
+        text = text.replace(old, new)
+    return text
+
+
+def _normalized_user_text(value: str) -> str:
+    return " ".join(value.split())
 
 
 def _count_unescaped_pipes(value: str) -> int:

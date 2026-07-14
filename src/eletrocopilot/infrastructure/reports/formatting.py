@@ -92,6 +92,12 @@ _UNTRUSTED_WHITESPACE_PATTERN = re.compile(r"[\t\r\n]+")
 _REPEATED_SPACE_PATTERN = re.compile(r" {2,}")
 _MARKDOWN_LIST_PREFIX_PATTERN = re.compile(r"^([-+])(?=\s)")
 _MARKDOWN_NUMBERED_LIST_PREFIX_PATTERN = re.compile(r"^(\d+)([.)])(?=\s)")
+_URL_SCHEME_AUTOLINK_PATTERN = re.compile(r"(?i)\b(https?)(://)")
+_WWW_AUTOLINK_PATTERN = re.compile(r"(?i)(?<![\\\w/])www\.")
+_EMAIL_AUTOLINK_PATTERN = re.compile(
+    r"(?i)(?<![\\\w.+-])([a-z0-9.!#$%&'*+/=?^_`{|}~-]+)@"
+    r"(?=[a-z0-9.-]+\.[a-z]{2,}\b)"
+)
 
 _SENTENCE_REPLACEMENTS = (
     ("Agregacao", "Agregação"),
@@ -232,7 +238,8 @@ def escape_markdown_user_text(value: str) -> str:
     normalized = _normalize_markdown_user_text(value)
     escaped = _escape_markdown_special_characters(normalized)
     escaped = _MARKDOWN_LIST_PREFIX_PATTERN.sub(r"\\\1", escaped)
-    return _MARKDOWN_NUMBERED_LIST_PREFIX_PATTERN.sub(r"\1\\\2", escaped)
+    escaped = _MARKDOWN_NUMBERED_LIST_PREFIX_PATTERN.sub(r"\1\\\2", escaped)
+    return _neutralize_markdown_autolinks(escaped)
 
 
 def escape_markdown_inline_text(value: str) -> str:
@@ -429,6 +436,21 @@ def _escape_markdown_special_characters(value: str) -> str:
         else:
             result.append(character)
     return "".join(result)
+
+
+def _neutralize_markdown_autolinks(value: str) -> str:
+    result = _URL_SCHEME_AUTOLINK_PATTERN.sub(
+        lambda match: f"{match.group(1)}\\{match.group(2)}",
+        value,
+    )
+    result = _EMAIL_AUTOLINK_PATTERN.sub(
+        lambda match: f"{match.group(1)}\\@",
+        result,
+    )
+    return _WWW_AUTOLINK_PATTERN.sub(
+        lambda match: f"{match.group(0)[:-1]}\\.",
+        result,
+    )
 
 
 def _escape_markdown_cell(value: str) -> str:

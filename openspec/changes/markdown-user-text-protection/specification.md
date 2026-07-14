@@ -16,6 +16,7 @@ Valores de usuario devem:
 
 - preservar texto legivel;
 - neutralizar sintaxe de link e imagem;
+- neutralizar URLs automaticas, `www.` e e-mails;
 - neutralizar titulos, listas e blockquotes;
 - neutralizar delimitadores de tabela;
 - neutralizar enfase, codigo inline e strikethrough;
@@ -30,6 +31,10 @@ Valores de usuario devem:
 - [ ] String vazia permanece vazia.
 - [ ] Link Markdown e exibido como texto literal.
 - [ ] Imagem Markdown e exibida como texto literal.
+- [ ] URL `https://` nao permanece continua no Markdown-fonte.
+- [ ] URL `http://` nao permanece continua no Markdown-fonte.
+- [ ] Endereco iniciado por `www.` nao permanece continuo no Markdown-fonte.
+- [ ] E-mail nao permanece continuo no Markdown-fonte.
 - [ ] Titulo Markdown nao cria heading.
 - [ ] Blockquote nao cria citacao.
 - [ ] Listas `-`, `+` e numeradas nao criam listas.
@@ -48,6 +53,7 @@ Valores de usuario devem:
 - [ ] Conteudo nao e apagado.
 - [ ] Memorial, levantamento preliminar e relatorio consolidado usam a politica.
 - [ ] Estrutura Markdown interna, secoes, tabelas e Ledger permanecem preservados.
+- [ ] APPSEC-003 so e marcado como totalmente mitigado depois de nova validacao remota.
 
 ## States
 

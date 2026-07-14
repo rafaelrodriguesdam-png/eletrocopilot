@@ -37,6 +37,30 @@ Textos fornecidos pelo usuario sao exibidos como conteudo literal:
 - enfase, codigo inline e strikethrough nao sao ativados;
 - `<`, `>` e `&` sao convertidos para representacao literal segura.
 
+## Microcorrecao 22B.3a - autolinks residuais
+
+A validacao remota inicial da beta confirmou que imagens, headings e tabelas
+fornecidos pelo usuario nao eram interpretados como estrutura ativa. Porem,
+URLs continuas ainda podiam aparecer como texto azul, sublinhado e
+potencialmente clicavel por reconhecimento automatico do renderer Markdown do
+Streamlit.
+
+A politica central foi ampliada para quebrar tokens de autolink no
+Markdown-fonte usando escape explicito de pontuacao:
+
+- `https://exemplo.invalid` vira `https\://exemplo.invalid`;
+- `http://exemplo.invalid` vira `http\://exemplo.invalid`;
+- `www.exemplo.invalid` vira `www\.exemplo.invalid`;
+- `usuario@exemplo.invalid` vira `usuario\@exemplo.invalid`.
+
+O objetivo e manter a aparencia renderizada equivalente, sem usar caracteres
+invisiveis, sem colocar todos os valores em codigo inline e sem alterar dados no
+dominio, JSON ou motor de engenharia.
+
+APPSEC-003 somente deve ser considerado totalmente mitigado depois de nova
+validacao remota confirmando ausencia de autolinks residuais nos relatorios
+Markdown exibidos pela beta.
+
 ## Relatorios cobertos
 
 Foram cobertos os renderizadores atuais:
@@ -80,6 +104,7 @@ Foram adicionados testes de integracao dos renderizadores reais para confirmar:
 
 - estrutura Markdown interna preservada;
 - valores maliciosos exibidos como literais;
+- URLs, `www.` e e-mails sem tokens continuos de autolink no Markdown-fonte;
 - tabelas sem colunas extras;
 - Ledger protegido quando carrega nomes fornecidos pelo usuario;
 - ausencia de escape duplo no fluxo real.

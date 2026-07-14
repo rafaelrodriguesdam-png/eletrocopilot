@@ -33,8 +33,24 @@ A politica:
 - normaliza tabs e quebras de linha para espaco simples;
 - neutraliza caracteres de Markdown sensiveis com escape;
 - converte `<`, `>` e `&` para entidades seguras;
+- quebra autolinks residuais por escape explicito de pontuacao em `http(s)://`,
+  `www.` e e-mails;
 - nao remove conteudo;
 - nao e aplicada ao documento completo.
+
+## Autolink Residual Strategy
+
+A microcorrecao 22B.3a evita caracteres invisiveis e evita envolver todos os
+valores em codigo inline. A estrategia escolhida e quebrar o token reconhecido
+automaticamente pelo renderer Markdown:
+
+- `https://` recebe escape antes de `:`;
+- `http://` recebe escape antes de `:`;
+- `www.` recebe escape antes de `.`;
+- e-mail recebe escape antes de `@`.
+
+O texto-fonte deixa de conter URL ou e-mail continuo, enquanto a renderizacao
+Markdown tende a mostrar a pontuacao original ao usuario.
 
 ## Field Mapping
 
@@ -77,6 +93,8 @@ mantem o mesmo comportamento para calculos e exportacoes nao Markdown.
   e aceitavel para preservar literalidade.
 - Risk: a politica nao e um sanitizador HTML completo; ela e limitada aos
   renderizadores Markdown atuais.
+- Risk: APPSEC-003 depende de nova validacao remota para confirmar que o
+  renderer da beta nao produz autolinks residuais.
 
 ## Reversal Plan
 

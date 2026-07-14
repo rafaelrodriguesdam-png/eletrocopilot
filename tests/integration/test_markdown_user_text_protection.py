@@ -69,11 +69,18 @@ def test_markdown_reports_escape_user_text_and_preserve_internal_structure() -> 
     for markdown in rendered_reports:
         assert "[clique](https://exemplo.invalid)" not in markdown
         assert "![imagem](" not in markdown
+        assert "https://exemplo.invalid" not in markdown
+        assert "http://exemplo.invalid" not in markdown
+        assert "www.exemplo.invalid" not in markdown
+        assert "usuario@exemplo.invalid" not in markdown
         assert "\n# Aquecedor" not in markdown
         assert "\n- item" not in markdown
-        assert r"\[clique\](https://exemplo.invalid)" in markdown
-        assert r"\!\[imagem\](https://exemplo.invalid/imagem.png)" in markdown
-        assert r"\# Aquecedor - item" in markdown
+        assert r"https\://exemplo.invalid" in markdown
+        assert r"\!\[imagem\](https\://exemplo.invalid/imagem.png)" in markdown
+        assert r"http\://exemplo.invalid" in markdown
+        assert r"www\.exemplo.invalid" in markdown
+        assert r"usuario\@exemplo.invalid" in markdown
+        assert r"\# Aquecedor - item http\://exemplo.invalid" in markdown
         assert "\n<br>" not in markdown
 
     assert "# Memorial descritivo e de cálculo preliminar" in scenario.memorial_markdown
@@ -88,12 +95,13 @@ def test_markdown_reports_escape_user_text_and_preserve_internal_structure() -> 
         scenario.relatorio_consolidado_markdown
     )
     assert (
-        r"Passo: Potencia total da carga específica - \# Aquecedor - item."
+        r"Passo: Potencia total da carga específica - \# Aquecedor - item "
+        r"http\://exemplo.invalid usuario\@exemplo.invalid."
         in scenario.memorial_markdown
     )
     assert (
         r"#### Previsão de carga - \!\[imagem\]"
-        "(https://exemplo.invalid/imagem.png)"
+        "(https\\://exemplo.invalid/imagem.png)"
         in scenario.relatorio_consolidado_markdown
     )
 
@@ -117,6 +125,25 @@ def test_markdown_reports_keep_table_columns_when_user_text_contains_pipe() -> N
     assert _count_unescaped_pipes(memorial_environment_row) == 5
     assert _count_unescaped_pipes(consolidated_environment_row) == 9
     assert _count_unescaped_pipes(material_environment_row) == 6
+
+
+def test_markdown_reports_keep_autolink_text_readable_after_neutralization() -> None:
+    scenario = _build_markdown_protection_scenario()
+    visible = _visible_markdown_literal(
+        "\n".join(
+            (
+                scenario.memorial_markdown,
+                scenario.lista_materiais_markdown,
+                scenario.relatorio_consolidado_markdown,
+            )
+        )
+    )
+
+    assert "https://exemplo.invalid" in visible
+    assert "http://exemplo.invalid" in visible
+    assert "www.exemplo.invalid" in visible
+    assert "usuario@exemplo.invalid" in visible
+    assert "![imagem](https://exemplo.invalid/imagem.png)" in visible
 
 
 def test_material_report_escapes_user_observation_without_breaking_table() -> None:
@@ -161,15 +188,17 @@ def test_material_report_escapes_user_observation_without_breaking_table() -> No
 def test_markdown_reports_do_not_double_escape_user_text_in_real_flow() -> None:
     scenario = _build_markdown_protection_scenario()
 
-    assert r"\[clique\](https://exemplo.invalid)" in scenario.memorial_markdown
+    assert r"https\://exemplo.invalid" in scenario.memorial_markdown
     assert r"\\\[clique" not in scenario.memorial_markdown
     assert r"\\\!\[imagem" not in scenario.memorial_markdown
     assert r"\\\# Aquecedor" not in scenario.memorial_markdown
+    assert r"\\\:" not in scenario.memorial_markdown
+    assert r"\\\@" not in scenario.memorial_markdown
 
 
 def _build_markdown_protection_scenario() -> MarkdownProtectionScenario:
     dto = ProjetoDTO(
-        nome="[clique](https://exemplo.invalid)",
+        nome="https://exemplo.invalid",
         tensao_padrao_v=Decimal("127"),
         ambientes=[
             AmbienteDTO(
@@ -191,6 +220,22 @@ def _build_markdown_protection_scenario() -> MarkdownProtectionScenario:
                 nome="Ambiente | com coluna |",
                 tipo=TipoAmbiente.COZINHA,
                 area_m2=Decimal("9"),
+                perimetro_m=Decimal("12"),
+                cargas=[
+                    CargaDTO(
+                        nome="# Aquecedor\n- item http://exemplo.invalid "
+                        "usuario@exemplo.invalid",
+                        tipo=TipoCarga.TUE,
+                        potencia_va=Decimal("1800"),
+                        quantidade=1,
+                        tensao_v=Decimal("220"),
+                    )
+                ],
+            ),
+            AmbienteDTO(
+                nome="www.exemplo.invalid",
+                tipo=TipoAmbiente.DORMITORIO,
+                area_m2=Decimal("10"),
                 perimetro_m=Decimal("12"),
             ),
         ],
@@ -269,3 +314,24 @@ def _count_unescaped_pipes(value: str) -> int:
             count += 1
         escaped = False
     return count
+
+
+def _visible_markdown_literal(value: str) -> str:
+    replacements = (
+        ("&lt;", "<"),
+        ("&gt;", ">"),
+        ("&amp;", "&"),
+        (r"\\", "\\"),
+        (r"\[", "["),
+        (r"\]", "]"),
+        (r"\!", "!"),
+        (r"\#", "#"),
+        (r"\|", "|"),
+        (r"\:", ":"),
+        (r"\.", "."),
+        (r"\@", "@"),
+    )
+    text = value
+    for old, new in replacements:
+        text = text.replace(old, new)
+    return text

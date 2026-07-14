@@ -7,6 +7,11 @@ fornecidos pelo usuario nos relatorios do EletroCopilot. Nao ha XSS ou execucao
 de JavaScript confirmada; o risco e a alteracao da apresentacao por links,
 imagens, titulos, listas, tabelas, citacoes, HTML inline ou enfase Markdown.
 
+A microcorrecao 22B.3a trata autolinks residuais observados na beta remota:
+URLs, enderecos iniciados por `www.` e e-mails ainda podiam ser reconhecidos
+automaticamente pelo renderer Markdown mesmo depois da neutralizacao de sintaxe
+Markdown explicita.
+
 ## Motivation
 
 A beta privada ja exibe memorial, levantamento preliminar e relatorio
@@ -27,6 +32,7 @@ internos gerados pelo sistema.
 - In scope: memorial, levantamento preliminar e relatorio consolidado.
 - In scope: testes unitarios da politica e testes de regressao dos renderizadores.
 - In scope: documentacao da Fase 22B.3.
+- In scope: microcorrecao 22B.3a para neutralizacao de autolinks residuais.
 
 ## Out of Scope
 
