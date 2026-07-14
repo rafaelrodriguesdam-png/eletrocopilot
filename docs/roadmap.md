@@ -340,10 +340,24 @@ Governanca do desenvolvimento assistido por IA, com `AGENTS.md`, adaptador
 `CLAUDE.md`, OpenSpec em modo piloto, loops supervisionados, portao de aprovacao
 humana e testes leves de consistencia, sem alterar comportamento do produto.
 
+## Fase 22A
+
+Auditoria AppSec somente leitura da beta privada, classificando achados
+confirmados, riscos potenciais, melhorias defensivas, itens nao aplicaveis e
+itens nao verificaveis localmente, sem ataque remoto e sem alteracao de produto.
+
+## Fase 22B.1
+
+Correcao exclusiva do APPSEC-001, com neutralizacao centralizada de formulas nas
+exportacoes CSV por prefixo de apostrofo em celulas textuais perigosas. APPSEC-002
+limites de JSON, APPSEC-003 Markdown e APPSEC-004 detalhes de excecao permanecem
+pendentes para fases futuras.
+
 ## Fases futuras
 
-Auditoria AppSec somente leitura da beta, seguida de coleta de feedback e
-triagem de melhorias. Tambem permanecem posteriores: carga auditavel de dados
-oficiais/licenciados de condutores, protecoes, queda de tensao, lista de
-materiais mais forte, orcamento, planta visual, pontos editaveis, banco de
-dados, PDF, IA, login e demais verificacoes.
+Coleta de feedback e triagem de melhorias da beta. Tambem permanecem
+posteriores: limites de JSON, politica de Markdown, tratamento de excecoes,
+auditoria de dependencias, carga auditavel de dados oficiais/licenciados de
+condutores, protecoes, queda de tensao, lista de materiais mais forte,
+orcamento, planta visual, pontos editaveis, banco de dados, PDF, IA, login e
+demais verificacoes.

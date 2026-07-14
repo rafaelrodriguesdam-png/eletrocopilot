@@ -23,7 +23,10 @@ CIRCUITS_CSV_FILE_NAME = "circuitos.csv"
 CURRENTS_CSV_FILE_NAME = "correntes.csv"
 PRELIMINARY_MATERIALS_CSV_FILE_NAME = "materiais-preliminares.csv"
 
-type CsvRow = tuple[str, ...]
+_CSV_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r", "\n")
+
+type CsvCell = object
+type CsvRow = tuple[CsvCell, ...]
 
 
 def export_load_forecast_csv(result: StreamlitFlowResult) -> bytes:
@@ -199,5 +202,17 @@ def export_preliminary_materials_csv(result: StreamlitFlowResult) -> bytes:
 def _write_csv(rows: list[CsvRow]) -> bytes:
     output = StringIO(newline="")
     writer = csv.writer(output, delimiter=";", lineterminator="\n")
-    writer.writerows(rows)
+    writer.writerows(_neutralize_csv_row(row) for row in rows)
     return output.getvalue().encode("utf-8-sig")
+
+
+def _neutralize_csv_row(row: CsvRow) -> CsvRow:
+    return tuple(_neutralize_csv_cell(cell) for cell in row)
+
+
+def _neutralize_csv_cell(value: CsvCell) -> CsvCell:
+    if not isinstance(value, str) or not value:
+        return value
+    if value.startswith(_CSV_FORMULA_PREFIXES):
+        return f"'{value}"
+    return value
