@@ -1,0 +1,271 @@
+"""Regression tests for user text protection in Markdown reports."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from decimal import Decimal
+
+import pytest
+
+from eletrocopilot.application.dto import AmbienteDTO, CargaDTO, ProjetoDTO
+from eletrocopilot.application.use_cases import CriarProjetoResidencial
+from eletrocopilot.domain.entities import CriteriosInstalacaoCondutor, Projeto
+from eletrocopilot.domain.enums import (
+    MaterialCondutor,
+    MetodoInstalacao,
+    NumeroCondutoresCarregados,
+    TipoAmbiente,
+    TipoCarga,
+    TipoInstalacao,
+    TipoIsolacao,
+)
+from eletrocopilot.engineering.circuits import dividir_circuitos_residenciais
+from eletrocopilot.engineering.conductors import (
+    dimensionar_condutor_preliminar,
+    preparar_dimensionamento_condutor,
+)
+from eletrocopilot.engineering.currents import calcular_correntes_divisao_circuitos
+from eletrocopilot.engineering.exceptions import EngineeringCalculationError
+from eletrocopilot.engineering.load_forecast import calcular_previsao_carga_projeto
+from eletrocopilot.engineering.materials import (
+    ConductorMaterialBlockObservation,
+    InitialMaterialList,
+    MaterialListItemType,
+    PendingMaterialItem,
+    PreliminaryMaterialItem,
+    gerar_lista_materiais_inicial,
+)
+from eletrocopilot.engineering.memorial.initial import (
+    gerar_memorial_calculo_inicial,
+    registrar_bloqueio_dimensionamento_condutor,
+)
+from eletrocopilot.engineering.reports import gerar_pacote_relatorios_inicial
+from eletrocopilot.infrastructure.reports import (
+    renderizar_lista_materiais_markdown,
+    renderizar_memorial_markdown,
+    renderizar_pacote_relatorios_markdown,
+)
+
+
+@dataclass(frozen=True, slots=True)
+class MarkdownProtectionScenario:
+    """Rendered reports for a project with controlled Markdown-like user input."""
+
+    projeto: Projeto
+    memorial_markdown: str
+    lista_materiais_markdown: str
+    relatorio_consolidado_markdown: str
+
+
+def test_markdown_reports_escape_user_text_and_preserve_internal_structure() -> None:
+    scenario = _build_markdown_protection_scenario()
+    rendered_reports = (
+        scenario.memorial_markdown,
+        scenario.lista_materiais_markdown,
+        scenario.relatorio_consolidado_markdown,
+    )
+
+    for markdown in rendered_reports:
+        assert "[clique](https://exemplo.invalid)" not in markdown
+        assert "![imagem](" not in markdown
+        assert "\n# Aquecedor" not in markdown
+        assert "\n- item" not in markdown
+        assert r"\[clique\](https://exemplo.invalid)" in markdown
+        assert r"\!\[imagem\](https://exemplo.invalid/imagem.png)" in markdown
+        assert r"\# Aquecedor - item" in markdown
+        assert "\n<br>" not in markdown
+
+    assert "# Memorial descritivo e de cálculo preliminar" in scenario.memorial_markdown
+    assert "## Apêndice B - Calculation Ledger" in scenario.memorial_markdown
+    assert "# Levantamento preliminar de pontos, cargas e circuitos" in (
+        scenario.lista_materiais_markdown
+    )
+    assert "# Relatório preliminar do projeto elétrico" in (
+        scenario.relatorio_consolidado_markdown
+    )
+    assert "## 11. Apêndice de rastreabilidade" in (
+        scenario.relatorio_consolidado_markdown
+    )
+    assert (
+        r"Passo: Potencia total da carga específica - \# Aquecedor - item."
+        in scenario.memorial_markdown
+    )
+    assert (
+        r"#### Previsão de carga - \!\[imagem\]"
+        "(https://exemplo.invalid/imagem.png)"
+        in scenario.relatorio_consolidado_markdown
+    )
+
+
+def test_markdown_reports_keep_table_columns_when_user_text_contains_pipe() -> None:
+    scenario = _build_markdown_protection_scenario()
+
+    memorial_environment_row = _find_line(
+        scenario.memorial_markdown,
+        r"Ambiente \| com coluna \|",
+    )
+    consolidated_environment_row = _find_line(
+        scenario.relatorio_consolidado_markdown,
+        r"Ambiente \| com coluna \|",
+    )
+    material_environment_row = _find_line(
+        scenario.lista_materiais_markdown,
+        r"Ambiente \| com coluna \|",
+    )
+
+    assert _count_unescaped_pipes(memorial_environment_row) == 5
+    assert _count_unescaped_pipes(consolidated_environment_row) == 9
+    assert _count_unescaped_pipes(material_environment_row) == 6
+
+
+def test_material_report_escapes_user_observation_without_breaking_table() -> None:
+    scenario = _build_markdown_protection_scenario()
+    lista = InitialMaterialList(
+        projeto=scenario.projeto,
+        aviso_preliminar="Lista preliminar controlada para teste.",
+        itens_preliminares=(
+            PreliminaryMaterialItem(
+                tipo=MaterialListItemType.PONTO_TUG,
+                descricao="Ponto preliminar com observacao controlada",
+                quantidade=1,
+                unidade="ponto",
+                origem="teste",
+                ambiente="Sala segura",
+                observacao="Observação | nova coluna |\n# titulo",
+            ),
+        ),
+        observacoes_condutores=(
+            ConductorMaterialBlockObservation(
+                identificacao_circuito="CIR-TST-01",
+                motivo="teste",
+                mensagem="Mensagem controlada.",
+            ),
+        ),
+        itens_pendentes=(
+            PendingMaterialItem(
+                descricao="Item pendente controlado",
+                motivo="Motivo controlado.",
+            ),
+        ),
+        limitacoes=("Limitação controlada.",),
+    )
+
+    markdown = renderizar_lista_materiais_markdown(lista)
+    observation_row = _find_line(markdown, r"Observação \| nova coluna \|")
+
+    assert r"Observação \| nova coluna \| \# titulo" in observation_row
+    assert _count_unescaped_pipes(observation_row) == 6
+
+
+def test_markdown_reports_do_not_double_escape_user_text_in_real_flow() -> None:
+    scenario = _build_markdown_protection_scenario()
+
+    assert r"\[clique\](https://exemplo.invalid)" in scenario.memorial_markdown
+    assert r"\\\[clique" not in scenario.memorial_markdown
+    assert r"\\\!\[imagem" not in scenario.memorial_markdown
+    assert r"\\\# Aquecedor" not in scenario.memorial_markdown
+
+
+def _build_markdown_protection_scenario() -> MarkdownProtectionScenario:
+    dto = ProjetoDTO(
+        nome="[clique](https://exemplo.invalid)",
+        tensao_padrao_v=Decimal("127"),
+        ambientes=[
+            AmbienteDTO(
+                nome="![imagem](https://exemplo.invalid/imagem.png)",
+                tipo=TipoAmbiente.SALA,
+                area_m2=Decimal("12"),
+                perimetro_m=Decimal("14"),
+                cargas=[
+                    CargaDTO(
+                        nome="# Aquecedor\n- item",
+                        tipo=TipoCarga.TUE,
+                        potencia_va=Decimal("1200"),
+                        quantidade=1,
+                        tensao_v=Decimal("220"),
+                    )
+                ],
+            ),
+            AmbienteDTO(
+                nome="Ambiente | com coluna |",
+                tipo=TipoAmbiente.COZINHA,
+                area_m2=Decimal("9"),
+                perimetro_m=Decimal("12"),
+            ),
+        ],
+    )
+    projeto = CriarProjetoResidencial().executar(dto)
+    previsao = calcular_previsao_carga_projeto(projeto)
+    divisao = dividir_circuitos_residenciais(projeto)
+    correntes = calcular_correntes_divisao_circuitos(divisao)
+    criterios = CriteriosInstalacaoCondutor(
+        material=MaterialCondutor.COBRE,
+        tipo_isolacao=TipoIsolacao.PVC,
+        metodo_instalacao=MetodoInstalacao.ELETRODUTO_EMBUTIDO,
+        numero_condutores_carregados=NumeroCondutoresCarregados.DOIS,
+        tipo_instalacao=TipoInstalacao.INTERNA,
+        temperatura_ambiente_c=Decimal("30"),
+    )
+    preparacoes = tuple(
+        preparar_dimensionamento_condutor(corrente, criterios)
+        for corrente in correntes.circuitos
+    )
+    statuses = []
+    for preparacao in preparacoes:
+        with pytest.raises(EngineeringCalculationError) as exc_info:
+            dimensionar_condutor_preliminar(preparacao)
+        statuses.append(
+            registrar_bloqueio_dimensionamento_condutor(
+                preparacao,
+                exc_info.value,
+            )
+        )
+
+    memorial = gerar_memorial_calculo_inicial(
+        projeto=projeto,
+        previsao_carga=previsao,
+        divisao_circuitos=divisao,
+        correntes_circuitos=correntes,
+        preparacoes_condutores=preparacoes,
+        status_dimensionamento_condutores=tuple(statuses),
+    )
+    lista_materiais = gerar_lista_materiais_inicial(
+        projeto=projeto,
+        previsao_carga=previsao,
+        divisao_circuitos=divisao,
+        correntes_circuitos=correntes,
+        status_dimensionamento_condutores=tuple(statuses),
+    )
+    pacote = gerar_pacote_relatorios_inicial(
+        memorial_calculo=memorial,
+        lista_materiais=lista_materiais,
+        gerado_em=datetime(2026, 7, 14, 10, 0, tzinfo=UTC),
+    )
+
+    return MarkdownProtectionScenario(
+        projeto=projeto,
+        memorial_markdown=renderizar_memorial_markdown(memorial),
+        lista_materiais_markdown=renderizar_lista_materiais_markdown(lista_materiais),
+        relatorio_consolidado_markdown=renderizar_pacote_relatorios_markdown(pacote),
+    )
+
+
+def _find_line(markdown: str, fragment: str) -> str:
+    for line in markdown.splitlines():
+        if fragment in line:
+            return line
+    raise AssertionError(f"Linha com fragmento não encontrada: {fragment}")
+
+
+def _count_unescaped_pipes(value: str) -> int:
+    count = 0
+    escaped = False
+    for character in value:
+        if character == "\\" and not escaped:
+            escaped = True
+            continue
+        if character == "|" and not escaped:
+            count += 1
+        escaped = False
+    return count

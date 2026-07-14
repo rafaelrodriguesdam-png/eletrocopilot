@@ -13,6 +13,7 @@ from eletrocopilot.engineering.memorial.initial import (
     InitialCalculationMemorial,
 )
 from eletrocopilot.infrastructure.reports.formatting import (
+    escape_markdown_user_text,
     format_code_label,
     format_count_pt,
     format_friendly_label,
@@ -55,7 +56,7 @@ def _append_project(lines: list[str], memorial: InitialCalculationMemorial) -> N
         [
             "## 1. Identificação do projeto",
             "",
-            f"- Nome: {memorial.projeto.nome}.",
+            f"- Nome: {escape_markdown_user_text(memorial.projeto.nome)}.",
             f"- Tipo: {format_friendly_label(memorial.projeto.tipo)}.",
             (
                 "- Tensão padrão: "
@@ -350,7 +351,9 @@ def _append_ledgers(lines: list[str], ledgers: tuple[CalculationLedger, ...]) ->
     )
     lines.append("")
     for ledger in ledgers:
-        lines.append(f"### {format_report_sentence(ledger.contexto)}")
+        lines.append(
+            f"### {escape_markdown_user_text(format_report_sentence(ledger.contexto))}"
+        )
         lines.append("")
         for step in ledger.passos:
             _append_step(lines, step)
@@ -358,7 +361,8 @@ def _append_ledgers(lines: list[str], ledgers: tuple[CalculationLedger, ...]) ->
 
 
 def _append_step(lines: list[str], step: CalculationStep) -> None:
-    lines.append(f"- Passo: {format_report_sentence(step.titulo)}.")
+    title = escape_markdown_user_text(format_report_sentence(step.titulo))
+    lines.append(f"- Passo: {title}.")
     if step.formula is not None:
         lines.append(f"  - Fórmula: `{step.formula.expressao}`.")
     if step.resultado is not None:

@@ -3,8 +3,13 @@
 from datetime import UTC, datetime
 from decimal import Decimal
 
+import pytest
+
 from eletrocopilot.engineering.memorial.calculation_ledger import LedgerValue
 from eletrocopilot.infrastructure.reports.formatting import (
+    escape_markdown_inline_text,
+    escape_markdown_table_cell,
+    escape_markdown_user_text,
     format_area_m2,
     format_count_pt,
     format_datetime_br,
@@ -68,3 +73,89 @@ def test_markdown_table_preserves_utf8_accents() -> None:
 
     assert "Área de Serviço" in table
     assert "Suíte com iluminação prevista." in table
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    (
+        ("Texto simples", "Texto simples"),
+        ("", ""),
+        (
+            "[clique](https://exemplo.invalid)",
+            r"\[clique\](https://exemplo.invalid)",
+        ),
+        (
+            "![imagem](https://exemplo.invalid/a.png)",
+            r"\!\[imagem\](https://exemplo.invalid/a.png)",
+        ),
+        ("# Titulo", r"\# Titulo"),
+        ("> citacao", "&gt; citacao"),
+        ("- item", r"\- item"),
+        ("+ item", r"\+ item"),
+        ("1. item", r"1\. item"),
+        ("2) item", r"2\) item"),
+        ("**negrito** _italico_", r"\*\*negrito\*\* \_italico\_"),
+        ("`codigo`", r"\`codigo\`"),
+        ("~~risco~~", r"\~\~risco\~\~"),
+        ("<https://exemplo.invalid>", "&lt;https://exemplo.invalid&gt;"),
+        ("<script>alert(1)</script>", "&lt;script&gt;alert(1)&lt;/script&gt;"),
+        ("A | B", r"A \| B"),
+        (r"C:\temp\arquivo", r"C:\\temp\\arquivo"),
+        ("linha 1\r\n- item\n# titulo", r"linha 1 - item \# titulo"),
+        ("&copy;", "&amp;copy;"),
+        ("Área de serviço", "Área de serviço"),
+        ("1.234,56 VA", "1.234,56 VA"),
+    ),
+)
+def test_escape_markdown_user_text_neutraliza_sintaxe_sem_apagar_conteudo(
+    value: str,
+    expected: str,
+) -> None:
+    assert escape_markdown_user_text(value) == expected
+
+
+def test_escape_markdown_inline_and_table_reuse_same_user_text_policy() -> None:
+    value = "[valor](https://exemplo.invalid) | nova coluna"
+    expected = r"\[valor\](https://exemplo.invalid) \| nova coluna"
+
+    assert escape_markdown_inline_text(value) == expected
+    assert escape_markdown_table_cell(value) == expected
+
+
+def test_markdown_table_escapa_valor_uma_unica_vez_no_fluxo_real() -> None:
+    table = "\n".join(
+        markdown_table(
+            ("Nome",),
+            (("[clique](https://exemplo.invalid)",),),
+        )
+    )
+
+    assert r"\[clique\](https://exemplo.invalid)" in table
+    assert r"\\\[clique" not in table
+    assert "[clique](https://exemplo.invalid)" not in table
+
+
+def test_markdown_table_nao_abre_coluna_com_pipe_do_usuario() -> None:
+    table = "\n".join(
+        markdown_table(
+            ("Ambiente", "Observação"),
+            (("Sala", "Observação | nova coluna |"),),
+        )
+    )
+
+    assert r"Observação \| nova coluna \|" in table
+    data_row = table.splitlines()[2]
+    assert _count_unescaped_pipes(data_row) == 3
+
+
+def _count_unescaped_pipes(value: str) -> int:
+    count = 0
+    escaped = False
+    for character in value:
+        if character == "\\" and not escaped:
+            escaped = True
+            continue
+        if character == "|" and not escaped:
+            count += 1
+        escaped = False
+    return count

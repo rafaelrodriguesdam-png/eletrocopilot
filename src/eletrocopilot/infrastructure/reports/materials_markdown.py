@@ -11,6 +11,7 @@ from eletrocopilot.engineering.materials import (
     PreliminaryMaterialItem,
 )
 from eletrocopilot.infrastructure.reports.formatting import (
+    escape_markdown_user_text,
     format_code_label,
     format_count_pt,
     format_current_a,
@@ -67,7 +68,7 @@ def _append_project(lines: list[str], lista: InitialMaterialList) -> None:
         [
             "## Projeto",
             "",
-            f"- Nome: {lista.projeto.nome}.",
+            f"- Nome: {escape_markdown_user_text(lista.projeto.nome)}.",
             f"- Tipo: {format_friendly_label(lista.projeto.tipo)}.",
             "",
         ]

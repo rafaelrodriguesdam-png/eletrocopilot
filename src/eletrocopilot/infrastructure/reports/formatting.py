@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 from datetime import datetime
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
@@ -85,6 +86,12 @@ _TEXT_LABELS = {item.value: label for item, label in _FRIENDLY_LABELS.items()} |
     "divisao_logica_circuitos": "Divisão lógica de circuitos",
     "nao calculada nesta fase": "Não calculada nesta fase",
 }
+
+_MARKDOWN_USER_TEXT_CHARS_TO_ESCAPE = frozenset("\\`*_[]#!|~")
+_UNTRUSTED_WHITESPACE_PATTERN = re.compile(r"[\t\r\n]+")
+_REPEATED_SPACE_PATTERN = re.compile(r" {2,}")
+_MARKDOWN_LIST_PREFIX_PATTERN = re.compile(r"^([-+])(?=\s)")
+_MARKDOWN_NUMBERED_LIST_PREFIX_PATTERN = re.compile(r"^(\d+)([.)])(?=\s)")
 
 _SENTENCE_REPLACEMENTS = (
     ("Agregacao", "Agregação"),
@@ -217,6 +224,27 @@ def format_report_sentence(value: str) -> str:
     while ".." in result:
         result = result.replace("..", ".")
     return result
+
+
+def escape_markdown_user_text(value: str) -> str:
+    """Escape untrusted user text so Markdown renders it as literal content."""
+
+    normalized = _normalize_markdown_user_text(value)
+    escaped = _escape_markdown_special_characters(normalized)
+    escaped = _MARKDOWN_LIST_PREFIX_PATTERN.sub(r"\\\1", escaped)
+    return _MARKDOWN_NUMBERED_LIST_PREFIX_PATTERN.sub(r"\1\\\2", escaped)
+
+
+def escape_markdown_inline_text(value: str) -> str:
+    """Escape untrusted user text for inline Markdown contexts."""
+
+    return escape_markdown_user_text(value)
+
+
+def escape_markdown_table_cell(value: str) -> str:
+    """Escape untrusted user text for Markdown table cells."""
+
+    return escape_markdown_user_text(value)
 
 
 def format_decimal_br(
@@ -381,5 +409,27 @@ def _humanize_code(value: str) -> str:
     return f"{text[:1].upper()}{text[1:]}"
 
 
+def _normalize_markdown_user_text(value: str) -> str:
+    text = _UNTRUSTED_WHITESPACE_PATTERN.sub(" ", value)
+    text = _REPEATED_SPACE_PATTERN.sub(" ", text)
+    return text.strip()
+
+
+def _escape_markdown_special_characters(value: str) -> str:
+    result: list[str] = []
+    for character in value:
+        if character == "&":
+            result.append("&amp;")
+        elif character == "<":
+            result.append("&lt;")
+        elif character == ">":
+            result.append("&gt;")
+        elif character in _MARKDOWN_USER_TEXT_CHARS_TO_ESCAPE:
+            result.append(f"\\{character}")
+        else:
+            result.append(character)
+    return "".join(result)
+
+
 def _escape_markdown_cell(value: str) -> str:
-    return value.replace("|", "\\|").replace("\n", "<br>")
+    return escape_markdown_table_cell(value)

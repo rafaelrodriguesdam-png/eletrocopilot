@@ -23,6 +23,7 @@ O projeto já possui:
 - memorial descritivo e de cálculo preliminar;
 - levantamento preliminar de pontos, cargas e circuitos;
 - relatório preliminar do projeto elétrico em Markdown;
+- protecao de textos fornecidos pelo usuario nos relatorios Markdown;
 - identificacao visual de beta para testadores;
 - documentacao de operacao e validacao da beta remota privada;
 - governanca para desenvolvimento assistido por IA;

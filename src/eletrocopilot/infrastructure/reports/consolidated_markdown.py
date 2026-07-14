@@ -19,6 +19,7 @@ from eletrocopilot.engineering.memorial.initial import (
 )
 from eletrocopilot.engineering.reports import InitialReportPackage
 from eletrocopilot.infrastructure.reports.formatting import (
+    escape_markdown_user_text,
     format_code_label,
     format_count_pt,
     format_datetime_br,
@@ -74,7 +75,7 @@ def _append_project_identification(
         [
             "## 1. Identificação do projeto",
             "",
-            f"- Nome do projeto: {pacote.projeto.nome}.",
+            f"- Nome do projeto: {escape_markdown_user_text(pacote.projeto.nome)}.",
             f"- Gerado em: {format_datetime_br(pacote.gerado_em)}.",
             (
                 "- Tensão padrão: "
@@ -411,11 +412,17 @@ def _append_preliminary_survey(
     lines.append("")
     if specific_items:
         for item in specific_items:
+            description = escape_markdown_user_text(
+                _format_specific_load_description(item)
+            )
+            environment = escape_markdown_user_text(
+                item.ambiente or "ambiente não informado"
+            )
             lines.append(
                 "- "
                 f"{format_count_pt(item.quantidade, 'unidade', 'unidades')} - "
-                f"{_format_specific_load_description(item)} "
-                f"({item.ambiente or 'ambiente não informado'})."
+                f"{description} "
+                f"({environment})."
             )
     else:
         lines.append("Nenhuma carga específica/TUE foi cadastrada neste projeto.")
@@ -492,7 +499,9 @@ def _append_traceability(
 
 
 def _append_ledger(lines: list[str], ledger: CalculationLedger) -> None:
-    lines.append(f"#### {format_report_sentence(ledger.contexto)}")
+    lines.append(
+        f"#### {escape_markdown_user_text(format_report_sentence(ledger.contexto))}"
+    )
     lines.append("")
     for step in ledger.passos:
         _append_step(lines, step)
@@ -500,7 +509,8 @@ def _append_ledger(lines: list[str], ledger: CalculationLedger) -> None:
 
 
 def _append_step(lines: list[str], step: CalculationStep) -> None:
-    lines.append(f"- Passo: {format_report_sentence(step.titulo)}.")
+    title = escape_markdown_user_text(format_report_sentence(step.titulo))
+    lines.append(f"- Passo: {title}.")
     if step.formula is not None:
         lines.append(f"  - Fórmula: `{step.formula.expressao}`.")
     if step.resultado is not None:

@@ -362,10 +362,18 @@ mantem importacao atomica, mensagens controladas e `schema_version` 1.0, sem
 alterar motor de engenharia, calculos, CSV, Markdown ou regras normativas.
 APPSEC-003 Markdown e APPSEC-004 detalhes de excecao permanecem pendentes.
 
+## Fase 22B.3
+
+Correcao exclusiva do APPSEC-003, com protecao centralizada de textos fornecidos
+pelo usuario nos relatorios Markdown. A mitigacao cobre memorial, levantamento
+preliminar e relatorio consolidado, preservando a estrutura Markdown interna e
+mantendo dominio, DTOs, JSON, CSV, interface, motor e calculos inalterados.
+APPSEC-004 detalhes de excecao e auditoria de dependencias permanecem pendentes.
+
 ## Fases futuras
 
 Coleta de feedback e triagem de melhorias da beta. Tambem permanecem
-posteriores: politica de Markdown, tratamento de excecoes, auditoria de
-dependencias, carga auditavel de dados oficiais/licenciados de condutores,
+posteriores: tratamento de excecoes, auditoria de dependencias, carga auditavel
+de dados oficiais/licenciados de condutores,
 protecoes, queda de tensao, lista de materiais mais forte, orcamento, planta
 visual, pontos editaveis, banco de dados, PDF, IA, login e demais verificacoes.
