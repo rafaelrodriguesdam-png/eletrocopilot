@@ -3,13 +3,23 @@
 from __future__ import annotations
 
 import json
+import sys
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, cast
 
 import pytest
 from streamlit.testing.v1 import AppTest
+from streamlit_app_test_helpers import (
+    RESULT_STATE_KEY,
+    generate_results,
+    generated_signature,
+    label_key,
+    metric_value,
+    result,
+)
 
+import eletrocopilot.presentation.streamlit.json_local as json_local_module
 from eletrocopilot.domain.enums import TipoAmbiente, TipoCarga
 from eletrocopilot.presentation.streamlit import (
     STREAMLIT_PROJECT_JSON_SCHEMA_VERSION,
@@ -26,10 +36,26 @@ from eletrocopilot.presentation.streamlit import (
     remove_streamlit_load,
     replace_streamlit_environment,
 )
+from eletrocopilot.presentation.streamlit.json_local import (
+    MAX_JSON_ENVIRONMENTS,
+    MAX_JSON_LOADS_PER_ENVIRONMENT,
+    MAX_JSON_NESTING_DEPTH,
+    MAX_JSON_REPORTED_ISSUES,
+    MAX_JSON_TEXT_LENGTH,
+    MAX_JSON_TOTAL_LOADS,
+    MAX_JSON_UPLOAD_BYTES,
+    calculate_json_depth,
+    validate_json_depth,
+    validate_json_payload_size,
+    validate_json_uploaded_file_size,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 STREAMLIT_APP_SOURCE = (
     PROJECT_ROOT / "src" / "eletrocopilot" / "presentation" / "streamlit" / "app.py"
+)
+PENDING_PROJECT_INPUT_LOAD_STATE_KEY = (
+    "eletrocopilot_streamlit_pending_project_input_load"
 )
 
 
@@ -109,6 +135,42 @@ def _assert_rejected(
     assert expected_message_fragment in issue.mensagem
 
 
+def _load_data(index: int) -> dict[str, object]:
+    return {
+        "nome": f"Carga especifica {index:03d}",
+        "tipo": TipoCarga.TUE.value,
+        "potencia_va": "100",
+        "quantidade": 1,
+        "tensao_v": "127",
+    }
+
+
+def _environment_data(index: int, loads_count: int = 0) -> dict[str, object]:
+    return {
+        "nome": f"Ambiente {index:03d}",
+        "tipo": TipoAmbiente.SALA.value,
+        "area_m2": "10",
+        "perimetro_m": "12",
+        "cargas": [_load_data(index * 1000 + load) for load in range(loads_count)],
+    }
+
+
+def _payload_with_environments(
+    environments: list[dict[str, object]],
+) -> str:
+    data = _exported_data()
+    project = cast(dict[str, object], data["project"])
+    project["ambientes"] = environments
+    return json.dumps(data)
+
+
+def _nested_json_value(depth: int) -> object:
+    value: object = "folha"
+    for index in range(depth):
+        value = {f"nivel_{index}": value}
+    return value
+
+
 def test_export_streamlit_project_to_json_contains_schema_and_inputs_only() -> None:
     payload = export_streamlit_project_to_json(_sample_project())
     data = json.loads(payload)
@@ -175,6 +237,229 @@ def test_import_streamlit_project_from_json_rejects_invalid_utf8() -> None:
     _assert_rejected(b"\xff\xfe\x00", "json.arquivo", "UTF-8")
 
 
+def test_json_size_validation_accepts_exact_upload_limit() -> None:
+    payload = b"x" * MAX_JSON_UPLOAD_BYTES
+
+    validate_json_uploaded_file_size(MAX_JSON_UPLOAD_BYTES)
+    validate_json_payload_size(payload)
+
+
+def test_json_size_validation_rejects_one_byte_above_limit() -> None:
+    payload = b"x" * (MAX_JSON_UPLOAD_BYTES + 1)
+
+    with pytest.raises(StreamlitInputValidationError) as upload_error:
+        validate_json_uploaded_file_size(MAX_JSON_UPLOAD_BYTES + 1)
+    with pytest.raises(StreamlitInputValidationError) as payload_error:
+        validate_json_payload_size(payload)
+
+    assert "1 MiB" in upload_error.value.issues[0].mensagem
+    assert "1 MiB" in payload_error.value.issues[0].mensagem
+
+
+def test_import_rejects_oversized_payload_before_json_loads(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def fail_json_loads(_text: str) -> object:
+        raise AssertionError("json.loads nao deveria ser chamado")
+
+    monkeypatch.setattr(cast(Any, json_local_module).json, "loads", fail_json_loads)
+
+    _assert_rejected(
+        b"x" * (MAX_JSON_UPLOAD_BYTES + 1),
+        "json.arquivo",
+        "1 MiB",
+    )
+
+
+def test_import_accepts_exact_environment_limit() -> None:
+    payload = _payload_with_environments(
+        [_environment_data(index) for index in range(MAX_JSON_ENVIRONMENTS)]
+    )
+
+    imported = import_streamlit_project_from_json(payload)
+
+    assert len(imported.ambientes) == MAX_JSON_ENVIRONMENTS
+
+
+def test_import_rejects_environment_limit_plus_one() -> None:
+    payload = _payload_with_environments(
+        [_environment_data(index) for index in range(MAX_JSON_ENVIRONMENTS + 1)]
+    )
+
+    _assert_rejected(payload, "projeto.ambientes", "100 ambientes")
+
+
+def test_import_accepts_exact_loads_per_environment_limit() -> None:
+    payload = _payload_with_environments(
+        [_environment_data(0, MAX_JSON_LOADS_PER_ENVIRONMENT)]
+    )
+
+    imported = import_streamlit_project_from_json(payload)
+
+    assert len(imported.ambientes[0].cargas) == MAX_JSON_LOADS_PER_ENVIRONMENT
+
+
+def test_import_rejects_loads_per_environment_limit_plus_one() -> None:
+    payload = _payload_with_environments(
+        [_environment_data(0, MAX_JSON_LOADS_PER_ENVIRONMENT + 1)]
+    )
+
+    _assert_rejected(payload, "ambientes[0].cargas", "100 cargas especificas")
+
+
+def test_import_accepts_exact_total_load_limit() -> None:
+    payload = _payload_with_environments(
+        [
+            _environment_data(index, MAX_JSON_LOADS_PER_ENVIRONMENT)
+            for index in range(MAX_JSON_TOTAL_LOADS // MAX_JSON_LOADS_PER_ENVIRONMENT)
+        ]
+    )
+
+    imported = import_streamlit_project_from_json(payload)
+
+    assert sum(len(environment.cargas) for environment in imported.ambientes) == (
+        MAX_JSON_TOTAL_LOADS
+    )
+
+
+def test_import_rejects_total_load_limit_plus_one() -> None:
+    payload = _payload_with_environments(
+        [
+            _environment_data(index, MAX_JSON_LOADS_PER_ENVIRONMENT)
+            for index in range(MAX_JSON_TOTAL_LOADS // MAX_JSON_LOADS_PER_ENVIRONMENT)
+        ]
+        + [_environment_data(99, 1)]
+    )
+
+    _assert_rejected(payload, "json.project", "500 cargas especificas")
+
+
+def test_import_accepts_text_with_exact_character_limit() -> None:
+    text = "A" * MAX_JSON_TEXT_LENGTH
+    data = _exported_data()
+    project = cast(dict[str, object], data["project"])
+    project["nome"] = text
+
+    imported = import_streamlit_project_from_json(json.dumps(data))
+
+    assert imported.nome == text
+
+
+def test_streamlit_text_inputs_use_json_text_limit() -> None:
+    source = STREAMLIT_APP_SOURCE.read_text(encoding="utf-8")
+    expected_occurrences = 3
+
+    assert source.count("max_chars=MAX_JSON_TEXT_LENGTH") == expected_occurrences
+    for label in ("Nome do projeto", "Nome do ambiente", "Nome da carga"):
+        label_index = source.index(label)
+        limit_index = source.index("max_chars=MAX_JSON_TEXT_LENGTH", label_index)
+        assert limit_index > label_index
+
+
+@pytest.mark.parametrize(
+    ("path", "expected_field"),
+    [
+        (("project", "nome"), "projeto.nome"),
+        (("project", "ambientes", 0, "nome"), "ambientes[0].nome"),
+        (
+            ("project", "ambientes", 1, "cargas", 0, "nome"),
+            "ambientes[1].cargas[0].nome",
+        ),
+    ],
+)
+def test_import_rejects_text_above_character_limit(
+    path: tuple[str | int, ...],
+    expected_field: str,
+) -> None:
+    text = "A" * (MAX_JSON_TEXT_LENGTH + 1)
+    payload = _mutated_payload(path, text)
+
+    _assert_rejected(payload, expected_field, "120 caracteres")
+
+
+def test_json_depth_validation_accepts_exact_limit() -> None:
+    value = _nested_json_value(MAX_JSON_NESTING_DEPTH)
+
+    assert calculate_json_depth(value) == MAX_JSON_NESTING_DEPTH
+    validate_json_depth(value)
+
+
+def test_json_depth_validation_rejects_limit_plus_one() -> None:
+    value = _nested_json_value(MAX_JSON_NESTING_DEPTH + 1)
+
+    with pytest.raises(StreamlitInputValidationError) as exc_info:
+        validate_json_depth(value)
+
+    assert exc_info.value.issues[0].campo == "json.arquivo"
+    assert "profundidade 20" in exc_info.value.issues[0].mensagem
+
+
+def test_json_depth_ignores_brackets_and_quotes_inside_strings() -> None:
+    value = {"texto": '{"nao": ["aumenta", "profundidade"]}'}
+
+    assert calculate_json_depth(value) == 1
+
+
+def test_json_loads_recursion_error_is_controlled(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def raise_recursion(_text: str) -> object:
+        raise RecursionError
+
+    monkeypatch.setattr(cast(Any, json_local_module).json, "loads", raise_recursion)
+
+    _assert_rejected(b"{}", "json.arquivo", "recursiva")
+
+
+def test_json_loads_value_error_is_controlled(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def raise_value_error(_text: str) -> object:
+        raise ValueError("detalhe interno sensivel")
+
+    monkeypatch.setattr(cast(Any, json_local_module).json, "loads", raise_value_error)
+
+    with pytest.raises(StreamlitInputValidationError) as exc_info:
+        import_streamlit_project_from_json(b"{}")
+
+    issue = exc_info.value.issues[0]
+    assert issue.campo == "json.arquivo"
+    assert "valor numerico excessivamente grande ou invalido" in issue.mensagem
+    assert "detalhe interno" not in issue.mensagem
+
+
+def test_import_rejects_integer_literal_above_python_digit_limit_when_enabled() -> None:
+    digit_limit_getter = getattr(sys, "get_int_max_str_digits", None)
+    if digit_limit_getter is None:
+        pytest.skip("Ambiente Python sem limite configuravel de digitos inteiros.")
+    digit_limit = digit_limit_getter()
+    if digit_limit <= 0:
+        pytest.skip("Limite de digitos inteiros desabilitado neste ambiente.")
+
+    payload = '{"numero": ' + ("9" * (digit_limit + 1)) + "}"
+
+    _assert_rejected(
+        payload,
+        "json.arquivo",
+        "valor numerico excessivamente grande ou invalido",
+    )
+
+
+def test_json_depth_recursion_error_is_controlled(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def raise_recursion(_value: object) -> int:
+        raise RecursionError
+
+    monkeypatch.setattr(json_local_module, "calculate_json_depth", raise_recursion)
+
+    with pytest.raises(StreamlitInputValidationError) as exc_info:
+        validate_json_depth({})
+
+    assert exc_info.value.issues[0].campo == "json.arquivo"
+    assert "recursiva" in exc_info.value.issues[0].mensagem
+
+
 @pytest.mark.parametrize("payload", ["[]", '"texto"', "null"])
 def test_import_streamlit_project_from_json_rejects_non_object_root(
     payload: str,
@@ -213,6 +498,32 @@ def test_import_streamlit_project_from_json_rejects_unknown_root_field() -> None
 
     assert exc_info.value.issues[0].campo == "json"
     assert "Campo desconhecido" in exc_info.value.issues[0].mensagem
+
+
+def test_import_limits_reported_validation_issues() -> None:
+    data = _exported_data()
+    project = cast(dict[str, object], data["project"])
+    project["ambientes"] = [
+        {"tipo": TipoAmbiente.SALA.value}
+        for _ in range((MAX_JSON_REPORTED_ISSUES // 4) + 1)
+    ]
+
+    with pytest.raises(StreamlitInputValidationError) as exc_info:
+        import_streamlit_project_from_json(json.dumps(data))
+
+    issues = exc_info.value.issues
+    assert len(issues) == MAX_JSON_REPORTED_ISSUES + 1
+    assert [issue.campo for issue in issues[:4]] == [
+        "ambientes[0].nome",
+        "ambientes[0].area_m2",
+        "ambientes[0].perimetro_m",
+        "ambientes[0].cargas",
+    ]
+    summary = issues[-1]
+    assert summary.campo == "json"
+    assert "outros erros de validacao" in summary.mensagem
+    assert "Sala" not in summary.mensagem
+    assert "ValidationError" not in summary.mensagem
 
 
 def test_import_streamlit_project_from_json_rejects_extra_project_field() -> None:
@@ -405,6 +716,22 @@ def test_import_streamlit_project_from_json_rejects_invalid_positive_values(
     assert exc_info.value.issues[0].campo == expected_field
 
 
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])
+def test_import_streamlit_project_from_json_rejects_non_finite_numbers(
+    value: float,
+) -> None:
+    payload = _mutated_payload(
+        ("project", "ambientes", 1, "cargas", 0, "potencia_va"),
+        value,
+    )
+
+    _assert_rejected(
+        payload,
+        "ambientes[1].cargas[0].potencia_va",
+        "numero finito",
+    )
+
+
 def test_import_streamlit_project_from_json_rejects_unknown_environment_type() -> None:
     payload = _mutated_payload(("project", "ambientes", 0, "tipo"), "castelo")
 
@@ -456,20 +783,22 @@ def test_import_streamlit_project_from_json_preserves_special_characters() -> No
     assert imported == project
 
 
-def test_import_streamlit_project_from_json_accepts_reasonably_long_names() -> None:
-    long_name = "Projeto residencial QA " + ("A" * 160)
+def test_import_streamlit_project_from_json_accepts_names_at_text_limit() -> None:
+    project_name = "P" * MAX_JSON_TEXT_LENGTH
+    environment_name = "A" * MAX_JSON_TEXT_LENGTH
+    load_name = "C" * MAX_JSON_TEXT_LENGTH
     project = StreamlitProjectInput(
-        nome=long_name,
+        nome=project_name,
         tensao_padrao_v=Decimal("127"),
         ambientes=(
             StreamlitEnvironmentInput(
-                nome="Ambiente com nome longo " + ("B" * 120),
+                nome=environment_name,
                 tipo=TipoAmbiente.SALA,
                 area_m2=Decimal("20"),
                 perimetro_m=Decimal("18"),
                 cargas=(
                     StreamlitLoadInput(
-                        nome="Carga especifica longa " + ("C" * 120),
+                        nome=load_name,
                         tipo=TipoCarga.EQUIPAMENTO_ESPECIFICO,
                         potencia_va=Decimal("800"),
                         quantidade=1,
@@ -483,9 +812,9 @@ def test_import_streamlit_project_from_json_accepts_reasonably_long_names() -> N
         export_streamlit_project_to_json(project)
     )
 
-    assert imported.nome == long_name
-    assert imported.ambientes[0].nome.startswith("Ambiente com nome longo")
-    assert imported.ambientes[0].cargas[0].nome.startswith("Carga especifica longa")
+    assert imported.nome == project_name
+    assert imported.ambientes[0].nome == environment_name
+    assert imported.ambientes[0].cargas[0].nome == load_name
 
 
 def test_residential_demo_can_be_exported_and_imported() -> None:
@@ -562,7 +891,9 @@ def test_edit_and_remove_helpers_work_after_imported_json() -> None:
 def test_streamlit_import_applies_state_only_after_valid_json() -> None:
     source = STREAMLIT_APP_SOURCE.read_text(encoding="utf-8")
 
+    size_check = source.index("validate_json_uploaded_file_size(uploaded_file.size)")
     import_call = source.index("imported_project = import_streamlit_project_from_json")
+    getvalue_call = source.index("uploaded_file.getvalue()", size_check)
     error_handler = source.index("except StreamlitInputValidationError", import_call)
     state_load = source.index(
         "st.session_state[_PENDING_PROJECT_INPUT_LOAD_STATE_KEY] = imported_project",
@@ -571,6 +902,8 @@ def test_streamlit_import_applies_state_only_after_valid_json() -> None:
     pending_handler = source.index("def _apply_pending_project_input_load")
     pending_state_load = source.index("_load_project_input(project)", pending_handler)
 
+    assert size_check < getvalue_call
+    assert size_check < import_call
     assert import_call < error_handler < state_load
     assert pending_handler < pending_state_load
 
@@ -614,6 +947,53 @@ def test_streamlit_invalid_json_import_preserves_session_state() -> None:
         "Versao do arquivo JSON nao reconhecida" in warning.value
         for warning in app.warning
     )
+
+
+def test_streamlit_oversized_json_import_preserves_session_state() -> None:
+    payload = export_streamlit_project_to_json(build_residential_demo_input()).encode(
+        "utf-8"
+    )
+    app = AppTest.from_file(str(PROJECT_ROOT / "streamlit_app.py"))
+    app.run(timeout=10)
+    app.file_uploader[0].upload(
+        "eletrocopilot-projeto.json",
+        payload,
+        "application/json",
+    ).run(timeout=10)
+    app = _click_button(app, "Carregar JSON importado")
+    app = generate_results(app)
+    before_name = app.session_state["eletrocopilot_streamlit_project_name"]
+    before_environments = tuple(
+        environment.nome
+        for environment in app.session_state["eletrocopilot_streamlit_environments"]
+    )
+    before_result = result(app)
+    before_signature = generated_signature(app)
+    assert before_signature is not None
+    assert app.session_state[PENDING_PROJECT_INPUT_LOAD_STATE_KEY] is None
+    assert label_key(metric_value(app, "resultados")) == "atualizados"
+
+    app.file_uploader[0].upload(
+        "grande.json",
+        b"x" * (MAX_JSON_UPLOAD_BYTES + 1),
+        "application/json",
+    ).run(timeout=10)
+    app = _click_button(app, "Carregar JSON importado")
+
+    after_name = app.session_state["eletrocopilot_streamlit_project_name"]
+    after_environments = tuple(
+        environment.nome
+        for environment in app.session_state["eletrocopilot_streamlit_environments"]
+    )
+
+    assert after_name == before_name
+    assert after_environments == before_environments
+    assert app.session_state[PENDING_PROJECT_INPUT_LOAD_STATE_KEY] is None
+    assert app.session_state[RESULT_STATE_KEY] == before_result
+    assert generated_signature(app) == before_signature
+    assert label_key(metric_value(app, "resultados")) == "atualizados"
+    assert app.exception == []
+    assert any("1 MiB" in warning.value for warning in app.warning)
 
 
 def _click_button(app: AppTest, label: str) -> AppTest:

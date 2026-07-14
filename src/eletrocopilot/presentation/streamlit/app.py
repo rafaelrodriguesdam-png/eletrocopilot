@@ -70,10 +70,12 @@ from eletrocopilot.presentation.streamlit.flow import (
     validate_streamlit_project_input,
 )
 from eletrocopilot.presentation.streamlit.json_local import (
+    MAX_JSON_TEXT_LENGTH,
     STREAMLIT_PROJECT_JSON_FILE_NAME,
     STREAMLIT_PROJECT_JSON_MIME_TYPE,
     export_streamlit_project_to_json,
     import_streamlit_project_from_json,
+    validate_json_uploaded_file_size,
 )
 
 _ENVIRONMENTS_STATE_KEY = "eletrocopilot_streamlit_environments"
@@ -405,6 +407,7 @@ def _render_json_import() -> None:
 
         if st.button("Carregar JSON importado", icon=":material/upload_file:"):
             try:
+                validate_json_uploaded_file_size(uploaded_file.size)
                 imported_project = import_streamlit_project_from_json(
                     uploaded_file.getvalue()
                 )
@@ -485,6 +488,7 @@ def _render_sidebar() -> tuple[str, Decimal, StreamlitConductorCriteriaInput]:
         "Nome do projeto",
         key=_PROJECT_NAME_STATE_KEY,
         help="Campo obrigatório usado no memorial e no relatório consolidado.",
+        max_chars=MAX_JSON_TEXT_LENGTH,
     )
     voltage = _decimal_from_number(
         st.sidebar.number_input(
@@ -596,6 +600,7 @@ def _render_environment_input(
                 value=current_environment.nome if current_environment else "Sala",
                 help="Obrigatório para identificar resultados por ambiente.",
                 key=f"environment_name_{form_suffix}",
+                max_chars=MAX_JSON_TEXT_LENGTH,
             )
         with col_type:
             environment_options = tuple(TipoAmbiente)
@@ -704,6 +709,7 @@ def _render_load_fields(
             value=initial_load.nome if initial_load else "Forno elétrico",
             help="Obrigatório para identificar a TUE ou equipamento específico.",
             key=f"{key_prefix}_name_{index}",
+            max_chars=MAX_JSON_TEXT_LENGTH,
         )
     with col_type:
         load_type_options = (TipoCarga.TUE, TipoCarga.EQUIPAMENTO_ESPECIFICO)

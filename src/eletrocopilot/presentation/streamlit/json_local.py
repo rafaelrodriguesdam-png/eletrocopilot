@@ -4,9 +4,17 @@ from __future__ import annotations
 
 import json
 from decimal import Decimal, InvalidOperation
-from typing import Annotated, Literal, NoReturn
+from typing import Annotated, Literal, NoReturn, Self
 
-from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    model_validator,
+)
 from pydantic import ValidationError as PydanticValidationError
 from pydantic_core import ErrorDetails
 
@@ -32,6 +40,13 @@ from eletrocopilot.presentation.streamlit.flow import (
 STREAMLIT_PROJECT_JSON_SCHEMA_VERSION = "1.0"
 STREAMLIT_PROJECT_JSON_FILE_NAME = "eletrocopilot-projeto.json"
 STREAMLIT_PROJECT_JSON_MIME_TYPE = "application/json"
+MAX_JSON_UPLOAD_BYTES = 1_048_576
+MAX_JSON_ENVIRONMENTS = 100
+MAX_JSON_LOADS_PER_ENVIRONMENT = 100
+MAX_JSON_TOTAL_LOADS = 500
+MAX_JSON_TEXT_LENGTH = 120
+MAX_JSON_NESTING_DEPTH = 20
+MAX_JSON_REPORTED_ISSUES = 20
 
 _JSON_MODEL_CONFIG = ConfigDict(extra="forbid", frozen=True)
 
@@ -87,7 +102,11 @@ JsonPositiveInt = Annotated[
     BeforeValidator(_parse_int_value),
     AfterValidator(_validate_positive_int),
 ]
-JsonRequiredText = Annotated[str, AfterValidator(_validate_required_text)]
+JsonRequiredText = Annotated[
+    str,
+    StringConstraints(max_length=MAX_JSON_TEXT_LENGTH),
+    AfterValidator(_validate_required_text),
+]
 
 
 class JsonCargaModel(BaseModel):
@@ -122,7 +141,10 @@ class JsonAmbienteModel(BaseModel):
     tipo: TipoAmbiente
     area_m2: JsonPositiveDecimal
     perimetro_m: JsonPositiveDecimal
-    cargas: list[JsonCargaModel]
+    cargas: Annotated[
+        list[JsonCargaModel],
+        Field(max_length=MAX_JSON_LOADS_PER_ENVIRONMENT),
+    ]
 
     def to_streamlit_input(self) -> StreamlitEnvironmentInput:
         """Convert validated JSON environment input to Streamlit input."""
@@ -169,7 +191,23 @@ class JsonProjectModel(BaseModel):
     nome: JsonRequiredText
     tensao_padrao_v: JsonPositiveDecimal
     criterios_condutor: JsonConductorCriteriaModel
-    ambientes: list[JsonAmbienteModel]
+    ambientes: Annotated[
+        list[JsonAmbienteModel],
+        Field(max_length=MAX_JSON_ENVIRONMENTS),
+    ]
+
+    @model_validator(mode="after")
+    def validate_total_specific_loads(self) -> Self:
+        """Limit persisted specific loads to protect beta import processing."""
+
+        total_loads = sum(len(environment.cargas) for environment in self.ambientes)
+        if total_loads > MAX_JSON_TOTAL_LOADS:
+            raise ValueError(
+                "O projeto excede o limite de "
+                f"{MAX_JSON_TOTAL_LOADS} cargas especificas/TUEs permitido "
+                "para esta beta."
+            )
+        return self
 
     def to_streamlit_input(self) -> StreamlitProjectInput:
         """Convert validated JSON project input to Streamlit input."""
@@ -240,6 +278,56 @@ def import_streamlit_project_from_json(payload: str | bytes) -> StreamlitProject
     return project
 
 
+def validate_json_uploaded_file_size(size_bytes: int | None) -> None:
+    """Reject oversized uploads before reading the Streamlit UploadedFile body."""
+
+    if size_bytes is None:
+        return
+    if size_bytes > MAX_JSON_UPLOAD_BYTES:
+        _raise_file_size_issue()
+
+
+def validate_json_payload_size(payload: bytes) -> None:
+    """Reject oversized JSON payload bytes before decoding or parsing."""
+
+    if len(payload) > MAX_JSON_UPLOAD_BYTES:
+        _raise_file_size_issue()
+
+
+def calculate_json_depth(value: object) -> int:
+    """Calculate object depth after JSON parsing without inspecting string text."""
+
+    max_depth = 0
+    stack: list[tuple[object, int]] = [(value, 0)]
+    while stack:
+        current_value, current_depth = stack.pop()
+        if isinstance(current_value, dict):
+            next_depth = current_depth + 1
+            max_depth = max(max_depth, next_depth)
+            stack.extend((item, next_depth) for item in current_value.values())
+        elif isinstance(current_value, list):
+            next_depth = current_depth + 1
+            max_depth = max(max_depth, next_depth)
+            stack.extend((item, next_depth) for item in current_value)
+    return max_depth
+
+
+def validate_json_depth(data: object) -> None:
+    """Reject JSON structures that exceed the beta nesting depth limit."""
+
+    try:
+        depth = calculate_json_depth(data)
+    except RecursionError:
+        _raise_recursion_issue()
+
+    if depth > MAX_JSON_NESTING_DEPTH:
+        _raise_issue(
+            "json.arquivo",
+            "Estrutura JSON excede o limite de profundidade "
+            f"{MAX_JSON_NESTING_DEPTH} permitido para esta beta.",
+        )
+
+
 def _validate_json_data_with_pydantic(data: object) -> JsonProjectFileModel:
     try:
         return JsonProjectFileModel.model_validate(data)
@@ -281,21 +369,50 @@ def _load_to_json(load: StreamlitLoadInput) -> dict[str, object]:
 
 
 def _loads_json_payload(payload: str | bytes) -> object:
+    payload_bytes = _payload_to_bytes(payload)
+    validate_json_payload_size(payload_bytes)
+
     try:
-        text = payload.decode("utf-8") if isinstance(payload, bytes) else payload
+        text = payload_bytes.decode("utf-8")
     except UnicodeDecodeError:
         _raise_issue("json.arquivo", "Arquivo JSON precisa estar em UTF-8.")
 
     try:
-        return json.loads(text)
+        data = json.loads(text)
     except json.JSONDecodeError:
         _raise_issue("json.arquivo", "Arquivo JSON malformado.")
+    except RecursionError:
+        _raise_recursion_issue()
+    except ValueError:
+        _raise_parser_value_issue()
+
+    validate_json_depth(data)
+    return data
+
+
+def _payload_to_bytes(payload: str | bytes) -> bytes:
+    if isinstance(payload, bytes):
+        return payload
+    return payload.encode("utf-8")
 
 
 def _pydantic_errors_to_issues(
     exc: PydanticValidationError,
 ) -> tuple[StreamlitValidationIssue, ...]:
-    return tuple(_pydantic_error_to_issue(error) for error in exc.errors())
+    errors = exc.errors()
+    issues = tuple(
+        _pydantic_error_to_issue(error) for error in errors[:MAX_JSON_REPORTED_ISSUES]
+    )
+    if len(errors) <= MAX_JSON_REPORTED_ISSUES:
+        return issues
+    return (
+        *issues,
+        StreamlitValidationIssue(
+            "json",
+            "O arquivo contem outros erros de validacao que nao foram exibidos. "
+            "Corrija os itens apresentados e tente novamente.",
+        ),
+    )
 
 
 def _pydantic_error_to_issue(error: ErrorDetails) -> StreamlitValidationIssue:
@@ -373,6 +490,8 @@ def _message_from_pydantic_error(error: ErrorDetails) -> str:
         return "Estrutura JSON precisa ser um objeto."
     if error_type == "list_type":
         return "Estrutura JSON precisa ser uma lista."
+    if error_type in {"string_too_long", "too_long"}:
+        return _limit_message_from_pydantic_error(error)
     if error_type == "enum":
         return "Valor nao reconhecido no arquivo JSON."
     if error_type == "string_type":
@@ -390,6 +509,36 @@ def _unknown_field_message(loc: tuple[object, ...]) -> str:
     return f"Campo desconhecido no arquivo JSON: {unknown}."
 
 
+def _limit_message_from_pydantic_error(error: ErrorDetails) -> str:
+    loc = tuple(error.get("loc", ()))
+    if loc == ("project", "ambientes"):
+        return (
+            "O projeto excede o limite de "
+            f"{MAX_JSON_ENVIRONMENTS} ambientes permitido para esta beta."
+        )
+    if _is_environment_loads_loc(loc):
+        return (
+            "Um ambiente excede o limite de "
+            f"{MAX_JSON_LOADS_PER_ENVIRONMENT} cargas especificas/TUEs "
+            "permitido para esta beta."
+        )
+    if error.get("type") == "string_too_long":
+        return (
+            "Texto excede o limite de "
+            f"{MAX_JSON_TEXT_LENGTH} caracteres permitido para esta beta."
+        )
+    return "Estrutura JSON excede limite permitido para esta beta."
+
+
+def _is_environment_loads_loc(loc: tuple[object, ...]) -> bool:
+    return (
+        len(loc) == 4
+        and loc[0] == "project"
+        and loc[1] == "ambientes"
+        and loc[3] == "cargas"
+    )
+
+
 def _value_error_message(error: ErrorDetails) -> str:
     ctx = error.get("ctx")
     if isinstance(ctx, dict) and "error" in ctx:
@@ -405,3 +554,21 @@ def _decimal_to_json(value: Decimal) -> str:
 
 def _raise_issue(field: str, message: str) -> NoReturn:
     raise StreamlitInputValidationError((StreamlitValidationIssue(field, message),))
+
+
+def _raise_file_size_issue() -> NoReturn:
+    _raise_issue(
+        "json.arquivo",
+        "O arquivo JSON excede o limite de 1 MiB permitido para esta beta.",
+    )
+
+
+def _raise_recursion_issue() -> NoReturn:
+    _raise_issue("json.arquivo", "Estrutura JSON excessivamente recursiva.")
+
+
+def _raise_parser_value_issue() -> NoReturn:
+    _raise_issue(
+        "json.arquivo",
+        "O arquivo JSON contem valor numerico excessivamente grande ou invalido.",
+    )

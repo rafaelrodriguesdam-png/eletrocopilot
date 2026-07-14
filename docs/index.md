@@ -13,7 +13,7 @@ O projeto já possui:
 - interface Streamlit com execução local e beta privada publicada;
 - dados de demonstração residencial;
 - edição e remoção de ambientes e cargas específicas;
-- exportação e importação local de dados de entrada em JSON;
+- exportação e importação local de dados de entrada em JSON com limites operacionais de beta;
 - exportação CSV simples dos resultados tabulares;
 - previsão de iluminação;
 - previsão de TUG;

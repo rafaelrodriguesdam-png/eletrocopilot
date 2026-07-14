@@ -353,11 +353,19 @@ exportacoes CSV por prefixo de apostrofo em celulas textuais perigosas. APPSEC-0
 limites de JSON, APPSEC-003 Markdown e APPSEC-004 detalhes de excecao permanecem
 pendentes para fases futuras.
 
+## Fase 22B.2
+
+Correcao exclusiva do APPSEC-002, com limites operacionais centralizados para
+importacao JSON local: tamanho de arquivo, numero de ambientes, cargas por
+ambiente, cargas totais, comprimento de texto e profundidade estrutural. A fase
+mantem importacao atomica, mensagens controladas e `schema_version` 1.0, sem
+alterar motor de engenharia, calculos, CSV, Markdown ou regras normativas.
+APPSEC-003 Markdown e APPSEC-004 detalhes de excecao permanecem pendentes.
+
 ## Fases futuras
 
 Coleta de feedback e triagem de melhorias da beta. Tambem permanecem
-posteriores: limites de JSON, politica de Markdown, tratamento de excecoes,
-auditoria de dependencias, carga auditavel de dados oficiais/licenciados de
-condutores, protecoes, queda de tensao, lista de materiais mais forte,
-orcamento, planta visual, pontos editaveis, banco de dados, PDF, IA, login e
-demais verificacoes.
+posteriores: politica de Markdown, tratamento de excecoes, auditoria de
+dependencias, carga auditavel de dados oficiais/licenciados de condutores,
+protecoes, queda de tensao, lista de materiais mais forte, orcamento, planta
+visual, pontos editaveis, banco de dados, PDF, IA, login e demais verificacoes.
