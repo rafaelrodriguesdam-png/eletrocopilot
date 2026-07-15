@@ -376,10 +376,22 @@ tem prova local de DOM e clique no Streamlit, mas APPSEC-003 ainda depende de
 nova validacao remota antes de ser considerado totalmente mitigado. APPSEC-004
 detalhes de excecao e auditoria de dependencias permanecem pendentes.
 
+## Fase 22B.4
+
+Correcao exclusiva do APPSEC-004, com politica central de apresentacao segura de
+erros inesperados na interface Streamlit. Falhas inesperadas em geracao,
+importacao/exportacao JSON, preparacao de CSV e exibicao dos relatorios Markdown
+agora mostram mensagens seguras, preservam estado e registram logs internos com
+operation ID e `details_suppressed=true`, sem registrar `logger.exception`,
+`exc_info`, `str(exc)`, traceback, caminhos locais, tipos de excecao, mensagem
+original ou dados fornecidos pelo usuario. Validacoes esperadas continuam
+especificas. A implementacao e os testes locais estao concluidos, mas APPSEC-004
+ainda depende de validacao remota antes de ser considerado totalmente mitigado.
+
 ## Fases futuras
 
 Coleta de feedback e triagem de melhorias da beta. Tambem permanecem
-posteriores: tratamento de excecoes, auditoria de dependencias, carga auditavel
+posteriores: auditoria de dependencias, carga auditavel
 de dados oficiais/licenciados de condutores,
 protecoes, queda de tensao, lista de materiais mais forte, orcamento, planta
 visual, pontos editaveis, banco de dados, PDF, IA, login e demais verificacoes.

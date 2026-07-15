@@ -17,6 +17,11 @@ from eletrocopilot.domain.enums import (
     TipoInstalacao,
     TipoIsolacao,
 )
+from eletrocopilot.presentation.error_handling import (
+    PresentationOperation,
+    log_unexpected_presentation_error,
+    safe_unexpected_error_message,
+)
 from eletrocopilot.presentation.streamlit.charts import (
     ChartRow,
     build_current_by_circuit_chart_data,
@@ -414,6 +419,12 @@ def _render_json_import() -> None:
             except StreamlitInputValidationError as exc:
                 _show_validation_issues(exc.issues)
                 return
+            except Exception as exc:
+                _show_unexpected_error(
+                    PresentationOperation.IMPORT_PROJECT_JSON,
+                    exc,
+                )
+                return
 
             st.session_state[_PENDING_PROJECT_INPUT_LOAD_STATE_KEY] = imported_project
             _set_flash_message(
@@ -453,13 +464,20 @@ def _render_json_export(
 
         try:
             json_payload = export_streamlit_project_to_json(project_input)
+            json_data = json_payload.encode("utf-8")
         except StreamlitInputValidationError as exc:
             _show_validation_issues(exc.issues)
+            return
+        except Exception as exc:
+            _show_unexpected_error(
+                PresentationOperation.EXPORT_PROJECT_JSON,
+                exc,
+            )
             return
 
         st.download_button(
             "Exportar projeto JSON",
-            data=json_payload.encode("utf-8"),
+            data=json_data,
             file_name=STREAMLIT_PROJECT_JSON_FILE_NAME,
             mime=STREAMLIT_PROJECT_JSON_MIME_TYPE,
             icon=":material/download:",
@@ -1090,11 +1108,10 @@ def _render_execution(
                 _show_validation_issues(exc.issues)
                 return
             except Exception as exc:
-                st.error(
-                    "Não foi possível gerar os resultados com os dados informados."
+                _show_unexpected_error(
+                    PresentationOperation.GENERATE_RESULTS,
+                    exc,
                 )
-                with st.expander("Detalhes técnicos"):
-                    st.code(str(exc))
                 return
 
             st.session_state[_RESULT_STATE_KEY] = result
@@ -1173,11 +1190,20 @@ def _render_result(
     with tabs[3]:
         _render_conductors(result)
     with tabs[4]:
-        st.markdown(result.memorial_markdown)
+        _render_markdown_output(
+            result.memorial_markdown,
+            PresentationOperation.RENDER_MEMORIAL,
+        )
     with tabs[5]:
-        st.markdown(result.lista_materiais_markdown)
+        _render_markdown_output(
+            result.lista_materiais_markdown,
+            PresentationOperation.RENDER_MATERIALS,
+        )
     with tabs[6]:
-        st.markdown(result.relatorio_consolidado_markdown)
+        _render_markdown_output(
+            result.relatorio_consolidado_markdown,
+            PresentationOperation.RENDER_CONSOLIDATED_REPORT,
+        )
 
     _render_csv_exports(result)
 
@@ -1205,10 +1231,17 @@ def _render_csv_exports(result: StreamlitFlowResult) -> None:
             "CSV é uma saída tabular para conferência em planilhas. Para salvar "
             "e carregar projeto, continue usando JSON local."
         )
+        try:
+            csv_payloads = _build_csv_export_payloads(result)
+        except Exception as exc:
+            _show_unexpected_error(PresentationOperation.EXPORT_CSV, exc)
+            return
+
+        load_forecast_csv, circuits_csv, currents_csv, materials_csv = csv_payloads
         col_forecast, col_circuits, col_currents, col_materials = st.columns(4)
         col_forecast.download_button(
             "Baixar quadro de cargas CSV",
-            data=export_load_forecast_csv(result),
+            data=load_forecast_csv,
             file_name=LOAD_FORECAST_CSV_FILE_NAME,
             mime=STREAMLIT_CSV_MIME_TYPE,
             icon=":material/download:",
@@ -1218,7 +1251,7 @@ def _render_csv_exports(result: StreamlitFlowResult) -> None:
         )
         col_circuits.download_button(
             "Baixar circuitos CSV",
-            data=export_circuits_csv(result),
+            data=circuits_csv,
             file_name=CIRCUITS_CSV_FILE_NAME,
             mime=STREAMLIT_CSV_MIME_TYPE,
             icon=":material/download:",
@@ -1228,7 +1261,7 @@ def _render_csv_exports(result: StreamlitFlowResult) -> None:
         )
         col_currents.download_button(
             "Baixar correntes CSV",
-            data=export_currents_csv(result),
+            data=currents_csv,
             file_name=CURRENTS_CSV_FILE_NAME,
             mime=STREAMLIT_CSV_MIME_TYPE,
             icon=":material/download:",
@@ -1238,7 +1271,7 @@ def _render_csv_exports(result: StreamlitFlowResult) -> None:
         )
         col_materials.download_button(
             "Baixar materiais CSV",
-            data=export_preliminary_materials_csv(result),
+            data=materials_csv,
             file_name=PRELIMINARY_MATERIALS_CSV_FILE_NAME,
             mime=STREAMLIT_CSV_MIME_TYPE,
             icon=":material/download:",
@@ -1246,6 +1279,27 @@ def _render_csv_exports(result: StreamlitFlowResult) -> None:
             key="eletrocopilot_download_materials_csv",
             on_click="ignore",
         )
+
+
+def _build_csv_export_payloads(
+    result: StreamlitFlowResult,
+) -> tuple[bytes, bytes, bytes, bytes]:
+    return (
+        export_load_forecast_csv(result),
+        export_circuits_csv(result),
+        export_currents_csv(result),
+        export_preliminary_materials_csv(result),
+    )
+
+
+def _render_markdown_output(
+    markdown: str,
+    operation: PresentationOperation,
+) -> None:
+    try:
+        st.markdown(markdown)
+    except Exception as exc:
+        _show_unexpected_error(operation, exc)
 
 
 def _render_forecast(result: StreamlitFlowResult) -> None:
@@ -1530,6 +1584,14 @@ def _render_flash_message() -> None:
 
 def _show_success_notification(message: str) -> None:
     st.toast(message, icon=":material/check_circle:")
+
+
+def _show_unexpected_error(
+    operation: PresentationOperation,
+    exc: Exception,
+) -> None:
+    log_unexpected_presentation_error(operation, exc)
+    st.error(safe_unexpected_error_message(operation))
 
 
 def _decimal_from_number(value: int | float) -> Decimal:

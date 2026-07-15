@@ -24,6 +24,7 @@ O projeto já possui:
 - levantamento preliminar de pontos, cargas e circuitos;
 - relatório preliminar do projeto elétrico em Markdown;
 - protecao de textos fornecidos pelo usuario nos relatorios Markdown;
+- apresentacao segura de erros inesperados na interface Streamlit;
 - identificacao visual de beta para testadores;
 - documentacao de operacao e validacao da beta remota privada;
 - governanca para desenvolvimento assistido por IA;
