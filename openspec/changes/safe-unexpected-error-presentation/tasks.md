@@ -45,6 +45,19 @@
   - Risk: afirmar cobertura fora da interface Streamlit atual
   - Completed when: documentacao compila
 
+- [x] Registrar validacao remota da APPSEC-004
+  - Files: `docs/fase-22b4.md`, `docs/roadmap.md`,
+    `openspec/changes/safe-unexpected-error-presentation/tasks.md`,
+    `openspec/changes/safe-unexpected-error-presentation/specification.md`
+  - Criterion: evidencia remota registra data, ambiente, operacao,
+    resultado visual, resultado de logs e exclusao do laboratorio temporario
+  - Test: validacao em 15/07/2026 no Streamlit Community Cloud com operacao
+    `generate_results` e excecao sentinela ficticia
+  - Risk: afirmar que o sistema inteiro esta livre de falhas de seguranca
+  - Completed when: APPSEC-004 fica marcada como totalmente mitigada somente
+    para as fronteiras de apresentacao protegidas e para a politica central de
+    logging validada
+
 ## Validation
 
 - [x] Focused tests:
@@ -55,6 +68,7 @@
 - [x] Coverage:
 - [x] MkDocs:
 - [x] `git diff --check`:
+- [x] Remote validation of APPSEC-004:
 
 ## Dependencies
 

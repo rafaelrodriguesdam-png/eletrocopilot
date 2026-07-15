@@ -130,6 +130,43 @@ Tambem foi testado que:
 - memorial, materiais e relatorio usam mensagem segura;
 - a camada de apresentacao nao usa `st.exception`.
 
+## Validacao remota da APPSEC-004
+
+Em 15/07/2026, a correcao foi validada em uma aplicacao publica temporaria e
+isolada no Streamlit Community Cloud. A validacao usou a operacao
+`generate_results` e uma excecao sentinela ficticia contendo:
+
+- `SECRET_TOKEN=abc123`;
+- caminho Windows `C:\Users\Rafael\projeto.json`;
+- caminho Linux `/home/app/private/project.json`;
+- `conteudo_confidencial`;
+- tipo `RuntimeError`.
+
+Resultado visual observado:
+
+- a interface mostrou somente a mensagem segura: "Nao foi possivel gerar os
+  resultados por um erro inesperado. Os dados cadastrados foram preservados.
+  Tente novamente.";
+- a interface nao exibiu tipo da excecao, mensagem original, traceback, token
+  ficticio, caminhos internos ou conteudo confidencial ficticio.
+
+Resultado dos logs remotos:
+
+- os logs mostraram somente registros equivalentes a
+  `Unexpected presentation error. operation=generate_results
+  details_suppressed=true`;
+- os logs nao continham `SECRET_TOKEN`, `abc123`, `C:\Users`, `/home/app`,
+  `RuntimeError`, `Traceback` ou `conteudo_confidencial`.
+
+Apos a validacao, a aplicacao temporaria do Streamlit foi excluida, o
+repositorio publico temporario foi excluido e a pasta local temporaria foi
+excluida. O repositorio oficial e a beta oficial permaneceram intactos.
+
+Conclusao especifica: APPSEC-004 foi totalmente mitigado para as fronteiras de
+apresentacao protegidas e para a politica central de logging validada. Essa
+conclusao nao afirma que o sistema inteiro esta livre de qualquer falha de
+seguranca.
+
 ## O que nao mudou
 
 Esta fase nao alterou:
@@ -157,6 +194,3 @@ teste com excecao sentinela.
 
 A fase nao implementa auditoria de dependencias, monitoramento remoto,
 telemetria, rastreamento de incidentes ou correlacao distribuida de logs.
-
-Implementacao e testes locais estao concluidos, mas APPSEC-004 ainda depende de
-validacao remota da beta antes de ser considerado totalmente mitigado.

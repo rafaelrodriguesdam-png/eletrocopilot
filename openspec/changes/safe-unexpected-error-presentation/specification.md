@@ -57,3 +57,25 @@ interfira no ciclo do Streamlit.
 
 APPSEC-004 so deve ser declarado totalmente mitigado depois de validacao remota
 da beta.
+
+## Remote Validation Evidence
+
+Em 15/07/2026, a politica foi validada em uma aplicacao publica temporaria e
+isolada no Streamlit Community Cloud, usando a operacao `generate_results` e uma
+excecao sentinela ficticia com `SECRET_TOKEN=abc123`, caminho Windows
+`C:\Users\Rafael\projeto.json`, caminho Linux `/home/app/private/project.json`,
+`conteudo_confidencial` e tipo `RuntimeError`.
+
+A interface exibiu somente a mensagem segura de erro inesperado e nao exibiu
+tipo da excecao, mensagem original, traceback, token ficticio, caminhos internos
+ou conteudo confidencial ficticio. Os logs remotos registraram somente
+`operation=generate_results` e `details_suppressed=true`, sem os dados
+sentinela.
+
+Apos o teste, a aplicacao temporaria do Streamlit, o repositorio publico
+temporario e a pasta local temporaria foram excluidos. O repositorio oficial e a
+beta oficial permaneceram intactos.
+
+APPSEC-004 foi totalmente mitigado para as fronteiras de apresentacao protegidas
+e para a politica central de logging validada. Esta conclusao nao afirma que o
+sistema inteiro esta livre de qualquer falha de seguranca.

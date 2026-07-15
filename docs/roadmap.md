@@ -385,8 +385,20 @@ agora mostram mensagens seguras, preservam estado e registram logs internos com
 operation ID e `details_suppressed=true`, sem registrar `logger.exception`,
 `exc_info`, `str(exc)`, traceback, caminhos locais, tipos de excecao, mensagem
 original ou dados fornecidos pelo usuario. Validacoes esperadas continuam
-especificas. A implementacao e os testes locais estao concluidos, mas APPSEC-004
-ainda depende de validacao remota antes de ser considerado totalmente mitigado.
+especificas.
+
+## Fase 22B.4a
+
+Registro documental da validacao remota da APPSEC-004, realizada em 15/07/2026
+em aplicacao publica temporaria e isolada no Streamlit Community Cloud. A
+operacao `generate_results` foi testada com excecao sentinela ficticia contendo
+token, caminhos Windows/Linux, conteudo confidencial ficticio e tipo
+`RuntimeError`. A interface exibiu somente a mensagem segura e os logs remotos
+registraram apenas `operation=generate_results` e `details_suppressed=true`.
+Nao houve exposicao dos dados sentinela. A aplicacao, o repositorio publico e a
+pasta local temporarios foram excluidos apos a validacao. APPSEC-004 foi
+totalmente mitigado para as fronteiras de apresentacao protegidas e para a
+politica central de logging validada, sem afirmar seguranca completa do sistema.
 
 ## Fases futuras
 
