@@ -31,10 +31,15 @@ Valores de usuario devem:
 - [ ] String vazia permanece vazia.
 - [ ] Link Markdown e exibido como texto literal.
 - [ ] Imagem Markdown e exibida como texto literal.
-- [ ] URL `https://` nao permanece continua no Markdown-fonte.
-- [ ] URL `http://` nao permanece continua no Markdown-fonte.
-- [ ] Endereco iniciado por `www.` nao permanece continuo no Markdown-fonte.
-- [ ] E-mail nao permanece continuo no Markdown-fonte.
+- [ ] URL `https://` e exibida como texto literal em codigo inline.
+- [ ] URL `http://` e exibida como texto literal em codigo inline.
+- [ ] Endereco iniciado por `www.` e exibido como texto literal em codigo inline.
+- [ ] E-mail e exibido como texto literal em codigo inline.
+- [ ] E-mails com `_`, `.`, e `+tag` preservam o texto visivel.
+- [ ] URLs com `_`, `*`, `#`, `~`, `&` e crase preservam o texto visivel.
+- [ ] O conteudo dentro do codigo inline nao recebe barras extras por escape
+      Markdown aplicado antes da hora.
+- [ ] Tokens com crase interna usam delimitador de codigo inline seguro.
 - [ ] Titulo Markdown nao cria heading.
 - [ ] Blockquote nao cria citacao.
 - [ ] Listas `-`, `+` e numeradas nao criam listas.

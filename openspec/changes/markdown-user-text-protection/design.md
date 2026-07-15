@@ -33,24 +33,43 @@ A politica:
 - normaliza tabs e quebras de linha para espaco simples;
 - neutraliza caracteres de Markdown sensiveis com escape;
 - converte `<`, `>` e `&` para entidades seguras;
-- quebra autolinks residuais por escape explicito de pontuacao em `http(s)://`,
-  `www.` e e-mails;
+- neutraliza autolinks residuais envolvendo somente o token `http(s)://`,
+  `www.` ou e-mail em codigo inline;
 - nao remove conteudo;
 - nao e aplicada ao documento completo.
 
 ## Autolink Residual Strategy
 
-A microcorrecao 22B.3a evita caracteres invisiveis e evita envolver todos os
-valores em codigo inline. A estrategia escolhida e quebrar o token reconhecido
-automaticamente pelo renderer Markdown:
+A microcorrecao 22B.3a tentou quebrar tokens com barra invertida, mas a
+validacao remota mostrou que o Streamlit ainda renderizava links clicaveis.
+Na 22B.3b, a prova local comparou barra invertida, entidades numericas e codigo
+inline. Entidades como `https&#58;//`, `https:&#47;&#47;`, `www&#46;` e
+`usuario&#64;` tambem continuaram virando links.
 
-- `https://` recebe escape antes de `:`;
-- `http://` recebe escape antes de `:`;
-- `www.` recebe escape antes de `.`;
-- e-mail recebe escape antes de `@`.
+A estrategia escolhida e envolver somente o token perigoso em codigo inline:
 
-O texto-fonte deixa de conter URL ou e-mail continuo, enquanto a renderizacao
-Markdown tende a mostrar a pontuacao original ao usuario.
+- `https://exemplo.invalid` vira `` `https://exemplo.invalid` ``;
+- `http://exemplo.invalid` vira `` `http://exemplo.invalid` ``;
+- `www.exemplo.invalid` vira `` `www.exemplo.invalid` ``;
+- `usuario@exemplo.invalid` vira `` `usuario@exemplo.invalid` ``.
+
+O restante do valor informado pelo usuario continua fora de codigo inline. Isso
+preserva a estrutura Markdown interna, mantem texto copiavel e evita
+caracteres invisiveis, HTML, JavaScript, `unsafe_allow_html`, `st.html` ou
+componentes HTML.
+
+Uma revisao humana posterior identificou que os tokens precisavam ser
+detectados antes do escape Markdown. A politica passou a montar a saida por
+segmentos:
+
+1. localizar URLs/e-mails no texto normalizado original;
+2. escapar Markdown/HTML apenas nos segmentos comuns;
+3. envolver o token original em codigo inline;
+4. escolher delimitador de codigo inline maior que a maior sequencia de crases
+   presente no token.
+
+Com isso, `_`, `*`, `#`, `~`, `&`, `+` e crases internas permanecem visiveis
+como digitados dentro do token, sem barras extras.
 
 ## Field Mapping
 
@@ -94,7 +113,7 @@ mantem o mesmo comportamento para calculos e exportacoes nao Markdown.
 - Risk: a politica nao e um sanitizador HTML completo; ela e limitada aos
   renderizadores Markdown atuais.
 - Risk: APPSEC-003 depende de nova validacao remota para confirmar que o
-  renderer da beta nao produz autolinks residuais.
+  renderer da beta nao produz autolinks residuais com a estrategia 22B.3b.
 
 ## Reversal Plan
 

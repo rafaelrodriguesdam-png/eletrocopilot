@@ -92,12 +92,23 @@ _UNTRUSTED_WHITESPACE_PATTERN = re.compile(r"[\t\r\n]+")
 _REPEATED_SPACE_PATTERN = re.compile(r" {2,}")
 _MARKDOWN_LIST_PREFIX_PATTERN = re.compile(r"^([-+])(?=\s)")
 _MARKDOWN_NUMBERED_LIST_PREFIX_PATTERN = re.compile(r"^(\d+)([.)])(?=\s)")
-_URL_SCHEME_AUTOLINK_PATTERN = re.compile(r"(?i)\b(https?)(://)")
-_WWW_AUTOLINK_PATTERN = re.compile(r"(?i)(?<![\\\w/])www\.")
-_EMAIL_AUTOLINK_PATTERN = re.compile(
-    r"(?i)(?<![\\\w.+-])([a-z0-9.!#$%&'*+/=?^_`{|}~-]+)@"
-    r"(?=[a-z0-9.-]+\.[a-z]{2,}\b)"
+_URL_AUTOLINK_PATTERN = r"\bhttps?://[^\s<>()\[\]{}|\"']+"
+_WWW_AUTOLINK_PATTERN = r"(?<![\w/])www\.[^\s<>()\[\]{}|\"']+"
+_EMAIL_AUTOLINK_PATTERN = (
+    r"(?<![\w.+-])[a-z0-9.!#$%&'*+/=?^_`{|}~-]+" r"@[a-z0-9.-]+\.[a-z]{2,}\b"
 )
+_AUTOLINK_TOKEN_PATTERN = re.compile(
+    "|".join(
+        (
+            _URL_AUTOLINK_PATTERN,
+            _WWW_AUTOLINK_PATTERN,
+            _EMAIL_AUTOLINK_PATTERN,
+        )
+    ),
+    re.IGNORECASE,
+)
+_CODE_SPAN_BACKTICK_RUN_PATTERN = re.compile(r"`+")
+_TRAILING_AUTOLINK_PUNCTUATION = ".,;:!?"
 
 _SENTENCE_REPLACEMENTS = (
     ("Agregacao", "Agregação"),
@@ -236,10 +247,10 @@ def escape_markdown_user_text(value: str) -> str:
     """Escape untrusted user text so Markdown renders it as literal content."""
 
     normalized = _normalize_markdown_user_text(value)
-    escaped = _escape_markdown_special_characters(normalized)
+    escaped = _escape_markdown_segments_preserving_autolinks(normalized)
     escaped = _MARKDOWN_LIST_PREFIX_PATTERN.sub(r"\\\1", escaped)
     escaped = _MARKDOWN_NUMBERED_LIST_PREFIX_PATTERN.sub(r"\1\\\2", escaped)
-    return _neutralize_markdown_autolinks(escaped)
+    return escaped
 
 
 def escape_markdown_inline_text(value: str) -> str:
@@ -438,19 +449,42 @@ def _escape_markdown_special_characters(value: str) -> str:
     return "".join(result)
 
 
-def _neutralize_markdown_autolinks(value: str) -> str:
-    result = _URL_SCHEME_AUTOLINK_PATTERN.sub(
-        lambda match: f"{match.group(1)}\\{match.group(2)}",
-        value,
+def _escape_markdown_segments_preserving_autolinks(value: str) -> str:
+    result: list[str] = []
+    cursor = 0
+    for match in _AUTOLINK_TOKEN_PATTERN.finditer(value):
+        result.append(
+            _escape_markdown_special_characters(value[cursor : match.start()])
+        )
+        token, _ = _split_trailing_autolink_punctuation(match.group(0))
+        result.append(_wrap_autolink_token_as_code(token))
+        cursor = match.start() + len(token)
+    result.append(_escape_markdown_special_characters(value[cursor:]))
+    return "".join(result)
+
+
+def _wrap_autolink_token_as_code(token: str) -> str:
+    delimiter = "`" * (_max_backtick_run_length(token) + 1)
+    if token.startswith("`") or token.endswith("`"):
+        return f"{delimiter} {token} {delimiter}"
+    return f"{delimiter}{token}{delimiter}"
+
+
+def _max_backtick_run_length(value: str) -> int:
+    return max(
+        (
+            len(match.group(0))
+            for match in _CODE_SPAN_BACKTICK_RUN_PATTERN.finditer(value)
+        ),
+        default=0,
     )
-    result = _EMAIL_AUTOLINK_PATTERN.sub(
-        lambda match: f"{match.group(1)}\\@",
-        result,
-    )
-    return _WWW_AUTOLINK_PATTERN.sub(
-        lambda match: f"{match.group(0)[:-1]}\\.",
-        result,
-    )
+
+
+def _split_trailing_autolink_punctuation(value: str) -> tuple[str, str]:
+    end = len(value)
+    while end > 0 and value[end - 1] in _TRAILING_AUTOLINK_PUNCTUATION:
+        end -= 1
+    return value[:end], value[end:]
 
 
 def _escape_markdown_cell(value: str) -> str:

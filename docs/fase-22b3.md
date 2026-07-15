@@ -41,25 +41,74 @@ Textos fornecidos pelo usuario sao exibidos como conteudo literal:
 
 A validacao remota inicial da beta confirmou que imagens, headings e tabelas
 fornecidos pelo usuario nao eram interpretados como estrutura ativa. Porem,
-URLs continuas ainda podiam aparecer como texto azul, sublinhado e
-potencialmente clicavel por reconhecimento automatico do renderer Markdown do
-Streamlit.
+URLs continuas ainda podiam aparecer como texto azul, sublinhado e clicavel por
+reconhecimento automatico do renderer Markdown do Streamlit.
 
-A politica central foi ampliada para quebrar tokens de autolink no
-Markdown-fonte usando escape explicito de pontuacao:
+A primeira tentativa usou escape explicito de pontuacao no Markdown-fonte
+(`https\://`, `www\.` e `usuario\@`). A validacao remota posterior mostrou que
+essa estrategia ainda era interpretada pelo Streamlit como link clicavel.
 
-- `https://exemplo.invalid` vira `https\://exemplo.invalid`;
-- `http://exemplo.invalid` vira `http\://exemplo.invalid`;
-- `www.exemplo.invalid` vira `www\.exemplo.invalid`;
-- `usuario@exemplo.invalid` vira `usuario\@exemplo.invalid`.
+## Microcorrecao 22B.3b - correcao comprovada localmente
 
-O objetivo e manter a aparencia renderizada equivalente, sem usar caracteres
-invisiveis, sem colocar todos os valores em codigo inline e sem alterar dados no
-dominio, JSON ou motor de engenharia.
+Antes de alterar a producao, foram testadas localmente alternativas em uma
+pagina Streamlit temporaria, com inspecao do DOM e clique:
 
-APPSEC-003 somente deve ser considerado totalmente mitigado depois de nova
-validacao remota confirmando ausencia de autolinks residuais nos relatorios
-Markdown exibidos pela beta.
+- `https&#58;//exemplo.invalid` continuou virando link;
+- `https:&#47;&#47;exemplo.invalid` continuou virando link;
+- `www&#46;exemplo.invalid` continuou virando link;
+- `usuario&#64;exemplo.invalid` continuou virando link;
+- a estrategia anterior com barra invertida tambem continuou virando link;
+- envolver somente o token URL/e-mail em codigo inline removeu o link.
+
+A politica central passou a envolver apenas o trecho perigoso em `code span`:
+
+- `https://exemplo.invalid` vira `` `https://exemplo.invalid` ``;
+- `http://exemplo.invalid` vira `` `http://exemplo.invalid` ``;
+- `www.exemplo.invalid` vira `` `www.exemplo.invalid` ``;
+- `usuario@exemplo.invalid` vira `` `usuario@exemplo.invalid` ``;
+- `[clique](https://exemplo.invalid)` vira
+  `` \[clique\](`https://exemplo.invalid`) ``.
+
+Essa decisao preserva o texto copiavel e legivel, neutraliza o autolink no
+Streamlit local, funciona em texto inline e tabelas, nao usa caracteres
+invisiveis, nao usa HTML/JavaScript e nao altera dominio, JSON ou motor de
+engenharia.
+
+APPSEC-003 permanece dependente de nova validacao remota da beta antes de ser
+considerado totalmente mitigado.
+
+## Revisao humana da 22B.3b - ordem de processamento
+
+A revisao humana identificou um problema bloqueante na primeira implementacao
+da 22B.3b: URLs e e-mails eram envolvidos em codigo inline depois do escape
+Markdown. Isso podia colocar barras invertidas dentro do `code span`, por
+exemplo em `_`, `*`, `#` e `~`, ou quebrar o delimitador quando o token continha
+crase.
+
+A ordem corrigida e:
+
+1. normalizar espacos e quebras;
+2. localizar URLs e e-mails no texto normalizado original;
+3. escapar Markdown/HTML somente nos segmentos comuns;
+4. envolver os tokens originais em `code span` seguro;
+5. neutralizar prefixos de listas numeradas ou com `-`/`+` sem escapar as
+   crases geradas pelo sistema.
+
+O delimitador de codigo inline e escolhido conforme o token: se o token contem
+uma sequencia de crases, o sistema usa uma sequencia maior como delimitador.
+Assim, `` https://exemplo.invalid/a`b `` e renderizado com duas crases externas,
+preservando o texto visual sem exibir crases artificiais.
+
+A prova Streamlit local foi repetida com:
+
+- `usuario_nome@exemplo.invalid`;
+- `https://exemplo.invalid/a_b`;
+- `https://exemplo.invalid?a=1&b=2`;
+- `` https://exemplo.invalid/a`b ``.
+
+Em texto comum e tabela, o DOM renderizado exibiu um elemento `<code>`, nenhum
+`<a>`, texto visual preservado, ausencia de barras extras, ausencia de crases
+artificiais e nenhum popup ou navegacao ao clicar.
 
 ## Relatorios cobertos
 

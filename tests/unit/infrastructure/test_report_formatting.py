@@ -83,16 +83,39 @@ def test_markdown_table_preserves_utf8_accents() -> None:
         ("", ""),
         (
             "[clique](https://exemplo.invalid)",
-            r"\[clique\](https\://exemplo.invalid)",
+            r"\[clique\](`https://exemplo.invalid`)",
         ),
         (
             "![imagem](https://exemplo.invalid/a.png)",
-            r"\!\[imagem\](https\://exemplo.invalid/a.png)",
+            r"\!\[imagem\](`https://exemplo.invalid/a.png`)",
         ),
-        ("https://exemplo.invalid", r"https\://exemplo.invalid"),
-        ("http://exemplo.invalid", r"http\://exemplo.invalid"),
-        ("www.exemplo.invalid", r"www\.exemplo.invalid"),
-        ("usuario@exemplo.invalid", r"usuario\@exemplo.invalid"),
+        ("https://exemplo.invalid", "`https://exemplo.invalid`"),
+        ("http://exemplo.invalid", "`http://exemplo.invalid`"),
+        ("www.exemplo.invalid", "`www.exemplo.invalid`"),
+        ("usuario@exemplo.invalid", "`usuario@exemplo.invalid`"),
+        ("usuario_nome@exemplo.invalid", "`usuario_nome@exemplo.invalid`"),
+        ("usuario.nome@exemplo.invalid", "`usuario.nome@exemplo.invalid`"),
+        ("usuario+tag@exemplo.invalid", "`usuario+tag@exemplo.invalid`"),
+        ("https://exemplo.invalid/a_b", "`https://exemplo.invalid/a_b`"),
+        ("https://exemplo.invalid/a*b", "`https://exemplo.invalid/a*b`"),
+        ("https://exemplo.invalid/path#parte", "`https://exemplo.invalid/path#parte`"),
+        ("https://exemplo.invalid/path~item", "`https://exemplo.invalid/path~item`"),
+        ("https://exemplo.invalid?a=1&b=2", "`https://exemplo.invalid?a=1&b=2`"),
+        ("https://exemplo.invalid/a`b", "``https://exemplo.invalid/a`b``"),
+        (
+            "https://exemplo.invalid/a_b usuario+tag@exemplo.invalid",
+            "`https://exemplo.invalid/a_b` `usuario+tag@exemplo.invalid`",
+        ),
+        (
+            "`https://exemplo.invalid/a_b`",
+            r"\``` https://exemplo.invalid/a_b` ``",
+        ),
+        ("https://exemplo.invalid,", "`https://exemplo.invalid`,"),
+        ("https://exemplo.invalid.", "`https://exemplo.invalid`."),
+        ("https://exemplo.invalid:", "`https://exemplo.invalid`:"),
+        ("https://exemplo.invalid?", "`https://exemplo.invalid`?"),
+        ("(https://exemplo.invalid)", "(`https://exemplo.invalid`)"),
+        ('"https://exemplo.invalid/a_b"', '"`https://exemplo.invalid/a_b`"'),
         ("# Titulo", r"\# Titulo"),
         ("> citacao", "&gt; citacao"),
         ("- item", r"\- item"),
@@ -102,7 +125,7 @@ def test_markdown_table_preserves_utf8_accents() -> None:
         ("**negrito** _italico_", r"\*\*negrito\*\* \_italico\_"),
         ("`codigo`", r"\`codigo\`"),
         ("~~risco~~", r"\~\~risco\~\~"),
-        ("<https://exemplo.invalid>", r"&lt;https\://exemplo.invalid&gt;"),
+        ("<https://exemplo.invalid>", r"&lt;`https://exemplo.invalid`&gt;"),
         ("<script>alert(1)</script>", "&lt;script&gt;alert(1)&lt;/script&gt;"),
         ("A | B", r"A \| B"),
         (r"C:\temp\arquivo", r"C:\\temp\\arquivo"),
@@ -122,7 +145,7 @@ def test_escape_markdown_user_text_neutraliza_sintaxe_sem_apagar_conteudo(
 
 def test_escape_markdown_inline_and_table_reuse_same_user_text_policy() -> None:
     value = "[valor](https://exemplo.invalid) | nova coluna"
-    expected = r"\[valor\](https\://exemplo.invalid) \| nova coluna"
+    expected = r"\[valor\](`https://exemplo.invalid`) \| nova coluna"
 
     assert escape_markdown_inline_text(value) == expected
     assert escape_markdown_table_cell(value) == expected
@@ -136,10 +159,10 @@ def test_markdown_table_escapa_valor_uma_unica_vez_no_fluxo_real() -> None:
         )
     )
 
-    assert r"\[clique\](https\://exemplo.invalid)" in table
+    assert r"\[clique\](`https://exemplo.invalid`)" in table
     assert r"\\\[clique" not in table
     assert "[clique](https://exemplo.invalid)" not in table
-    assert "https://exemplo.invalid" not in table
+    assert "`https://exemplo.invalid`" in table
 
 
 def test_markdown_table_nao_abre_coluna_com_pipe_do_usuario() -> None:
@@ -159,17 +182,18 @@ def test_markdown_table_neutraliza_url_em_celula_sem_alterar_colunas() -> None:
     table = "\n".join(
         markdown_table(
             ("Ambiente", "Observação"),
-            (("Sala", "https://exemplo.invalid"),),
+            (("Sala", "https://exemplo.invalid/a_b?a=1&b=2"),),
         )
     )
 
-    assert r"https\://exemplo.invalid" in table
-    assert "https://exemplo.invalid" not in table
+    assert "`https://exemplo.invalid/a_b?a=1&b=2`" in table
+    assert r"a\_b" not in table
+    assert "&amp;b=2" not in table
     assert _count_unescaped_pipes(table.splitlines()[2]) == 3
 
 
 def _visible_markdown_literal(value: str) -> str:
-    text = unescape(value)
+    text = unescape(_render_code_spans(value))
     replacements = (
         (r"\\", "\\"),
         (r"\[", "["),
@@ -191,6 +215,58 @@ def _visible_markdown_literal(value: str) -> str:
     for old, new in replacements:
         text = text.replace(old, new)
     return text
+
+
+def _render_code_spans(value: str) -> str:
+    result: list[str] = []
+    index = 0
+    while index < len(value):
+        if value[index] != "`" or _is_escaped_markdown_character(value, index):
+            result.append(value[index])
+            index += 1
+            continue
+
+        delimiter_length = _count_backtick_run(value, index)
+        delimiter = "`" * delimiter_length
+        closing = _find_unescaped_code_span_delimiter(
+            value,
+            delimiter,
+            index + delimiter_length,
+        )
+        if closing == -1:
+            result.append(value[index])
+            index += 1
+            continue
+
+        content = value[index + delimiter_length : closing]
+        if content.startswith(" ") and content.endswith(" ") and "`" in content[1:-1]:
+            content = content[1:-1]
+        result.append(content)
+        index = closing + delimiter_length
+    return "".join(result)
+
+
+def _count_backtick_run(value: str, start: int) -> int:
+    end = start
+    while end < len(value) and value[end] == "`":
+        end += 1
+    return end - start
+
+
+def _find_unescaped_code_span_delimiter(value: str, delimiter: str, start: int) -> int:
+    position = value.find(delimiter, start)
+    while position != -1 and _is_escaped_markdown_character(value, position):
+        position = value.find(delimiter, position + 1)
+    return position
+
+
+def _is_escaped_markdown_character(value: str, index: int) -> bool:
+    slash_count = 0
+    position = index - 1
+    while position >= 0 and value[position] == "\\":
+        slash_count += 1
+        position -= 1
+    return slash_count % 2 == 1
 
 
 def _normalized_user_text(value: str) -> str:

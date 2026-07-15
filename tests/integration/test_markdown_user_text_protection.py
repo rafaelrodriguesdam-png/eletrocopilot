@@ -69,18 +69,28 @@ def test_markdown_reports_escape_user_text_and_preserve_internal_structure() -> 
     for markdown in rendered_reports:
         assert "[clique](https://exemplo.invalid)" not in markdown
         assert "![imagem](" not in markdown
-        assert "https://exemplo.invalid" not in markdown
-        assert "http://exemplo.invalid" not in markdown
-        assert "www.exemplo.invalid" not in markdown
-        assert "usuario@exemplo.invalid" not in markdown
         assert "\n# Aquecedor" not in markdown
         assert "\n- item" not in markdown
-        assert r"https\://exemplo.invalid" in markdown
-        assert r"\!\[imagem\](https\://exemplo.invalid/imagem.png)" in markdown
-        assert r"http\://exemplo.invalid" in markdown
-        assert r"www\.exemplo.invalid" in markdown
-        assert r"usuario\@exemplo.invalid" in markdown
-        assert r"\# Aquecedor - item http\://exemplo.invalid" in markdown
+        assert r"https\://exemplo.invalid" not in markdown
+        assert r"http\://exemplo.invalid" not in markdown
+        assert r"www\.exemplo.invalid" not in markdown
+        assert r"usuario\@exemplo.invalid" not in markdown
+        assert "`https://exemplo.invalid`" in markdown
+        assert r"\!\[imagem\](`https://exemplo.invalid/imagem.png`)" in markdown
+        assert "`http://exemplo.invalid`" in markdown
+        assert "`www.exemplo.invalid`" in markdown
+        assert "`usuario@exemplo.invalid`" in markdown
+        assert "`http://exemplo.invalid/a*b`" in markdown
+        assert "`usuario_nome@exemplo.invalid`" in markdown
+        assert "`https://exemplo.invalid/path#parte`" in markdown
+        assert "`https://exemplo.invalid/path~item`" in markdown
+        assert "`https://exemplo.invalid?a=1&b=2`" in markdown
+        assert "``https://exemplo.invalid/a`b``" in markdown
+        assert r"a\*b" not in markdown
+        assert r"path\#parte" not in markdown
+        assert r"path\~item" not in markdown
+        assert "&amp;b=2" not in markdown
+        assert r"\# Aquecedor - item `http://exemplo.invalid`" in markdown
         assert "\n<br>" not in markdown
 
     assert "# Memorial descritivo e de cálculo preliminar" in scenario.memorial_markdown
@@ -96,12 +106,12 @@ def test_markdown_reports_escape_user_text_and_preserve_internal_structure() -> 
     )
     assert (
         r"Passo: Potencia total da carga específica - \# Aquecedor - item "
-        r"http\://exemplo.invalid usuario\@exemplo.invalid."
+        r"`http://exemplo.invalid` `usuario@exemplo.invalid`"
         in scenario.memorial_markdown
     )
     assert (
         r"#### Previsão de carga - \!\[imagem\]"
-        "(https\\://exemplo.invalid/imagem.png)"
+        "(`https://exemplo.invalid/imagem.png`)"
         in scenario.relatorio_consolidado_markdown
     )
 
@@ -111,15 +121,15 @@ def test_markdown_reports_keep_table_columns_when_user_text_contains_pipe() -> N
 
     memorial_environment_row = _find_line(
         scenario.memorial_markdown,
-        r"Ambiente \| com coluna \|",
+        r"Amb \| col \|",
     )
     consolidated_environment_row = _find_line(
         scenario.relatorio_consolidado_markdown,
-        r"Ambiente \| com coluna \|",
+        r"Amb \| col \|",
     )
     material_environment_row = _find_line(
         scenario.lista_materiais_markdown,
-        r"Ambiente \| com coluna \|",
+        r"Amb \| col \|",
     )
 
     assert _count_unescaped_pipes(memorial_environment_row) == 5
@@ -143,6 +153,12 @@ def test_markdown_reports_keep_autolink_text_readable_after_neutralization() -> 
     assert "http://exemplo.invalid" in visible
     assert "www.exemplo.invalid" in visible
     assert "usuario@exemplo.invalid" in visible
+    assert "http://exemplo.invalid/a*b" in visible
+    assert "usuario_nome@exemplo.invalid" in visible
+    assert "https://exemplo.invalid/path#parte" in visible
+    assert "https://exemplo.invalid/path~item" in visible
+    assert "https://exemplo.invalid?a=1&b=2" in visible
+    assert "https://exemplo.invalid/a`b" in visible
     assert "![imagem](https://exemplo.invalid/imagem.png)" in visible
 
 
@@ -188,10 +204,11 @@ def test_material_report_escapes_user_observation_without_breaking_table() -> No
 def test_markdown_reports_do_not_double_escape_user_text_in_real_flow() -> None:
     scenario = _build_markdown_protection_scenario()
 
-    assert r"https\://exemplo.invalid" in scenario.memorial_markdown
+    assert "`https://exemplo.invalid`" in scenario.memorial_markdown
     assert r"\\\[clique" not in scenario.memorial_markdown
     assert r"\\\!\[imagem" not in scenario.memorial_markdown
     assert r"\\\# Aquecedor" not in scenario.memorial_markdown
+    assert r"https\://exemplo.invalid" not in scenario.memorial_markdown
     assert r"\\\:" not in scenario.memorial_markdown
     assert r"\\\@" not in scenario.memorial_markdown
 
@@ -217,7 +234,7 @@ def _build_markdown_protection_scenario() -> MarkdownProtectionScenario:
                 ],
             ),
             AmbienteDTO(
-                nome="Ambiente | com coluna |",
+                nome="Amb | col |",
                 tipo=TipoAmbiente.COZINHA,
                 area_m2=Decimal("9"),
                 perimetro_m=Decimal("12"),
@@ -229,7 +246,43 @@ def _build_markdown_protection_scenario() -> MarkdownProtectionScenario:
                         potencia_va=Decimal("1800"),
                         quantidade=1,
                         tensao_v=Decimal("220"),
-                    )
+                    ),
+                    CargaDTO(
+                        nome="P http://exemplo.invalid/a*b "
+                        "usuario_nome@exemplo.invalid",
+                        tipo=TipoCarga.TUE,
+                        potencia_va=Decimal("1200"),
+                        quantidade=1,
+                        tensao_v=Decimal("220"),
+                    ),
+                    CargaDTO(
+                        nome="P https://exemplo.invalid/path#parte",
+                        tipo=TipoCarga.TUE,
+                        potencia_va=Decimal("900"),
+                        quantidade=1,
+                        tensao_v=Decimal("220"),
+                    ),
+                    CargaDTO(
+                        nome="P https://exemplo.invalid/path~item",
+                        tipo=TipoCarga.TUE,
+                        potencia_va=Decimal("800"),
+                        quantidade=1,
+                        tensao_v=Decimal("220"),
+                    ),
+                    CargaDTO(
+                        nome="P https://exemplo.invalid?a=1&b=2",
+                        tipo=TipoCarga.TUE,
+                        potencia_va=Decimal("700"),
+                        quantidade=1,
+                        tensao_v=Decimal("220"),
+                    ),
+                    CargaDTO(
+                        nome="P https://exemplo.invalid/a`b",
+                        tipo=TipoCarga.TUE,
+                        potencia_va=Decimal("600"),
+                        quantidade=1,
+                        tensao_v=Decimal("220"),
+                    ),
                 ],
             ),
             AmbienteDTO(
@@ -331,7 +384,59 @@ def _visible_markdown_literal(value: str) -> str:
         (r"\.", "."),
         (r"\@", "@"),
     )
-    text = value
+    text = _render_code_spans(value)
     for old, new in replacements:
         text = text.replace(old, new)
     return text
+
+
+def _render_code_spans(value: str) -> str:
+    result: list[str] = []
+    index = 0
+    while index < len(value):
+        if value[index] != "`" or _is_escaped_markdown_character(value, index):
+            result.append(value[index])
+            index += 1
+            continue
+
+        delimiter_length = _count_backtick_run(value, index)
+        delimiter = "`" * delimiter_length
+        closing = _find_unescaped_code_span_delimiter(
+            value,
+            delimiter,
+            index + delimiter_length,
+        )
+        if closing == -1:
+            result.append(value[index])
+            index += 1
+            continue
+
+        content = value[index + delimiter_length : closing]
+        if content.startswith(" ") and content.endswith(" ") and "`" in content[1:-1]:
+            content = content[1:-1]
+        result.append(content)
+        index = closing + delimiter_length
+    return "".join(result)
+
+
+def _count_backtick_run(value: str, start: int) -> int:
+    end = start
+    while end < len(value) and value[end] == "`":
+        end += 1
+    return end - start
+
+
+def _find_unescaped_code_span_delimiter(value: str, delimiter: str, start: int) -> int:
+    position = value.find(delimiter, start)
+    while position != -1 and _is_escaped_markdown_character(value, position):
+        position = value.find(delimiter, position + 1)
+    return position
+
+
+def _is_escaped_markdown_character(value: str, index: int) -> bool:
+    slash_count = 0
+    position = index - 1
+    while position >= 0 and value[position] == "\\":
+        slash_count += 1
+        position -= 1
+    return slash_count % 2 == 1

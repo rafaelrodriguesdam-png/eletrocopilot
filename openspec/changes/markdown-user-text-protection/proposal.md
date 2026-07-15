@@ -7,10 +7,13 @@ fornecidos pelo usuario nos relatorios do EletroCopilot. Nao ha XSS ou execucao
 de JavaScript confirmada; o risco e a alteracao da apresentacao por links,
 imagens, titulos, listas, tabelas, citacoes, HTML inline ou enfase Markdown.
 
-A microcorrecao 22B.3a trata autolinks residuais observados na beta remota:
-URLs, enderecos iniciados por `www.` e e-mails ainda podiam ser reconhecidos
-automaticamente pelo renderer Markdown mesmo depois da neutralizacao de sintaxe
-Markdown explicita.
+A microcorrecao 22B.3a tentou tratar autolinks residuais observados na beta
+remota, mas a validacao posterior mostrou que o escape com barra invertida
+ainda era interpretado como link clicavel pelo Streamlit. A microcorrecao
+22B.3b substitui essa estrategia por `code span` aplicado somente ao token
+URL/e-mail comprovado localmente. Uma revisao humana posterior ajustou a ordem
+de processamento para detectar tokens no texto normalizado original, antes do
+escape Markdown dos demais segmentos.
 
 ## Motivation
 
@@ -32,7 +35,8 @@ internos gerados pelo sistema.
 - In scope: memorial, levantamento preliminar e relatorio consolidado.
 - In scope: testes unitarios da politica e testes de regressao dos renderizadores.
 - In scope: documentacao da Fase 22B.3.
-- In scope: microcorrecao 22B.3a para neutralizacao de autolinks residuais.
+- In scope: microcorrecao 22B.3b para neutralizacao comprovada localmente de
+  autolinks residuais.
 
 ## Out of Scope
 

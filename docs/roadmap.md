@@ -368,10 +368,13 @@ Correcao exclusiva do APPSEC-003, com protecao centralizada de textos fornecidos
 pelo usuario nos relatorios Markdown. A mitigacao cobre memorial, levantamento
 preliminar e relatorio consolidado, preservando a estrutura Markdown interna e
 mantendo dominio, DTOs, JSON, CSV, interface, motor e calculos inalterados.
-A microcorrecao 22B.3a ampliou a politica para neutralizar autolinks residuais
-em `http(s)://`, `www.` e e-mails; APPSEC-003 ainda depende de nova validacao
-remota antes de ser considerado totalmente mitigado. APPSEC-004 detalhes de
-excecao e auditoria de dependencias permanecem pendentes.
+A microcorrecao 22B.3b substituiu a estrategia de barra invertida, reprovada
+em validacao remota, por codigo inline aplicado somente aos tokens `http(s)://`,
+`www.` e e-mails. A revisao humana exigiu segmentar o texto antes do escape
+Markdown para preservar `_`, `*`, `#`, `~`, `&`, `+` e crases internas. A fase
+tem prova local de DOM e clique no Streamlit, mas APPSEC-003 ainda depende de
+nova validacao remota antes de ser considerado totalmente mitigado. APPSEC-004
+detalhes de excecao e auditoria de dependencias permanecem pendentes.
 
 ## Fases futuras
 
