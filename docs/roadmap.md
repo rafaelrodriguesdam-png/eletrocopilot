@@ -411,10 +411,22 @@ codigo, testes, CI, Streamlit, JSON, CSV, calculos nem a geracao, renderizacao
 ou protecao dos relatorios Markdown do produto, e registrou achados para
 tratamento futuro.
 
+## Fase 22C.2a.1
+
+Correcao controlada exclusiva do `DEP-001`, atualizando somente o Black de
+25.12.0 para 26.3.1 com pin exato em `pyproject.toml`, lockfile direcionado,
+baseline antes/depois, comparacao de pacotes, nova auditoria `pip-audit` e
+documentacao OpenSpec. Pytest permaneceu em 8.4.2, `SECURITY.md` nao foi criado,
+dependencias de producao permaneceram inalteradas e nao houve alteracao em
+codigo de produto, testes, CI, Streamlit, JSON, CSV, calculos ou relatorios
+Markdown do produto.
+
 ## Fases futuras
 
 Coleta de feedback e triagem de melhorias da beta. Tambem permanecem
-posteriores: tratamento dos achados da auditoria de dependencias, carga
-auditavel de dados oficiais/licenciados de condutores,
-protecoes, queda de tensao, lista de materiais mais forte, orcamento, planta
-visual, pontos editaveis, banco de dados, PDF, IA, login e demais verificacoes.
+posteriores: tratamento do achado do Pytest, criacao documental do
+`SECURITY.md`, checklist visual do GitHub e Streamlit Cloud, revisao de
+dependencias aparentemente nao utilizadas, carga auditavel de dados
+oficiais/licenciados de condutores, protecoes, queda de tensao, lista de
+materiais mais forte, orcamento, planta visual, pontos editaveis, banco de
+dados, PDF, IA, login e demais verificacoes.
