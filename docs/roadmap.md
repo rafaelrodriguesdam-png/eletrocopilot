@@ -400,10 +400,21 @@ pasta local temporarios foram excluidos apos a validacao. APPSEC-004 foi
 totalmente mitigado para as fronteiras de apresentacao protegidas e para a
 politica central de logging validada, sem afirmar seguranca completa do sistema.
 
+## Fase 22C.1
+
+Auditoria somente leitura de dependencias e inventario operacional da beta
+privada, com `pip-audit` isolado, separacao entre dependencias de producao e
+desenvolvimento, inspecao de higiene de segredos, inventario do repositorio e
+checklists humanos para GitHub e Streamlit Cloud. A fase nao atualizou
+dependencias, nao alterou `pyproject.toml`, nao alterou `uv.lock`, nao alterou
+codigo, testes, CI, Streamlit, JSON, CSV, calculos nem a geracao, renderizacao
+ou protecao dos relatorios Markdown do produto, e registrou achados para
+tratamento futuro.
+
 ## Fases futuras
 
 Coleta de feedback e triagem de melhorias da beta. Tambem permanecem
-posteriores: auditoria de dependencias, carga auditavel
-de dados oficiais/licenciados de condutores,
+posteriores: tratamento dos achados da auditoria de dependencias, carga
+auditavel de dados oficiais/licenciados de condutores,
 protecoes, queda de tensao, lista de materiais mais forte, orcamento, planta
 visual, pontos editaveis, banco de dados, PDF, IA, login e demais verificacoes.
