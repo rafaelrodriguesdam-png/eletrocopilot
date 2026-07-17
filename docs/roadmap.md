@@ -432,11 +432,19 @@ em 26.3.1, `pytest-cov` permaneceu em 6.3.0, dependencias de producao ficaram
 inalteradas e os quatro scans posteriores reportaram zero vulnerabilidades nas
 dependencias representadas.
 
+## Fase 22C.2b
+
+Criacao documental de uma politica de seguranca em `SECURITY.md`, com versoes
+suportadas, comunicacao privada de vulnerabilidades, limites para evidencias e
+testes, processo interno de tratamento e ausencia explicita de garantias
+comerciais ou juridicas. `OPS-GH-001` foi enderecado documentalmente pela Fase
+22C.2b; a integracao do `SECURITY.md` na `main` e o portao de oficializacao da
+politica. Nao houve alteracao de produto ou nova auditoria tecnica.
+
 ## Fases futuras
 
 Coleta de feedback e triagem de melhorias da beta. Tambem permanecem
-posteriores: criacao documental do `SECURITY.md`, checklist visual do GitHub e
-Streamlit Cloud, revisao de
+posteriores: checklist visual do GitHub e Streamlit Cloud, revisao de
 dependencias aparentemente nao utilizadas, carga auditavel de dados
 oficiais/licenciados de condutores, protecoes, queda de tensao, lista de
 materiais mais forte, orcamento, planta visual, pontos editaveis, banco de
