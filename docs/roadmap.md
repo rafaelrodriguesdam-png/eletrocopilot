@@ -421,11 +421,22 @@ dependencias de producao permaneceram inalteradas e nao houve alteracao em
 codigo de produto, testes, CI, Streamlit, JSON, CSV, calculos ou relatorios
 Markdown do produto.
 
+## Fase 22C.2a.2
+
+Correcao controlada exclusiva do `DEP-002`, atualizando somente o Pytest de
+8.4.2 para 9.0.3 com pin exato em `pyproject.toml`, lockfile direcionado,
+baseline antes/depois, comparacao dos conjuntos de producao e completo, nova
+auditoria `pip-audit` e documentacao OpenSpec. Os 595 testes e a cobertura de
+93% passaram sem alterar testes, codigo, CI ou configuracao. Black permaneceu
+em 26.3.1, `pytest-cov` permaneceu em 6.3.0, dependencias de producao ficaram
+inalteradas e os quatro scans posteriores reportaram zero vulnerabilidades nas
+dependencias representadas.
+
 ## Fases futuras
 
 Coleta de feedback e triagem de melhorias da beta. Tambem permanecem
-posteriores: tratamento do achado do Pytest, criacao documental do
-`SECURITY.md`, checklist visual do GitHub e Streamlit Cloud, revisao de
+posteriores: criacao documental do `SECURITY.md`, checklist visual do GitHub e
+Streamlit Cloud, revisao de
 dependencias aparentemente nao utilizadas, carga auditavel de dados
 oficiais/licenciados de condutores, protecoes, queda de tensao, lista de
 materiais mais forte, orcamento, planta visual, pontos editaveis, banco de
