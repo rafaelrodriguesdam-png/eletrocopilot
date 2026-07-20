@@ -64,6 +64,7 @@ O MVP ainda não implementa:
 - Para acompanhar a correcao controlada do Black: `Fase 22C.2a.1`.
 - Para acompanhar a correcao controlada do Pytest: `Fase 22C.2a.2`.
 - Para consultar a politica de seguranca documental: `Fase 22C.2b`.
+- Para acompanhar o requisito minimo do Streamlit: `Fase 22C.2c`.
 - Para publicar manualmente no futuro: `Checklist Deploy Streamlit`.
 - Para salvar/carregar dados locais: `JSON Local`.
 - Para entender decisoes arquiteturais: `ADRs`.

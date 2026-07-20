@@ -441,6 +441,15 @@ comerciais ou juridicas. `OPS-GH-001` foi enderecado documentalmente pela Fase
 22C.2b; a integracao do `SECURITY.md` na `main` e o portao de oficializacao da
 politica. Nao houve alteracao de produto ou nova auditoria tecnica.
 
+## Fase 22C.2c
+
+Elevacao controlada do requisito minimo do Streamlit de `1.36` para `1.54.0`,
+mantendo o limite `<2.0` e a versao resolvida `1.59.0`. O lockfile mudou somente
+o especificador do requisito direto; as 85 entradas e todas as versoes de
+pacotes permaneceram iguais. A fase nao alterou codigo, testes, CI, interface,
+calculos ou comportamento do produto e nao representa correcao de
+vulnerabilidade.
+
 ## Fases futuras
 
 Coleta de feedback e triagem de melhorias da beta. Tambem permanecem
