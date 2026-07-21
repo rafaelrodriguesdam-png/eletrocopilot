@@ -6,11 +6,15 @@ from dataclasses import dataclass, field
 from uuid import UUID, uuid4
 
 from eletrocopilot.domain.enums import TipoCarga
+from eletrocopilot.domain.exceptions import DomainValidationError
+from eletrocopilot.domain.numeric_safety import (
+    LoadQuantitySafetyError,
+    validate_load_quantity,
+)
 from eletrocopilot.domain.validation import (
     validate_enum,
     validate_instance,
     validate_optional_text,
-    validate_positive_int,
     validate_required_text,
 )
 from eletrocopilot.domain.value_objects import PotenciaVA, TensaoV
@@ -44,7 +48,10 @@ class Carga:
             PotenciaVA,
             "potencia da carga",
         )
-        self.quantidade = validate_positive_int(self.quantidade, "quantidade")
+        try:
+            self.quantidade = validate_load_quantity(self.quantidade)
+        except LoadQuantitySafetyError as exc:
+            raise DomainValidationError(str(exc)) from exc
 
         if self.tensao_v is not None:
             self.tensao_v = validate_instance(

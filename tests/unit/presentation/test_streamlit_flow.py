@@ -1,9 +1,13 @@
 """Tests for Streamlit MVP orchestration helpers."""
 
+from dataclasses import replace
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 
+import pytest
+
+import eletrocopilot.presentation.streamlit.flow as flow_module
 from eletrocopilot.domain.enums import (
     MaterialCondutor,
     MetodoInstalacao,
@@ -13,6 +17,7 @@ from eletrocopilot.domain.enums import (
     TipoInstalacao,
     TipoIsolacao,
 )
+from eletrocopilot.domain.numeric_safety import MAX_LOAD_QUANTITY
 from eletrocopilot.engineering.memorial.initial import (
     ConductorSizingMemorialStatusType,
 )
@@ -230,6 +235,150 @@ def test_validate_streamlit_project_input_accepts_valid_flow_input() -> None:
     assert validate_streamlit_project_input(_sample_input()) == ()
 
 
+def test_flow_rejects_unsafe_decimal_before_dto_or_engineering() -> None:
+    base = _sample_input()
+    unsafe = StreamlitProjectInput(
+        nome=base.nome,
+        tensao_padrao_v=Decimal("1e308"),
+        ambientes=base.ambientes,
+        criterios_condutor=base.criterios_condutor,
+    )
+
+    issues = validate_streamlit_project_input(unsafe)
+    signature = build_streamlit_input_signature(unsafe)
+
+    assert issues == (
+        StreamlitValidationIssue(
+            "projeto.tensao_padrao_v",
+            "Informe um valor dentro da faixa computacional segura.",
+        ),
+    )
+    assert signature.tensao_padrao_v.startswith("unsafe:")
+    assert len(signature.tensao_padrao_v) < 80
+
+
+def test_flow_rejects_temperature_outside_shared_interval() -> None:
+    base = _sample_input()
+    invalid_temperature = StreamlitConductorCriteriaInput(
+        material=base.criterios_condutor.material,
+        tipo_isolacao=base.criterios_condutor.tipo_isolacao,
+        metodo_instalacao=base.criterios_condutor.metodo_instalacao,
+        numero_condutores_carregados=(
+            base.criterios_condutor.numero_condutores_carregados
+        ),
+        tipo_instalacao=base.criterios_condutor.tipo_instalacao,
+        temperatura_ambiente_c=Decimal("100.1"),
+    )
+    project = StreamlitProjectInput(
+        nome=base.nome,
+        tensao_padrao_v=base.tensao_padrao_v,
+        ambientes=base.ambientes,
+        criterios_condutor=invalid_temperature,
+    )
+
+    issues = validate_streamlit_project_input(project)
+
+    assert issues == (
+        StreamlitValidationIssue(
+            "condutor.temperatura_ambiente_c",
+            "Informe temperatura entre -50 e 100 graus Celsius.",
+        ),
+    )
+
+
+def test_flow_rejects_boolean_quantity_without_treating_it_as_integer() -> None:
+    issues = validate_streamlit_load_input(
+        StreamlitLoadInput(
+            nome="Carga",
+            tipo=TipoCarga.TUE,
+            potencia_va=Decimal("100"),
+            quantidade=True,
+        )
+    )
+
+    assert issues == (
+        StreamlitValidationIssue(
+            "carga.quantidade",
+            "Informe quantidade maior que zero.",
+        ),
+    )
+
+
+@pytest.mark.parametrize("quantity", [1, MAX_LOAD_QUANTITY - 1, MAX_LOAD_QUANTITY])
+def test_flow_accepts_operational_load_quantity_interval(quantity: int) -> None:
+    issues = validate_streamlit_load_input(
+        StreamlitLoadInput(
+            nome="Carga",
+            tipo=TipoCarga.TUE,
+            potencia_va=Decimal("100"),
+            quantidade=quantity,
+        )
+    )
+
+    assert issues == ()
+
+
+@pytest.mark.parametrize(
+    "quantity",
+    [
+        MAX_LOAD_QUANTITY + 1,
+        10**12,
+        10**28,
+        int("9" * 1000),
+        True,
+        False,
+        0,
+        -1,
+        1.0,
+        "1",
+    ],
+)
+def test_flow_rejects_load_quantity_outside_operational_policy(
+    quantity: object,
+) -> None:
+    issues = validate_streamlit_load_input(
+        StreamlitLoadInput(
+            nome="Carga",
+            tipo=TipoCarga.TUE,
+            potencia_va=Decimal("100"),
+            quantidade=quantity,  # type: ignore[arg-type]
+        )
+    )
+
+    assert len(issues) == 1
+    assert issues[0].campo == "carga.quantidade"
+
+
+def test_execute_rejects_quantity_above_limit_before_dto_or_engine(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    base = _sample_input()
+    environment = base.ambientes[1]
+    invalid_input = replace(
+        base,
+        ambientes=(
+            base.ambientes[0],
+            replace(
+                environment,
+                cargas=(
+                    replace(
+                        environment.cargas[0],
+                        quantidade=MAX_LOAD_QUANTITY + 1,
+                    ),
+                ),
+            ),
+        ),
+    )
+
+    def fail_if_dto_is_built(*_args: object, **_kwargs: object) -> None:
+        raise AssertionError("DTO or engineering pipeline must not be reached")
+
+    monkeypatch.setattr(flow_module, "build_project_dto", fail_if_dto_is_built)
+
+    with pytest.raises(StreamlitInputValidationError, match="quantidade"):
+        execute_streamlit_mvp_flow(invalid_input)
+
+
 def test_build_streamlit_input_signature_is_deterministic_for_equivalent_decimals() -> (
     None
 ):
@@ -264,6 +413,71 @@ def test_build_streamlit_input_signature_is_deterministic_for_equivalent_decimal
 
     assert build_streamlit_input_signature(base) == build_streamlit_input_signature(
         equivalent
+    )
+
+
+def test_unsafe_decimal_signature_uses_deterministic_distinct_digests() -> None:
+    base = _sample_input()
+
+    def with_unsafe_power(value: str) -> StreamlitProjectInput:
+        kitchen = base.ambientes[1]
+        load = kitchen.cargas[0]
+        return StreamlitProjectInput(
+            nome=base.nome,
+            tensao_padrao_v=base.tensao_padrao_v,
+            ambientes=(
+                base.ambientes[0],
+                StreamlitEnvironmentInput(
+                    nome=kitchen.nome,
+                    tipo=kitchen.tipo,
+                    area_m2=kitchen.area_m2,
+                    perimetro_m=kitchen.perimetro_m,
+                    cargas=(
+                        StreamlitLoadInput(
+                            nome=load.nome,
+                            tipo=load.tipo,
+                            potencia_va=Decimal(value),
+                            quantidade=load.quantidade,
+                            tensao_v=load.tensao_v,
+                        ),
+                    ),
+                ),
+            ),
+        )
+
+    first = with_unsafe_power("12345678901234561000000000000")
+    second = with_unsafe_power("12345678901234562000000000000")
+    first_signature = build_streamlit_input_signature(first)
+    repeated_signature = build_streamlit_input_signature(first)
+    second_signature = build_streamlit_input_signature(second)
+    first_marker = first_signature.ambientes[1].cargas[0].potencia_va
+    second_marker = second_signature.ambientes[1].cargas[0].potencia_va
+
+    assert first_marker.startswith("unsafe:sha256:")
+    assert len(first_marker) == len("unsafe:sha256:") + 64
+    assert first_signature == repeated_signature
+    assert first_marker != second_marker
+    assert not first_signature.is_valid
+    assert not second_signature.is_valid
+
+
+def test_unsafe_input_signature_never_marks_results_as_current() -> None:
+    valid_input = _sample_input()
+    result = execute_streamlit_mvp_flow(valid_input)
+    unsafe_input = StreamlitProjectInput(
+        nome=valid_input.nome,
+        tensao_padrao_v=Decimal("1e308"),
+        ambientes=valid_input.ambientes,
+    )
+    unsafe_signature = build_streamlit_input_signature(unsafe_input)
+
+    assert (
+        determine_streamlit_result_state(
+            result=result,
+            current_signature=unsafe_signature,
+            generated_signature=unsafe_signature,
+        )
+        == StreamlitResultState.DESATUALIZADOS
     )
 
 

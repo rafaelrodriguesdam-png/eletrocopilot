@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
+from hashlib import sha256
 
 from eletrocopilot.application.dto import AmbienteDTO, CargaDTO, ProjetoDTO
 from eletrocopilot.application.use_cases import CriarProjetoResidencial
@@ -19,6 +20,20 @@ from eletrocopilot.domain.enums import (
     TipoCarga,
     TipoInstalacao,
     TipoIsolacao,
+)
+from eletrocopilot.domain.numeric_safety import (
+    MAX_AMBIENT_TEMPERATURE_C,
+    MAX_LOAD_QUANTITY,
+    MIN_AMBIENT_TEMPERATURE_C,
+    DecimalSafetyError,
+    DecimalSafetyReason,
+    LoadQuantitySafetyError,
+    LoadQuantitySafetyReason,
+    coerce_safe_decimal,
+    safe_decimal_to_fixed_string,
+    validate_load_quantity,
+    validate_positive_safe_decimal,
+    validate_safe_decimal_range,
 )
 from eletrocopilot.engineering.circuits import (
     CircuitDivisionResult,
@@ -217,6 +232,7 @@ class StreamlitProjectInputSignature:
     """Deterministic, immutable signature of all Streamlit input data."""
 
     nome: str
+    is_valid: bool
     tensao_padrao_v: str
     criterios_condutor: StreamlitConductorCriteriaInputSignature
     ambientes: tuple[StreamlitEnvironmentInputSignature, ...]
@@ -405,13 +421,19 @@ def validate_streamlit_project_input(
     issues: list[StreamlitValidationIssue] = []
     if not _has_text(data.nome):
         issues.append(_issue("projeto.nome", "Informe o nome do projeto."))
-    if not _is_positive_decimal(data.tensao_padrao_v):
-        issues.append(
-            _issue(
-                "projeto.tensao_padrao_v",
-                "Informe uma tensão padrão maior que zero.",
-            )
-        )
+    voltage_issue = _positive_decimal_issue(
+        data.tensao_padrao_v,
+        field="projeto.tensao_padrao_v",
+        positive_message="Informe uma tensão padrão maior que zero.",
+    )
+    if voltage_issue is not None:
+        issues.append(voltage_issue)
+    temperature_issue = _temperature_issue(
+        data.criterios_condutor.temperatura_ambiente_c,
+        field="condutor.temperatura_ambiente_c",
+    )
+    if temperature_issue is not None:
+        issues.append(temperature_issue)
     if not data.ambientes:
         issues.append(_issue("projeto.ambientes", "Cadastre ao menos um ambiente."))
 
@@ -436,15 +458,20 @@ def validate_streamlit_environment_input(
     issues: list[StreamlitValidationIssue] = []
     if not _has_text(data.nome):
         issues.append(_issue(f"{field_prefix}.nome", "Informe o nome do ambiente."))
-    if not _is_positive_decimal(data.area_m2):
-        issues.append(_issue(f"{field_prefix}.area_m2", "Informe área maior que zero."))
-    if not _is_positive_decimal(data.perimetro_m):
-        issues.append(
-            _issue(
-                f"{field_prefix}.perimetro_m",
-                "Informe perímetro maior que zero para previsão de TUG.",
-            )
-        )
+    area_issue = _positive_decimal_issue(
+        data.area_m2,
+        field=f"{field_prefix}.area_m2",
+        positive_message="Informe área maior que zero.",
+    )
+    if area_issue is not None:
+        issues.append(area_issue)
+    perimeter_issue = _positive_decimal_issue(
+        data.perimetro_m,
+        field=f"{field_prefix}.perimetro_m",
+        positive_message="Informe perímetro maior que zero para previsão de TUG.",
+    )
+    if perimeter_issue is not None:
+        issues.append(perimeter_issue)
 
     for index, carga in enumerate(data.cargas):
         issues.extend(
@@ -466,21 +493,32 @@ def validate_streamlit_load_input(
     issues: list[StreamlitValidationIssue] = []
     if not _has_text(data.nome):
         issues.append(_issue(f"{field_prefix}.nome", "Informe o nome da carga."))
-    if not _is_positive_decimal(data.potencia_va):
-        issues.append(
-            _issue(f"{field_prefix}.potencia_va", "Informe potência maior que zero.")
+    power_issue = _positive_decimal_issue(
+        data.potencia_va,
+        field=f"{field_prefix}.potencia_va",
+        positive_message="Informe potência maior que zero.",
+    )
+    if power_issue is not None:
+        issues.append(power_issue)
+    try:
+        validate_load_quantity(data.quantidade)
+    except LoadQuantitySafetyError as exc:
+        message = (
+            f"Informe quantidade entre 1 e {MAX_LOAD_QUANTITY}."
+            if exc.reason == LoadQuantitySafetyReason.ABOVE_MAXIMUM
+            else "Informe quantidade maior que zero."
         )
-    if not isinstance(data.quantidade, int) or data.quantidade <= 0:
-        issues.append(
-            _issue(f"{field_prefix}.quantidade", "Informe quantidade maior que zero.")
+        issues.append(_issue(f"{field_prefix}.quantidade", message))
+    if data.tensao_v is not None:
+        load_voltage_issue = _positive_decimal_issue(
+            data.tensao_v,
+            field=f"{field_prefix}.tensao_v",
+            positive_message=(
+                "Informe tensão da carga maior que zero ou deixe sem valor."
+            ),
         )
-    if data.tensao_v is not None and not _is_positive_decimal(data.tensao_v):
-        issues.append(
-            _issue(
-                f"{field_prefix}.tensao_v",
-                "Informe tensão da carga maior que zero ou deixe sem valor.",
-            )
-        )
+        if load_voltage_issue is not None:
+            issues.append(load_voltage_issue)
     return tuple(issues)
 
 
@@ -564,6 +602,7 @@ def build_streamlit_input_signature(
     criteria = data.criterios_condutor
     return StreamlitProjectInputSignature(
         nome=data.nome,
+        is_valid=not validate_streamlit_project_input(data),
         tensao_padrao_v=_decimal_signature(data.tensao_padrao_v),
         criterios_condutor=StreamlitConductorCriteriaInputSignature(
             material=criteria.material.value,
@@ -617,6 +656,8 @@ def determine_streamlit_result_state(
 
     if result is None or generated_signature is None:
         return StreamlitResultState.NAO_GERADOS
+    if not current_signature.is_valid:
+        return StreamlitResultState.DESATUALIZADOS
     if current_signature == generated_signature:
         return StreamlitResultState.ATUALIZADOS
     return StreamlitResultState.DESATUALIZADOS
@@ -824,12 +865,77 @@ def _has_text(value: str) -> bool:
     return bool(value.strip())
 
 
-def _is_positive_decimal(value: Decimal) -> bool:
-    return value.is_finite() and value > Decimal("0")
+def _positive_decimal_issue(
+    value: object,
+    *,
+    field: str,
+    positive_message: str,
+) -> StreamlitValidationIssue | None:
+    try:
+        validate_positive_safe_decimal(value)
+    except DecimalSafetyError as exc:
+        if exc.reason == DecimalSafetyReason.INVALID_NUMBER:
+            message = "Informe um número válido."
+        elif exc.reason == DecimalSafetyReason.NON_FINITE:
+            message = "Informe um número finito."
+        elif exc.reason == DecimalSafetyReason.UNSAFE_COMPUTATIONAL_RANGE:
+            message = "Informe um valor dentro da faixa computacional segura."
+        else:
+            message = positive_message
+        return _issue(field, message)
+    return None
+
+
+def _temperature_issue(
+    value: object,
+    *,
+    field: str,
+) -> StreamlitValidationIssue | None:
+    try:
+        validate_safe_decimal_range(
+            value,
+            minimum=MIN_AMBIENT_TEMPERATURE_C,
+            maximum=MAX_AMBIENT_TEMPERATURE_C,
+        )
+    except DecimalSafetyError as exc:
+        if exc.reason == DecimalSafetyReason.INVALID_NUMBER:
+            message = "Informe uma temperatura numérica."
+        elif exc.reason == DecimalSafetyReason.NON_FINITE:
+            message = "Informe uma temperatura finita."
+        elif exc.reason == DecimalSafetyReason.UNSAFE_COMPUTATIONAL_RANGE:
+            message = "Informe uma temperatura na faixa computacional segura."
+        else:
+            message = (
+                "Informe temperatura entre "
+                f"{MIN_AMBIENT_TEMPERATURE_C:f} e "
+                f"{MAX_AMBIENT_TEMPERATURE_C:f} graus Celsius."
+            )
+        return _issue(field, message)
+    return None
 
 
 def _decimal_signature(value: Decimal) -> str:
-    return format(value.normalize(), "f")
+    try:
+        decimal_value = coerce_safe_decimal(value)
+    except DecimalSafetyError:
+        return _unsafe_decimal_signature(value)
+    return safe_decimal_to_fixed_string(decimal_value.normalize())
+
+
+def _unsafe_decimal_signature(value: Decimal) -> str:
+    """Return a bounded digest marker without fixed-format expansion."""
+
+    decimal_tuple = value.as_tuple()
+    digest = sha256()
+    digest.update(b"decimal-signature-v1\0")
+    digest.update(b"1" if decimal_tuple.sign else b"0")
+    digest.update(b"\0")
+    digest.update(str(decimal_tuple.exponent).encode("ascii"))
+    digest.update(b"\0")
+    chunk_size = 4096
+    for start in range(0, len(decimal_tuple.digits), chunk_size):
+        digest.update(bytes(decimal_tuple.digits[start : start + chunk_size]))
+    return f"unsafe:sha256:{digest.hexdigest()}"
 
 
 def _normalize_issue_field(campo: str) -> str:

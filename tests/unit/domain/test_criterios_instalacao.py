@@ -100,3 +100,32 @@ def test_rejeita_criterio_normativo_vazio() -> None:
             temperatura_ambiente_c=Decimal("30"),
             criterios_normativos_aplicaveis=(" ",),
         )
+
+
+@pytest.mark.parametrize("temperature", [Decimal("-50"), Decimal("100")])
+def test_aceita_limites_inclusivos_de_temperatura(temperature: Decimal) -> None:
+    criterios = CriteriosInstalacaoCondutor(
+        material=MaterialCondutor.COBRE,
+        tipo_isolacao=TipoIsolacao.PVC,
+        metodo_instalacao=MetodoInstalacao.ELETRODUTO_EMBUTIDO,
+        numero_condutores_carregados=NumeroCondutoresCarregados.DOIS,
+        tipo_instalacao=TipoInstalacao.INTERNA,
+        temperatura_ambiente_c=temperature,
+    )
+
+    assert criterios.temperatura_ambiente_c == temperature
+
+
+@pytest.mark.parametrize("temperature", [Decimal("-50.1"), Decimal("100.1")])
+def test_rejeita_temperatura_fora_dos_limites_inclusivos(
+    temperature: Decimal,
+) -> None:
+    with pytest.raises(DomainValidationError, match="entre -50 e 100"):
+        CriteriosInstalacaoCondutor(
+            material=MaterialCondutor.COBRE,
+            tipo_isolacao=TipoIsolacao.PVC,
+            metodo_instalacao=MetodoInstalacao.ELETRODUTO_EMBUTIDO,
+            numero_condutores_carregados=NumeroCondutoresCarregados.DOIS,
+            tipo_instalacao=TipoInstalacao.INTERNA,
+            temperatura_ambiente_c=temperature,
+        )

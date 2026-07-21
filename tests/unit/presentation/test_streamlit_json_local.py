@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sys
+from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, cast
@@ -21,9 +22,15 @@ from streamlit_app_test_helpers import (
 
 import eletrocopilot.presentation.streamlit.json_local as json_local_module
 from eletrocopilot.domain.enums import TipoAmbiente, TipoCarga
+from eletrocopilot.domain.numeric_safety import (
+    MAX_AMBIENT_TEMPERATURE_C,
+    MAX_LOAD_QUANTITY,
+    MIN_AMBIENT_TEMPERATURE_C,
+)
 from eletrocopilot.presentation.streamlit import (
     STREAMLIT_PROJECT_JSON_SCHEMA_VERSION,
     JsonProjectFileModel,
+    StreamlitConductorCriteriaInput,
     StreamlitEnvironmentInput,
     StreamlitInputValidationError,
     StreamlitLoadInput,
@@ -211,6 +218,61 @@ def test_import_streamlit_project_from_json_round_trips_valid_project() -> None:
     imported = import_streamlit_project_from_json(payload)
 
     assert imported == _sample_project()
+
+
+def test_full_round_trip_preserves_all_decimal_inputs_and_canonical_strings() -> None:
+    base = _sample_project()
+    kitchen = base.ambientes[1]
+    load = kitchen.cargas[0]
+    project = replace(
+        base,
+        tensao_padrao_v=Decimal("127.00"),
+        criterios_condutor=replace(
+            base.criterios_condutor,
+            temperatura_ambiente_c=Decimal("30.0"),
+        ),
+        ambientes=(
+            replace(
+                base.ambientes[0],
+                area_m2=Decimal("12.50"),
+                perimetro_m=Decimal("14.00"),
+            ),
+            replace(
+                kitchen,
+                area_m2=Decimal("9.00"),
+                perimetro_m=Decimal("12.0"),
+                cargas=(
+                    replace(
+                        load,
+                        potencia_va=Decimal("2200.00"),
+                        tensao_v=Decimal("220.0"),
+                    ),
+                ),
+            ),
+        ),
+    )
+
+    payload = export_streamlit_project_to_json(project)
+    data = cast(dict[str, Any], json.loads(payload))
+    project_data = cast(dict[str, Any], data["project"])
+    criteria_data = cast(dict[str, Any], project_data["criterios_condutor"])
+    environments_data = cast(list[dict[str, Any]], project_data["ambientes"])
+    load_data = cast(list[dict[str, Any]], environments_data[1]["cargas"])[0]
+    decimal_values = (
+        project_data["tensao_padrao_v"],
+        criteria_data["temperatura_ambiente_c"],
+        environments_data[0]["area_m2"],
+        environments_data[0]["perimetro_m"],
+        load_data["potencia_va"],
+        load_data["tensao_v"],
+    )
+
+    imported = import_streamlit_project_from_json(payload)
+
+    assert all(isinstance(value, str) for value in decimal_values)
+    assert imported == project
+    assert export_streamlit_project_to_json(imported) == payload
+    assert isinstance(imported.criterios_condutor, StreamlitConductorCriteriaInput)
 
 
 def test_import_streamlit_project_from_json_accepts_utf8_bytes() -> None:
@@ -716,6 +778,51 @@ def test_import_streamlit_project_from_json_rejects_invalid_positive_values(
     assert exc_info.value.issues[0].campo == expected_field
 
 
+@pytest.mark.parametrize("quantity", [1, MAX_LOAD_QUANTITY - 1, MAX_LOAD_QUANTITY])
+def test_import_accepts_operational_load_quantity_interval(quantity: int) -> None:
+    payload = _mutated_payload(
+        ("project", "ambientes", 1, "cargas", 0, "quantidade"),
+        quantity,
+    )
+
+    imported = import_streamlit_project_from_json(payload)
+
+    assert imported.ambientes[1].cargas[0].quantidade == quantity
+
+
+@pytest.mark.parametrize(
+    "quantity",
+    [MAX_LOAD_QUANTITY + 1, 10**12, 10**28, int("9" * 1000)],
+)
+def test_import_rejects_load_quantity_above_operational_limit(
+    quantity: int,
+) -> None:
+    payload = _mutated_payload(
+        ("project", "ambientes", 1, "cargas", 0, "quantidade"),
+        quantity,
+    )
+
+    _assert_rejected(
+        payload,
+        "ambientes[1].cargas[0].quantidade",
+        str(MAX_LOAD_QUANTITY),
+    )
+
+
+@pytest.mark.parametrize("quantity", [1.0, "1", True, False])
+def test_import_requires_real_json_integer_for_load_quantity(quantity: object) -> None:
+    payload = _mutated_payload(
+        ("project", "ambientes", 1, "cargas", 0, "quantidade"),
+        quantity,
+    )
+
+    _assert_rejected(
+        payload,
+        "ambientes[1].cargas[0].quantidade",
+        "inteiro valido",
+    )
+
+
 @pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])
 def test_import_streamlit_project_from_json_rejects_non_finite_numbers(
     value: float,
@@ -730,6 +837,146 @@ def test_import_streamlit_project_from_json_rejects_non_finite_numbers(
         "ambientes[1].cargas[0].potencia_va",
         "numero finito",
     )
+
+
+_DECIMAL_JSON_FIELDS = (
+    (("project", "tensao_padrao_v"), "projeto.tensao_padrao_v"),
+    (
+        ("project", "criterios_condutor", "temperatura_ambiente_c"),
+        "condutor.temperatura_ambiente_c",
+    ),
+    (("project", "ambientes", 0, "area_m2"), "ambientes[0].area_m2"),
+    (("project", "ambientes", 0, "perimetro_m"), "ambientes[0].perimetro_m"),
+    (
+        ("project", "ambientes", 1, "cargas", 0, "potencia_va"),
+        "ambientes[1].cargas[0].potencia_va",
+    ),
+    (
+        ("project", "ambientes", 1, "cargas", 0, "tensao_v"),
+        "ambientes[1].cargas[0].tensao_v",
+    ),
+)
+
+
+@pytest.mark.parametrize(("path", "expected_field"), _DECIMAL_JSON_FIELDS)
+@pytest.mark.parametrize(
+    "value",
+    [
+        float("nan"),
+        float("inf"),
+        float("-inf"),
+        "NaN",
+        "Infinity",
+        "-Infinity",
+    ],
+)
+def test_import_rejects_non_finite_values_in_every_decimal_field(
+    path: tuple[str | int, ...],
+    expected_field: str,
+    value: object,
+) -> None:
+    payload = _mutated_payload(path, value)
+
+    _assert_rejected(payload, expected_field, "numero finito")
+
+
+@pytest.mark.parametrize(("path", "expected_field"), _DECIMAL_JSON_FIELDS)
+@pytest.mark.parametrize(
+    "value",
+    [1e308, "1e308", "1e999999999", "1e-999999999"],
+)
+def test_import_rejects_unsafe_magnitude_in_every_decimal_field(
+    path: tuple[str | int, ...],
+    expected_field: str,
+    value: object,
+) -> None:
+    payload = _mutated_payload(path, value)
+
+    _assert_rejected(payload, expected_field, "faixa computacional segura")
+
+
+@pytest.mark.parametrize(("path", "_expected_field"), _DECIMAL_JSON_FIELDS)
+@pytest.mark.parametrize("value", [12, 12.5, "12", "12.5"])
+def test_import_accepts_normal_numeric_forms_in_every_decimal_field(
+    path: tuple[str | int, ...],
+    _expected_field: str,
+    value: object,
+) -> None:
+    payload = _mutated_payload(path, value)
+
+    imported = import_streamlit_project_from_json(payload)
+
+    assert imported.nome == "Casa JSON"
+
+
+@pytest.mark.parametrize("value", [127, "127", 5500, "5500"])
+@pytest.mark.parametrize(
+    "path",
+    [path for path, field in _DECIMAL_JSON_FIELDS if "temperatura" not in field],
+)
+def test_import_preserves_common_numeric_and_string_forms_for_positive_fields(
+    path: tuple[str | int, ...],
+    value: object,
+) -> None:
+    imported = import_streamlit_project_from_json(_mutated_payload(path, value))
+
+    assert imported.nome == "Casa JSON"
+
+
+@pytest.mark.parametrize(
+    "temperature",
+    [MIN_AMBIENT_TEMPERATURE_C, MAX_AMBIENT_TEMPERATURE_C],
+)
+def test_import_accepts_temperature_boundaries(temperature: Decimal) -> None:
+    payload = _mutated_payload(
+        ("project", "criterios_condutor", "temperatura_ambiente_c"),
+        format(temperature, "f"),
+    )
+
+    imported = import_streamlit_project_from_json(payload)
+
+    assert imported.criterios_condutor.temperatura_ambiente_c == temperature
+
+
+@pytest.mark.parametrize(
+    "temperature",
+    ["-50.1", "100.1", "1e308", "0e-999999999"],
+)
+def test_import_rejects_temperature_outside_field_or_computational_range(
+    temperature: str,
+) -> None:
+    payload = _mutated_payload(
+        ("project", "criterios_condutor", "temperatura_ambiente_c"),
+        temperature,
+    )
+
+    expected_message = (
+        "faixa computacional segura"
+        if temperature in {"1e308", "0e-999999999"}
+        else "entre -50 e 100"
+    )
+    _assert_rejected(
+        payload,
+        "condutor.temperatura_ambiente_c",
+        expected_message,
+    )
+
+
+@pytest.mark.parametrize(
+    "value",
+    ["1e-12", "9.999999999999999999999999999e12"],
+)
+@pytest.mark.parametrize(
+    "path",
+    [path for path, field in _DECIMAL_JSON_FIELDS if "temperatura" not in field],
+)
+def test_import_accepts_computational_boundaries_for_positive_decimal_fields(
+    path: tuple[str | int, ...],
+    value: str,
+) -> None:
+    imported = import_streamlit_project_from_json(_mutated_payload(path, value))
+
+    assert imported.nome == "Casa JSON"
 
 
 def test_import_streamlit_project_from_json_rejects_unknown_environment_type() -> None:
@@ -994,6 +1241,111 @@ def test_streamlit_oversized_json_import_preserves_session_state() -> None:
     assert label_key(metric_value(app, "resultados")) == "atualizados"
     assert app.exception == []
     assert any("1 MiB" in warning.value for warning in app.warning)
+
+
+@pytest.mark.parametrize(
+    "temperature",
+    ["-50.1", "100.1", "1e999999999", "0e-999999999"],
+)
+def test_invalid_imported_temperature_preserves_project_result_and_signature(
+    temperature: str,
+) -> None:
+    payload = export_streamlit_project_to_json(build_residential_demo_input()).encode(
+        "utf-8"
+    )
+    app = AppTest.from_file(str(PROJECT_ROOT / "streamlit_app.py"))
+    app.run(timeout=10)
+    app.file_uploader[0].upload(
+        "eletrocopilot-projeto.json",
+        payload,
+        "application/json",
+    ).run(timeout=10)
+    app = _click_button(app, "Carregar JSON importado")
+    app = generate_results(app)
+    before_name = app.session_state["eletrocopilot_streamlit_project_name"]
+    before_temperature = app.session_state[
+        "eletrocopilot_streamlit_conductor_temperature"
+    ]
+    before_result = result(app)
+    before_signature = generated_signature(app)
+    invalid_payload = _mutated_payload(
+        ("project", "criterios_condutor", "temperatura_ambiente_c"),
+        temperature,
+    ).encode("utf-8")
+
+    app.file_uploader[0].upload(
+        "temperatura-invalida.json",
+        invalid_payload,
+        "application/json",
+    ).run(timeout=10)
+    app = _click_button(app, "Carregar JSON importado")
+
+    assert app.session_state["eletrocopilot_streamlit_project_name"] == before_name
+    assert (
+        app.session_state["eletrocopilot_streamlit_conductor_temperature"]
+        == before_temperature
+    )
+    assert app.session_state[PENDING_PROJECT_INPUT_LOAD_STATE_KEY] is None
+    assert app.session_state[RESULT_STATE_KEY] == before_result
+    assert generated_signature(app) == before_signature
+    assert label_key(metric_value(app, "resultados")) == "atualizados"
+    assert app.exception == []
+    assert any("Temperatura ambiente" in warning.value for warning in app.warning)
+
+
+def test_quantity_above_limit_import_preserves_project_result_and_signature() -> None:
+    payload = export_streamlit_project_to_json(build_residential_demo_input()).encode(
+        "utf-8"
+    )
+    app = AppTest.from_file(str(PROJECT_ROOT / "streamlit_app.py"))
+    app.run(timeout=10)
+    app.file_uploader[0].upload(
+        "eletrocopilot-projeto.json",
+        payload,
+        "application/json",
+    ).run(timeout=10)
+    app = _click_button(app, "Carregar JSON importado")
+    app = generate_results(app)
+    before_name = app.session_state["eletrocopilot_streamlit_project_name"]
+    before_environments = tuple(
+        app.session_state["eletrocopilot_streamlit_environments"]
+    )
+    before_result = result(app)
+    before_signature = generated_signature(app)
+    invalid_payload = _mutated_payload(
+        ("project", "ambientes", 1, "cargas", 0, "quantidade"),
+        MAX_LOAD_QUANTITY + 1,
+    ).encode("utf-8")
+
+    app.file_uploader[0].upload(
+        "quantidade-invalida.json",
+        invalid_payload,
+        "application/json",
+    ).run(timeout=10)
+    app = _click_button(app, "Carregar JSON importado")
+
+    assert app.session_state["eletrocopilot_streamlit_project_name"] == before_name
+    assert (
+        tuple(app.session_state["eletrocopilot_streamlit_environments"])
+        == before_environments
+    )
+    assert app.session_state[RESULT_STATE_KEY] == before_result
+    assert generated_signature(app) == before_signature
+    assert label_key(metric_value(app, "resultados")) == "atualizados"
+    assert app.exception == []
+    assert any(str(MAX_LOAD_QUANTITY) in warning.value for warning in app.warning)
+
+
+def test_streamlit_quantity_widget_uses_operational_maximum() -> None:
+    app = AppTest.from_file(str(PROJECT_ROOT / "streamlit_app.py"))
+    app.run(timeout=10)
+    app = _click_button(app, "Carregar exemplo residencial")
+    quantity_widgets = [
+        widget for widget in app.number_input if widget.label == "Quantidade"
+    ]
+
+    assert quantity_widgets
+    assert all(widget.max == float(MAX_LOAD_QUANTITY) for widget in quantity_widgets)
 
 
 def _click_button(app: AppTest, label: str) -> AppTest:

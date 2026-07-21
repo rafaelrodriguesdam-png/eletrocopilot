@@ -2,10 +2,26 @@
 
 from __future__ import annotations
 
-from pydantic import Field
+from typing import Annotated
+
+from pydantic import AfterValidator, BeforeValidator, Field
 
 from eletrocopilot.application.dto.base import DTOBase, PositiveDecimal
 from eletrocopilot.domain.enums import TipoCarga
+from eletrocopilot.domain.numeric_safety import validate_load_quantity
+
+
+def _reject_boolean_quantity(value: object) -> object:
+    if isinstance(value, bool):
+        raise ValueError("Quantidade deve ser um numero inteiro, nao booleano.")
+    return value
+
+
+LoadQuantity = Annotated[
+    int,
+    BeforeValidator(_reject_boolean_quantity),
+    AfterValidator(validate_load_quantity),
+]
 
 
 class CargaDTO(DTOBase):
@@ -20,7 +36,7 @@ class CargaDTO(DTOBase):
     potencia_va: PositiveDecimal = Field(
         description="Potencia aparente unitaria da carga em VA."
     )
-    quantidade: int = Field(
+    quantidade: LoadQuantity = Field(
         default=1,
         ge=1,
         description="Numero de unidades iguais associadas a esta carga.",

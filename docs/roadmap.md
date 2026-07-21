@@ -450,6 +450,26 @@ pacotes permaneceram iguais. A fase nao alterou codigo, testes, CI, interface,
 calculos ou comportamento do produto e nao representa correcao de
 vulnerabilidade.
 
+## Fase 23C
+
+Endurecimento das fronteiras numericas externas com politica operacional
+compartilhada para `Decimal`, rejeicao antecipada de expoentes e magnitudes
+inseguras, intervalo unico de temperatura e rejeicao de booleano em
+`CargaDTO.quantidade`. A fase preserva strings numericas canonicas, round-trip
+JSON, enums textuais e importacao atomica, sem alterar calculos eletricos,
+politicas normativas, dependencias ou schema JSON.
+
+## Fase 23C.1
+
+Correcao bloqueante complementar da Fase 23C, com teto operacional inclusivo
+de `1_000_000` unidades por carga, aplicado uniformemente no JSON, DTO,
+entidade, flow e widget. O teto foi validado com a maior potencia unitaria
+aceita, relatorios, CSV e graficos, e nao representa limite eletrico ou
+normativo. O marcador parcial de entradas decimais inseguras foi substituido
+por SHA-256 incremental, e a assinatura passou a registrar validade explicita
+para impedir que qualquer entrada insegura seja classificada como atualizada.
+O schema JSON permanece `1.0`, sem mudanca de dependencias ou calculos.
+
 ## Fases futuras
 
 Coleta de feedback e triagem de melhorias da beta. Tambem permanecem

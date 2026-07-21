@@ -3,9 +3,15 @@
 from decimal import Decimal
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 
-PositiveDecimal = Annotated[Decimal, Field(gt=Decimal("0"))]
+from eletrocopilot.domain.numeric_safety import coerce_safe_decimal
+
+PositiveDecimal = Annotated[
+    Decimal,
+    BeforeValidator(coerce_safe_decimal),
+    Field(gt=Decimal("0")),
+]
 
 
 class DTOBase(BaseModel):

@@ -384,4 +384,4 @@ def _build_pending_items() -> tuple[PendingMaterialItem, ...]:
 def _validate_optional_text(value: str | None, field_name: str) -> None:
     if value is None:
         return
-    validate_required_text(value, field_name)
+    validate_required_text(value, field_name, max_length=500)
