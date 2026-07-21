@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from dataclasses import dataclass
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 
 from eletrocopilot.domain.enums import (
     MaterialCondutor,
@@ -14,6 +14,13 @@ from eletrocopilot.domain.enums import (
     TipoIsolacao,
 )
 from eletrocopilot.domain.exceptions import DomainValidationError
+from eletrocopilot.domain.numeric_safety import (
+    MAX_AMBIENT_TEMPERATURE_C,
+    MIN_AMBIENT_TEMPERATURE_C,
+    DecimalSafetyError,
+    DecimalSafetyReason,
+    validate_safe_decimal_range,
+)
 from eletrocopilot.domain.validation import (
     validate_enum,
     validate_instance,
@@ -119,25 +126,26 @@ class CriteriosInstalacaoCondutor:
 
 
 def _validate_temperature(value: object) -> Decimal:
-    if isinstance(value, bool):
-        msg = "temperatura ambiente deve ser numerica."
-        raise DomainValidationError(msg)
-
     try:
-        decimal_value = value if isinstance(value, Decimal) else Decimal(str(value))
-    except (InvalidOperation, ValueError) as exc:
-        msg = "temperatura ambiente deve ser numerica."
+        return validate_safe_decimal_range(
+            value,
+            minimum=MIN_AMBIENT_TEMPERATURE_C,
+            maximum=MAX_AMBIENT_TEMPERATURE_C,
+        )
+    except DecimalSafetyError as exc:
+        if exc.reason == DecimalSafetyReason.INVALID_NUMBER:
+            msg = "temperatura ambiente deve ser numerica."
+        elif exc.reason == DecimalSafetyReason.NON_FINITE:
+            msg = "temperatura ambiente deve ser finita."
+        elif exc.reason == DecimalSafetyReason.UNSAFE_COMPUTATIONAL_RANGE:
+            msg = "temperatura ambiente deve estar na faixa computacional segura."
+        else:
+            msg = (
+                "temperatura ambiente deve estar entre "
+                f"{MIN_AMBIENT_TEMPERATURE_C:f} e "
+                f"{MAX_AMBIENT_TEMPERATURE_C:f} graus Celsius."
+            )
         raise DomainValidationError(msg) from exc
-
-    if not decimal_value.is_finite():
-        msg = "temperatura ambiente deve ser finita."
-        raise DomainValidationError(msg)
-
-    if decimal_value < Decimal("-50") or decimal_value > Decimal("100"):
-        msg = "temperatura ambiente deve estar entre -50 e 100 graus Celsius."
-        raise DomainValidationError(msg)
-
-    return decimal_value
 
 
 def _validate_text_tuple(values: Iterable[object], field_name: str) -> tuple[str, ...]:

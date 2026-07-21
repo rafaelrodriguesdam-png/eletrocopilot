@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 from typing import Annotated, Literal, NoReturn, Self
 
 from pydantic import (
@@ -26,6 +26,20 @@ from eletrocopilot.domain.enums import (
     TipoCarga,
     TipoInstalacao,
     TipoIsolacao,
+)
+from eletrocopilot.domain.numeric_safety import (
+    MAX_AMBIENT_TEMPERATURE_C,
+    MAX_LOAD_QUANTITY,
+    MIN_AMBIENT_TEMPERATURE_C,
+    DecimalSafetyError,
+    DecimalSafetyReason,
+    LoadQuantitySafetyError,
+    LoadQuantitySafetyReason,
+    coerce_safe_decimal,
+    safe_decimal_to_fixed_string,
+    validate_load_quantity,
+    validate_positive_safe_decimal,
+    validate_safe_decimal_range,
 )
 from eletrocopilot.presentation.streamlit.flow import (
     StreamlitConductorCriteriaInput,
@@ -52,25 +66,39 @@ _JSON_MODEL_CONFIG = ConfigDict(extra="forbid", frozen=True)
 
 
 def _parse_decimal_value(value: object) -> Decimal:
-    if isinstance(value, Decimal):
-        decimal = value
-    elif isinstance(value, bool) or not isinstance(value, int | float | str):
-        raise ValueError("Informe numero valido no arquivo JSON.")
-    else:
-        try:
-            decimal = Decimal(str(value))
-        except InvalidOperation as exc:
-            raise ValueError("Informe numero valido no arquivo JSON.") from exc
-
-    if not decimal.is_finite():
-        raise ValueError("Informe numero finito no arquivo JSON.")
-    return decimal
+    try:
+        return coerce_safe_decimal(value)
+    except DecimalSafetyError as exc:
+        if exc.reason == DecimalSafetyReason.INVALID_NUMBER:
+            message = "Informe numero valido no arquivo JSON."
+        elif exc.reason == DecimalSafetyReason.NON_FINITE:
+            message = "Informe numero finito no arquivo JSON."
+        else:
+            message = "Informe numero dentro da faixa computacional segura."
+        raise ValueError(message) from exc
 
 
 def _validate_positive_decimal(value: Decimal) -> Decimal:
-    if value <= Decimal("0"):
-        raise ValueError("Informe numero maior que zero no arquivo JSON.")
-    return value
+    try:
+        return validate_positive_safe_decimal(value)
+    except DecimalSafetyError as exc:
+        raise ValueError("Informe numero maior que zero no arquivo JSON.") from exc
+
+
+def _validate_temperature_decimal(value: Decimal) -> Decimal:
+    try:
+        return validate_safe_decimal_range(
+            value,
+            minimum=MIN_AMBIENT_TEMPERATURE_C,
+            maximum=MAX_AMBIENT_TEMPERATURE_C,
+        )
+    except DecimalSafetyError as exc:
+        message = (
+            "Informe temperatura entre "
+            f"{MIN_AMBIENT_TEMPERATURE_C:f} e "
+            f"{MAX_AMBIENT_TEMPERATURE_C:f} graus Celsius no arquivo JSON."
+        )
+        raise ValueError(message) from exc
 
 
 def _parse_int_value(value: object) -> int:
@@ -79,10 +107,18 @@ def _parse_int_value(value: object) -> int:
     return value
 
 
-def _validate_positive_int(value: int) -> int:
-    if value <= 0:
-        raise ValueError("Informe quantidade maior que zero no arquivo JSON.")
-    return value
+def _validate_load_quantity(value: int) -> int:
+    try:
+        return validate_load_quantity(value)
+    except LoadQuantitySafetyError as exc:
+        if exc.reason == LoadQuantitySafetyReason.ABOVE_MAXIMUM:
+            message = (
+                "Informe quantidade de no maximo "
+                f"{MAX_LOAD_QUANTITY} no arquivo JSON."
+            )
+        else:
+            message = "Informe quantidade maior que zero no arquivo JSON."
+        raise ValueError(message) from exc
 
 
 def _validate_required_text(value: str) -> str:
@@ -91,16 +127,20 @@ def _validate_required_text(value: str) -> str:
     return value
 
 
-JsonDecimal = Annotated[Decimal, BeforeValidator(_parse_decimal_value)]
 JsonPositiveDecimal = Annotated[
     Decimal,
     BeforeValidator(_parse_decimal_value),
     AfterValidator(_validate_positive_decimal),
 ]
+JsonTemperatureDecimal = Annotated[
+    Decimal,
+    BeforeValidator(_parse_decimal_value),
+    AfterValidator(_validate_temperature_decimal),
+]
 JsonPositiveInt = Annotated[
     int,
     BeforeValidator(_parse_int_value),
-    AfterValidator(_validate_positive_int),
+    AfterValidator(_validate_load_quantity),
 ]
 JsonRequiredText = Annotated[
     str,
@@ -168,7 +208,7 @@ class JsonConductorCriteriaModel(BaseModel):
     metodo_instalacao: MetodoInstalacao
     numero_condutores_carregados: NumeroCondutoresCarregados
     tipo_instalacao: TipoInstalacao
-    temperatura_ambiente_c: JsonDecimal
+    temperatura_ambiente_c: JsonTemperatureDecimal
 
     def to_streamlit_input(self) -> StreamlitConductorCriteriaInput:
         """Convert validated JSON conductor criteria to Streamlit input."""
@@ -549,7 +589,7 @@ def _value_error_message(error: ErrorDetails) -> str:
 
 
 def _decimal_to_json(value: Decimal) -> str:
-    return format(value, "f")
+    return safe_decimal_to_fixed_string(value)
 
 
 def _raise_issue(field: str, message: str) -> NoReturn:

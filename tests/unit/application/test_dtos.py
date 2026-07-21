@@ -9,6 +9,7 @@ from eletrocopilot.application.dto.ambiente_dto import AmbienteDTO
 from eletrocopilot.application.dto.carga_dto import CargaDTO
 from eletrocopilot.application.dto.projeto_dto import ProjetoDTO
 from eletrocopilot.domain.enums import TipoAmbiente, TipoCarga
+from eletrocopilot.domain.numeric_safety import MAX_LOAD_QUANTITY
 
 
 def test_cria_dtos_validos() -> None:
@@ -53,3 +54,82 @@ def test_dto_rejeita_nome_em_branco() -> None:
 def test_dto_rejeita_campo_extra() -> None:
     with pytest.raises(ValidationError):
         ProjetoDTO.model_validate({"nome": "Casa", "campo_extra": "valor"})
+
+
+@pytest.mark.parametrize("value", [True, False])
+def test_carga_dto_rejeita_booleano_como_quantidade(value: bool) -> None:
+    with pytest.raises(ValidationError, match="nao booleano"):
+        CargaDTO(
+            nome="Carga",
+            tipo=TipoCarga.TUE,
+            potencia_va=Decimal("100"),
+            quantidade=value,
+        )
+
+
+@pytest.mark.parametrize(("value", "expected"), [(1, 1), (1.0, 1), ("1", 1)])
+def test_carga_dto_preserva_coercao_deliberada_de_quantidade(
+    value: object,
+    expected: int,
+) -> None:
+    carga = CargaDTO.model_validate(
+        {
+            "nome": "Carga",
+            "tipo": TipoCarga.TUE,
+            "potencia_va": "100",
+            "quantidade": value,
+        }
+    )
+
+    assert carga.quantidade == expected
+
+
+@pytest.mark.parametrize("value", [0, -1])
+def test_carga_dto_mantem_rejeicao_de_quantidade_nao_positiva(value: int) -> None:
+    with pytest.raises(ValidationError):
+        CargaDTO(
+            nome="Carga",
+            tipo=TipoCarga.TUE,
+            potencia_va=Decimal("100"),
+            quantidade=value,
+        )
+
+
+def test_dto_rejeita_decimal_fora_da_faixa_computacional() -> None:
+    with pytest.raises(ValidationError, match="faixa computacional segura"):
+        CargaDTO(
+            nome="Carga",
+            tipo=TipoCarga.TUE,
+            potencia_va=Decimal("1e308"),
+        )
+
+
+@pytest.mark.parametrize(
+    "quantity",
+    [MAX_LOAD_QUANTITY - 1, MAX_LOAD_QUANTITY],
+)
+def test_carga_dto_aceita_limite_operacional_de_quantidade(quantity: int) -> None:
+    carga = CargaDTO(
+        nome="Carga",
+        tipo=TipoCarga.TUE,
+        potencia_va=Decimal("100"),
+        quantidade=quantity,
+    )
+
+    assert carga.quantidade == quantity
+
+
+@pytest.mark.parametrize(
+    "quantity",
+    [MAX_LOAD_QUANTITY + 1, 10**12, 10**28, int("9" * 1000)],
+)
+def test_carga_dto_rejeita_quantidade_acima_do_limite_operacional(
+    quantity: int,
+) -> None:
+    with pytest.raises(ValidationError, match="limite operacional"):
+        CargaDTO(
+            nome="Carga",
+            tipo=TipoCarga.TUE,
+            potencia_va=Decimal("100"),
+            quantidade=quantity,
+        )

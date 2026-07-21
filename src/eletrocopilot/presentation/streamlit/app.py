@@ -17,6 +17,11 @@ from eletrocopilot.domain.enums import (
     TipoInstalacao,
     TipoIsolacao,
 )
+from eletrocopilot.domain.numeric_safety import (
+    MAX_AMBIENT_TEMPERATURE_C,
+    MAX_LOAD_QUANTITY,
+    MIN_AMBIENT_TEMPERATURE_C,
+)
 from eletrocopilot.presentation.error_handling import (
     PresentationOperation,
     log_unexpected_presentation_error,
@@ -556,8 +561,8 @@ def _render_sidebar() -> tuple[str, Decimal, StreamlitConductorCriteriaInput]:
         temperature = _decimal_from_number(
             st.number_input(
                 "Temperatura ambiente (°C)",
-                min_value=-50.0,
-                max_value=100.0,
+                min_value=float(MIN_AMBIENT_TEMPERATURE_C),
+                max_value=float(MAX_AMBIENT_TEMPERATURE_C),
                 step=1.0,
                 key=_CONDUCTOR_TEMPERATURE_STATE_KEY,
             )
@@ -755,6 +760,7 @@ def _render_load_fields(
             st.number_input(
                 "Quantidade",
                 min_value=0,
+                max_value=MAX_LOAD_QUANTITY,
                 value=initial_load.quantidade if initial_load else 1,
                 step=1,
                 key=f"{key_prefix}_quantity_{index}",

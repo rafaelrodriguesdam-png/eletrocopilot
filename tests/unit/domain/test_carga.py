@@ -8,6 +8,7 @@ import pytest
 from eletrocopilot.domain.entities.carga import Carga
 from eletrocopilot.domain.enums import TipoCarga
 from eletrocopilot.domain.exceptions import DomainValidationError
+from eletrocopilot.domain.numeric_safety import MAX_LOAD_QUANTITY
 from eletrocopilot.domain.value_objects import PotenciaVA, TensaoV
 
 
@@ -79,4 +80,40 @@ def test_rejeita_tipo_invalido() -> None:
             nome="Carga",
             tipo=cast(TipoCarga, "invalido"),
             potencia_va=PotenciaVA(Decimal("100")),
+        )
+
+
+def test_aceita_limite_operacional_de_quantidade() -> None:
+    carga = Carga(
+        nome="Carga",
+        tipo=TipoCarga.TUE,
+        potencia_va=PotenciaVA(Decimal("100")),
+        quantidade=MAX_LOAD_QUANTITY,
+    )
+
+    assert carga.quantidade == MAX_LOAD_QUANTITY
+    assert carga.potencia_total_va() == PotenciaVA(Decimal("100000000"))
+
+
+@pytest.mark.parametrize(
+    "quantity",
+    [
+        MAX_LOAD_QUANTITY + 1,
+        10**12,
+        10**28,
+        int("9" * 1000),
+        True,
+        False,
+        1.0,
+        "1",
+        -1,
+    ],
+)
+def test_rejeita_quantidade_fora_da_politica_operacional(quantity: object) -> None:
+    with pytest.raises(DomainValidationError):
+        Carga(
+            nome="Carga",
+            tipo=TipoCarga.TUE,
+            potencia_va=PotenciaVA(Decimal("100")),
+            quantidade=quantity,  # type: ignore[arg-type]
         )
