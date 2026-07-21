@@ -67,6 +67,7 @@ O MVP ainda não implementa:
 - Para acompanhar o requisito minimo do Streamlit: `Fase 22C.2c`.
 - Para consultar o endurecimento das fronteiras numericas: `Fase 23C`.
 - Para consultar o limite operacional de quantidade: `Fase 23C.1`.
+- Para consultar a política de precisão, unidades e arredondamento: `Fase 23D`.
 - Para publicar manualmente no futuro: `Checklist Deploy Streamlit`.
 - Para salvar/carregar dados locais: `JSON Local`.
 - Para entender decisoes arquiteturais: `ADRs`.
