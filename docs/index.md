@@ -68,6 +68,7 @@ O MVP ainda não implementa:
 - Para consultar o endurecimento das fronteiras numericas: `Fase 23C`.
 - Para consultar o limite operacional de quantidade: `Fase 23C.1`.
 - Para consultar a política de precisão, unidades e arredondamento: `Fase 23D`.
+- Para consultar o piloto de testes baseados em propriedades: `Fase 23E`.
 - Para publicar manualmente no futuro: `Checklist Deploy Streamlit`.
 - Para salvar/carregar dados locais: `JSON Local`.
 - Para entender decisoes arquiteturais: `ADRs`.

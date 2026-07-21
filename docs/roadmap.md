@@ -480,6 +480,16 @@ Calculation Ledger. O levantamento registra o contexto Decimal implícito, os
 arredondamentos atuais e as decisões ainda pendentes sem alterar código,
 cálculos, testes, dependências ou regras normativas.
 
+## Fase 23E
+
+Piloto controlado de testes baseados em propriedades com Hypothesis como
+dependência exclusiva de desenvolvimento. Três propriedades exploram a
+invariância da agregação de cargas específicas, o round-trip JSON canônico e a
+finitude de um fluxo representativo. As estratégias reutilizam a política de
+segurança numérica, têm estruturas e exemplos moderados e não representam
+limites elétricos ou normativos. Os testes tradicionais permanecem como base da
+suíte e nenhum arquivo de produção foi alterado.
+
 ## Fases futuras
 
 Coleta de feedback e triagem de melhorias da beta. Tambem permanecem
