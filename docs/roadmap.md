@@ -470,6 +470,16 @@ por SHA-256 incremental, e a assinatura passou a registrar validade explicita
 para impedir que qualquer entrada insegura seja classificada como atualizada.
 O schema JSON permanece `1.0`, sem mudanca de dependencias ou calculos.
 
+## Fase 23D
+
+Registro documental do contrato matemático vigente no ADR 0008. A fase define
+`Decimal` como tipo canônico das grandezas físicas, preserva unidades por Value
+Object, separa precisão intermediária de arredondamento visual, restringe
+`float` a adaptadores necessários e estabelece a evolução esperada do
+Calculation Ledger. O levantamento registra o contexto Decimal implícito, os
+arredondamentos atuais e as decisões ainda pendentes sem alterar código,
+cálculos, testes, dependências ou regras normativas.
+
 ## Fases futuras
 
 Coleta de feedback e triagem de melhorias da beta. Tambem permanecem
