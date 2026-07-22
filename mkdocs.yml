@@ -75,6 +75,7 @@ nav:
   - Fase 23C.1: fase-23c1.md
   - Fase 23D: fase-23d.md
   - Fase 23E: fase-23e.md
+  - Fase 23F: fase-23f.md
   - Releases:
       - MVP Local Academico v0.1: releases/mvp-local-v0-1.md
   - GitHub Privado: github-privado.md
@@ -116,5 +117,6 @@ nav:
       - ADR 0006 - GitHub Actions minimo: adrs/0006-github-actions-minimo.md
       - ADR 0007 - Limite NBR 5410: adrs/0007-nao-conformidade-completa-nbr5410.md
       - ADR 0008 - Precisao, unidades e arredondamento: adrs/0008-politica-precisao-unidades-arredondamento.md
+      - ADR 0009 - Versionamento e reprodutibilidade: adrs/0009-politica-versionamento-proveniencia-reprodutibilidade.md
   - Decisoes:
       - ADR 0001: adr/0001-base-arquitetural.md

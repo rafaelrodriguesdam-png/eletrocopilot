@@ -13,6 +13,7 @@ Cada ADR documenta contexto, decisao, motivos, consequencias e limites.
 - [ADR 0006 - Adotar GitHub Actions minimo](0006-github-actions-minimo.md)
 - [ADR 0007 - Nao afirmar conformidade completa com a NBR 5410](0007-nao-conformidade-completa-nbr5410.md)
 - [ADR 0008 - Política de precisão, unidades e arredondamento](0008-politica-precisao-unidades-arredondamento.md)
+- [ADR 0009 - Política de versionamento, proveniência e reprodutibilidade](0009-politica-versionamento-proveniencia-reprodutibilidade.md)
 
 ## Leitura recomendada
 

@@ -484,17 +484,69 @@ cálculos, testes, dependências ou regras normativas.
 
 Piloto controlado de testes baseados em propriedades com Hypothesis como
 dependência exclusiva de desenvolvimento. Três propriedades exploram a
-invariância da agregação de cargas específicas, o round-trip JSON canônico e a
-finitude de um fluxo representativo. As estratégias reutilizam a política de
+invariância da agregação de cargas específicas, o round-trip da serialização
+determinística do exportador JSON e a finitude de um fluxo representativo. As
+estratégias reutilizam a política de
 segurança numérica, têm estruturas e exemplos moderados e não representam
 limites elétricos ou normativos. Os testes tradicionais permanecem como base da
 suíte e nenhum arquivo de produção foi alterado.
 
-## Fases futuras
+## Fase 23F
 
-Coleta de feedback e triagem de melhorias da beta. Tambem permanecem
-posteriores: checklist visual do GitHub e Streamlit Cloud, revisao de
-dependencias aparentemente nao utilizadas, carga auditavel de dados
+Contrato documental de versionamento, proveniencia e reprodutibilidade. A fase
+mapeia o JSON e as politicas atuais, define o futuro `RulesetManifest`, separa
+`calculation_fingerprint` de `report_file_hash`, especifica canonicalizacao de
+`Decimal`, evolucao do schema JSON, invalidacao de cache e proveniencia no
+Calculation Ledger. Nenhum mecanismo foi implementado e nenhum comportamento
+do produto foi alterado.
+
+## Fase 23G - Planejada
+
+Casos de referencia independentes para validar entradas, formulas, resultados
+esperados, Ledgers, referencias e casos de fronteira selecionados. Esses casos
+serao reutilizados na Fase 23H para testar estabilidade e diferenciacao dos
+fingerprints, sem afirmar que a Fase 23G valida mecanismos ainda inexistentes.
+
+## Fase 23H - Planejada
+
+Implementacao controlada do `RulesetManifest`, dos fingerprints e da
+proveniencia do motor, reutilizando os casos de referencia da Fase 23G.
+
+## Fase 23I - Planejada
+
+JSON Schema publico verificavel, politica de compatibilidade e migracoes
+direcionadas entre versoes suportadas, sem aceitar versoes desconhecidas.
+
+## Fase 23J - Planejada
+
+Tela “Revisar projeto”, com apresentacao revisavel da proveniencia, do ruleset
+e dos fingerprints, sem transformar identificadores internos em alegacao de
+conformidade normativa.
+
+## Fase 24A - Planejada
+
+Sistema de alimentacao e fases disponiveis.
+
+## Fase 24B - Planejada
+
+Ligacao e selecao de fases dos circuitos.
+
+## Fase 24C - Planejada
+
+Corrente conforme o tipo de ligacao.
+
+## Fase 24D - Planejada
+
+Balanceamento manual de fases.
+
+## Fase 24E - Planejada
+
+Sugestao deterministica de balanceamento.
+
+## Fases posteriores
+
+Permanecem posteriores: coleta de feedback da beta, checklist visual do GitHub
+e Streamlit Cloud, revisao de dependencias aparentemente nao utilizadas, dados
 oficiais/licenciados de condutores, protecoes, queda de tensao, lista de
 materiais mais forte, orcamento, planta visual, pontos editaveis, banco de
 dados, PDF, IA, login e demais verificacoes.
