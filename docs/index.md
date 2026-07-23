@@ -70,6 +70,7 @@ O MVP ainda não implementa:
 - Para consultar a política de precisão, unidades e arredondamento: `Fase 23D`.
 - Para consultar o piloto de testes baseados em propriedades: `Fase 23E`.
 - Para consultar o contrato de versionamento e reprodutibilidade: `Fase 23F`.
+- Para consultar os casos de referência independentes: `Fase 23G`.
 - Para publicar manualmente no futuro: `Checklist Deploy Streamlit`.
 - Para salvar/carregar dados locais: `JSON Local`.
 - Para entender decisoes arquiteturais: `ADRs`.

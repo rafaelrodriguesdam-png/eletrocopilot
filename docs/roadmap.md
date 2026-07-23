@@ -500,12 +500,15 @@ mapeia o JSON e as politicas atuais, define o futuro `RulesetManifest`, separa
 Calculation Ledger. Nenhum mecanismo foi implementado e nenhum comportamento
 do produto foi alterado.
 
-## Fase 23G - Planejada
+## Fase 23G
 
-Casos de referencia independentes para validar entradas, formulas, resultados
-esperados, Ledgers, referencias e casos de fronteira selecionados. Esses casos
-serao reutilizados na Fase 23H para testar estabilidade e diferenciacao dos
-fingerprints, sem afirmar que a Fase 23G valida mecanismos ainda inexistentes.
+Bancada versionada com oito casos de referencia independentes para entradas,
+formulas, resultados esperados, Ledgers, referencias e fronteiras selecionadas.
+As derivacoes foram revisadas internamente e os casos estao em
+`human_reviewed`, sem certificacao ou validacao normativa oficial. O estado
+`approved_as_project_reference_case` permanece distinto e nao foi usado. Os
+casos poderao ser reutilizados na Fase 23H para testar fingerprints somente
+depois que esse mecanismo for implementado.
 
 ## Fase 23H - Planejada
 

@@ -1,0 +1,414 @@
+{
+  "fixture_schema_version": "1.0",
+  "cases": [
+    {
+      "case_id": "REF-SPECIFIC-UNIT-001",
+      "title": "Potencia total de uma carga especifica",
+      "capability": "specific_load_unit_power",
+      "purpose": "Verificar a multiplicacao aritmetica da potencia aparente unitaria pela quantidade declarada.",
+      "inputs": {
+        "loads": [
+          {
+            "name": "Forno de referencia",
+            "type": "tue",
+            "unit_power_va": "1250",
+            "quantity": 3,
+            "voltage_v": null
+          }
+        ]
+      },
+      "expected": {
+        "total_power_va": "3750"
+      },
+      "expected_metadata": {},
+      "derivation": "1250 VA por unidade multiplicado por 3 unidades resulta em 3750 VA.",
+      "formula": "P_carga_total = 1250 * 3 = 3750 VA",
+      "parameter_sources": [
+        "src/eletrocopilot/domain/entities/carga.py::Carga.potencia_total_va"
+      ],
+      "repository_references": [
+        "src/eletrocopilot/standards/nbr5410/references.py::SPECIFIC_LOAD_TOTAL"
+      ],
+      "ledger_expectations": [
+        {
+          "ledger": "specific",
+          "formula": "P_carga_total = P_unitaria * quantidade",
+          "rule_code": "ECOP-SPECIFIC-LOAD-TOTAL",
+          "rule_source": "EletroCopilot",
+          "result": "3750",
+          "input_values": {
+            "potencia aparente unitaria declarada": "1250",
+            "quantidade": "3"
+          }
+        }
+      ],
+      "review_notes": "Derivacao aritmetica revisada internamente; nao constitui certificacao ou validacao oficial.",
+      "review_status": "human_reviewed"
+    },
+    {
+      "case_id": "REF-LOAD-SUM-001",
+      "title": "Agregacao de duas cargas especificas",
+      "capability": "specific_load_aggregation",
+      "purpose": "Verificar a soma de potencias totais declaradas de cargas distintas.",
+      "inputs": {
+        "loads": [
+          {
+            "name": "Ar condicionado de referencia",
+            "type": "tue",
+            "unit_power_va": "1200",
+            "quantity": 2,
+            "voltage_v": "220"
+          },
+          {
+            "name": "Aquecedor de referencia",
+            "type": "equipamento_especifico",
+            "unit_power_va": "800",
+            "quantity": 1,
+            "voltage_v": null
+          }
+        ]
+      },
+      "expected": {
+        "total_power_va": "3200"
+      },
+      "expected_metadata": {},
+      "derivation": "A primeira carga totaliza 1200 * 2 = 2400 VA; a segunda totaliza 800 * 1 = 800 VA; 2400 + 800 = 3200 VA.",
+      "formula": "P_especificas = (1200 * 2) + (800 * 1) = 3200 VA",
+      "parameter_sources": [
+        "src/eletrocopilot/engineering/specific_loads/residential.py::calcular_potencia_total_cargas_especificas"
+      ],
+      "repository_references": [
+        "src/eletrocopilot/standards/nbr5410/references.py::SPECIFIC_LOAD_TOTAL"
+      ],
+      "ledger_expectations": [
+        {
+          "ledger": "specific",
+          "formula": "P_especificas = soma(P_carga_total_i)",
+          "rule_code": "ECOP-SPECIFIC-LOAD-TOTAL",
+          "rule_source": "EletroCopilot",
+          "result": "3200",
+          "input_values": {
+            "potencia total declarada - Ar condicionado de referencia": "2400",
+            "potencia total declarada - Aquecedor de referencia": "800"
+          }
+        }
+      ],
+      "review_notes": "A soma foi derivada manualmente e revisada internamente.",
+      "review_status": "human_reviewed"
+    },
+    {
+      "case_id": "REF-LIGHTING-001",
+      "title": "Iluminacao no primeiro bloco adicional completo",
+      "capability": "lighting_minimum_power",
+      "purpose": "Verificar a potencia de iluminacao quando a area atinge exatamente um bloco adicional completo.",
+      "inputs": {
+        "area_m2": "10",
+        "base_area_m2": "6",
+        "base_power_va": "100",
+        "additional_block_m2": "4",
+        "additional_power_va": "60"
+      },
+      "expected": {
+        "lighting_power_va": "160"
+      },
+      "expected_metadata": {},
+      "derivation": "A area excedente e 10 - 6 = 4 m2, equivalente a um bloco completo; 100 + 1 * 60 = 160 VA.",
+      "formula": "P_iluminacao = 100 + floor(max(10 - 6, 0) / 4) * 60 = 160 VA",
+      "parameter_sources": [
+        "src/eletrocopilot/standards/nbr5410/residential.py::LIGHTING_MINIMUM_POWER_POLICY"
+      ],
+      "repository_references": [
+        "src/eletrocopilot/standards/nbr5410/references.py::LIGHTING_MINIMUM_POWER"
+      ],
+      "ledger_expectations": [
+        {
+          "ledger": "lighting",
+          "formula": "n_blocos = floor(max(A - A_base, 0) / A_bloco); P_iluminacao = P_base + n_blocos * P_adicional",
+          "rule_code": "NBR5410-9.5.2.1.2",
+          "rule_source": "ABNT NBR 5410",
+          "result": "160",
+          "input_values": {
+            "area do ambiente": "10",
+            "area base": "6",
+            "potencia base": "100",
+            "bloco adicional de area": "4",
+            "potencia adicional por bloco": "60",
+            "quantidade de blocos adicionais inteiros": "1"
+          }
+        }
+      ],
+      "review_notes": "Os parametros foram transcritos da politica versionada e revisados internamente, sem copiar texto normativo.",
+      "review_status": "human_reviewed"
+    },
+    {
+      "case_id": "REF-TUG-QUANTITY-001",
+      "title": "Quantidade de TUG em cozinha por perimetro",
+      "capability": "tug_minimum_quantity",
+      "purpose": "Verificar o arredondamento para cima de uma fracao de passo de perimetro.",
+      "inputs": {
+        "environment_type": "cozinha",
+        "area_m2": "8",
+        "perimeter_m": "7.1",
+        "perimeter_step_m": "3.5"
+      },
+      "expected": {
+        "tug_quantity": "3"
+      },
+      "expected_metadata": {},
+      "derivation": "7.1 / 3.5 e maior que 2 e menor que 3; aplicando ceil, a quantidade e 3 pontos.",
+      "formula": "Q_tug = ceil(7.1 / 3.5) = 3 pontos",
+      "parameter_sources": [
+        "src/eletrocopilot/standards/nbr5410/residential.py::TUG_QUANTITY_POLICY"
+      ],
+      "repository_references": [
+        "src/eletrocopilot/standards/nbr5410/references.py::TUG_MINIMUM_QUANTITY"
+      ],
+      "ledger_expectations": [
+        {
+          "ledger": "tug_quantity",
+          "formula": "Q_tug = ceil(perimetro / passo_cozinha_servico)",
+          "rule_code": "NBR5410-9.5.2.2.1",
+          "rule_source": "ABNT NBR 5410",
+          "result": "3",
+          "input_values": {
+            "criterio de quantidade": "perimetro_cozinha_servico",
+            "perimetro do ambiente": "7.1",
+            "passo de perimetro para cozinha e servico": "3.5"
+          }
+        }
+      ],
+      "review_notes": "O teto foi derivado independentemente e revisado internamente.",
+      "review_status": "human_reviewed"
+    },
+    {
+      "case_id": "REF-TUG-POWER-001",
+      "title": "Potencia de quatro TUG em cozinha",
+      "capability": "tug_minimum_power",
+      "purpose": "Verificar a composicao entre os primeiros pontos de maior potencia e o ponto restante.",
+      "inputs": {
+        "environment_type": "cozinha",
+        "quantity": 4,
+        "higher_power_first_points": 3,
+        "higher_power_va": "600",
+        "standard_power_va": "100"
+      },
+      "expected": {
+        "tug_power_va": "1900"
+      },
+      "expected_metadata": {},
+      "derivation": "Tres pontos recebem 600 VA e o quarto recebe 100 VA; 3 * 600 + 1 * 100 = 1900 VA.",
+      "formula": "P_tug = (3 * 600) + (1 * 100) = 1900 VA",
+      "parameter_sources": [
+        "src/eletrocopilot/standards/nbr5410/residential.py::TUG_POWER_POLICY"
+      ],
+      "repository_references": [
+        "src/eletrocopilot/standards/nbr5410/references.py::TUG_MINIMUM_POWER"
+      ],
+      "ledger_expectations": [
+        {
+          "ledger": "tug_power",
+          "formula": "P_tug = Q_maior * P_maior + Q_padrao * P_padrao; Q_maior = min(Q_tug, limite_maior)",
+          "rule_code": "NBR5410-9.5.2.2.2",
+          "rule_source": "ABNT NBR 5410",
+          "result": "1900",
+          "input_values": {
+            "pontos de maior potencia": "3",
+            "pontos de potencia padrao": "1",
+            "potencia maior por ponto": "600",
+            "potencia padrao por ponto": "100"
+          }
+        }
+      ],
+      "review_notes": "Os parametros foram explicitados e revisados internamente para evitar reconstrucao oculta da politica no teste.",
+      "review_status": "human_reviewed"
+    },
+    {
+      "case_id": "REF-CURRENT-001",
+      "title": "Corrente aparente com divisao exata",
+      "capability": "circuit_apparent_current",
+      "purpose": "Verificar uma divisao exata entre potencia aparente e tensao do circuito.",
+      "inputs": {
+        "circuit_id": "CIR-REF-01",
+        "circuit_type": "uso_especifico",
+        "apparent_power_va": "1200",
+        "voltage_v": "120"
+      },
+      "expected": {
+        "current_a": "10"
+      },
+      "expected_metadata": {
+        "voltage_origin": "circuito"
+      },
+      "derivation": "1200 VA divididos por 120 V resultam exatamente em 10 A.",
+      "formula": "I = 1200 / 120 = 10 A",
+      "parameter_sources": [
+        "src/eletrocopilot/engineering/currents/residential.py::calcular_corrente_circuito"
+      ],
+      "repository_references": [
+        "src/eletrocopilot/standards/nbr5410/references.py::CIRCUIT_APPARENT_CURRENT"
+      ],
+      "ledger_expectations": [
+        {
+          "ledger": "current",
+          "formula": "I = S / U",
+          "rule_code": "ECOP-CIRCUIT-APPARENT-CURRENT",
+          "rule_source": "EletroCopilot",
+          "result": "10",
+          "input_values": {
+            "potencia total do circuito": "1200",
+            "tensao usada": "120",
+            "origem da tensao": "circuito"
+          }
+        }
+      ],
+      "review_notes": "Caso aritmetico exato revisado internamente, sem regra de arredondamento adicional.",
+      "review_status": "human_reviewed"
+    },
+    {
+      "case_id": "REF-COMPOSITE-001",
+      "title": "Previsao, circuitos e correntes de uma sala com TUE",
+      "capability": "composite_environment_circuit_current",
+      "purpose": "Verificar um fluxo pequeno por previsao de carga, divisao logica e corrente.",
+      "inputs": {
+        "project_name": "Projeto composto de referencia",
+        "default_voltage_v": "100",
+        "environment": {
+          "name": "Sala de referencia",
+          "type": "sala",
+          "area_m2": "10",
+          "perimeter_m": "10",
+          "loads": [
+            {
+              "name": "Aquecedor de referencia",
+              "type": "tue",
+              "unit_power_va": "1000",
+              "quantity": 1,
+              "voltage_v": "100"
+            }
+          ]
+        }
+      },
+      "expected": {
+        "lighting_power_va": "160",
+        "tug_quantity": "2",
+        "tug_power_va": "200",
+        "specific_power_va": "1000",
+        "environment_total_va": "1360",
+        "lighting_circuit_va": "160",
+        "tug_circuit_va": "200",
+        "specific_circuit_va": "1000",
+        "lighting_current_a": "1.6",
+        "tug_current_a": "2",
+        "specific_current_a": "10"
+      },
+      "expected_metadata": {
+        "circuit_ids": [
+          "CIR-ILU-01",
+          "CIR-TUG-01",
+          "CIR-ESP-01"
+        ],
+        "specific_voltage_origin": "cargas_associadas"
+      },
+      "derivation": "Iluminacao: 100 + 60 = 160 VA. TUG: ceil(10 / 5) = 2 pontos e 2 * 100 = 200 VA. TUE: 1000 * 1 = 1000 VA. Total: 160 + 200 + 1000 = 1360 VA. Circuitos preservam essas tres parcelas. Em 100 V, as correntes sao 1.6 A, 2 A e 10 A.",
+      "formula": "P_total = 160 + 200 + 1000 = 1360 VA; I_i = P_circuito_i / 100 V",
+      "parameter_sources": [
+        "src/eletrocopilot/standards/nbr5410/residential.py::LIGHTING_MINIMUM_POWER_POLICY",
+        "src/eletrocopilot/standards/nbr5410/residential.py::TUG_QUANTITY_POLICY",
+        "src/eletrocopilot/standards/nbr5410/residential.py::TUG_POWER_POLICY",
+        "src/eletrocopilot/standards/nbr5410/residential.py::RESIDENTIAL_CIRCUIT_DIVISION_POLICY"
+      ],
+      "repository_references": [
+        "src/eletrocopilot/standards/nbr5410/references.py::LOAD_FORECAST_AGGREGATION",
+        "src/eletrocopilot/standards/nbr5410/references.py::CIRCUIT_DIVISION_LOGICAL_GROUPING",
+        "src/eletrocopilot/standards/nbr5410/references.py::CIRCUIT_APPARENT_CURRENT"
+      ],
+      "ledger_expectations": [
+        {
+          "ledger": "forecast",
+          "formula": "P_total = P_iluminacao + P_tug + P_especificas",
+          "rule_code": "ECOP-LOAD-FORECAST-AGGREGATION",
+          "rule_source": "EletroCopilot",
+          "result": "1360",
+          "input_values": {
+            "potencia minima de iluminacao": "160",
+            "potencia minima de TUG": "200",
+            "potencia de cargas especificas declaradas": "1000"
+          }
+        },
+        {
+          "ledger": "division",
+          "formula": "P_circuitos_total = soma(P_circuito_i)",
+          "rule_code": "ECOP-CIRCUIT-DIVISION-LOGICAL-GROUPING",
+          "rule_source": "EletroCopilot",
+          "result": "1360",
+          "input_values": {
+            "potencia total - CIR-ILU-01": "160",
+            "potencia total - CIR-TUG-01": "200",
+            "potencia total - CIR-ESP-01": "1000"
+          }
+        },
+        {
+          "ledger": "current_specific",
+          "formula": "I = S / U",
+          "rule_code": "ECOP-CIRCUIT-APPARENT-CURRENT",
+          "rule_source": "EletroCopilot",
+          "result": "10",
+          "input_values": {
+            "potencia total do circuito": "1000",
+            "tensao usada": "100",
+            "origem da tensao": "cargas_associadas"
+          }
+        }
+      ],
+      "review_notes": "Cada etapa possui resultado manual fixo revisado internamente; o caso nao testa a interface.",
+      "review_status": "human_reviewed"
+    },
+    {
+      "case_id": "REF-QUANTITY-MAX-001",
+      "title": "Quantidade operacional maxima aceita",
+      "capability": "specific_load_quantity_boundary",
+      "purpose": "Verificar uma fronteira computacional aceita sem multiplicar objetos em memoria.",
+      "inputs": {
+        "loads": [
+          {
+            "name": "Carga na fronteira",
+            "type": "tue",
+            "unit_power_va": "0.001",
+            "quantity": 1000000,
+            "voltage_v": null
+          }
+        ],
+        "maximum_quantity": 1000000
+      },
+      "expected": {
+        "total_power_va": "1000"
+      },
+      "expected_metadata": {
+        "maximum_quantity": 1000000
+      },
+      "derivation": "A quantidade 1000000 e a fronteira operacional inclusiva; 0.001 VA * 1000000 = 1000 VA.",
+      "formula": "P_carga_total = 0.001 * 1000000 = 1000 VA",
+      "parameter_sources": [
+        "src/eletrocopilot/domain/numeric_safety.py::MAX_LOAD_QUANTITY"
+      ],
+      "repository_references": [
+        "src/eletrocopilot/standards/nbr5410/references.py::SPECIFIC_LOAD_TOTAL"
+      ],
+      "ledger_expectations": [
+        {
+          "ledger": "specific",
+          "formula": "P_carga_total = P_unitaria * quantidade",
+          "rule_code": "ECOP-SPECIFIC-LOAD-TOTAL",
+          "rule_source": "EletroCopilot",
+          "result": "1000",
+          "input_values": {
+            "potencia aparente unitaria declarada": "0.001",
+            "quantidade": "1000000"
+          }
+        }
+      ],
+      "review_notes": "O limite de seguranca computacional foi conferido internamente; nao e limite eletrico ou normativo.",
+      "review_status": "human_reviewed"
+    }
+  ]
+}
