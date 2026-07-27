@@ -510,10 +510,16 @@ As derivacoes foram revisadas internamente e os casos estao em
 casos poderao ser reutilizados na Fase 23H para testar fingerprints somente
 depois que esse mecanismo for implementado.
 
-## Fase 23H - Planejada
+## Fase 23H
 
-Implementacao controlada do `RulesetManifest`, dos fingerprints e da
-proveniencia do motor, reutilizando os casos de referencia da Fase 23G.
+Implementacao controlada do `RulesetManifest`, da proveniencia do motor e dos
+fingerprints de calculo. O payload residencial efetivo cobre somente
+iluminacao, TUG, cargas especificas, agregacao, divisao logica de circuitos e
+corrente aparente. Os oito casos da Fase 23G protegem digests de regressao.
+`report_file_hash` existe como funcao pura sobre bytes, sem integracao aos
+relatorios atuais. O manifesto permanece `draft`; hashes nao certificam
+correcao nem conformidade normativa. Ledger, JSON 1.0, Streamlit, CSV,
+relatorios, snapshots e condutores nao foram alterados.
 
 ## Fase 23I - Planejada
 
