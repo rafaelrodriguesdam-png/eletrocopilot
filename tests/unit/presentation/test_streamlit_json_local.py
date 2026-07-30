@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sys
+from copy import deepcopy
 from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
@@ -42,6 +43,11 @@ from eletrocopilot.presentation.streamlit import (
     remove_streamlit_environment,
     remove_streamlit_load,
     replace_streamlit_environment,
+)
+from eletrocopilot.presentation.streamlit.json_compatibility import (
+    JsonCompatibilityError,
+    JsonCompatibilityReason,
+    JsonDocument,
 )
 from eletrocopilot.presentation.streamlit.json_local import (
     MAX_JSON_ENVIRONMENTS,
@@ -539,8 +545,11 @@ def test_import_streamlit_project_from_json_rejects_missing_schema_version() -> 
     _assert_rejected(payload, "json.schema_version", "Campo obrigatorio")
 
 
-def test_import_streamlit_project_from_json_rejects_unknown_schema_version() -> None:
-    payload = _mutated_payload(("schema_version",), "2.0")
+@pytest.mark.parametrize("version", ["0.9", "1.1", "2.0"])
+def test_import_streamlit_project_from_json_rejects_unknown_schema_version(
+    version: str,
+) -> None:
+    payload = _mutated_payload(("schema_version",), version)
 
     _assert_rejected(payload, "json.schema_version", "Versao")
 
@@ -549,6 +558,57 @@ def test_import_streamlit_project_from_json_rejects_wrong_schema_type() -> None:
     payload = _mutated_payload(("schema_version",), 1)
 
     _assert_rejected(payload, "json.schema_version", "Versao")
+
+
+def test_import_runs_compatibility_before_pydantic_validation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    data = _exported_data()
+    data["schema_version"] = "alpha"
+    received_versions: list[object] = []
+
+    def synthetic_migration(document: JsonDocument) -> JsonDocument:
+        received_versions.append(document["schema_version"])
+        migrated = deepcopy(document)
+        migrated["schema_version"] = STREAMLIT_PROJECT_JSON_SCHEMA_VERSION
+        return migrated
+
+    monkeypatch.setattr(
+        json_local_module,
+        "migrate_project_json_document",
+        synthetic_migration,
+    )
+
+    imported = import_streamlit_project_from_json(json.dumps(data))
+
+    assert received_versions == ["alpha"]
+    assert imported.nome == "Casa JSON"
+
+
+def test_import_hides_internal_migration_failure_details(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def fail_migration(_document: JsonDocument) -> JsonDocument:
+        raise JsonCompatibilityError(
+            JsonCompatibilityReason.MIGRATION_CYCLE,
+            "detalhe interno do registro sintetico",
+        )
+
+    monkeypatch.setattr(
+        json_local_module,
+        "migrate_project_json_document",
+        fail_migration,
+    )
+
+    with pytest.raises(StreamlitInputValidationError) as exc_info:
+        import_streamlit_project_from_json(
+            export_streamlit_project_to_json(_sample_project())
+        )
+
+    issue = exc_info.value.issues[0]
+    assert issue.campo == "json.schema_version"
+    assert "nao pode ser convertido" in issue.mensagem
+    assert "detalhe interno" not in issue.mensagem
 
 
 def test_import_streamlit_project_from_json_rejects_unknown_root_field() -> None:

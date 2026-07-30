@@ -1,0 +1,32 @@
+{
+  "schema_version": "2.0",
+  "project": {
+    "nome": "Residencia exemplo",
+    "tensao_padrao_v": "127",
+    "criterios_condutor": {
+      "material": "cobre",
+      "tipo_isolacao": "pvc",
+      "metodo_instalacao": "eletroduto_embutido",
+      "numero_condutores_carregados": "dois",
+      "tipo_instalacao": "interna",
+      "temperatura_ambiente_c": "30"
+    },
+    "ambientes": [
+      {
+        "nome": "Sala",
+        "tipo": "sala",
+        "area_m2": "12",
+        "perimetro_m": "14",
+        "cargas": [
+          {
+            "nome": "Televisor",
+            "tipo": "equipamento_especifico",
+            "potencia_va": "200",
+            "quantidade": 1,
+            "tensao_v": "127"
+          }
+        ]
+      }
+    ]
+  }
+}

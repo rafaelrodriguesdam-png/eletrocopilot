@@ -1,0 +1,243 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:eletrocopilot:schema:project:1.0",
+  "title": "EletroCopilot residential project file 1.0",
+  "description": "Public structural contract for EletroCopilot local residential project files. The executable Pydantic import boundary remains responsible for computational Decimal limits, aggregate load limits, upload size, nesting depth and final project validation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0",
+      "description": "Exact public project file schema version."
+    },
+    "project": {
+      "$ref": "#/$defs/project"
+    }
+  },
+  "$defs": {
+    "requiredText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "\\S",
+      "description": "Required text containing at least one non-whitespace character."
+    },
+    "numericString": {
+      "type": "string",
+      "pattern": "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?$",
+      "description": "Decimal text accepted by the import boundary, including fixed or scientific notation. Computational magnitude and precision limits are enforced by Pydantic at runtime."
+    },
+    "positiveNumericString": {
+      "type": "string",
+      "pattern": "^\\+?(?=[0-9.]*[1-9])(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?$",
+      "description": "Strictly positive Decimal text in fixed or scientific notation. Computational magnitude and precision limits are enforced at runtime."
+    },
+    "positiveDecimal": {
+      "description": "Strictly positive Decimal input. Exported EletroCopilot files use canonical fixed-point strings; imports also accept JSON numbers and safe scientific-notation strings.",
+      "anyOf": [
+        {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        {
+          "$ref": "#/$defs/positiveNumericString"
+        }
+      ]
+    },
+    "optionalPositiveDecimal": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/positiveDecimal"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "temperatureDecimal": {
+      "description": "Ambient temperature. JSON numbers are bounded here; numeric strings are range-checked by the executable Pydantic contract.",
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": -50,
+          "maximum": 100
+        },
+        {
+          "$ref": "#/$defs/numericString"
+        }
+      ]
+    },
+    "load": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nome",
+        "tipo",
+        "potencia_va",
+        "quantidade"
+      ],
+      "properties": {
+        "nome": {
+          "$ref": "#/$defs/requiredText"
+        },
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "iluminacao",
+            "tug",
+            "tue",
+            "equipamento_especifico",
+            "outra"
+          ]
+        },
+        "potencia_va": {
+          "$ref": "#/$defs/positiveDecimal"
+        },
+        "quantidade": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "tensao_v": {
+          "$ref": "#/$defs/optionalPositiveDecimal",
+          "default": null
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nome",
+        "tipo",
+        "area_m2",
+        "perimetro_m",
+        "cargas"
+      ],
+      "properties": {
+        "nome": {
+          "$ref": "#/$defs/requiredText"
+        },
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "area_servico",
+            "banheiro",
+            "copa",
+            "copa_cozinha",
+            "cozinha",
+            "dormitorio",
+            "garagem",
+            "lavanderia",
+            "sala",
+            "varanda",
+            "outro"
+          ]
+        },
+        "area_m2": {
+          "$ref": "#/$defs/positiveDecimal"
+        },
+        "perimetro_m": {
+          "$ref": "#/$defs/positiveDecimal"
+        },
+        "cargas": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/load"
+          }
+        }
+      }
+    },
+    "conductorCriteria": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "material",
+        "tipo_isolacao",
+        "metodo_instalacao",
+        "numero_condutores_carregados",
+        "tipo_instalacao",
+        "temperatura_ambiente_c"
+      ],
+      "properties": {
+        "material": {
+          "type": "string",
+          "enum": [
+            "cobre",
+            "aluminio"
+          ]
+        },
+        "tipo_isolacao": {
+          "type": "string",
+          "enum": [
+            "pvc",
+            "epr",
+            "xlpe"
+          ]
+        },
+        "metodo_instalacao": {
+          "type": "string",
+          "enum": [
+            "eletroduto_embutido",
+            "eletroduto_aparente",
+            "bandeja",
+            "diretamente_enterrado"
+          ]
+        },
+        "numero_condutores_carregados": {
+          "type": "string",
+          "enum": [
+            "dois",
+            "tres"
+          ]
+        },
+        "tipo_instalacao": {
+          "type": "string",
+          "enum": [
+            "interna",
+            "externa",
+            "enterrada"
+          ]
+        },
+        "temperatura_ambiente_c": {
+          "$ref": "#/$defs/temperatureDecimal"
+        }
+      }
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nome",
+        "tensao_padrao_v",
+        "criterios_condutor",
+        "ambientes"
+      ],
+      "properties": {
+        "nome": {
+          "$ref": "#/$defs/requiredText"
+        },
+        "tensao_padrao_v": {
+          "$ref": "#/$defs/positiveDecimal"
+        },
+        "criterios_condutor": {
+          "$ref": "#/$defs/conductorCriteria"
+        },
+        "ambientes": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/environment"
+          },
+          "$comment": "The aggregate limit of 500 loads across all environments is enforced by the executable Pydantic contract."
+        }
+      }
+    }
+  }
+}
