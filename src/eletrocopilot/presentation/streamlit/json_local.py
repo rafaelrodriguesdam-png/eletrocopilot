@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from decimal import Decimal
-from typing import Annotated, Literal, NoReturn, Self
+from typing import Annotated, Literal, NoReturn, Self, cast
 
 from pydantic import (
     AfterValidator,
@@ -50,8 +50,15 @@ from eletrocopilot.presentation.streamlit.flow import (
     StreamlitValidationIssue,
     ensure_valid_streamlit_project_input,
 )
+from eletrocopilot.presentation.streamlit.json_compatibility import (
+    CURRENT_PROJECT_JSON_SCHEMA_VERSION,
+    JsonCompatibilityError,
+    JsonCompatibilityReason,
+    JsonDocument,
+    migrate_project_json_document,
+)
 
-STREAMLIT_PROJECT_JSON_SCHEMA_VERSION = "1.0"
+STREAMLIT_PROJECT_JSON_SCHEMA_VERSION = CURRENT_PROJECT_JSON_SCHEMA_VERSION
 STREAMLIT_PROJECT_JSON_FILE_NAME = "eletrocopilot-projeto.json"
 STREAMLIT_PROJECT_JSON_MIME_TYPE = "application/json"
 MAX_JSON_UPLOAD_BYTES = 1_048_576
@@ -312,7 +319,8 @@ def import_streamlit_project_from_json(payload: str | bytes) -> StreamlitProject
     """Parse, validate and rebuild Streamlit input data from local JSON."""
 
     data = _loads_json_payload(payload)
-    json_file = _validate_json_data_with_pydantic(data)
+    compatible_data = _prepare_json_data_for_validation(data)
+    json_file = _validate_json_data_with_pydantic(compatible_data)
     project = json_file.to_streamlit_input()
     ensure_valid_streamlit_project_input(project)
     return project
@@ -373,6 +381,43 @@ def _validate_json_data_with_pydantic(data: object) -> JsonProjectFileModel:
         return JsonProjectFileModel.model_validate(data)
     except PydanticValidationError as exc:
         raise StreamlitInputValidationError(_pydantic_errors_to_issues(exc)) from exc
+
+
+def _prepare_json_data_for_validation(data: object) -> JsonDocument:
+    """Detect and migrate a parsed JSON object before Pydantic validation."""
+
+    if not isinstance(data, dict):
+        _raise_issue("json", "Estrutura JSON precisa ser um objeto.")
+
+    try:
+        return migrate_project_json_document(cast(JsonDocument, data))
+    except JsonCompatibilityError as exc:
+        _raise_json_compatibility_issue(exc)
+
+
+def _raise_json_compatibility_issue(exc: JsonCompatibilityError) -> NoReturn:
+    if exc.reason == JsonCompatibilityReason.ROOT_NOT_OBJECT:
+        _raise_issue("json", "Estrutura JSON precisa ser um objeto.")
+
+    if exc.reason == JsonCompatibilityReason.MISSING_SCHEMA_VERSION:
+        _raise_issue(
+            "json.schema_version",
+            "Campo obrigatorio ausente no arquivo JSON.",
+        )
+
+    if exc.reason in {
+        JsonCompatibilityReason.INVALID_SCHEMA_VERSION_TYPE,
+        JsonCompatibilityReason.UNSUPPORTED_SCHEMA_VERSION,
+    }:
+        _raise_issue(
+            "json.schema_version",
+            "Versao do arquivo JSON nao reconhecida.",
+        )
+
+    _raise_issue(
+        "json.schema_version",
+        "O arquivo JSON nao pode ser convertido para a versao atual.",
+    )
 
 
 def _conductor_criteria_to_json(
