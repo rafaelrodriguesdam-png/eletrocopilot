@@ -21,6 +21,7 @@ from eletrocopilot.engineering.memorial import (
 )
 from eletrocopilot.standards.nbr5410.residential import (
     RESIDENTIAL_CIRCUIT_DIVISION_POLICY,
+    TUG_QUANTITY_POLICY,
     ResidentialCircuitDivisionPolicy,
 )
 
@@ -78,7 +79,7 @@ def dividir_circuitos_residenciais(
     )
     circuitos = (
         _build_lighting_circuit(previsoes, policy),
-        _build_tug_circuit(previsoes, policy),
+        *_build_tug_circuits(previsoes, policy),
         *_build_specific_load_circuits(projeto.ambientes, policy),
     )
     ledger = CalculationLedger(contexto=f"Divisao logica de circuitos - {projeto.nome}")
@@ -112,12 +113,13 @@ def _validate_supported_policy(policy: ResidentialCircuitDivisionPolicy) -> None
 
     if (
         not policy.group_lighting_in_single_circuit
-        or not policy.group_tug_in_single_circuit
+        or not policy.separate_cooking_service_tug
         or not policy.one_specific_load_per_circuit
     ):
         msg = (
-            "a Fase 4 suporta apenas iluminacao agrupada, TUG agrupadas e "
-            "uma carga especifica por circuito."
+            "a politica suporta apenas iluminacao agrupada, TUG separadas entre "
+            "ambientes gerais e o grupo cozinha/servico, e uma carga especifica "
+            "por circuito."
         )
         raise EngineeringCalculationError(msg)
 
@@ -169,9 +171,62 @@ def _build_lighting_circuit(
     )
 
 
-def _build_tug_circuit(
+def _build_tug_circuits(
     previsoes: tuple[EnvironmentLoadForecastResult, ...],
     policy: ResidentialCircuitDivisionPolicy,
+) -> tuple[SuggestedCircuit, ...]:
+    cooking_service_types = TUG_QUANTITY_POLICY.cooking_service_types
+    general_forecasts = tuple(
+        previsao
+        for previsao in previsoes
+        if previsao.ambiente.tipo not in cooking_service_types
+    )
+    cooking_service_forecasts = tuple(
+        previsao
+        for previsao in previsoes
+        if previsao.ambiente.tipo in cooking_service_types
+    )
+
+    circuits: list[SuggestedCircuit] = []
+    if general_forecasts:
+        circuits.append(
+            _build_tug_circuit_for_group(
+                general_forecasts,
+                policy,
+                identificacao="CIR-TUG-GER-01",
+                justificativa_tecnica=(
+                    "Circuito logico preliminar de tomadas dos ambientes gerais, "
+                    "separado das tomadas de cozinha, copa, copa-cozinha, area de "
+                    "servico e lavanderia. Ainda nao ha verificacao de corrente, "
+                    "protecao, condutor ou queda de tensao."
+                ),
+            )
+        )
+
+    if cooking_service_forecasts:
+        circuits.append(
+            _build_tug_circuit_for_group(
+                cooking_service_forecasts,
+                policy,
+                identificacao="CIR-TUG-CS-01",
+                justificativa_tecnica=(
+                    "Circuito logico preliminar exclusivo para tomadas de cozinha, "
+                    "copa, copa-cozinha, area de servico e lavanderia, sem mistura "
+                    "com os ambientes gerais. Ainda nao ha verificacao de corrente, "
+                    "protecao, condutor, DR ou queda de tensao."
+                ),
+            )
+        )
+
+    return tuple(circuits)
+
+
+def _build_tug_circuit_for_group(
+    previsoes: tuple[EnvironmentLoadForecastResult, ...],
+    policy: ResidentialCircuitDivisionPolicy,
+    *,
+    identificacao: str,
+    justificativa_tecnica: str,
 ) -> SuggestedCircuit:
     cargas = [
         CircuitLoad(
@@ -187,15 +242,10 @@ def _build_tug_circuit(
     cargas.extend(_declared_load_items(previsoes, target_type=TipoCarga.TUG))
 
     return _build_circuit(
-        identificacao="CIR-TUG-01",
+        identificacao=identificacao,
         tipo=policy.tug_circuit_type,
         cargas=tuple(cargas),
-        justificativa_tecnica=(
-            "Circuito logico de tomadas de uso geral separado de iluminacao e "
-            "cargas especificas. Nesta fase, as TUGs previstas sao agrupadas "
-            "em um circuito inicial sem verificacao de corrente ou queda de "
-            "tensao."
-        ),
+        justificativa_tecnica=justificativa_tecnica,
         policy=policy,
     )
 

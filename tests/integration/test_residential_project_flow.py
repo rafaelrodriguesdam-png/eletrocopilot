@@ -80,7 +80,7 @@ def test_fluxo_residencial_completo_ate_politica_padrao_bloqueada() -> None:
         TipoCircuito.TOMADAS_USO_GERAL,
         TipoCircuito.USO_ESPECIFICO,
     }
-    assert len(divisao.circuitos) == 4
+    assert len(divisao.circuitos) == 5
     assert divisao.ledger.passos
 
     correntes = calcular_correntes_divisao_circuitos(divisao)

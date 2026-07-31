@@ -167,7 +167,7 @@ def test_markdown_consolidado_corresponde_ao_snapshot_esperado(
         "## 9. Levantamento preliminar de pontos, cargas e circuitos",
         "## 11. Apêndice de rastreabilidade",
         "ABNT NBR 5410",
-        "EletroCopilot NBR5410 residencial MVP v0.9",
+        "EletroCopilot NBR5410 residencial MVP v0.10",
         (
             "Condutores seguem bloqueados sem dados oficiais/licenciados "
             "completos e validados."
@@ -366,7 +366,9 @@ def test_markdown_consolidado_preserva_valores_calculados(
 
     assert "4.660 VA" in markdown
     assert "2,05 A" in markdown
-    assert "17,32 A" in markdown
+    assert "2,36 A" in markdown
+    assert "14,96 A" in markdown
+    assert "17,32 A" not in markdown
     assert "10,00 A" in markdown
 
 
@@ -417,7 +419,7 @@ def test_pacote_contem_status_de_bloqueios(
 ) -> None:
     bloqueios = report_package_scenario.pacote.status_bloqueios
 
-    assert len(bloqueios) == 3
+    assert len(bloqueios) == 4
     assert all(status.tipo == "condutor" for status in bloqueios)
     assert all(status.status == "bloqueado" for status in bloqueios)
     assert all(

@@ -267,7 +267,9 @@ def test_memorial_contem_circuitos(memorial_scenario: MemorialScenario) -> None:
     assert memorial.divisao_circuitos.circuitos
     assert "## 5. Circuitos preliminares" in memorial_scenario.markdown
     assert "CIR-ILU-01" in memorial_scenario.markdown
-    assert "CIR-TUG-01" in memorial_scenario.markdown
+    assert "CIR-TUG-GER-01" in memorial_scenario.markdown
+    assert "CIR-TUG-CS-01" in memorial_scenario.markdown
+    assert "CIR-TUG-01" not in memorial_scenario.markdown
     assert "CIR-ESP-01" in memorial_scenario.markdown
 
 

@@ -39,6 +39,27 @@ def _cozinha(*, cargas: list[Carga] | None = None) -> Ambiente:
     )
 
 
+def _lavanderia(*, cargas: list[Carga] | None = None) -> Ambiente:
+    return Ambiente(
+        nome="Lavanderia",
+        tipo=TipoAmbiente.LAVANDERIA,
+        area_m2=AreaM2(Decimal("8")),
+        perimetro_m=PerimetroM(Decimal("7")),
+        cargas=cargas or [],
+    )
+
+
+COOKING_SERVICE_ENVIRONMENT_TYPES = frozenset(
+    {
+        TipoAmbiente.AREA_SERVICO,
+        TipoAmbiente.COPA,
+        TipoAmbiente.COPA_COZINHA,
+        TipoAmbiente.COZINHA,
+        TipoAmbiente.LAVANDERIA,
+    }
+)
+
+
 def _circuit_by_type(
     circuitos: tuple[SuggestedCircuit, ...],
     tipo: TipoCircuito,
@@ -64,7 +85,7 @@ def test_gera_circuito_de_tug() -> None:
     result = dividir_circuitos_residenciais(projeto)
     circuito = _circuit_by_type(result.circuitos, TipoCircuito.TOMADAS_USO_GERAL)
 
-    assert circuito.identificacao == "CIR-TUG-01"
+    assert circuito.identificacao == "CIR-TUG-GER-01"
     assert circuito.potencia_total == PotenciaVA(Decimal("300"))
     assert circuito.cargas[0].quantidade == 3
     assert {carga.tipo for carga in circuito.cargas} == {TipoCarga.TUG}
@@ -92,18 +113,64 @@ def test_gera_circuito_proprio_para_tue() -> None:
     assert circuitos_especificos[0].cargas[0].carga_declarada == carga
 
 
-def test_multiplos_ambientes_agrupam_iluminacao_e_tug() -> None:
+def test_multiplos_ambientes_agrupam_iluminacao_e_separam_tug_por_grupo() -> None:
     projeto = Projeto(nome="Casa", ambientes=[_sala(), _cozinha()])
 
     result = dividir_circuitos_residenciais(projeto)
     iluminacao = _circuit_by_type(result.circuitos, TipoCircuito.ILUMINACAO)
-    tug = _circuit_by_type(result.circuitos, TipoCircuito.TOMADAS_USO_GERAL)
+    circuitos_tug = tuple(
+        circuito
+        for circuito in result.circuitos
+        if circuito.tipo == TipoCircuito.TOMADAS_USO_GERAL
+    )
 
     assert iluminacao.potencia_total == PotenciaVA(Decimal("260"))
-    assert tug.potencia_total == PotenciaVA(Decimal("1500"))
     assert [ambiente.nome for ambiente in iluminacao.ambientes] == ["Sala", "Cozinha"]
-    assert [ambiente.nome for ambiente in tug.ambientes] == ["Sala", "Cozinha"]
-    assert len(result.circuitos) == 2
+    assert [circuito.identificacao for circuito in circuitos_tug] == [
+        "CIR-TUG-GER-01",
+        "CIR-TUG-CS-01",
+    ]
+    assert [circuito.potencia_total for circuito in circuitos_tug] == [
+        PotenciaVA(Decimal("300")),
+        PotenciaVA(Decimal("1200")),
+    ]
+    assert [
+        [ambiente.nome for ambiente in circuito.ambientes] for circuito in circuitos_tug
+    ] == [["Sala"], ["Cozinha"]]
+    assert len(result.circuitos) == 3
+
+
+def test_tug_de_cozinha_e_servico_nao_compartilha_circuito_com_areas_gerais() -> None:
+    projeto = Projeto(
+        nome="Casa",
+        ambientes=[
+            _sala(),
+            _cozinha(),
+            _lavanderia(),
+        ],
+    )
+
+    result = dividir_circuitos_residenciais(projeto)
+    circuitos_tug = tuple(
+        circuito
+        for circuito in result.circuitos
+        if circuito.tipo == TipoCircuito.TOMADAS_USO_GERAL
+    )
+
+    assert len(circuitos_tug) >= 2
+    assert sum(
+        (circuito.potencia_total.valor for circuito in circuitos_tug),
+        start=Decimal("0"),
+    ) == Decimal("2700")
+
+    for circuito in circuitos_tug:
+        tipos = {ambiente.tipo for ambiente in circuito.ambientes}
+        possui_cozinha_servico = bool(tipos & COOKING_SERVICE_ENVIRONMENT_TYPES)
+        possui_outro_grupo = bool(tipos - COOKING_SERVICE_ENVIRONMENT_TYPES)
+        assert not (possui_cozinha_servico and possui_outro_grupo), (
+            f"{circuito.identificacao} mistura o grupo cozinha/servico "
+            f"com outros ambientes: {sorted(tipo.value for tipo in tipos)}"
+        )
 
 
 def test_multiplas_cargas_especificas_geram_circuitos_proprios() -> None:
@@ -212,12 +279,12 @@ def test_rejeita_tipo_de_carga_sem_politica() -> None:
         dividir_circuitos_residenciais(projeto)
 
 
-def test_rejeita_politica_incompativel_com_fase_4() -> None:
+def test_rejeita_politica_sem_segregacao_de_tug_cozinha_servico() -> None:
     projeto = Projeto(nome="Casa", ambientes=[_sala()])
     policy = replace(
         RESIDENTIAL_CIRCUIT_DIVISION_POLICY,
-        group_tug_in_single_circuit=False,
+        separate_cooking_service_tug=False,
     )
 
-    with pytest.raises(EngineeringCalculationError, match="Fase 4"):
+    with pytest.raises(EngineeringCalculationError, match="politica"):
         dividir_circuitos_residenciais(projeto, policy=policy)

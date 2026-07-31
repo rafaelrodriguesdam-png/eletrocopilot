@@ -304,7 +304,7 @@
       "expected_metadata": {
         "circuit_ids": [
           "CIR-ILU-01",
-          "CIR-TUG-01",
+          "CIR-TUG-GER-01",
           "CIR-ESP-01"
         ],
         "specific_voltage_origin": "cargas_associadas"
@@ -343,8 +343,8 @@
           "result": "1360",
           "input_values": {
             "potencia total - CIR-ILU-01": "160",
-            "potencia total - CIR-TUG-01": "200",
-            "potencia total - CIR-ESP-01": "1000"
+            "potencia total - CIR-ESP-01": "1000",
+            "potencia total - CIR-TUG-GER-01": "200"
           }
         },
         {
