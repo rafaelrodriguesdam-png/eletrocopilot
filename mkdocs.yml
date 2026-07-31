@@ -109,6 +109,7 @@ nav:
   - Resultados Desatualizados: resultados-desatualizados.md
   - Estrutura dos Relatorios Markdown: estrutura-relatorio-markdown.md
   - Seguranca: security.md
+  - Fase 23J: fase-23j.md
   - Roadmap: roadmap.md
   - ADRs:
       - Indice: adrs/index.md

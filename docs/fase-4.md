@@ -1,5 +1,11 @@
 # Fase 4 - Divisao de Circuitos
 
+
+> **Atualização posterior — Fase 23J:** o identificador `CIR-TUG-01`
+> descrito nesta página registra o contrato histórico da Fase 4. A política
+> atual o substitui por `CIR-TUG-GER-01` e `CIR-TUG-CS-01`, separando o grupo
+> cozinha/serviço dos ambientes gerais. Os circuitos continuam preliminares.
+
 ## Objetivo
 
 Implementar a primeira versao deterministica de divisao logica de circuitos

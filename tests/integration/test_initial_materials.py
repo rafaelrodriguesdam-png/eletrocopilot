@@ -173,7 +173,12 @@ def test_lista_inclui_circuitos_sugeridos(
     )
     circuit_ids = {item.circuito for item in circuit_items}
 
-    assert circuit_ids == {"CIR-ILU-01", "CIR-TUG-01", "CIR-ESP-01"}
+    assert circuit_ids == {
+        "CIR-ILU-01",
+        "CIR-TUG-GER-01",
+        "CIR-TUG-CS-01",
+        "CIR-ESP-01",
+    }
     assert all("corrente aparente" in (item.observacao or "") for item in circuit_items)
 
 
@@ -182,7 +187,7 @@ def test_lista_registra_bloqueio_de_condutores(
 ) -> None:
     observacoes = material_list_scenario.lista.observacoes_condutores
 
-    assert len(observacoes) == 3
+    assert len(observacoes) == 4
     assert all(
         observacao.motivo == "ausencia_dados_oficiais_licenciados"
         for observacao in observacoes

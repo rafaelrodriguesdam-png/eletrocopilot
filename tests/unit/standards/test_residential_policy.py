@@ -122,7 +122,7 @@ def test_politica_de_divisao_de_circuitos_e_logica_e_restrita() -> None:
         TipoCircuito.USO_ESPECIFICO
     )
     assert RESIDENTIAL_CIRCUIT_DIVISION_POLICY.group_lighting_in_single_circuit is True
-    assert RESIDENTIAL_CIRCUIT_DIVISION_POLICY.group_tug_in_single_circuit is True
+    assert RESIDENTIAL_CIRCUIT_DIVISION_POLICY.separate_cooking_service_tug is True
     assert RESIDENTIAL_CIRCUIT_DIVISION_POLICY.one_specific_load_per_circuit is True
     assert RESIDENTIAL_CIRCUIT_DIVISION_POLICY.reference.fonte == "EletroCopilot"
 

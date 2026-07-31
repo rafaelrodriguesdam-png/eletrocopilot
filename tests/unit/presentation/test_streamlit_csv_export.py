@@ -178,7 +178,9 @@ def test_circuits_csv_matches_suggested_circuits() -> None:
         circuito.identificacao for circuito in result.divisao_circuitos.circuitos
     }
     assert exported_ids == result_ids
-    assert any(row[0] == "CIR-TUG-01" for row in rows)
+    assert any(row[0] == "CIR-TUG-GER-01" for row in rows)
+    assert any(row[0] == "CIR-TUG-CS-01" for row in rows)
+    assert not any(row[0] == "CIR-TUG-01" for row in rows)
 
 
 def test_currents_csv_matches_calculated_currents() -> None:

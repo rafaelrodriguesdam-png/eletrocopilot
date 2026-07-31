@@ -196,9 +196,10 @@ def build_residential_ruleset_payload() -> dict[str, object]:
                 "group_lighting_in_single_circuit": (
                     circuit_policy.group_lighting_in_single_circuit
                 ),
-                "group_tug_in_single_circuit": (
-                    circuit_policy.group_tug_in_single_circuit
+                "separate_cooking_service_tug": (
+                    circuit_policy.separate_cooking_service_tug
                 ),
+                "cooking_service_types": (tug_quantity_policy.cooking_service_types),
                 "one_specific_load_per_circuit": (
                     circuit_policy.one_specific_load_per_circuit
                 ),
@@ -214,7 +215,8 @@ def build_residential_ruleset_payload() -> dict[str, object]:
             },
             "identification": {
                 "lighting": "CIR-ILU-01",
-                "tug": "CIR-TUG-01",
+                "tug_general": "CIR-TUG-GER-01",
+                "tug_cooking_service": "CIR-TUG-CS-01",
                 "specific_prefix": "CIR-ESP-",
                 "specific_index_width": 2,
             },

@@ -47,7 +47,7 @@ from eletrocopilot.standards.nbr5410.ruleset_manifest import (
 )
 
 EXPECTED_RESIDENTIAL_RULESET_CONTENT_HASH = (
-    "cf6dec3473c29a56d5055e0dc585c05deb889f29cd11484e33fc6668a468d53f"
+    "3c800471096cc4c803eb96ca520e1f615a081ceb487df18cbf7fc5fe13448a54"
 )
 
 
@@ -151,6 +151,12 @@ def test_ruleset_parameters_match_real_policy_objects() -> None:
     )
     assert circuit_parameters["one_specific_load_per_circuit"] == (
         RESIDENTIAL_CIRCUIT_DIVISION_POLICY.one_specific_load_per_circuit
+    )
+    assert circuit_parameters["separate_cooking_service_tug"] == (
+        RESIDENTIAL_CIRCUIT_DIVISION_POLICY.separate_cooking_service_tug
+    )
+    assert circuit_parameters["cooking_service_types"] == (
+        TUG_QUANTITY_POLICY.cooking_service_types
     )
     assert numeric_limits["maximum_load_quantity"] == MAX_LOAD_QUANTITY
 

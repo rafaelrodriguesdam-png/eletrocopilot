@@ -521,15 +521,27 @@ relatorios atuais. O manifesto permanece `draft`; hashes nao certificam
 correcao nem conformidade normativa. Ledger, JSON 1.0, Streamlit, CSV,
 relatorios, snapshots e condutores nao foram alterados.
 
-## Fase 23I - Planejada
+## Fase 23I
 
-JSON Schema publico verificavel, politica de compatibilidade e migracoes
-direcionadas entre versoes suportadas, sem aceitar versoes desconhecidas.
+JSON Schema publico verificavel em Draft 2020-12, politica de compatibilidade e
+migracoes direcionadas entre versoes suportadas. A versao publica permanece
+`1.0`, versoes desconhecidas sao rejeitadas e a validacao de compatibilidade
+ocorre antes da fronteira Pydantic.
 
-## Fase 23J - Planejada
+## Fase 23J
 
-Tela “Revisar projeto”, com apresentacao revisavel da proveniencia, do ruleset
-e dos fingerprints, sem transformar identificadores internos em alegacao de
+Auditoria normativa e correcao da divisao logica de circuitos TUG. O agrupamento
+unico `CIR-TUG-01` foi substituido por `CIR-TUG-GER-01` para ambientes gerais e
+`CIR-TUG-CS-01` para cozinha, copa, copa-cozinha, area de servico e lavanderia.
+A politica efetiva passou para `v0.10`, com RulesetManifest, snapshots, casos de
+referencia e fingerprints atualizados. Os circuitos permanecem preliminares,
+sem condutores, protecoes, DR ou queda de tensao definitivos.
+
+## Fase 23K - Planejada
+
+Tela “Revisar projeto”, com apresentacao revisavel dos dados de entrada, dos
+circuitos preliminares, das pendencias, da proveniencia, do ruleset e dos
+fingerprints, sem transformar identificadores internos em alegacao de
 conformidade normativa.
 
 ## Fase 24A - Planejada

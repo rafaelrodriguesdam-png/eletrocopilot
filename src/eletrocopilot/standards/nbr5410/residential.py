@@ -118,7 +118,7 @@ class ResidentialCircuitDivisionPolicy:
     tug_circuit_type: TipoCircuito
     specific_load_circuit_type: TipoCircuito
     group_lighting_in_single_circuit: bool
-    group_tug_in_single_circuit: bool
+    separate_cooking_service_tug: bool
     one_specific_load_per_circuit: bool
 
 
@@ -306,7 +306,7 @@ RESIDENTIAL_CIRCUIT_DIVISION_POLICY = ResidentialCircuitDivisionPolicy(
     tug_circuit_type=TipoCircuito.TOMADAS_USO_GERAL,
     specific_load_circuit_type=TipoCircuito.USO_ESPECIFICO,
     group_lighting_in_single_circuit=True,
-    group_tug_in_single_circuit=True,
+    separate_cooking_service_tug=True,
     one_specific_load_per_circuit=True,
 )
 

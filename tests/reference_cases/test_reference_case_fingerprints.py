@@ -21,29 +21,29 @@ from .fixture_contract import ReferenceCase, load_reference_cases
 
 REFERENCE_CASES = load_reference_cases()
 EXPECTED_FINGERPRINTS = {
-    "REF-COMPOSITE-001": (
-        "ab6720ae9a72cfba5ad4035cedfaf28ce32a83a0f556880a16c18a0971fd7c6d"
-    ),
-    "REF-CURRENT-001": (
-        "e0e598688205a622a12bcf540e5cf2f483bf75f12cd28395e64b5f15745ec13b"
-    ),
-    "REF-LIGHTING-001": (
-        "a64e12287b380f42ad10212a89d54865e95089eacc9d704f1178eb24030d7536"
+    "REF-SPECIFIC-UNIT-001": (
+        "35dd98c6292630e881baf0e333b2692ab966c9733f9ffd7a8a50410081107b48"
     ),
     "REF-LOAD-SUM-001": (
-        "f36fd2e1ac0df8d37de9c2d2ddd3aa2095e2ca24734ef5db547c2ce3fec281df"
+        "a25884f68b6449acaae1ff8f1aba814c0a7b314da7a572ef1d0526b0a9558753"
     ),
-    "REF-QUANTITY-MAX-001": (
-        "145f599d1f7bb47d915b14f6e99566253cfd1079963380d5f6dda5b0029deab4"
-    ),
-    "REF-SPECIFIC-UNIT-001": (
-        "dddeceb2a9d9040f078746983d640447dd377c3dbee3d6e39fde46a2dc7310a0"
-    ),
-    "REF-TUG-POWER-001": (
-        "6daee7c00b2accfa7618342bd0cfc8d164328df5c557425515a12524427689eb"
+    "REF-LIGHTING-001": (
+        "0bcf373049125695ca2c80c99de9a00fcf2819a66ab44e80bf1f9802dc6736d1"
     ),
     "REF-TUG-QUANTITY-001": (
-        "3e9b211e9027175e3eb11679064f7aaab12cb83bcdd90309982874cd3fccc161"
+        "aaf7cb1994d3417844490052fe360844123c3b6d16e75cceeaf2ae919d9573cd"
+    ),
+    "REF-TUG-POWER-001": (
+        "f1f9df9457231f1a1a4900df9ca41f124d409d3dee7268a523878801995b924f"
+    ),
+    "REF-CURRENT-001": (
+        "fe009597d3d37fa830576eb051593ad74d1ebe9cbb9b7547db0b57c33beceba6"
+    ),
+    "REF-COMPOSITE-001": (
+        "5f843c5f47e671b254769b6e0eafc292d30cbe8c9b68d914fc857c34cac3aad1"
+    ),
+    "REF-QUANTITY-MAX-001": (
+        "470883242f1c70f5c8590ffc95745b91513431cb3e9b05ba1a695778e014f9b3"
     ),
 }
 

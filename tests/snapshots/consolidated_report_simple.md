@@ -8,7 +8,7 @@
 - Ambientes cadastrados: 2 ambientes.
 - Cargas específicas/TUE cadastradas: 1 carga específica.
 - Potência aparente total prevista: 4.660 VA.
-- Circuitos preliminares: 3 circuitos.
+- Circuitos preliminares: 4 circuitos.
 
 ## 2. Resumo executivo
 
@@ -16,15 +16,15 @@ Este documento reúne os resultados preliminares já calculados pelo EletroCopil
 
 - Foram cadastrados 2 ambientes e gerada a previsão de carga correspondente.
 - A potência aparente total prevista é 4.660 VA.
-- A divisão lógica gerou 3 circuitos preliminares.
-- Condutores pendentes: 3 circuitos sem seção final dimensionada.
+- A divisão lógica gerou 4 circuitos preliminares.
+- Condutores pendentes: 4 circuitos sem seção final dimensionada.
 
 ## 3. Premissas, escopo e limitações
 
 - O EletroCopilot é um copiloto técnico e não substitui validação profissional.
 - O relatório é preliminar e não representa projeto executivo pronto.
 - Referência normativa: ABNT NBR 5410:2004, versão corrigida 2008.
-- Versão da política interna: EletroCopilot NBR5410 residencial MVP v0.9.
+- Versão da política interna: EletroCopilot NBR5410 residencial MVP v0.10.
 - A NBR 5410 completa não está implementada.
 - Dados normativos protegidos não são copiados no código.
 - Condutores seguem bloqueados sem dados oficiais/licenciados completos e validados.
@@ -53,13 +53,14 @@ Circuitos preliminares são agrupamentos lógicos de cargas. Eles não são mate
 | Circuito | Descrição | Tipo | Ambientes ou cargas | Potência | Tensão | Corrente calculada | Situação do condutor |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | CIR-ILU-01 | Circuito preliminar de iluminação | Iluminação | Sala, Cozinha | 260 VA | 127 V | 2,05 A | Seção do condutor: não dimensionada |
-| CIR-TUG-01 | Circuito preliminar de tomadas de uso geral | Tomadas de uso geral | Sala, Cozinha | 2.200 VA | 127 V | 17,32 A | Seção do condutor: não dimensionada |
+| CIR-TUG-GER-01 | Circuito preliminar de tomadas de uso geral | Tomadas de uso geral | Sala | 300 VA | 127 V | 2,36 A | Seção do condutor: não dimensionada |
+| CIR-TUG-CS-01 | Circuito preliminar de tomadas de uso geral | Tomadas de uso geral | Cozinha | 1.900 VA | 127 V | 14,96 A | Seção do condutor: não dimensionada |
 | CIR-ESP-01 | Circuito preliminar de uso específico | Uso específico | Cozinha | 2.200 VA | 220 V | 10,00 A | Seção do condutor: não dimensionada |
 
 ## 7. Correntes calculadas
 
 As correntes calculadas aparecem na tabela de circuitos preliminares para evitar repetição de linhas idênticas.
-- 3 correntes de circuito registradas no Calculation Ledger.
+- 4 correntes de circuito registradas no Calculation Ledger.
 - A corrente calculada não implica seleção automática de proteção, condutor, DR, DPS ou eletroduto.
 
 ## 8. Situação do dimensionamento de condutores
@@ -70,7 +71,8 @@ Seleção bloqueada até que os critérios e dados normativos necessários estej
 | Circuito | Status | Motivo | Mensagem |
 | --- | --- | --- | --- |
 | CIR-ILU-01 | Pendente | Ausência de dados oficiais/licenciados parametrizados | política de dimensionamento preliminar não possui tabela de capacidade parametrizada. |
-| CIR-TUG-01 | Pendente | Ausência de dados oficiais/licenciados parametrizados | política de dimensionamento preliminar não possui tabela de capacidade parametrizada. |
+| CIR-TUG-GER-01 | Pendente | Ausência de dados oficiais/licenciados parametrizados | política de dimensionamento preliminar não possui tabela de capacidade parametrizada. |
+| CIR-TUG-CS-01 | Pendente | Ausência de dados oficiais/licenciados parametrizados | política de dimensionamento preliminar não possui tabela de capacidade parametrizada. |
 | CIR-ESP-01 | Pendente | Ausência de dados oficiais/licenciados parametrizados | política de dimensionamento preliminar não possui tabela de capacidade parametrizada. |
 
 ## 9. Levantamento preliminar de pontos, cargas e circuitos
@@ -88,7 +90,8 @@ Seleção bloqueada até que os critérios e dados normativos necessários estej
 ### 9.3 Circuitos preliminares
 
 - CIR-ILU-01: Circuito preliminar CIR-ILU-01 (iluminação).
-- CIR-TUG-01: Circuito preliminar CIR-TUG-01 (tomadas de uso geral).
+- CIR-TUG-GER-01: Circuito preliminar CIR-TUG-GER-01 (tomadas de uso geral).
+- CIR-TUG-CS-01: Circuito preliminar CIR-TUG-CS-01 (tomadas de uso geral).
 - CIR-ESP-01: Circuito preliminar CIR-ESP-01 (uso específico).
 
 ### 9.4 Materiais ainda não quantificados
@@ -121,15 +124,15 @@ Esta seção concentra identificadores internos, referências ECOP-* e Calculati
 
 ### Referências internas
 
-- ECOP-SPECIFIC-LOAD-TOTAL: Agregação de potência aparente de cargas específicas declaradas (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.9).
-- ECOP-LOAD-FORECAST-AGGREGATION: Agregação das parcelas da previsão de carga do ambiente (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.9).
-- ECOP-PROJECT-LOAD-FORECAST-AGGREGATION: Agregação das previsões de carga dos ambientes do projeto (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.9).
-- ECOP-CIRCUIT-DIVISION-LOGICAL-GROUPING: Agrupamento lógico inicial de circuitos residenciais (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.9).
-- ECOP-CIRCUIT-APPARENT-CURRENT: Cálculo determinístico de corrente aparente por circuito (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.9).
-- ECOP-CONDUCTOR-SIZING-PREPARATION: Preparação de critérios de instalação para dimensionamento futuro (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.9).
-- ECOP-CONDUCTOR-PRELIMINARY-SIZING: Seleção preliminar parametrizada de seção de condutor (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.9).
-- ECOP-CONDUCTOR-PARAMETERIZATION-GOVERNANCE: Governança de parametrização oficial para condutores (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.9).
-- ECOP-NORMATIVE-SOURCE-REGISTRATION: Registro da fonte normativa de referência do MVP (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.9).
+- ECOP-SPECIFIC-LOAD-TOTAL: Agregação de potência aparente de cargas específicas declaradas (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.10).
+- ECOP-LOAD-FORECAST-AGGREGATION: Agregação das parcelas da previsão de carga do ambiente (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.10).
+- ECOP-PROJECT-LOAD-FORECAST-AGGREGATION: Agregação das previsões de carga dos ambientes do projeto (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.10).
+- ECOP-CIRCUIT-DIVISION-LOGICAL-GROUPING: Agrupamento lógico inicial de circuitos residenciais (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.10).
+- ECOP-CIRCUIT-APPARENT-CURRENT: Cálculo determinístico de corrente aparente por circuito (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.10).
+- ECOP-CONDUCTOR-SIZING-PREPARATION: Preparação de critérios de instalação para dimensionamento futuro (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.10).
+- ECOP-CONDUCTOR-PRELIMINARY-SIZING: Seleção preliminar parametrizada de seção de condutor (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.10).
+- ECOP-CONDUCTOR-PARAMETERIZATION-GOVERNANCE: Governança de parametrização oficial para condutores (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.10).
+- ECOP-NORMATIVE-SOURCE-REGISTRATION: Registro da fonte normativa de referência do MVP (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.10).
 
 ### Calculation Ledger
 
@@ -204,11 +207,16 @@ Esta seção concentra identificadores internos, referências ECOP-* e Calculati
   - Resultado: 260 VA.
   - Regras/referências: ECOP-CIRCUIT-DIVISION-LOGICAL-GROUPING.
   - Justificativa: Circuito lógico de iluminação separado dos circuitos de tomadas. Nestá fase, todos os ambientes ficam agrupados em um circuito inicial sem dimensionamento de corrente, cabo ou proteção.
-- Passo: Circuito sugerido CIR-TUG-01.
+- Passo: Circuito sugerido CIR-TUG-GER-01.
   - Fórmula: `P_circuito = soma(P_carga_i)`.
-  - Resultado: 2.200 VA.
+  - Resultado: 300 VA.
   - Regras/referências: ECOP-CIRCUIT-DIVISION-LOGICAL-GROUPING.
-  - Justificativa: Circuito lógico de tomadas de uso geral separado de iluminação e cargas específicas. Nestá fase, as TUGs previstas são agrupadas em um circuito inicial sem verificacao de corrente ou queda de tensão.
+  - Justificativa: Circuito lógico preliminar de tomadas dos ambientes gerais, separado das tomadas de cozinha, copa, copa-cozinha, área de serviço e lavanderia. Ainda não ha verificacao de corrente, proteção, condutor ou queda de tensão.
+- Passo: Circuito sugerido CIR-TUG-CS-01.
+  - Fórmula: `P_circuito = soma(P_carga_i)`.
+  - Resultado: 1.900 VA.
+  - Regras/referências: ECOP-CIRCUIT-DIVISION-LOGICAL-GROUPING.
+  - Justificativa: Circuito lógico preliminar exclusivo para tomadas de cozinha, copa, copa-cozinha, área de serviço e lavanderia, sem mistura com os ambientes gerais. Ainda não ha verificacao de corrente, proteção, condutor, DR ou queda de tensão.
 - Passo: Circuito sugerido CIR-ESP-01.
   - Fórmula: `P_circuito = soma(P_carga_i)`.
   - Resultado: 2.200 VA.
@@ -228,13 +236,21 @@ Esta seção concentra identificadores internos, referências ECOP-* e Calculati
   - Regras/referências: ECOP-CIRCUIT-DIVISION-LOGICAL-GROUPING.
   - Justificativa: Circuito lógico de iluminação separado dos circuitos de tomadas. Nestá fase, todos os ambientes ficam agrupados em um circuito inicial sem dimensionamento de corrente, cabo ou proteção.
 
-#### Circuito sugerido - CIR-TUG-01
+#### Circuito sugerido - CIR-TUG-GER-01
 
-- Passo: Circuito sugerido CIR-TUG-01.
+- Passo: Circuito sugerido CIR-TUG-GER-01.
   - Fórmula: `P_circuito = soma(P_carga_i)`.
-  - Resultado: 2.200 VA.
+  - Resultado: 300 VA.
   - Regras/referências: ECOP-CIRCUIT-DIVISION-LOGICAL-GROUPING.
-  - Justificativa: Circuito lógico de tomadas de uso geral separado de iluminação e cargas específicas. Nestá fase, as TUGs previstas são agrupadas em um circuito inicial sem verificacao de corrente ou queda de tensão.
+  - Justificativa: Circuito lógico preliminar de tomadas dos ambientes gerais, separado das tomadas de cozinha, copa, copa-cozinha, área de serviço e lavanderia. Ainda não ha verificacao de corrente, proteção, condutor ou queda de tensão.
+
+#### Circuito sugerido - CIR-TUG-CS-01
+
+- Passo: Circuito sugerido CIR-TUG-CS-01.
+  - Fórmula: `P_circuito = soma(P_carga_i)`.
+  - Resultado: 1.900 VA.
+  - Regras/referências: ECOP-CIRCUIT-DIVISION-LOGICAL-GROUPING.
+  - Justificativa: Circuito lógico preliminar exclusivo para tomadas de cozinha, copa, copa-cozinha, área de serviço e lavanderia, sem mistura com os ambientes gerais. Ainda não ha verificacao de corrente, proteção, condutor, DR ou queda de tensão.
 
 #### Circuito sugerido - CIR-ESP-01
 
@@ -251,9 +267,14 @@ Esta seção concentra identificadores internos, referências ECOP-* e Calculati
   - Resultado: 2,05 A.
   - Regras/referências: ECOP-CIRCUIT-APPARENT-CURRENT.
   - Justificativa: A corrente aparente foi calculada a partir da potência total do circuito e da tensão nominal disponivel. Esta etapa não seleciona proteções ou condutores.
-- Passo: Corrente aparente do circuito CIR-TUG-01.
+- Passo: Corrente aparente do circuito CIR-TUG-GER-01.
   - Fórmula: `I = S / U`.
-  - Resultado: 17,32 A.
+  - Resultado: 2,36 A.
+  - Regras/referências: ECOP-CIRCUIT-APPARENT-CURRENT.
+  - Justificativa: A corrente aparente foi calculada a partir da potência total do circuito e da tensão nominal disponivel. Esta etapa não seleciona proteções ou condutores.
+- Passo: Corrente aparente do circuito CIR-TUG-CS-01.
+  - Fórmula: `I = S / U`.
+  - Resultado: 14,96 A.
   - Regras/referências: ECOP-CIRCUIT-APPARENT-CURRENT.
   - Justificativa: A corrente aparente foi calculada a partir da potência total do circuito e da tensão nominal disponivel. Esta etapa não seleciona proteções ou condutores.
 - Passo: Corrente aparente do circuito CIR-ESP-01.
@@ -270,11 +291,19 @@ Esta seção concentra identificadores internos, referências ECOP-* e Calculati
   - Regras/referências: ECOP-CIRCUIT-APPARENT-CURRENT.
   - Justificativa: A corrente aparente foi calculada a partir da potência total do circuito e da tensão nominal disponivel. Esta etapa não seleciona proteções ou condutores.
 
-#### Corrente aparente - CIR-TUG-01
+#### Corrente aparente - CIR-TUG-GER-01
 
-- Passo: Corrente aparente do circuito CIR-TUG-01.
+- Passo: Corrente aparente do circuito CIR-TUG-GER-01.
   - Fórmula: `I = S / U`.
-  - Resultado: 17,32 A.
+  - Resultado: 2,36 A.
+  - Regras/referências: ECOP-CIRCUIT-APPARENT-CURRENT.
+  - Justificativa: A corrente aparente foi calculada a partir da potência total do circuito e da tensão nominal disponivel. Esta etapa não seleciona proteções ou condutores.
+
+#### Corrente aparente - CIR-TUG-CS-01
+
+- Passo: Corrente aparente do circuito CIR-TUG-CS-01.
+  - Fórmula: `I = S / U`.
+  - Resultado: 14,96 A.
   - Regras/referências: ECOP-CIRCUIT-APPARENT-CURRENT.
   - Justificativa: A corrente aparente foi calculada a partir da potência total do circuito e da tensão nominal disponivel. Esta etapa não seleciona proteções ou condutores.
 
@@ -294,9 +323,17 @@ Esta seção concentra identificadores internos, referências ECOP-* e Calculati
   - Regras/referências: ECOP-CONDUCTOR-SIZING-PREPARATION.
   - Justificativa: Os critérios de instalação foram associados ao circuito para permitir dimensionamento futuro. Nenhuma bitola foi selecionada.
 
-#### Preparação para dimensionamento de condutor - CIR-TUG-01
+#### Preparação para dimensionamento de condutor - CIR-TUG-GER-01
 
-- Passo: Preparação dos dados de instalação para o circuito CIR-TUG-01.
+- Passo: Preparação dos dados de instalação para o circuito CIR-TUG-GER-01.
+  - Fórmula: `sem selecao de secao nesta fase`.
+  - Resultado: Não calculada nesta fase.
+  - Regras/referências: ECOP-CONDUCTOR-SIZING-PREPARATION.
+  - Justificativa: Os critérios de instalação foram associados ao circuito para permitir dimensionamento futuro. Nenhuma bitola foi selecionada.
+
+#### Preparação para dimensionamento de condutor - CIR-TUG-CS-01
+
+- Passo: Preparação dos dados de instalação para o circuito CIR-TUG-CS-01.
   - Fórmula: `sem selecao de secao nesta fase`.
   - Resultado: Não calculada nesta fase.
   - Regras/referências: ECOP-CONDUCTOR-SIZING-PREPARATION.
@@ -318,9 +355,17 @@ Esta seção concentra identificadores internos, referências ECOP-* e Calculati
   - Regras/referências: ECOP-CONDUCTOR-SIZING-PREPARATION.
   - Justificativa: Os critérios de instalação foram associados ao circuito para permitir dimensionamento futuro. Nenhuma bitola foi selecionada.
 
-#### Preparação para dimensionamento de condutor - CIR-TUG-01
+#### Preparação para dimensionamento de condutor - CIR-TUG-GER-01
 
-- Passo: Preparação dos dados de instalação para o circuito CIR-TUG-01.
+- Passo: Preparação dos dados de instalação para o circuito CIR-TUG-GER-01.
+  - Fórmula: `sem selecao de secao nesta fase`.
+  - Resultado: Não calculada nesta fase.
+  - Regras/referências: ECOP-CONDUCTOR-SIZING-PREPARATION.
+  - Justificativa: Os critérios de instalação foram associados ao circuito para permitir dimensionamento futuro. Nenhuma bitola foi selecionada.
+
+#### Preparação para dimensionamento de condutor - CIR-TUG-CS-01
+
+- Passo: Preparação dos dados de instalação para o circuito CIR-TUG-CS-01.
   - Fórmula: `sem selecao de secao nesta fase`.
   - Resultado: Não calculada nesta fase.
   - Regras/referências: ECOP-CONDUCTOR-SIZING-PREPARATION.
