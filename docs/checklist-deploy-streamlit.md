@@ -1,77 +1,57 @@
 # Checklist manual de deploy Streamlit
 
-Este checklist e para uso futuro pelo responsavel. A Fase 20 nao executa deploy,
-nao acessa contas externas e nao altera configuracoes do GitHub ou do Streamlit
-Community Cloud.
-
 ## Antes de publicar
 
-- Confirmar que a revisao da fase foi aprovada.
-- Confirmar que a branch foi integrada na `main`.
-- Confirmar que o CI passou no GitHub.
-- Confirmar que a arvore local esta limpa.
-- Confirmar que nao ha PDF de norma, `.env`, `secrets.toml`, token, senha,
-  chave, cache, `site/`, `.venv/`, `work/` ou `.agents/` versionados.
-- Confirmar que `pyproject.toml` e `uv.lock` estao versionados.
-- Confirmar que `requirements.txt` nao e usado como fallback de dependencias.
-- Confirmar que o app roda localmente com:
+- confirmar que a fase foi aprovada;
+- confirmar integração na `main`;
+- confirmar CI aprovado;
+- confirmar árvore local limpa;
+- confirmar ausência de normas licenciadas, `.env`, `secrets.toml`, tokens,
+  `.venv/`, `site/`, `work/`, caches e arquivos pessoais;
+- confirmar `pyproject.toml` e `uv.lock`;
+- executar:
 
 ```powershell
 uv run --frozen streamlit run streamlit_app.py
 ```
 
-## Campos de configuracao
+## Configuração atual
 
-- Repositorio: repositorio privado do EletroCopilot.
-- Branch: `main`.
-- Arquivo principal: `streamlit_app.py`.
-- Versao de Python: selecionar manualmente `3.13` nas configuracoes avancadas.
-- URL/subdominio: definir manualmente.
-- Privacidade: privada.
-- Lista de testadores convidados: preencher manualmente, sem salvar e-mails reais
-  neste repositorio.
-- Commit da versao testada: registrar manualmente.
+- repositório: público;
+- branch: `main`;
+- arquivo principal: `streamlit_app.py`;
+- Python: `3.13`;
+- URL: `https://eletrocopilot-beta.streamlit.app`;
+- privacidade: pública;
+- secrets: vazio, salvo necessidade futura formalmente aprovada.
 
-## Pos-deploy
+## Pós-deploy
 
-1. Abrir o app publicado.
-2. Confirmar que `Versao beta para testes` aparece.
-3. Carregar exemplo residencial.
-4. Gerar resultados.
-5. Verificar graficos.
-6. Exportar JSON.
-7. Importar JSON.
-8. Baixar CSV.
-9. Abrir memorial, materiais e relatorio.
-10. Alterar um dado e confirmar `Desatualizados`.
-11. Gerar novamente.
-12. Testar tela movel ou estreita.
-13. Verificar logs.
-14. Confirmar nos logs que Python 3.13 foi usado.
-15. Confirmar nos logs a versao do Streamlit resolvida por `uv.lock`.
-16. Confirmar ausencia de traceback.
-17. Registrar URL e commit testado.
-18. Convidar somente testadores selecionados.
+1. abrir a URL pública;
+2. confirmar aviso de beta acadêmica;
+3. confirmar orientação para dados fictícios;
+4. carregar exemplo residencial;
+5. gerar resultados;
+6. verificar circuitos, gráficos e correntes;
+7. exportar JSON;
+8. importar JSON;
+9. baixar CSV;
+10. abrir memorial, materiais e relatório;
+11. alterar entrada e confirmar resultados desatualizados;
+12. gerar novamente;
+13. testar tela móvel ou estreita;
+14. verificar logs;
+15. confirmar Python e Streamlit resolvidos;
+16. confirmar ausência de traceback ou detalhe interno;
+17. registrar commit testado e horário;
+18. confirmar que o app não promete conformidade integral.
 
-## Estados do deploy
+## Reversão
 
-- **Preparado para publicacao**: codigo e documentacao revisados, mas ainda sem
-  app remoto validado.
-- **Publicado**: deploy iniciado e URL criada, ainda com validacoes funcionais
-  pendentes.
-- **Validado**: smoke remoto, logs, versoes, exemplo, JSON, CSV, graficos,
-  relatorios e estado `Desatualizados` testados.
+Em caso de falha crítica:
 
-Enquanto este checklist nao for executado no Community Cloud, o estado correto e
-**preparado para publicacao manual apos revisao**.
-
-## Reversao
-
-Se houver falha critica:
-
-- remover o compartilhamento com testadores;
-- registrar evidencias;
-- abrir issue interna;
+- suspender ou tornar o app privado;
+- registrar evidências sanitizadas;
 - corrigir em branch separada;
-- validar novamente localmente e no CI;
-- publicar nova versao somente apos revisao.
+- validar localmente e no CI;
+- publicar novamente somente após revisão.

@@ -148,7 +148,7 @@ Pode ajudar por:
 
 ## Checklist antes de convidar alguem
 
-Antes de adicionar uma pessoa ao repositorio privado:
+Antes de conceder permissao de escrita a uma pessoa no repositorio publico:
 
 - confirmar que o repositorio esta privado;
 - confirmar que nao ha PDF da ABNT NBR 5410 versionado;
@@ -247,4 +247,3 @@ Pessoas leigas podem ajudar bastante sem acessar o repositorio:
 
 Esse caminho reduz risco de alteracoes acidentais e evita confundir acesso ao
 codigo com acesso ao sistema funcionando.
-

@@ -1,7 +1,7 @@
 # Integracao continua
 
 O EletroCopilot usa um workflow minimo de GitHub Actions para validar qualidade
-do codigo no repositorio privado.
+do codigo no repositorio publico.
 
 ## O que o CI faz
 

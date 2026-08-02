@@ -1,5 +1,10 @@
 # Preparacao do Repositorio
 
+> **Documento histórico:** este guia registra a preparação e a publicação
+> inicial quando o repositório ainda era privado. O estado atual é descrito em
+> `baseline-mvp-pos-fase-23j.md`.
+
+
 ## Objetivo
 
 Este documento descreve a verificacao minima antes de enviar o EletroCopilot
@@ -114,4 +119,3 @@ sistema.
 Tambem nao implementa PDF, IA, banco, login, deploy online, disjuntores, queda
 de tensao, DR, DPS, eletrodutos, diagrama unifilar, planta eletrica ou selecao
 final de cabos.
-

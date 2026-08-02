@@ -80,11 +80,11 @@ nav:
   - Fase 23H: fase-23h.md
   - Releases:
       - MVP Local Academico v0.1: releases/mvp-local-v0-1.md
-  - GitHub Privado: github-privado.md
-  - Preparacao do Repositorio: preparacao-repositorio.md
-  - Pre-Push GitHub: pre-push-github.md
-  - Pos-Push GitHub: pos-push-github.md
-  - Colaboracao Privada: colaboracao-privada.md
+  - Historico - GitHub Privado: github-privado.md
+  - Historico - Preparacao do Repositorio: preparacao-repositorio.md
+  - Historico - Pre-Push GitHub: pre-push-github.md
+  - Historico - Pos-Push GitHub: pos-push-github.md
+  - Historico - Colaboracao Privada: colaboracao-privada.md
   - Governanca de Colaboradores: governanca-colaboradores.md
   - Templates GitHub: templates-github.md
   - Protecao da Main e PR: protecao-main-pr.md
@@ -110,6 +110,10 @@ nav:
   - Estrutura dos Relatorios Markdown: estrutura-relatorio-markdown.md
   - Seguranca: security.md
   - Fase 23J: fase-23j.md
+  - Fase 23K-A: fase-23k-a.md
+  - Baseline do MVP pos-Fase 23J: baseline-mvp-pos-fase-23j.md
+  - Matriz normativa e de cobertura: matriz-normativa.md
+  - Caso Pedro e Rafael: casos-referencia/REF-HOUSE-PEDRO-RAFAEL-001.md
   - Roadmap: roadmap.md
   - ADRs:
       - Indice: adrs/index.md

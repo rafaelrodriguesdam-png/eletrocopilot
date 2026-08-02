@@ -1,5 +1,10 @@
 # Pre-Push para GitHub Privado
 
+> **Documento histórico:** este guia registra a preparação e a publicação
+> inicial quando o repositório ainda era privado. O estado atual é descrito em
+> `baseline-mvp-pos-fase-23j.md`.
+
+
 ## Objetivo
 
 Este checklist deve ser usado antes do primeiro push do EletroCopilot para um
@@ -131,4 +136,3 @@ git branch -m master main
 ```
 
 Nenhum desses comandos deve ser executado nesta fase.
-

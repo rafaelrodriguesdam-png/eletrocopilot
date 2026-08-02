@@ -211,7 +211,7 @@ git log --oneline -5
 
 ## Conferir GitHub Actions
 
-Depois de um push para `main`, abra o repositório privado no GitHub e confira a
+Depois de um push para `main`, abra o repositorio no GitHub e confira a
 aba `Actions`. O workflow `CI` deve rodar Black, Ruff, MyPy, Pytest e MkDocs.
 
 GitHub Actions valida o código, mas não faz deploy e não publica a interface.

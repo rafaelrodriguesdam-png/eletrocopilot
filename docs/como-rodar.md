@@ -125,7 +125,7 @@ Para outro dispositivo acessar a interface, seria necessário:
 - liberar o firewall do Windows, se necessário.
 
 Isso não é deploy online. O acesso local continua útil para desenvolvimento e
-apresentações, mesmo quando existir uma beta privada publicada em ambiente
+apresentações, mesmo quando existir uma beta publica publicada em ambiente
 remoto.
 
 ## O que ainda não existe

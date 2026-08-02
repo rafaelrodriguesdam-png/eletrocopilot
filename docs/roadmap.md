@@ -537,12 +537,31 @@ A politica efetiva passou para `v0.10`, com RulesetManifest, snapshots, casos de
 referencia e fingerprints atualizados. Os circuitos permanecem preliminares,
 sem condutores, protecoes, DR ou queda de tensao definitivos.
 
-## Fase 23K - Planejada
+## Fase 23K-A
 
-Tela “Revisar projeto”, com apresentacao revisavel dos dados de entrada, dos
-circuitos preliminares, das pendencias, da proveniencia, do ruleset e dos
-fingerprints, sem transformar identificadores internos em alegacao de
-conformidade normativa.
+Baseline oficial pos-Fase 23J, matriz normativa e de cobertura, registro inicial
+do caso residencial Pedro/Rafael e correcao da documentacao que ainda descrevia
+repositorio ou beta privados. Fase exclusivamente documental.
+
+## Fase 23K-B - Planejada
+
+Modelo imutavel de achados normativos, com identificadores, estados,
+severidades, evidencias, fontes, hipoteses e dependencias bloqueantes.
+
+## Fase 23K-C - Planejada
+
+Caso de uso central para construir uma revisao deterministica a partir do
+projeto, resultados, Ledgers, bloqueios, RulesetManifest e fontes.
+
+## Fase 23K-D - Planejada
+
+Presenter, DTOs somente leitura e tela “Revisar projeto”, sem recalcular regras
+na interface e sem transformar identificadores em alegacao de conformidade.
+
+## Fase 23K-E - Planejada
+
+Gate de governanca, concordancia entre motor, Ledger, relatorios e interface,
+revisao humana e criterio formal para liberar a Fase 24A.
 
 ## Fase 24A - Planejada
 
