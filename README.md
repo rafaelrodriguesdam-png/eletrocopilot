@@ -5,15 +5,21 @@ Assistente técnico para apoiar a organização de projetos elétricos residenci
 O EletroCopilot é um MVP acadêmico. Ele não substitui validação profissional e
 não declara conformidade completa com a ABNT NBR 5410.
 
-Este repositório privado no GitHub armazena o código, mas não hospeda
-diretamente a interface. A interface pode rodar localmente e também está
-publicada como beta privada no Streamlit Community Cloud, restrita a testadores
-autorizados. Não existe deploy público.
+Este repositório público no GitHub armazena o código e a documentação.
+A interface roda localmente e também está publicada como beta pública no
+Streamlit Community Cloud:
+
+```text
+https://eletrocopilot-beta.streamlit.app
+```
+
+Use somente dados fictícios. A publicação não transforma o MVP em projeto
+executivo nem em declaração de conformidade normativa.
 
 ## Status atual
 
 O projeto já possui uma interface Streamlit que roda localmente e também está
-publicada como beta privada com:
+publicada como beta pública com:
 
 - cadastro de projeto, ambientes e cargas específicas;
 - edição e remoção de ambientes e cargas específicas;
@@ -40,7 +46,6 @@ Ainda não há:
 - IA;
 - banco de dados;
 - login;
-- deploy publico;
 - disjuntores;
 - queda de tensão;
 - DR, DPS ou eletrodutos;
@@ -139,7 +144,10 @@ Documentos úteis:
 - `docs/demo-roteiro.md`;
 - `docs/checklist-ensaio-final.md`;
 - `docs/resumo-para-grupo.md`;
-- `docs/roadmap.md`.
+- `docs/roadmap.md`;
+- `docs/baseline-mvp-pos-fase-23j.md`;
+- `docs/matriz-normativa.md`;
+- `docs/casos-referencia/REF-HOUSE-PEDRO-RAFAEL-001.md`.
 
 Para abrir a documentação local:
 

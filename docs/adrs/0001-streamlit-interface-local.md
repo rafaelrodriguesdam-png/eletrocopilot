@@ -1,5 +1,11 @@
 # ADR 0001 - Usar Streamlit como interface local do MVP
 
+> **Status de exposição:** parcialmente superado. A decisão de manter a
+> interface desacoplada do motor permanece válida, mas a afirmação histórica de
+> ausência de deploy público deixou de representar o estado após a publicação da
+> beta pública.
+
+
 Status: Aceita
 
 Data: 2026-07-12

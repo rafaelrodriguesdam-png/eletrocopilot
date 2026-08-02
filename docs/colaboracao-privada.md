@@ -1,5 +1,10 @@
 # Colaboracao Privada
 
+> **Documento histórico:** este guia foi criado quando o repositório era
+> privado. O repositório e a beta são públicos no corte pós-Fase 23J. As regras
+> de branch, revisão e proteção de arquivos sensíveis continuam válidas, mas
+> trechos sobre autorização de acesso devem ser lidos como registro histórico.
+
 ## Objetivo
 
 Este guia orienta futuros integrantes do grupo sobre como acessar, rodar,
@@ -256,4 +261,3 @@ Quem nao precisa mexer no codigo pode ver o EletroCopilot por:
 
 Dar acesso ao GitHub privado deve ser uma decisao consciente, nao o caminho
 padrao para apresentar o projeto.
-

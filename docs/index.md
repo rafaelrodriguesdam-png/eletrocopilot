@@ -10,7 +10,7 @@ profissional.
 
 O projeto já possui:
 
-- interface Streamlit com execução local e beta privada publicada;
+- interface Streamlit com execução local e beta pública publicada;
 - dados de demonstração residencial;
 - edição e remoção de ambientes e cargas específicas;
 - exportação e importação local de dados de entrada em JSON com limites operacionais de beta;
@@ -26,7 +26,7 @@ O projeto já possui:
 - protecao de textos fornecidos pelo usuario nos relatorios Markdown;
 - apresentacao segura de erros inesperados na interface Streamlit;
 - identificacao visual de beta para testadores;
-- documentacao de operacao e validacao da beta remota privada;
+- documentação de operação e validação da beta remota pública;
 - governanca para desenvolvimento assistido por IA;
 - documentação para apresentação acadêmica local.
 
@@ -38,7 +38,6 @@ O MVP ainda não implementa:
 - IA;
 - banco de dados;
 - login;
-- deploy publico;
 - disjuntores;
 - queda de tensão;
 - DR, DPS ou eletrodutos;
@@ -57,7 +56,7 @@ O MVP ainda não implementa:
 - Para priorizar ideias futuras: `Backlog e Priorizacao`.
 - Para orientar agentes de IA: `Governanca de Agentes`.
 - Para revisar antes de commit assistido por IA: `Portao de Aprovacao IA`.
-- Para operar ou validar beta remota privada: `Beta Remota`.
+- Para operar ou validar a beta remota pública: `Beta Remota`.
 - Para orientar testadores beta: `Roteiro para Testadores Beta`.
 - Para registrar feedback beta: `Modelo de Feedback Beta`.
 - Para revisar dependencias e operacao da beta: `Fase 22C.1`.
@@ -79,4 +78,7 @@ O MVP ainda não implementa:
 - Para executar: `Como Rodar Localmente`.
 - Para apresentar: `Apresentação Acadêmica Local`.
 - Para explicar ao grupo: `Resumo para o Grupo`.
+- Para consultar o estado oficial atual: `Baseline do MVP pós-Fase 23J`.
+- Para consultar fontes e cobertura: `Matriz normativa e de cobertura`.
+- Para consultar o caso Pedro/Rafael: `REF-HOUSE-PEDRO-RAFAEL-001`.
 - Para entender a evolução: `Roadmap`.

@@ -2,7 +2,7 @@
 
 ## Sobre esta política
 
-O EletroCopilot é um MVP acadêmico, privado e não comercial. Esta política
+O EletroCopilot é um MVP acadêmico, público e não comercial. Esta política
 define como comunicar e tratar possíveis vulnerabilidades no escopo atualmente
 mantido pelo projeto. Ela não afirma que o sistema seja seguro, livre de
 vulnerabilidades ou totalmente conforme à ABNT NBR 5410.
@@ -16,7 +16,7 @@ residências ou como base única para decisões de engenharia.
 | Versão | Situação |
 | --- | --- |
 | Estado mais recente da branch `main` | Suportado no escopo acadêmico atual |
-| Beta privada explicitamente identificada ou validada pelo responsável como correspondente à `main` mais recente | Suportada no escopo acadêmico atual |
+| Beta pública identificada como correspondente à `main` mais recente | Suportada no escopo acadêmico atual |
 | Commits e branches antigos | Sem suporte prometido |
 | Forks e cópias modificadas | Sem suporte prometido |
 
@@ -94,7 +94,7 @@ combinados.
 
 Não são autorizados:
 
-- testes remotos contra a beta privada;
+- testes remotos contra a beta pública sem autorização explícita;
 - ataques de negação de serviço ou testes de carga;
 - varredura de rede ou de infraestrutura;
 - engenharia social;
@@ -136,9 +136,9 @@ A divulgação coordenada é uma solicitação de colaboração para reduzir ris
 Ela não constitui garantia jurídica de confidencialidade, imunidade ou proteção
 legal.
 
-## Contenção da beta privada
+## Contenção da beta pública
 
-O compartilhamento da beta privada pode ser suspenso temporariamente diante de
+A beta pública pode ser suspensa ou tornada privada temporariamente diante de
 risco relevante, necessidade de investigação ou correção pendente. A decisão
 de retomada depende de revisão humana e das evidências disponíveis.
 
@@ -160,7 +160,6 @@ Esta política deve ser revisada quando houver:
 - banco de dados;
 - autenticação;
 - IA integrada ao produto;
-- deploy público;
 - upload de arquivos reais;
 - mudanças nas versões suportadas.
 

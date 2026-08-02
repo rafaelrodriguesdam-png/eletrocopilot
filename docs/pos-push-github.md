@@ -1,5 +1,10 @@
 # Pos-Push para GitHub Privado
 
+> **Documento histórico:** este guia registra a preparação e a publicação
+> inicial quando o repositório ainda era privado. O estado atual é descrito em
+> `baseline-mvp-pos-fase-23j.md`.
+
+
 ## Estado atual
 
 O primeiro push do EletroCopilot para um repositorio privado no GitHub foi
@@ -136,4 +141,3 @@ e nao altera configuracoes remotas.
 
 Tambem nao implementa PDF, IA, banco, login, disjuntores, queda de tensao, DR,
 DPS, eletrodutos, diagrama unifilar, planta eletrica ou selecao final de cabos.
-

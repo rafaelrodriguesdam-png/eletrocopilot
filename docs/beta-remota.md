@@ -1,117 +1,78 @@
-# Beta remota privada
+# Beta remota pública
 
-Este documento registra e orienta a beta remota privada do EletroCopilot. Esta
-fase nao executa deploy e nao substitui revisao tecnica antes de futuras
-publicacoes ou correcoes.
+## Estado atual
 
-Estado atual: **beta privada publicada, com acesso restrito a testadores
-autorizados**.
+O EletroCopilot possui uma beta pública no Streamlit Community Cloud:
 
-## Plataforma
-
-A plataforma usada para a beta privada e o Streamlit Community Cloud.
-
-Configuracao registrada:
-
-- repositorio privado do EletroCopilot;
-- branch: `main`;
-- arquivo principal: `streamlit_app.py`;
-- Python: `3.13`, selecionado manualmente nas configuracoes avancadas;
-- privacidade: privada;
-- acesso restrito a testadores selecionados.
-
-O GitHub privado continua sendo repositorio de codigo. Ele nao e, sozinho, um
-site online.
-
-## Dependencias
-
-Arquivos oficiais de dependencias:
-
-- `uv.lock`;
-- `pyproject.toml`.
-
-`pyproject.toml` declara as dependencias do projeto. `uv.lock` fixa a resolucao
-reproduzivel e e a fonte esperada para a instalacao no Streamlit Community
-Cloud.
-
-`requirements.txt` foi removido para evitar resolucao divergente. A confirmacao
-de que o Community Cloud usou `uv.lock` deve ser feita nos logs da beta
-publicada e de futuras publicacoes, junto da verificacao de Python 3.13 e da
-versao resolvida do Streamlit.
-
-Nao ha `packages.txt`, pois a aplicacao nao exige pacote externo de sistema
-nesta fase.
-
-## Estados do deploy
-
-- **Preparado para publicacao**: codigo e documentacao revisados, mas ainda sem
-  app remoto validado.
-- **Publicado**: deploy iniciado e URL criada, ainda com validacoes funcionais
-  pendentes.
-- **Validado**: smoke remoto, logs, versoes, exemplo, JSON, CSV, graficos,
-  relatorios e estado `Desatualizados` testados.
-
-Estado atual: **beta privada publicada, com acesso restrito a testadores
-autorizados**.
-
-## Estado, sessao e privacidade
-
-O MVP nao possui banco remoto. Os dados ficam na sessao do usuario enquanto o
-app esta aberto.
-
-Orientacoes:
-
-- recarregar a pagina ou perder a sessao pode apagar dados nao exportados;
-- exportar JSON antes de encerrar quando quiser preservar um teste;
-- importar JSON carrega somente dados de entrada;
-- JSON nao salva resultados, relatorios renderizados, PDF, norma, senha, token
-  ou cache;
-- nao inserir dados pessoais ou projetos reais.
-
-## Avisos aos testadores
-
-A interface deve mostrar:
-
-- `Versao beta para testes`;
-- orientacao para usar somente dados ficticios;
-- aviso de que os resultados sao preliminares;
-- aviso de que o sistema nao substitui validacao profissional;
-- aviso de que a NBR 5410 completa nao esta implementada.
-
-## Limites da beta
-
-A beta nao entrega:
-
-- PDF;
-- IA;
-- banco de dados;
-- login proprio;
-- deploy automatico;
-- disjuntores;
-- queda de tensao;
-- DR, DPS ou eletrodutos;
-- diagrama unifilar;
-- planta eletrica;
-- selecao final de cabos.
-
-## Comando local de referencia
-
-Para reproduzir, validar ou corrigir localmente antes de uma nova publicacao:
-
-```powershell
-uv run --frozen streamlit run streamlit_app.py
+```text
+https://eletrocopilot-beta.streamlit.app
 ```
 
-Esse comando deve ser executado na raiz do repositorio.
+O repositório público armazena código e documentação. O Streamlit Community
+Cloud hospeda a interface.
 
-## Reversao ou suspensao da beta publicada
+A beta continua sendo acadêmica, preliminar e não comercial.
 
-Se uma beta publicada apresentar problema critico, o responsavel deve:
+## Configuração registrada
 
-1. Remover ou pausar o compartilhamento com testadores.
-2. Registrar URL, horario, commit testado e erro observado.
-3. Reproduzir localmente com `uv run streamlit run streamlit_app.py`.
-4. Abrir issue interna com severidade.
-5. Corrigir em branch propria.
-6. Validar localmente e no CI.
-7. Publicar novamente apenas depois da revisao.
+- repositório: público;
+- branch: `main`;
+- entrypoint: `streamlit_app.py`;
+- Python: `3.13`;
+- dependências: `pyproject.toml` e `uv.lock`;
+- acesso: público;
+- persistência: somente sessão do Streamlit;
+- banco de dados: inexistente;
+- autenticação própria: inexistente.
+
+## Uso responsável
+
+- utilizar somente dados fictícios;
+- não inserir endereços, dados pessoais ou projetos reais;
+- exportar JSON antes de encerrar uma sessão quando for necessário preservar
+  dados de teste;
+- não usar os resultados como base única para executar uma instalação;
+- submeter resultados a revisão profissional.
+
+## Estados de publicação
+
+- **Preparado**: branch e checks aprovados, ainda sem confirmação remota;
+- **Publicado**: commit disponível na URL;
+- **Validado**: smoke remoto, logs e fluxos principais conferidos;
+- **Suspenso**: acesso interrompido por manutenção, risco ou falha.
+
+## Smoke remoto
+
+Verificar:
+
+1. abertura da página pública;
+2. carregamento do exemplo;
+3. geração de resultados;
+4. circuitos TUG segregados;
+5. gráficos;
+6. exportação e importação JSON;
+7. CSV;
+8. memorial, materiais e relatório;
+9. estado de resultados desatualizados;
+10. tela estreita;
+11. ausência de traceback público;
+12. correspondência entre commit e deploy.
+
+## Limites
+
+A beta não entrega projeto executivo completo, PDF, IA, banco, login,
+disjuntores, DR, DPS, queda de tensão, eletrodutos, diagrama unifilar, planta
+automática ou seleção final de cabos.
+
+## Suspensão
+
+Diante de risco ou falha relevante:
+
+1. suspender ou tornar o app privado;
+2. registrar commit, horário e comportamento;
+3. reproduzir localmente com dados fictícios;
+4. corrigir em branch própria;
+5. executar gates;
+6. revisar;
+7. publicar novamente;
+8. repetir o smoke remoto.

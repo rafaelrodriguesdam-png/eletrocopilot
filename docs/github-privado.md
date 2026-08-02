@@ -1,5 +1,10 @@
 # GitHub Privado
 
+> **Documento histórico:** este guia registra a preparação e a publicação
+> inicial quando o repositório ainda era privado. O estado atual é descrito em
+> `baseline-mvp-pos-fase-23j.md`.
+
+
 ## O que e Git
 
 Git e o sistema de controle de versao usado pelo projeto. Ele registra o
@@ -93,4 +98,3 @@ Antes de alterar codigo, a pessoa deve entender:
 - dados normativos oficiais/licenciados nao devem ser copiados no repositorio;
 - PDF, IA, banco, login, deploy, disjuntores e queda de tensao ainda nao existem
   no produto atual.
-
