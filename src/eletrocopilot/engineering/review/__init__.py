@@ -16,8 +16,18 @@ from eletrocopilot.engineering.review.models import (
     NormativeSourceReference,
     NormativeSourceStatus,
 )
+from eletrocopilot.engineering.review.residential import (
+    PRIMARY_NORMATIVE_SOURCE_ID,
+    REVIEW_SCHEMA_VERSION,
+    ResidentialProjectReview,
+    ResidentialReviewContext,
+    ResidentialReviewValidationError,
+    construir_revisao_projeto_residencial,
+)
 
 __all__ = [
+    "PRIMARY_NORMATIVE_SOURCE_ID",
+    "REVIEW_SCHEMA_VERSION",
     "BlockingDependency",
     "BlockingDependencyKind",
     "FindingReviewStatus",
@@ -32,4 +42,8 @@ __all__ = [
     "NormativeFindingValidationError",
     "NormativeSourceReference",
     "NormativeSourceStatus",
+    "ResidentialProjectReview",
+    "ResidentialReviewContext",
+    "ResidentialReviewValidationError",
+    "construir_revisao_projeto_residencial",
 ]

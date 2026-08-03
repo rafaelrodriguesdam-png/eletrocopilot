@@ -550,10 +550,11 @@ severidades, alvos, fontes, evidencias, hipoteses, dependencias bloqueantes e
 revisao humana. As colecoes sao ordenadas deterministicamente e o modelo nao
 executa regras eletricas nem declara conformidade integral.
 
-## Fase 23K-C - Planejada
+## Fase 23K-C
 
-Caso de uso central para construir uma revisao deterministica a partir do
-projeto, resultados, Ledgers, bloqueios, RulesetManifest e fontes.
+Caso de uso central de revisao deterministica e imutavel. Confere a concordancia
+entre pacote, projeto, circuitos, correntes, bloqueios, fingerprint, ruleset e
+fontes controladas; produz achados ordenados sem recalcular regras eletricas.
 
 ## Fase 23K-D - Planejada
 
