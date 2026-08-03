@@ -543,10 +543,12 @@ Baseline oficial pos-Fase 23J, matriz normativa e de cobertura, registro inicial
 do caso residencial Pedro/Rafael e correcao da documentacao que ainda descrevia
 repositorio ou beta privados. Fase exclusivamente documental.
 
-## Fase 23K-B - Planejada
+## Fase 23K-B
 
-Modelo imutavel de achados normativos, com identificadores, estados,
-severidades, evidencias, fontes, hipoteses e dependencias bloqueantes.
+Modelo imutavel de achados normativos, com identificadores estaveis, estados,
+severidades, alvos, fontes, evidencias, hipoteses, dependencias bloqueantes e
+revisao humana. As colecoes sao ordenadas deterministicamente e o modelo nao
+executa regras eletricas nem declara conformidade integral.
 
 ## Fase 23K-C - Planejada
 
