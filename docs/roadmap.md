@@ -556,10 +556,13 @@ Caso de uso central de revisao deterministica e imutavel. Confere a concordancia
 entre pacote, projeto, circuitos, correntes, bloqueios, fingerprint, ruleset e
 fontes controladas; produz achados ordenados sem recalcular regras eletricas.
 
-## Fase 23K-D - Planejada
+## Fase 23K-D
 
-Presenter, DTOs somente leitura e tela “Revisar projeto”, sem recalcular regras
-na interface e sem transformar identificadores em alegacao de conformidade.
+Presenter e DTOs somente leitura para a revisão normativa, integrados à tela
+“Revisar projeto” do Streamlit. A interface apresenta estados, severidades,
+fontes, evidências, hipóteses, dependências bloqueantes, ruleset e fingerprint
+sem recalcular regras elétricas e sem transformar identificadores em alegação
+de conformidade.
 
 ## Fase 23K-E - Planejada
 

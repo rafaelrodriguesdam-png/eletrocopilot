@@ -24,6 +24,7 @@ class PresentationOperation(StrEnum):
     RENDER_MEMORIAL = "render_memorial"
     RENDER_MATERIALS = "render_materials"
     RENDER_CONSOLIDATED_REPORT = "render_consolidated_report"
+    RENDER_REVIEW = "render_review"
 
 
 _SAFE_UNEXPECTED_ERROR_MESSAGES: dict[PresentationOperation, str] = {
@@ -57,6 +58,10 @@ _SAFE_UNEXPECTED_ERROR_MESSAGES: dict[PresentationOperation, str] = {
     PresentationOperation.RENDER_CONSOLIDATED_REPORT: (
         "Não foi possível exibir o relatório consolidado por um erro inesperado. "
         "Os dados do projeto foram preservados."
+    ),
+    PresentationOperation.RENDER_REVIEW: (
+        "Não foi possível exibir a revisão do projeto por um erro inesperado. "
+        "Os resultados calculados foram preservados."
     ),
 }
 

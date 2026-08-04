@@ -73,6 +73,12 @@ STREAMLIT_SOURCE_FILES = (
     / "presentation"
     / "streamlit"
     / "json_local.py",
+    PROJECT_ROOT
+    / "src"
+    / "eletrocopilot"
+    / "presentation"
+    / "streamlit"
+    / "review_presenter.py",
 )
 STREAMLIT_CONFIG = PROJECT_ROOT / ".streamlit" / "config.toml"
 
