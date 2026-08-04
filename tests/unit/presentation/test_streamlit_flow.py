@@ -79,6 +79,12 @@ STREAMLIT_SOURCE_FILES = (
     / "presentation"
     / "streamlit"
     / "review_presenter.py",
+    PROJECT_ROOT
+    / "src"
+    / "eletrocopilot"
+    / "presentation"
+    / "streamlit"
+    / "governance_presenter.py",
 )
 STREAMLIT_CONFIG = PROJECT_ROOT / ".streamlit" / "config.toml"
 
@@ -931,6 +937,9 @@ def test_execute_streamlit_mvp_flow_uses_existing_pipeline() -> None:
         status.status.value == "bloqueado"
         for status in result.status_dimensionamento_condutores
     )
+    assert result.governance_gate.status == "requer_revisao_humana"
+    assert result.governance_gate.bloqueadas == 0
+    assert result.governance_gate.pendentes >= 1
     assert "# Memorial descritivo e de cálculo preliminar" in result.memorial_markdown
     assert (
         "# Levantamento preliminar de pontos, cargas e circuitos"

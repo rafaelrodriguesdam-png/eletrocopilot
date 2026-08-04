@@ -341,6 +341,15 @@ def _build_circuit_grouping_finding(
                 descricao=("Resumo deterministico da divisao logica de circuitos."),
                 referencia="ledger:circuit-division",
             ),
+            NormativeEvidence(
+                identificacao="EVD-REPORT-INITIAL-PACKAGE",
+                tipo=NormativeEvidenceKind.RELATORIO,
+                descricao=(
+                    "Pacote consolidado produzido a partir do mesmo memorial "
+                    "e da mesma lista de materiais."
+                ),
+                referencia="report:initial-package",
+            ),
         ),
         hipoteses=(
             NormativeAssumption(

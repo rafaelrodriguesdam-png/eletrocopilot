@@ -79,6 +79,10 @@ from eletrocopilot.presentation.streamlit.flow import (
     validate_streamlit_load_input,
     validate_streamlit_project_input,
 )
+from eletrocopilot.presentation.streamlit.governance_presenter import (
+    StreamlitGovernanceGateView,
+    build_streamlit_governance_table_rows,
+)
 from eletrocopilot.presentation.streamlit.json_local import (
     MAX_JSON_TEXT_LENGTH,
     STREAMLIT_PROJECT_JSON_FILE_NAME,
@@ -1208,7 +1212,7 @@ def _render_result(
     with tabs[3]:
         _render_conductors(result)
     with tabs[4]:
-        _render_review(result.revisao)
+        _render_review(result.revisao, result.governance_gate)
     with tabs[5]:
         _render_markdown_output(
             result.memorial_markdown,
@@ -1246,14 +1250,50 @@ def _render_result_guidance() -> None:
         )
 
 
-def _render_review(review: StreamlitReviewView) -> None:
+def _render_review(
+    review: StreamlitReviewView,
+    gate: StreamlitGovernanceGateView,
+) -> None:
     try:
-        _render_review_content(review)
+        _render_review_content(review, gate)
     except Exception as exc:
         _show_unexpected_error(PresentationOperation.RENDER_REVIEW, exc)
 
 
-def _render_review_content(review: StreamlitReviewView) -> None:
+def _render_governance_gate(gate: StreamlitGovernanceGateView) -> None:
+    with st.container(border=True):
+        st.markdown("**Gate da fundação para a Fase 24A**")
+        st.caption(
+            "Decisão de continuidade acadêmica e de desenvolvimento. "
+            "Não representa aprovação normativa ou profissional."
+        )
+        if gate.status == "liberado":
+            st.toast(gate.mensagem)
+        elif gate.status == "bloqueado":
+            st.error(gate.mensagem)
+        else:
+            st.warning(gate.mensagem)
+
+        col_approved, col_pending, col_blocked = st.columns(3)
+        col_approved.metric("Verificações aprovadas", gate.aprovadas)
+        col_pending.metric("Verificações pendentes", gate.pendentes)
+        col_blocked.metric("Verificações bloqueadas", gate.bloqueadas)
+        st.caption(
+            f"Estado: {gate.status_rotulo}. "
+            f"Destino controlado: {gate.release_target}."
+        )
+        st.dataframe(
+            build_streamlit_governance_table_rows(gate.verificacoes),
+            width="stretch",
+            hide_index=True,
+        )
+
+
+def _render_review_content(
+    review: StreamlitReviewView,
+    gate: StreamlitGovernanceGateView,
+) -> None:
+    _render_governance_gate(gate)
     st.markdown("**Revisão técnica do projeto**")
     st.warning(
         "Esta revisão apresenta verificações determinísticas dentro do escopo "
