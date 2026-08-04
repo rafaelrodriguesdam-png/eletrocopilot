@@ -87,6 +87,15 @@ from eletrocopilot.presentation.streamlit.json_local import (
     import_streamlit_project_from_json,
     validate_json_uploaded_file_size,
 )
+from eletrocopilot.presentation.streamlit.review_presenter import (
+    REVIEW_SEVERITY_FILTER_OPTIONS,
+    REVIEW_STATUS_FILTER_OPTIONS,
+    StreamlitReviewView,
+    build_streamlit_review_table_rows,
+    filter_streamlit_review_findings,
+    format_review_severity_filter,
+    format_review_status_filter,
+)
 
 _ENVIRONMENTS_STATE_KEY = "eletrocopilot_streamlit_environments"
 _RESULT_STATE_KEY = "eletrocopilot_streamlit_result"
@@ -276,8 +285,10 @@ def _render_examples_and_demo(environments: list[StreamlitEnvironmentInput]) -> 
             "3. Clique em **Gerar resultados do projeto**.\n"
             "4. Mostre as abas **Previsão**, **Gráficos**, **Circuitos** e "
             "**Condutores**.\n"
-            "5. Mostre **Memorial**, **Materiais**, **Relatório**, JSON e CSV.\n"
-            "6. Explique que condutores, proteções e queda de tensão ficam para "
+            "5. Abra **Revisar projeto** e mostre estados, fontes, evidências e "
+            "bloqueios.\n"
+            "6. Mostre **Memorial**, **Materiais**, **Relatório**, JSON e CSV.\n"
+            "7. Explique que condutores, proteções e queda de tensão ficam para "
             "fases futuras."
         )
 
@@ -1151,14 +1162,14 @@ def _render_result(
             "resultados novamente para atualizar tabelas, gráficos e exportações."
         )
         st.info(
-            "Gráficos, CSV, memorial, materiais e relatório ficam ocultos até uma "
-            "nova geração de resultados."
+            "Gráficos, revisão, CSV, memorial, materiais e relatório ficam "
+            "ocultos até uma nova geração de resultados."
         )
         return
 
     st.caption(
         "Use as abas para explicar o caminho do MVP: previsão, visualização, "
-        "circuitos lógicos, bloqueios de condutores e relatórios preliminares."
+        "circuitos lógicos, bloqueios, revisão técnica e relatórios preliminares."
     )
     col_power, col_circuits, col_blocks = st.columns(3)
     col_power.metric(
@@ -1182,6 +1193,7 @@ def _render_result(
             "Gráficos",
             "Circuitos",
             "Condutores",
+            "Revisar projeto",
             "Memorial",
             "Materiais",
             "Relatório",
@@ -1196,16 +1208,18 @@ def _render_result(
     with tabs[3]:
         _render_conductors(result)
     with tabs[4]:
+        _render_review(result.revisao)
+    with tabs[5]:
         _render_markdown_output(
             result.memorial_markdown,
             PresentationOperation.RENDER_MEMORIAL,
         )
-    with tabs[5]:
+    with tabs[6]:
         _render_markdown_output(
             result.lista_materiais_markdown,
             PresentationOperation.RENDER_MATERIALS,
         )
-    with tabs[6]:
+    with tabs[7]:
         _render_markdown_output(
             result.relatorio_consolidado_markdown,
             PresentationOperation.RENDER_CONSOLIDATED_REPORT,
@@ -1225,9 +1239,160 @@ def _render_result_guidance() -> None:
             "condutor final.\n"
             "- **Condutores** registra o bloqueio por ausência de dados "
             "oficiais/licenciados parametrizados.\n"
+            "- **Revisar projeto** organiza achados, fontes, evidências, "
+            "hipóteses e dependências sem recalcular o motor.\n"
             "- **Memorial**, **Materiais** e **Relatório** são saídas "
             "preliminares para revisão técnica."
         )
+
+
+def _render_review(review: StreamlitReviewView) -> None:
+    try:
+        _render_review_content(review)
+    except Exception as exc:
+        _show_unexpected_error(PresentationOperation.RENDER_REVIEW, exc)
+
+
+def _render_review_content(review: StreamlitReviewView) -> None:
+    st.markdown("**Revisão técnica do projeto**")
+    st.warning(
+        "Esta revisão apresenta verificações determinísticas dentro do escopo "
+        "implementado. Ela não representa certificação, aprovação profissional "
+        "ou declaração de conformidade normativa integral."
+    )
+    st.caption(
+        "Os estados abaixo vêm do caso de uso de revisão. A interface apenas "
+        "organiza os achados e não recalcula regras elétricas."
+    )
+    st.caption(
+        "Identificadores e hashes servem somente para rastreabilidade; "
+        "não são alegações de conformidade."
+    )
+
+    summary = review.resumo
+    (
+        col_total,
+        col_met,
+        col_not_met,
+        col_pending,
+        col_blocked,
+        col_not_applicable,
+    ) = st.columns(6)
+    col_total.metric("Total de achados", summary.total)
+    col_met.metric("Achados atendidos", summary.atendidos)
+    col_not_met.metric("Achados não atendidos", summary.nao_atendidos)
+    col_pending.metric("Achados pendentes", summary.pendentes)
+    col_blocked.metric("Achados bloqueados", summary.bloqueados)
+    col_not_applicable.metric("Achados não aplicáveis", summary.nao_aplicaveis)
+
+    col_status, col_severity = st.columns(2)
+    with col_status:
+        status_filter = st.selectbox(
+            "Filtrar achados por estado",
+            options=REVIEW_STATUS_FILTER_OPTIONS,
+            format_func=format_review_status_filter,
+            key="eletrocopilot_review_status_filter",
+        )
+    with col_severity:
+        severity_filter = st.selectbox(
+            "Filtrar achados por severidade",
+            options=REVIEW_SEVERITY_FILTER_OPTIONS,
+            format_func=format_review_severity_filter,
+            key="eletrocopilot_review_severity_filter",
+        )
+
+    filtered_findings = filter_streamlit_review_findings(
+        review.achados,
+        status=status_filter,
+        severidade=severity_filter,
+    )
+    st.caption(
+        f"Exibindo {len(filtered_findings)} de {summary.total} achados estruturados."
+    )
+
+    if filtered_findings:
+        st.dataframe(
+            build_streamlit_review_table_rows(filtered_findings),
+            width="stretch",
+            hide_index=True,
+        )
+    else:
+        st.info("Nenhum achado corresponde aos filtros selecionados.")
+
+    with st.expander("Governança e rastreabilidade", expanded=False):
+        st.caption(
+            f"Ruleset: {review.ruleset_id} — versão {review.ruleset_version} — "
+            f"estado {review.ruleset_status_rotulo}."
+        )
+        st.caption(
+            f"Contrato da revisão: {review.review_schema_version}. "
+            f"Fingerprint: {review.fingerprint_algorithm}."
+        )
+        st.caption(
+            "O hash identifica conteúdo versionado e o fingerprint identifica "
+            "os dados técnicos considerados. Nenhum deles certifica correção "
+            "ou conformidade normativa."
+        )
+        st.markdown("**Hash do ruleset**")
+        st.code(review.ruleset_content_hash)
+        st.markdown("**Fingerprint do projeto**")
+        st.code(review.fingerprint_digest)
+        st.markdown("**Identificação técnica do projeto**")
+        st.code(review.identificacao_tecnica_projeto)
+        st.markdown("**Fontes controladas**")
+        for source in review.fontes:
+            st.markdown(
+                f"- **{source.titulo}** — {source.edicao}; "
+                f"estado: {source.status_rotulo}; "
+                f"referência: `{source.referencia_controlada}`."
+            )
+
+    for finding in filtered_findings:
+        title = (
+            f"{finding.status_rotulo} · {finding.severidade_rotulo} — "
+            f"{finding.titulo}"
+        )
+        with st.expander(title, expanded=False):
+            st.write(finding.descricao)
+            st.caption(
+                f"Alvo: {finding.alvo_tipo_rotulo} — "
+                f"{finding.alvo_rotulo or finding.alvo_identificacao}."
+            )
+            st.caption(f"Revisão humana: {finding.estado_revisao_rotulo}.")
+            st.caption(
+                "Identificadores técnicos servem para rastreabilidade e não "
+                "são alegações de conformidade."
+            )
+            st.code(
+                f"Achado: {finding.identificacao}\n"
+                f"Capacidade: {finding.capacidade_id}\n"
+                f"Alvo: {finding.alvo_identificacao}"
+            )
+
+            st.markdown("**Fontes**")
+            for source in finding.fontes:
+                st.markdown(
+                    f"- {source.titulo} — {source.edicao} " f"({source.status_rotulo})."
+                )
+
+            st.markdown("**Evidências**")
+            for evidence in finding.evidencias:
+                st.markdown(
+                    f"- **{evidence.tipo_rotulo}:** {evidence.descricao} "
+                    f"Referência: `{evidence.referencia}`."
+                )
+                if evidence.sha256_digest is not None:
+                    st.code(evidence.sha256_digest)
+
+            if finding.hipoteses:
+                st.markdown("**Hipóteses e limites**")
+                for assumption in finding.hipoteses:
+                    st.markdown(f"- {assumption.descricao}")
+
+            if finding.dependencias_bloqueantes:
+                st.markdown("**Dependências bloqueantes**")
+                for dependency in finding.dependencias_bloqueantes:
+                    st.warning(f"{dependency.tipo_rotulo}: {dependency.descricao}")
 
 
 def _render_csv_exports(result: StreamlitFlowResult) -> None:

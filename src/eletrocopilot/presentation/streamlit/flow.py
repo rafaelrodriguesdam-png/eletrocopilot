@@ -11,6 +11,9 @@ from hashlib import sha256
 
 from eletrocopilot.application.dto import AmbienteDTO, CargaDTO, ProjetoDTO
 from eletrocopilot.application.use_cases import CriarProjetoResidencial
+from eletrocopilot.application.use_cases.revisar_projeto_residencial import (
+    RevisarProjetoResidencial,
+)
 from eletrocopilot.domain.entities import CriteriosInstalacaoCondutor, Projeto
 from eletrocopilot.domain.enums import (
     MaterialCondutor,
@@ -64,9 +67,17 @@ from eletrocopilot.engineering.memorial.initial import (
     gerar_memorial_calculo_inicial,
     registrar_bloqueio_dimensionamento_condutor,
 )
+from eletrocopilot.engineering.provenance.residential import (
+    create_residential_project_fingerprint,
+)
 from eletrocopilot.engineering.reports import (
     InitialReportPackage,
     gerar_pacote_relatorios_inicial,
+)
+from eletrocopilot.engineering.review import (
+    PRIMARY_NORMATIVE_SOURCE_ID,
+    NormativeSourceReference,
+    NormativeSourceStatus,
 )
 from eletrocopilot.infrastructure.reports import (
     renderizar_lista_materiais_markdown,
@@ -82,6 +93,15 @@ from eletrocopilot.infrastructure.reports.formatting import (
     format_reason_label,
     format_voltage_v,
 )
+from eletrocopilot.presentation.streamlit.review_presenter import (
+    StreamlitReviewView,
+    build_streamlit_review_view,
+)
+from eletrocopilot.standards.nbr5410.ruleset_manifest import (
+    RESIDENTIAL_RULESET_MANIFEST,
+)
+
+_PROJECT_SCHEMA_VERSION = "1.0"
 
 _ISSUE_FIELD_LABELS = {
     "projeto.nome": "Nome do projeto",
@@ -188,6 +208,7 @@ class StreamlitFlowResult:
     memorial: InitialCalculationMemorial
     lista_materiais: InitialMaterialList
     pacote_relatorios: InitialReportPackage
+    revisao: StreamlitReviewView
     memorial_markdown: str
     lista_materiais_markdown: str
     relatorio_consolidado_markdown: str
@@ -774,6 +795,7 @@ def execute_streamlit_mvp_flow(
         lista_materiais=lista_materiais,
         gerado_em=gerado_em,
     )
+    revisao = _build_streamlit_review(projeto, pacote)
 
     return StreamlitFlowResult(
         projeto=projeto,
@@ -785,12 +807,38 @@ def execute_streamlit_mvp_flow(
         memorial=memorial,
         lista_materiais=lista_materiais,
         pacote_relatorios=pacote,
+        revisao=revisao,
         memorial_markdown=renderizar_memorial_markdown(memorial),
         lista_materiais_markdown=renderizar_lista_materiais_markdown(
             lista_materiais,
         ),
         relatorio_consolidado_markdown=renderizar_pacote_relatorios_markdown(pacote),
     )
+
+
+def _build_streamlit_review(
+    projeto: Projeto,
+    pacote: InitialReportPackage,
+) -> StreamlitReviewView:
+    fingerprint = create_residential_project_fingerprint(
+        projeto,
+        project_schema_version=_PROJECT_SCHEMA_VERSION,
+    )
+    review = RevisarProjetoResidencial().executar(
+        pacote=pacote,
+        fingerprint=fingerprint,
+        ruleset=RESIDENTIAL_RULESET_MANIFEST,
+        fontes=(
+            NormativeSourceReference(
+                identificacao=PRIMARY_NORMATIVE_SOURCE_ID,
+                titulo="ABNT NBR 5410",
+                edicao="2004, versão corrigida 2008",
+                referencia_controlada="metadados internos controlados do MVP",
+                status=NormativeSourceStatus.ADOTADA,
+            ),
+        ),
+    )
+    return build_streamlit_review_view(review)
 
 
 def _build_conductor_statuses(
