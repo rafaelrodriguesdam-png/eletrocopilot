@@ -55,6 +55,7 @@ Fontes oficiais de status e acompanhamento:
 | `CAP-TUG-SEGREGATION` | Separação geral × cozinha/serviço | Ruleset residencial `v0.10` | Fase 23J | regressão sala/cozinha/lavanderia | `SUPPORTED` como política preliminar |
 | `CAP-CURRENT` | Corrente aparente por circuito | Potência aparente ÷ tensão resolvida | motor de corrente | Ledger, casos e snapshots | `PARTIAL` até alimentação e ligação |
 | `CAP-VOLTAGE-PROVENANCE` | Origem da tensão usada | Precedência interna registrada | ruleset e Ledger | manifesto e testes | `PARTIAL`; falta apresentação clara |
+| `CAP-GOVERNANCE-GATE` | Gate da fundação | Identidade, evidências, ruleset, achados e revisão humana | `engineering/review/governance.py` | testes e tela Revisar projeto | `SUPPORTED`; estado atual requer revisão humana |
 | `CAP-CONDUCTOR-CRITERIA` | Critérios de instalação | Dados informados pelo projeto | preparação de condutores | Ledger e bloqueios | `PARTIAL` |
 | `CAP-CONDUCTOR-SIZING` | Seção final de condutor | Política padrão bloqueada | estrutura existente | bloqueios explícitos | `BLOCKED` |
 | `CAP-SUPPLY` | Sistema de alimentação | Ainda não definido | Fase 24A | — | `PLANNED` |

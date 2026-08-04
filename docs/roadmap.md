@@ -564,10 +564,13 @@ fontes, evidências, hipóteses, dependências bloqueantes, ruleset e fingerprin
 sem recalcular regras elétricas e sem transformar identificadores em alegação
 de conformidade.
 
-## Fase 23K-E - Planejada
+## Fase 23K-E
 
-Gate de governanca, concordancia entre motor, Ledger, relatorios e interface,
-revisao humana e criterio formal para liberar a Fase 24A.
+Gate deterministico e imutavel da fundacao, com verificacoes de identidade,
+proveniencia, evidencias do motor, Calculation Ledger, pacote de relatorios,
+ruleset, achados tecnicos e revisao humana. O estado atual esperado e
+`requer_revisao_humana`, estabelecendo o ponto formal de parada para
+acompanhamento do professor antes da Fase 24A.
 
 ## Fase 24A - Planejada
 

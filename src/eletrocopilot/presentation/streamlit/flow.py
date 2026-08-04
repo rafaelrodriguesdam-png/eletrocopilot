@@ -79,6 +79,9 @@ from eletrocopilot.engineering.review import (
     NormativeSourceReference,
     NormativeSourceStatus,
 )
+from eletrocopilot.engineering.review.governance import (
+    avaliar_gate_governanca_residencial,
+)
 from eletrocopilot.infrastructure.reports import (
     renderizar_lista_materiais_markdown,
     renderizar_memorial_markdown,
@@ -92,6 +95,10 @@ from eletrocopilot.infrastructure.reports.formatting import (
     format_power_va,
     format_reason_label,
     format_voltage_v,
+)
+from eletrocopilot.presentation.streamlit.governance_presenter import (
+    StreamlitGovernanceGateView,
+    build_streamlit_governance_gate_view,
 )
 from eletrocopilot.presentation.streamlit.review_presenter import (
     StreamlitReviewView,
@@ -209,6 +216,7 @@ class StreamlitFlowResult:
     lista_materiais: InitialMaterialList
     pacote_relatorios: InitialReportPackage
     revisao: StreamlitReviewView
+    governance_gate: StreamlitGovernanceGateView
     memorial_markdown: str
     lista_materiais_markdown: str
     relatorio_consolidado_markdown: str
@@ -795,7 +803,7 @@ def execute_streamlit_mvp_flow(
         lista_materiais=lista_materiais,
         gerado_em=gerado_em,
     )
-    revisao = _build_streamlit_review(projeto, pacote)
+    revisao, governance_gate = _build_streamlit_review(projeto, pacote)
 
     return StreamlitFlowResult(
         projeto=projeto,
@@ -808,6 +816,7 @@ def execute_streamlit_mvp_flow(
         lista_materiais=lista_materiais,
         pacote_relatorios=pacote,
         revisao=revisao,
+        governance_gate=governance_gate,
         memorial_markdown=renderizar_memorial_markdown(memorial),
         lista_materiais_markdown=renderizar_lista_materiais_markdown(
             lista_materiais,
@@ -819,7 +828,7 @@ def execute_streamlit_mvp_flow(
 def _build_streamlit_review(
     projeto: Projeto,
     pacote: InitialReportPackage,
-) -> StreamlitReviewView:
+) -> tuple[StreamlitReviewView, StreamlitGovernanceGateView]:
     fingerprint = create_residential_project_fingerprint(
         projeto,
         project_schema_version=_PROJECT_SCHEMA_VERSION,
@@ -838,7 +847,11 @@ def _build_streamlit_review(
             ),
         ),
     )
-    return build_streamlit_review_view(review)
+    gate = avaliar_gate_governanca_residencial(review)
+    return (
+        build_streamlit_review_view(review),
+        build_streamlit_governance_gate_view(gate),
+    )
 
 
 def _build_conductor_statuses(

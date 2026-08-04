@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import unicodedata
+
 from streamlit_app_test_helpers import (
     add_environment,
     generate_results,
@@ -52,4 +54,24 @@ def test_review_screen_exposes_traceability_without_certification_claim() -> Non
         app,
         "n\u00e3o representa certifica\u00e7\u00e3o",
     )
+    assert app.exception == []
+
+
+def test_review_screen_marks_the_professor_handoff_gate() -> None:
+    app = start_app()
+    app = add_environment(app, "Sala")
+    app = generate_results(app)
+    gate = result(app).governance_gate
+
+    assert text_contains(app, "Gate da fundação para a Fase 24A")
+    assert text_contains(app, gate.status_rotulo)
+    assert text_contains(app, "acompanhamento do professor")
+    metrics = {
+        unicodedata.normalize("NFC", metric.label).casefold(): metric.value
+        for metric in app.metric
+        if metric.label
+    }
+    assert metrics["verifica\u00e7\u00f5es aprovadas"] == str(gate.aprovadas)
+    assert metrics["verifica\u00e7\u00f5es pendentes"] == str(gate.pendentes)
+    assert metrics["verifica\u00e7\u00f5es bloqueadas"] == str(gate.bloqueadas)
     assert app.exception == []
