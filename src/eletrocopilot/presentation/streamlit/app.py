@@ -181,9 +181,9 @@ def main() -> None:
     _render_environment_table(environments)
     _render_json_import()
     _render_json_export(project_name, voltage, conductor_criteria, environments)
+    _render_examples_and_demo(environments)
     _render_execution(project_input, project_summary.estado_resultados)
     _render_result(result, project_summary.estado_resultados)
-    _render_examples_and_demo(environments)
 
 
 def _render_beta_notice() -> None:
@@ -1189,7 +1189,9 @@ def _render_result(
             if status.status.value == "bloqueado"
         ),
     )
+    _render_demonstration_progress(result)
     _render_result_guidance()
+    _render_csv_exports(result)
 
     tabs = st.tabs(
         [
@@ -1229,7 +1231,37 @@ def _render_result(
             PresentationOperation.RENDER_CONSOLIDATED_REPORT,
         )
 
-    _render_csv_exports(result)
+
+def _render_demonstration_progress(
+    result: StreamlitFlowResult,
+) -> None:
+    environment_count = len(result.previsao_carga.ambientes)
+    specific_load_count = len(result.pacote_relatorios.memorial_calculo.cargas)
+    circuit_count = len(result.divisao_circuitos.circuitos)
+
+    with st.container(border=True):
+        st.markdown("**Progresso visível para acompanhamento**")
+        st.caption(
+            "Esta versão já transforma os dados cadastrados em resultados, "
+            "visualizações, revisão técnica e documentos preliminares."
+        )
+        col_environments, col_loads, col_circuits = st.columns(3)
+        col_environments.metric(
+            "Ambientes processados",
+            environment_count,
+        )
+        col_loads.metric(
+            "Cargas específicas",
+            specific_load_count,
+        )
+        col_circuits.metric(
+            "Circuitos organizados",
+            circuit_count,
+        )
+        st.caption(
+            "Próxima evolução visual: sistema de alimentação, fases "
+            "disponíveis e distribuição dos circuitos."
+        )
 
 
 def _render_result_guidance() -> None:
@@ -1282,11 +1314,29 @@ def _render_governance_gate(gate: StreamlitGovernanceGateView) -> None:
             f"Estado: {gate.status_rotulo}. "
             f"Destino controlado: {gate.release_target}."
         )
-        st.dataframe(
-            build_streamlit_governance_table_rows(gate.verificacoes),
-            width="stretch",
-            hide_index=True,
-        )
+        with st.expander(
+            "Detalhes das verificações do gate",
+            expanded=False,
+        ):
+            st.dataframe(
+                build_streamlit_governance_table_rows(gate.verificacoes),
+                width="stretch",
+                hide_index=True,
+                column_config={
+                    "Verificação": st.column_config.TextColumn(
+                        "Verificação",
+                        width="medium",
+                    ),
+                    "Estado": st.column_config.TextColumn(
+                        "Estado",
+                        width="small",
+                    ),
+                    "Descrição": st.column_config.TextColumn(
+                        "Descrição",
+                        width="large",
+                    ),
+                },
+            )
 
 
 def _render_review_content(
@@ -1310,20 +1360,24 @@ def _render_review_content(
     )
 
     summary = review.resumo
-    (
-        col_total,
-        col_met,
-        col_not_met,
-        col_pending,
-        col_blocked,
-        col_not_applicable,
-    ) = st.columns(6)
+    col_total, col_met, col_pending = st.columns(3)
     col_total.metric("Total de achados", summary.total)
     col_met.metric("Achados atendidos", summary.atendidos)
-    col_not_met.metric("Achados não atendidos", summary.nao_atendidos)
     col_pending.metric("Achados pendentes", summary.pendentes)
-    col_blocked.metric("Achados bloqueados", summary.bloqueados)
-    col_not_applicable.metric("Achados não aplicáveis", summary.nao_aplicaveis)
+
+    col_not_met, col_blocked, col_not_applicable = st.columns(3)
+    col_not_met.metric(
+        "Achados não atendidos",
+        summary.nao_atendidos,
+    )
+    col_blocked.metric(
+        "Achados bloqueados",
+        summary.bloqueados,
+    )
+    col_not_applicable.metric(
+        "Achados não aplicáveis",
+        summary.nao_aplicaveis,
+    )
 
     col_status, col_severity = st.columns(2)
     with col_status:
@@ -1355,6 +1409,28 @@ def _render_review_content(
             build_streamlit_review_table_rows(filtered_findings),
             width="stretch",
             hide_index=True,
+            column_config={
+                "Achado": st.column_config.TextColumn(
+                    "Achado",
+                    width="large",
+                ),
+                "Estado": st.column_config.TextColumn(
+                    "Estado",
+                    width="small",
+                ),
+                "Severidade": st.column_config.TextColumn(
+                    "Severidade",
+                    width="small",
+                ),
+                "Alvo": st.column_config.TextColumn(
+                    "Alvo",
+                    width="large",
+                ),
+                "Revisão humana": st.column_config.TextColumn(
+                    "Revisão humana",
+                    width="medium",
+                ),
+            },
         )
     else:
         st.info("Nenhum achado corresponde aos filtros selecionados.")
@@ -1508,9 +1584,40 @@ def _render_markdown_output(
     operation: PresentationOperation,
 ) -> None:
     try:
-        st.markdown(markdown)
+        with st.container(border=True):
+            st.caption(
+                "Documento preliminar para leitura e revisão. "
+                "Os dados técnicos de origem não são recalculados nesta aba."
+            )
+            st.markdown(_compact_markdown_headings(markdown))
     except Exception as exc:
         _show_unexpected_error(operation, exc)
+
+
+def _compact_markdown_headings(markdown: str) -> str:
+    lines: list[str] = []
+    inside_fence = False
+
+    for line in markdown.splitlines(keepends=True):
+        stripped = line.lstrip()
+        if stripped.startswith("```"):
+            inside_fence = not inside_fence
+            lines.append(line)
+            continue
+
+        if not inside_fence:
+            leading = line[: len(line) - len(stripped)]
+            heading_size = len(stripped) - len(stripped.lstrip("#"))
+            if (
+                1 <= heading_size <= 5
+                and len(stripped) > heading_size
+                and stripped[heading_size] == " "
+            ):
+                line = leading + "#" * (heading_size + 1) + stripped[heading_size:]
+
+        lines.append(line)
+
+    return "".join(lines)
 
 
 def _render_forecast(result: StreamlitFlowResult) -> None:
@@ -1529,7 +1636,37 @@ def _render_forecast(result: StreamlitFlowResult) -> None:
         }
         for item in result.previsao_carga.ambientes
     ]
-    st.dataframe(rows, width="stretch", hide_index=True)
+    st.dataframe(
+        rows,
+        width="stretch",
+        hide_index=True,
+        column_config={
+            "Ambiente": st.column_config.TextColumn(
+                "Ambiente",
+                width="medium",
+            ),
+            "Iluminação (VA)": st.column_config.TextColumn(
+                "Iluminação (VA)",
+                width="small",
+            ),
+            "TUG (pontos)": st.column_config.NumberColumn(
+                "TUG (pontos)",
+                width="small",
+            ),
+            "TUG (VA)": st.column_config.TextColumn(
+                "TUG (VA)",
+                width="small",
+            ),
+            "TUE/equipamentos (VA)": st.column_config.TextColumn(
+                "TUE/equipamentos (VA)",
+                width="medium",
+            ),
+            "Total (VA)": st.column_config.TextColumn(
+                "Total (VA)",
+                width="small",
+            ),
+        },
+    )
 
 
 def _render_charts(result: StreamlitFlowResult) -> None:
@@ -1625,24 +1762,83 @@ def _render_circuits(result: StreamlitFlowResult) -> None:
                 "Corrente (A)": format_streamlit_current_a(current.corrente),
             }
         )
-    st.dataframe(rows, width="stretch", hide_index=True)
+    st.dataframe(
+        rows,
+        width="stretch",
+        hide_index=True,
+        column_config={
+            "Circuito": st.column_config.TextColumn(
+                "Circuito",
+                width="medium",
+            ),
+            "Tipo": st.column_config.TextColumn(
+                "Tipo",
+                width="medium",
+            ),
+            "Ambientes": st.column_config.TextColumn(
+                "Ambientes",
+                width="large",
+            ),
+            "Potência (VA)": st.column_config.TextColumn(
+                "Potência (VA)",
+                width="small",
+            ),
+            "Tensão (V)": st.column_config.TextColumn(
+                "Tensão (V)",
+                width="small",
+            ),
+            "Corrente (A)": st.column_config.TextColumn(
+                "Corrente (A)",
+                width="small",
+            ),
+        },
+    )
 
 
-def _render_conductors(result: StreamlitFlowResult) -> None:
+def _render_conductors(
+    result: StreamlitFlowResult,
+) -> None:
     rows = [
         {
             "Circuito": status.identificacao_circuito,
             "Status": format_streamlit_label(status.status),
             "Motivo": format_streamlit_reason(status.motivo),
-            "Mensagem": status.mensagem,
         }
         for status in result.status_dimensionamento_condutores
     ]
-    st.dataframe(rows, width="stretch", hide_index=True)
+    st.dataframe(
+        rows,
+        width="stretch",
+        hide_index=True,
+        column_config={
+            "Circuito": st.column_config.TextColumn(
+                "Circuito",
+                width="medium",
+            ),
+            "Status": st.column_config.TextColumn(
+                "Status",
+                width="small",
+            ),
+            "Motivo": st.column_config.TextColumn(
+                "Motivo",
+                width="large",
+            ),
+        },
+    )
+
+    with st.expander(
+        "Detalhes dos bloqueios",
+        expanded=False,
+    ):
+        st.caption("Mensagens completas preservadas para consulta tecnica.")
+        for status in result.status_dimensionamento_condutores:
+            st.markdown(f"**{status.identificacao_circuito}**")
+            st.write(status.mensagem)
+
     st.info(
-        "Condutores aparecem como pendentes porque a política padrão não usa "
-        "tabelas normativas protegidas sem parametrização oficial/licenciada. "
-        "Esta tela não seleciona cabos finais, disjuntores ou queda de tensão."
+        "Condutores aparecem como pendentes porque a politica padrao nao usa "
+        "tabelas normativas protegidas sem parametrizacao oficial/licenciada. "
+        "Esta tela nao seleciona cabos finais, disjuntores ou queda de tensao."
     )
 
 
