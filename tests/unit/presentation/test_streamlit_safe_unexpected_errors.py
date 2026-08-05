@@ -242,7 +242,9 @@ def test_report_markdown_unexpected_error_shows_safe_message(
     safe_fragment: str,
 ) -> None:
     app = _generated_app()
-    target_markdown = getattr(result(app), result_field)
+    target_markdown = streamlit_app_module._compact_markdown_headings(
+        getattr(result(app), result_field)
+    )
     streamlit_module = cast(Any, streamlit_app_module).st
     original_markdown = streamlit_module.markdown
 
