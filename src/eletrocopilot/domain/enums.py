@@ -51,6 +51,29 @@ class TipoCircuito(StrEnum):
     USO_ESPECIFICO = "uso_especifico"
 
 
+class FaseAlimentacao(StrEnum):
+    """Stable phase identifiers declared by the project."""
+
+    FASE_1 = "fase_1"
+    FASE_2 = "fase_2"
+    FASE_3 = "fase_3"
+
+
+class TipoSistemaAlimentacao(StrEnum):
+    """Supply type derived from the number of available phases."""
+
+    MONOFASICO = "monofasico"
+    BIFASICO = "bifasico"
+    TRIFASICO = "trifasico"
+
+
+class OrigemDadosAlimentacao(StrEnum):
+    """Controlled origin of supply-system input data."""
+
+    DECLARADA_USUARIO = "declarada_usuario"
+    EXEMPLO_ACADEMICO = "exemplo_academico"
+
+
 class MaterialCondutor(StrEnum):
     """Supported conductor material categories for future sizing."""
 
