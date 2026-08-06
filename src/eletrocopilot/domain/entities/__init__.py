@@ -8,6 +8,9 @@ from eletrocopilot.domain.entities.criterios_instalacao import (
 )
 from eletrocopilot.domain.entities.projeto import Projeto
 from eletrocopilot.domain.entities.quadro_distribuicao import QuadroDistribuicao
+from eletrocopilot.domain.entities.sistema_alimentacao import (
+    SistemaAlimentacao,
+)
 
 __all__ = [
     "Ambiente",
@@ -16,4 +19,5 @@ __all__ = [
     "CriteriosInstalacaoCondutor",
     "Projeto",
     "QuadroDistribuicao",
+    "SistemaAlimentacao",
 ]

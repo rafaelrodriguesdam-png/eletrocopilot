@@ -572,9 +572,15 @@ ruleset, achados tecnicos e revisao humana. O estado atual esperado e
 `requer_revisao_humana`, estabelecendo o ponto formal de parada para
 acompanhamento do professor antes da Fase 24A.
 
-## Fase 24A - Planejada
+## Fase 24A
 
-Sistema de alimentacao e fases disponiveis.
+Sistema de alimentacao e fases disponiveis, dividido em subfases pequenas:
+
+- **24A-1:** contrato estrutural e imutavel no dominio;
+- **24A-2:** DTO, caso de uso, assinatura, fingerprint e JSON compativel;
+- **24A-3:** integracao visual no Streamlit, exemplo e documentos.
+
+A 24A-1 nao altera a corrente existente nem escolhe a ligacao dos circuitos.
 
 ## Fase 24B - Planejada
 

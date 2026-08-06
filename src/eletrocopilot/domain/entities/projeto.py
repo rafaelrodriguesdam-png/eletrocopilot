@@ -8,6 +8,7 @@ from uuid import UUID, uuid4
 
 from eletrocopilot.domain.entities.ambiente import Ambiente
 from eletrocopilot.domain.entities.quadro_distribuicao import QuadroDistribuicao
+from eletrocopilot.domain.entities.sistema_alimentacao import SistemaAlimentacao
 from eletrocopilot.domain.enums import TipoProjeto
 from eletrocopilot.domain.exceptions import DomainValidationError
 from eletrocopilot.domain.validation import (
@@ -36,6 +37,7 @@ class Projeto:
     ambientes: list[Ambiente] = field(default_factory=list)
     quadro_distribuicao: QuadroDistribuicao | None = None
     tensao_padrao_v: TensaoV | None = None
+    sistema_alimentacao: SistemaAlimentacao | None = None
     descricao: str | None = None
     criado_em: datetime = field(default_factory=lambda: datetime.now(UTC))
     id: UUID = field(default_factory=uuid4)
@@ -63,6 +65,22 @@ class Projeto:
                 TensaoV,
                 "tensao padrao do projeto",
             )
+
+        if self.sistema_alimentacao is not None:
+            self.sistema_alimentacao = validate_instance(
+                self.sistema_alimentacao,
+                SistemaAlimentacao,
+                "sistema de alimentacao do projeto",
+            )
+            if (
+                self.tensao_padrao_v is not None
+                and self.tensao_padrao_v
+                not in self.sistema_alimentacao.tensoes_disponiveis
+            ):
+                raise DomainValidationError(
+                    "tensao padrao do projeto deve estar entre as tensoes "
+                    "disponiveis no sistema de alimentacao."
+                )
 
         self.descricao = validate_optional_text(self.descricao, "descricao do projeto")
         self.criado_em = validate_aware_datetime(self.criado_em, "criado_em")
