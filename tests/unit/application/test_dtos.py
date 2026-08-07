@@ -8,7 +8,15 @@ from pydantic import ValidationError
 from eletrocopilot.application.dto.ambiente_dto import AmbienteDTO
 from eletrocopilot.application.dto.carga_dto import CargaDTO
 from eletrocopilot.application.dto.projeto_dto import ProjetoDTO
-from eletrocopilot.domain.enums import TipoAmbiente, TipoCarga
+from eletrocopilot.application.dto.sistema_alimentacao_dto import (
+    SistemaAlimentacaoDTO,
+)
+from eletrocopilot.domain.enums import (
+    FaseAlimentacao,
+    OrigemDadosAlimentacao,
+    TipoAmbiente,
+    TipoCarga,
+)
 from eletrocopilot.domain.numeric_safety import MAX_LOAD_QUANTITY
 
 
@@ -132,4 +140,48 @@ def test_carga_dto_rejeita_quantidade_acima_do_limite_operacional(
             tipo=TipoCarga.TUE,
             potencia_va=Decimal("100"),
             quantidade=quantity,
+        )
+
+
+def test_sistema_alimentacao_dto_normaliza_fases() -> None:
+    dto = SistemaAlimentacaoDTO(
+        fases_disponiveis=(FaseAlimentacao.FASE_2, FaseAlimentacao.FASE_1),
+        neutro_disponivel=True,
+        tensao_fase_neutro_v=Decimal("127"),
+        tensao_fase_fase_v=Decimal("220"),
+        origem_dados=OrigemDadosAlimentacao.DECLARADA_USUARIO,
+    )
+
+    assert dto.fases_disponiveis == (
+        FaseAlimentacao.FASE_1,
+        FaseAlimentacao.FASE_2,
+    )
+
+
+def test_sistema_alimentacao_dto_rejeita_incoerencia() -> None:
+    with pytest.raises(ValidationError, match="fase-fase"):
+        SistemaAlimentacaoDTO(
+            fases_disponiveis=(FaseAlimentacao.FASE_1, FaseAlimentacao.FASE_2),
+            neutro_disponivel=True,
+            tensao_fase_neutro_v=Decimal("127"),
+            tensao_fase_fase_v=None,
+            origem_dados=OrigemDadosAlimentacao.DECLARADA_USUARIO,
+        )
+
+
+def test_projeto_dto_rejeita_tensao_fora_do_sistema_alimentacao() -> None:
+    with pytest.raises(ValidationError, match="tensoes disponiveis"):
+        ProjetoDTO(
+            nome="Casa",
+            tensao_padrao_v=Decimal("380"),
+            sistema_alimentacao=SistemaAlimentacaoDTO(
+                fases_disponiveis=(
+                    FaseAlimentacao.FASE_1,
+                    FaseAlimentacao.FASE_2,
+                ),
+                neutro_disponivel=True,
+                tensao_fase_neutro_v=Decimal("127"),
+                tensao_fase_fase_v=Decimal("220"),
+                origem_dados=(OrigemDadosAlimentacao.DECLARADA_USUARIO),
+            ),
         )

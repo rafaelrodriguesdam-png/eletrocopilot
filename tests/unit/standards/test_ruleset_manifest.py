@@ -7,8 +7,18 @@ from decimal import Decimal
 from pathlib import Path
 from typing import cast
 
-from eletrocopilot.domain.entities import Ambiente, Carga, Projeto
-from eletrocopilot.domain.enums import TipoAmbiente, TipoCarga
+from eletrocopilot.domain.entities import (
+    Ambiente,
+    Carga,
+    Projeto,
+    SistemaAlimentacao,
+)
+from eletrocopilot.domain.enums import (
+    FaseAlimentacao,
+    OrigemDadosAlimentacao,
+    TipoAmbiente,
+    TipoCarga,
+)
 from eletrocopilot.domain.numeric_safety import MAX_LOAD_QUANTITY
 from eletrocopilot.domain.value_objects import (
     AreaM2,
@@ -384,3 +394,56 @@ def test_fingerprint_changes_with_explicit_parameters() -> None:
 def _mapping(value: object) -> dict[str, object]:
     assert isinstance(value, dict)
     return cast(dict[str, object], value)
+
+
+def _supply(phase_phase_voltage: str) -> SistemaAlimentacao:
+    return SistemaAlimentacao(
+        fases_disponiveis=(FaseAlimentacao.FASE_2, FaseAlimentacao.FASE_1),
+        neutro_disponivel=True,
+        tensao_fase_neutro_v=TensaoV(Decimal("127")),
+        tensao_fase_fase_v=TensaoV(Decimal(phase_phase_voltage)),
+        origem_dados=OrigemDadosAlimentacao.DECLARADA_USUARIO,
+    )
+
+
+def test_supply_system_participates_in_residential_fingerprint() -> None:
+    without_supply = Projeto(
+        nome="Projeto",
+        ambientes=[_environment("Sala")],
+        tensao_padrao_v=TensaoV(Decimal("127")),
+    )
+    first = Projeto(
+        nome="Projeto",
+        ambientes=[_environment("Sala")],
+        tensao_padrao_v=TensaoV(Decimal("127")),
+        sistema_alimentacao=_supply("220"),
+    )
+    second = Projeto(
+        nome="Projeto",
+        ambientes=[_environment("Sala")],
+        tensao_padrao_v=TensaoV(Decimal("127")),
+        sistema_alimentacao=_supply("230"),
+    )
+
+    without_inputs = build_residential_project_technical_inputs(without_supply)
+    first_inputs = build_residential_project_technical_inputs(first)
+
+    assert "supply_system" not in without_inputs
+    assert first_inputs["supply_system"] == {
+        "available_phases": ["fase_1", "fase_2"],
+        "neutral_available": True,
+        "phase_neutral_voltage_v": Decimal("127"),
+        "phase_phase_voltage_v": Decimal("220"),
+        "data_origin": "declarada_usuario",
+    }
+
+    first_digest = create_residential_project_fingerprint(
+        first,
+        project_schema_version="1.0",
+    ).fingerprint_digest
+    second_digest = create_residential_project_fingerprint(
+        second,
+        project_schema_version="1.0",
+    ).fingerprint_digest
+
+    assert first_digest != second_digest

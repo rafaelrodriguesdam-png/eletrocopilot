@@ -8,11 +8,21 @@ import pytest
 from eletrocopilot.application.dto.ambiente_dto import AmbienteDTO
 from eletrocopilot.application.dto.carga_dto import CargaDTO
 from eletrocopilot.application.dto.projeto_dto import ProjetoDTO
+from eletrocopilot.application.dto.sistema_alimentacao_dto import (
+    SistemaAlimentacaoDTO,
+)
 from eletrocopilot.application.use_cases.criar_projeto_residencial import (
     CriarProjetoResidencial,
 )
 from eletrocopilot.domain.entities.projeto import Projeto
-from eletrocopilot.domain.enums import TipoAmbiente, TipoCarga, TipoProjeto
+from eletrocopilot.domain.enums import (
+    FaseAlimentacao,
+    OrigemDadosAlimentacao,
+    TipoAmbiente,
+    TipoCarga,
+    TipoProjeto,
+    TipoSistemaAlimentacao,
+)
 from eletrocopilot.domain.value_objects import AreaM2, PotenciaVA, TensaoV
 
 
@@ -56,3 +66,28 @@ def test_use_case_rejeita_objeto_que_nao_e_projeto_dto() -> None:
 
     with pytest.raises(TypeError):
         use_case.executar(cast(ProjetoDTO, object()))
+
+
+def test_cria_projeto_com_sistema_alimentacao_a_partir_do_dto() -> None:
+    dto = ProjetoDTO(
+        nome="Casa alimentada",
+        tensao_padrao_v=Decimal("127"),
+        sistema_alimentacao=SistemaAlimentacaoDTO(
+            fases_disponiveis=(FaseAlimentacao.FASE_2, FaseAlimentacao.FASE_1),
+            neutro_disponivel=True,
+            tensao_fase_neutro_v=Decimal("127"),
+            tensao_fase_fase_v=Decimal("220"),
+            origem_dados=OrigemDadosAlimentacao.DECLARADA_USUARIO,
+        ),
+    )
+
+    projeto = CriarProjetoResidencial().executar(dto)
+
+    assert projeto.sistema_alimentacao is not None
+    assert projeto.sistema_alimentacao.tipo_alimentacao == (
+        TipoSistemaAlimentacao.BIFASICO
+    )
+    assert projeto.sistema_alimentacao.fases_disponiveis == (
+        FaseAlimentacao.FASE_1,
+        FaseAlimentacao.FASE_2,
+    )

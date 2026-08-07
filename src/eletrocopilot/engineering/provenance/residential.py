@@ -26,7 +26,7 @@ def build_residential_project_technical_inputs(
     if not isinstance(projeto, Projeto):
         raise TypeError("projeto deve ser uma instancia de Projeto.")
 
-    return {
+    technical_inputs: dict[str, object] = {
         "project_type": projeto.tipo.value,
         "default_voltage_v": _decimal_or_none(projeto.tensao_padrao_v),
         "environments": [
@@ -49,6 +49,18 @@ def build_residential_project_technical_inputs(
             for ambiente in projeto.ambientes
         ],
     }
+
+    if projeto.sistema_alimentacao is not None:
+        supply = projeto.sistema_alimentacao
+        technical_inputs["supply_system"] = {
+            "available_phases": [phase.value for phase in supply.fases_disponiveis],
+            "neutral_available": supply.neutro_disponivel,
+            "phase_neutral_voltage_v": _decimal_or_none(supply.tensao_fase_neutro_v),
+            "phase_phase_voltage_v": _decimal_or_none(supply.tensao_fase_fase_v),
+            "data_origin": supply.origem_dados.value,
+        }
+
+    return technical_inputs
 
 
 def create_residential_project_fingerprint(
