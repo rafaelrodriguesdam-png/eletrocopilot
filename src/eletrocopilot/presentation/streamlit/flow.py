@@ -9,16 +9,23 @@ from decimal import Decimal
 from enum import StrEnum
 from hashlib import sha256
 
-from eletrocopilot.application.dto import AmbienteDTO, CargaDTO, ProjetoDTO
+from eletrocopilot.application.dto import (
+    AmbienteDTO,
+    CargaDTO,
+    ProjetoDTO,
+    SistemaAlimentacaoDTO,
+)
 from eletrocopilot.application.use_cases import CriarProjetoResidencial
 from eletrocopilot.application.use_cases.revisar_projeto_residencial import (
     RevisarProjetoResidencial,
 )
 from eletrocopilot.domain.entities import CriteriosInstalacaoCondutor, Projeto
 from eletrocopilot.domain.enums import (
+    FaseAlimentacao,
     MaterialCondutor,
     MetodoInstalacao,
     NumeroCondutoresCarregados,
+    OrigemDadosAlimentacao,
     TipoAmbiente,
     TipoCarga,
     TipoInstalacao,
@@ -113,6 +120,12 @@ _PROJECT_SCHEMA_VERSION = "1.0"
 _ISSUE_FIELD_LABELS = {
     "projeto.nome": "Nome do projeto",
     "projeto.tensao_padrao_v": "Tensão padrão",
+    "projeto.sistema_alimentacao": "Sistema de alimentação",
+    "projeto.sistema_alimentacao.fases_disponiveis": "Fases disponíveis",
+    "projeto.sistema_alimentacao.neutro_disponivel": "Neutro disponível",
+    "projeto.sistema_alimentacao.tensao_fase_neutro_v": "Tensão fase-neutro",
+    "projeto.sistema_alimentacao.tensao_fase_fase_v": "Tensão fase-fase",
+    "projeto.sistema_alimentacao.origem_dados": "Origem da alimentação",
     "projeto.ambientes": "Ambientes",
     "ambiente.indice": "Ambiente",
     "ambiente.nome": "Nome do ambiente",
@@ -191,12 +204,24 @@ class StreamlitConductorCriteriaInput:
 
 
 @dataclass(frozen=True, slots=True)
+class StreamlitSupplySystemInput:
+    """Structural supply-system data collected by presentation adapters."""
+
+    fases_disponiveis: tuple[FaseAlimentacao, ...]
+    neutro_disponivel: bool
+    tensao_fase_neutro_v: Decimal | None
+    tensao_fase_fase_v: Decimal | None
+    origem_dados: OrigemDadosAlimentacao
+
+
+@dataclass(frozen=True, slots=True)
 class StreamlitProjectInput:
     """Project data collected by the Streamlit MVP."""
 
     nome: str
     tensao_padrao_v: Decimal
     ambientes: tuple[StreamlitEnvironmentInput, ...]
+    sistema_alimentacao: StreamlitSupplySystemInput | None = None
     criterios_condutor: StreamlitConductorCriteriaInput = field(
         default_factory=StreamlitConductorCriteriaInput
     )
@@ -257,12 +282,24 @@ class StreamlitConductorCriteriaInputSignature:
 
 
 @dataclass(frozen=True, slots=True)
+class StreamlitSupplySystemInputSignature:
+    """Deterministic signature of structural supply-system input."""
+
+    fases_disponiveis: tuple[str, ...]
+    neutro_disponivel: bool
+    tensao_fase_neutro_v: str | None
+    tensao_fase_fase_v: str | None
+    origem_dados: str
+
+
+@dataclass(frozen=True, slots=True)
 class StreamlitProjectInputSignature:
     """Deterministic, immutable signature of all Streamlit input data."""
 
     nome: str
     is_valid: bool
     tensao_padrao_v: str
+    sistema_alimentacao: StreamlitSupplySystemInputSignature | None
     criterios_condutor: StreamlitConductorCriteriaInputSignature
     ambientes: tuple[StreamlitEnvironmentInputSignature, ...]
 
@@ -293,6 +330,17 @@ def build_project_dto(data: StreamlitProjectInput) -> ProjetoDTO:
     return ProjetoDTO(
         nome=data.nome,
         tensao_padrao_v=data.tensao_padrao_v,
+        sistema_alimentacao=(
+            SistemaAlimentacaoDTO(
+                fases_disponiveis=data.sistema_alimentacao.fases_disponiveis,
+                neutro_disponivel=data.sistema_alimentacao.neutro_disponivel,
+                tensao_fase_neutro_v=data.sistema_alimentacao.tensao_fase_neutro_v,
+                tensao_fase_fase_v=data.sistema_alimentacao.tensao_fase_fase_v,
+                origem_dados=data.sistema_alimentacao.origem_dados,
+            )
+            if data.sistema_alimentacao is not None
+            else None
+        ),
         ambientes=[
             AmbienteDTO(
                 nome=ambiente.nome,
@@ -457,6 +505,28 @@ def validate_streamlit_project_input(
     )
     if voltage_issue is not None:
         issues.append(voltage_issue)
+    if data.sistema_alimentacao is not None:
+        supply_issues = validate_streamlit_supply_system_input(data.sistema_alimentacao)
+        issues.extend(supply_issues)
+
+        if voltage_issue is None and not supply_issues:
+            available_voltages = tuple(
+                voltage
+                for voltage in (
+                    data.sistema_alimentacao.tensao_fase_neutro_v,
+                    data.sistema_alimentacao.tensao_fase_fase_v,
+                )
+                if voltage is not None
+            )
+            if data.tensao_padrao_v not in available_voltages:
+                issues.append(
+                    _issue(
+                        "projeto.tensao_padrao_v",
+                        "A tensão padrão deve estar entre as tensões "
+                        "disponíveis no sistema de alimentação.",
+                    )
+                )
+
     temperature_issue = _temperature_issue(
         data.criterios_condutor.temperatura_ambiente_c,
         field="condutor.temperatura_ambiente_c",
@@ -473,6 +543,118 @@ def validate_streamlit_project_input(
                 field_prefix=f"ambientes[{index}]",
             )
         )
+
+    return tuple(issues)
+
+
+def validate_streamlit_supply_system_input(
+    data: StreamlitSupplySystemInput,
+    *,
+    field_prefix: str = "projeto.sistema_alimentacao",
+) -> tuple[StreamlitValidationIssue, ...]:
+    """Return structural validation issues for supply-system input."""
+
+    issues: list[StreamlitValidationIssue] = []
+    phases = data.fases_disponiveis
+
+    if not isinstance(phases, tuple) or not 1 <= len(phases) <= 3:
+        issues.append(
+            _issue(
+                f"{field_prefix}.fases_disponiveis",
+                "Informe entre uma e três fases disponíveis.",
+            )
+        )
+    elif any(not isinstance(phase, FaseAlimentacao) for phase in phases):
+        issues.append(
+            _issue(
+                f"{field_prefix}.fases_disponiveis",
+                "Use somente identificadores de fase reconhecidos.",
+            )
+        )
+    elif len(set(phases)) != len(phases):
+        issues.append(
+            _issue(
+                f"{field_prefix}.fases_disponiveis",
+                "Não repita fases disponíveis.",
+            )
+        )
+
+    if not isinstance(data.neutro_disponivel, bool):
+        issues.append(
+            _issue(
+                f"{field_prefix}.neutro_disponivel",
+                "Informe a disponibilidade de neutro.",
+            )
+        )
+
+    if not isinstance(data.origem_dados, OrigemDadosAlimentacao):
+        issues.append(
+            _issue(
+                f"{field_prefix}.origem_dados",
+                "Informe uma origem de dados reconhecida.",
+            )
+        )
+
+    for field_name, value, message in (
+        (
+            "tensao_fase_neutro_v",
+            data.tensao_fase_neutro_v,
+            "Informe tensão fase-neutro maior que zero.",
+        ),
+        (
+            "tensao_fase_fase_v",
+            data.tensao_fase_fase_v,
+            "Informe tensão fase-fase maior que zero.",
+        ),
+    ):
+        if value is None:
+            continue
+        issue = _positive_decimal_issue(
+            value,
+            field=f"{field_prefix}.{field_name}",
+            positive_message=message,
+        )
+        if issue is not None:
+            issues.append(issue)
+
+    if data.neutro_disponivel is True and data.tensao_fase_neutro_v is None:
+        issues.append(
+            _issue(
+                f"{field_prefix}.tensao_fase_neutro_v",
+                "Informe a tensão fase-neutro quando houver neutro.",
+            )
+        )
+    elif data.neutro_disponivel is False and data.tensao_fase_neutro_v is not None:
+        issues.append(
+            _issue(
+                f"{field_prefix}.tensao_fase_neutro_v",
+                "Não informe tensão fase-neutro sem neutro disponível.",
+            )
+        )
+
+    if isinstance(phases, tuple) and len(phases) == 1:
+        if data.neutro_disponivel is False:
+            issues.append(
+                _issue(
+                    f"{field_prefix}.neutro_disponivel",
+                    "Alimentação com uma fase precisa disponibilizar neutro.",
+                )
+            )
+        if data.tensao_fase_fase_v is not None:
+            issues.append(
+                _issue(
+                    f"{field_prefix}.tensao_fase_fase_v",
+                    "Tensão fase-fase exige ao menos duas fases.",
+                )
+            )
+    elif isinstance(phases, tuple) and len(phases) in {2, 3}:
+        if data.tensao_fase_fase_v is None:
+            issues.append(
+                _issue(
+                    f"{field_prefix}.tensao_fase_fase_v",
+                    "Informe a tensão fase-fase para duas ou três fases.",
+                )
+            )
 
     return tuple(issues)
 
@@ -633,6 +815,11 @@ def build_streamlit_input_signature(
         nome=data.nome,
         is_valid=not validate_streamlit_project_input(data),
         tensao_padrao_v=_decimal_signature(data.tensao_padrao_v),
+        sistema_alimentacao=(
+            _build_supply_system_signature(data.sistema_alimentacao)
+            if data.sistema_alimentacao is not None
+            else None
+        ),
         criterios_condutor=StreamlitConductorCriteriaInputSignature(
             material=criteria.material.value,
             tipo_isolacao=criteria.tipo_isolacao.value,
@@ -664,6 +851,41 @@ def build_streamlit_input_signature(
             )
             for environment in data.ambientes
         ),
+    )
+
+
+def _build_supply_system_signature(
+    data: StreamlitSupplySystemInput,
+) -> StreamlitSupplySystemInputSignature:
+    phase_values = tuple(
+        sorted(
+            (
+                phase.value
+                if isinstance(phase, FaseAlimentacao)
+                else f"invalid:{type(phase).__name__}:{phase!r}"
+            )
+            for phase in data.fases_disponiveis
+        )
+    )
+    origin_value = (
+        data.origem_dados.value
+        if isinstance(data.origem_dados, OrigemDadosAlimentacao)
+        else f"invalid:{type(data.origem_dados).__name__}:{data.origem_dados!r}"
+    )
+    return StreamlitSupplySystemInputSignature(
+        fases_disponiveis=phase_values,
+        neutro_disponivel=data.neutro_disponivel,
+        tensao_fase_neutro_v=(
+            _decimal_signature(data.tensao_fase_neutro_v)
+            if data.tensao_fase_neutro_v is not None
+            else None
+        ),
+        tensao_fase_fase_v=(
+            _decimal_signature(data.tensao_fase_fase_v)
+            if data.tensao_fase_fase_v is not None
+            else None
+        ),
+        origem_dados=origin_value,
     )
 
 

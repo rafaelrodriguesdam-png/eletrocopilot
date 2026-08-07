@@ -7,9 +7,15 @@ from dataclasses import dataclass
 from eletrocopilot.application.dto.ambiente_dto import AmbienteDTO
 from eletrocopilot.application.dto.carga_dto import CargaDTO
 from eletrocopilot.application.dto.projeto_dto import ProjetoDTO
+from eletrocopilot.application.dto.sistema_alimentacao_dto import (
+    SistemaAlimentacaoDTO,
+)
 from eletrocopilot.domain.entities.ambiente import Ambiente
 from eletrocopilot.domain.entities.carga import Carga
 from eletrocopilot.domain.entities.projeto import Projeto
+from eletrocopilot.domain.entities.sistema_alimentacao import (
+    SistemaAlimentacao,
+)
 from eletrocopilot.domain.enums import TipoProjeto
 from eletrocopilot.domain.value_objects import AreaM2, PerimetroM, PotenciaVA, TensaoV
 
@@ -39,7 +45,32 @@ class CriarProjetoResidencial:
                 if dto.tensao_padrao_v is not None
                 else None
             ),
+            sistema_alimentacao=(
+                self._criar_sistema_alimentacao(dto.sistema_alimentacao)
+                if dto.sistema_alimentacao is not None
+                else None
+            ),
             descricao=dto.descricao,
+        )
+
+    @staticmethod
+    def _criar_sistema_alimentacao(
+        dto: SistemaAlimentacaoDTO,
+    ) -> SistemaAlimentacao:
+        return SistemaAlimentacao(
+            fases_disponiveis=dto.fases_disponiveis,
+            neutro_disponivel=dto.neutro_disponivel,
+            tensao_fase_neutro_v=(
+                TensaoV(dto.tensao_fase_neutro_v)
+                if dto.tensao_fase_neutro_v is not None
+                else None
+            ),
+            tensao_fase_fase_v=(
+                TensaoV(dto.tensao_fase_fase_v)
+                if dto.tensao_fase_fase_v is not None
+                else None
+            ),
+            origem_dados=dto.origem_dados,
         )
 
     @staticmethod

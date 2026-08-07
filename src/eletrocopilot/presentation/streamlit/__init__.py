@@ -39,6 +39,8 @@ from eletrocopilot.presentation.streamlit.flow import (
     StreamlitProjectInputSignature,
     StreamlitProjectSummary,
     StreamlitResultState,
+    StreamlitSupplySystemInput,
+    StreamlitSupplySystemInputSignature,
     StreamlitValidationIssue,
     add_streamlit_environment,
     add_streamlit_load,
@@ -67,6 +69,7 @@ from eletrocopilot.presentation.streamlit.flow import (
     validate_streamlit_environment_input,
     validate_streamlit_load_input,
     validate_streamlit_project_input,
+    validate_streamlit_supply_system_input,
 )
 from eletrocopilot.presentation.streamlit.json_local import (
     STREAMLIT_PROJECT_JSON_FILE_NAME,
@@ -113,6 +116,8 @@ __all__ = [
     "StreamlitProjectInputSignature",
     "StreamlitProjectSummary",
     "StreamlitResultState",
+    "StreamlitSupplySystemInput",
+    "StreamlitSupplySystemInputSignature",
     "StreamlitValidationIssue",
     "add_streamlit_environment",
     "add_streamlit_load",
@@ -154,4 +159,5 @@ __all__ = [
     "validate_streamlit_environment_input",
     "validate_streamlit_load_input",
     "validate_streamlit_project_input",
+    "validate_streamlit_supply_system_input",
 ]

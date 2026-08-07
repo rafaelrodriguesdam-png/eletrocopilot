@@ -58,7 +58,7 @@ Fontes oficiais de status e acompanhamento:
 | `CAP-GOVERNANCE-GATE` | Gate da fundação | Identidade, evidências, ruleset, achados e revisão humana | `engineering/review/governance.py` | testes e tela Revisar projeto | `SUPPORTED`; estado atual requer revisão humana |
 | `CAP-CONDUCTOR-CRITERIA` | Critérios de instalação | Dados informados pelo projeto | preparação de condutores | Ledger e bloqueios | `PARTIAL` |
 | `CAP-CONDUCTOR-SIZING` | Seção final de condutor | Política padrão bloqueada | estrutura existente | bloqueios explícitos | `BLOCKED` |
-| `CAP-SUPPLY` | Sistema de alimentação | Contrato estrutural sem seleção de ligação | `domain/entities/sistema_alimentacao.py` | testes de domínio da Fase 24A-1 | `PARTIAL` |
+| `CAP-SUPPLY` | Sistema de alimentação | Contrato estrutural integrado a DTO, caso de uso, assinatura e fingerprint; JSON e interface pendentes | domínio, aplicação, flow e proveniência | testes das Fases 24A-1 e 24A-2A | `PARTIAL` |
 | `CAP-CIRCUIT-CONNECTION` | Ligação e polos | Ainda não definido | Fases 24B–24C | — | `PLANNED` |
 | `CAP-PHASES` | Seleção e balanceamento de fases | Ainda não definido | Fases 24D–24E | — | `PLANNED` |
 | `CAP-BREAKER` | Disjuntor | Ainda não definido | futuro | — | `PLANNED` |

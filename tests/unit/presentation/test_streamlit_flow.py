@@ -9,9 +9,11 @@ import pytest
 
 import eletrocopilot.presentation.streamlit.flow as flow_module
 from eletrocopilot.domain.enums import (
+    FaseAlimentacao,
     MaterialCondutor,
     MetodoInstalacao,
     NumeroCondutoresCarregados,
+    OrigemDadosAlimentacao,
     TipoAmbiente,
     TipoCarga,
     TipoInstalacao,
@@ -28,6 +30,7 @@ from eletrocopilot.presentation.streamlit import (
     StreamlitLoadInput,
     StreamlitProjectInput,
     StreamlitResultState,
+    StreamlitSupplySystemInput,
     StreamlitValidationIssue,
     add_streamlit_environment,
     add_streamlit_load,
@@ -52,6 +55,7 @@ from eletrocopilot.presentation.streamlit import (
     validate_streamlit_environment_input,
     validate_streamlit_load_input,
     validate_streamlit_project_input,
+    validate_streamlit_supply_system_input,
 )
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
@@ -1073,3 +1077,104 @@ def _read_streamlit_sources() -> str:
     return "\n".join(
         path.read_text(encoding="utf-8") for path in STREAMLIT_SOURCE_FILES
     )
+
+
+def _supply_input(
+    *,
+    phase_phase_voltage: str = "220",
+    reversed_phases: bool = False,
+) -> StreamlitSupplySystemInput:
+    phases: tuple[FaseAlimentacao, ...] = (
+        FaseAlimentacao.FASE_1,
+        FaseAlimentacao.FASE_2,
+    )
+    if reversed_phases:
+        phases = tuple(reversed(phases))
+
+    return StreamlitSupplySystemInput(
+        fases_disponiveis=phases,
+        neutro_disponivel=True,
+        tensao_fase_neutro_v=Decimal("127"),
+        tensao_fase_fase_v=Decimal(phase_phase_voltage),
+        origem_dados=OrigemDadosAlimentacao.DECLARADA_USUARIO,
+    )
+
+
+def test_build_project_dto_maps_supply_system() -> None:
+    data = replace(
+        _sample_input(),
+        sistema_alimentacao=_supply_input(reversed_phases=True),
+    )
+
+    dto = build_project_dto(data)
+
+    assert dto.sistema_alimentacao is not None
+    assert dto.sistema_alimentacao.fases_disponiveis == (
+        FaseAlimentacao.FASE_1,
+        FaseAlimentacao.FASE_2,
+    )
+
+
+def test_supply_system_validation_rejects_missing_phase_phase_voltage() -> None:
+    invalid = StreamlitSupplySystemInput(
+        fases_disponiveis=(FaseAlimentacao.FASE_1, FaseAlimentacao.FASE_2),
+        neutro_disponivel=True,
+        tensao_fase_neutro_v=Decimal("127"),
+        tensao_fase_fase_v=None,
+        origem_dados=OrigemDadosAlimentacao.DECLARADA_USUARIO,
+    )
+
+    issues = validate_streamlit_supply_system_input(invalid)
+
+    assert {issue.campo for issue in issues} == {
+        "projeto.sistema_alimentacao.tensao_fase_fase_v",
+    }
+
+
+def test_supply_signature_uses_canonical_phase_order() -> None:
+    first = replace(_sample_input(), sistema_alimentacao=_supply_input())
+    reversed_order = replace(
+        _sample_input(),
+        sistema_alimentacao=_supply_input(reversed_phases=True),
+    )
+    changed_voltage = replace(
+        _sample_input(),
+        sistema_alimentacao=_supply_input(phase_phase_voltage="230"),
+    )
+
+    assert build_streamlit_input_signature(first) == (
+        build_streamlit_input_signature(reversed_order)
+    )
+    assert build_streamlit_input_signature(first) != (
+        build_streamlit_input_signature(changed_voltage)
+    )
+
+
+def test_flow_preserves_supply_system_without_changing_current_logic() -> None:
+    data = replace(_sample_input(), sistema_alimentacao=_supply_input())
+
+    result = execute_streamlit_mvp_flow(data)
+
+    assert result.projeto.sistema_alimentacao is not None
+    assert result.projeto.sistema_alimentacao.fases_disponiveis == (
+        FaseAlimentacao.FASE_1,
+        FaseAlimentacao.FASE_2,
+    )
+    assert len(result.correntes_circuitos.circuitos) == len(
+        result.divisao_circuitos.circuitos
+    )
+
+
+def test_project_validation_rejects_default_voltage_outside_supply() -> None:
+    data = replace(
+        _sample_input(),
+        tensao_padrao_v=Decimal("380"),
+        sistema_alimentacao=_supply_input(),
+    )
+
+    issues = validate_streamlit_project_input(data)
+
+    assert {issue.campo for issue in issues} == {
+        "projeto.tensao_padrao_v",
+    }
+    assert "tensões disponíveis" in issues[0].mensagem
