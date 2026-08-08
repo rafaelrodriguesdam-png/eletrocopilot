@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import sys
-from copy import deepcopy
 from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
@@ -545,7 +544,7 @@ def test_import_streamlit_project_from_json_rejects_missing_schema_version() -> 
     _assert_rejected(payload, "json.schema_version", "Campo obrigatorio")
 
 
-@pytest.mark.parametrize("version", ["0.9", "1.1", "2.0"])
+@pytest.mark.parametrize("version", ["0.9", "1.2", "2.0"])
 def test_import_streamlit_project_from_json_rejects_unknown_schema_version(
     version: str,
 ) -> None:
@@ -560,29 +559,36 @@ def test_import_streamlit_project_from_json_rejects_wrong_schema_type() -> None:
     _assert_rejected(payload, "json.schema_version", "Versao")
 
 
-def test_import_runs_compatibility_before_pydantic_validation(
+def test_import_validates_declared_source_contract_before_migration(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     data = _exported_data()
-    data["schema_version"] = "alpha"
-    received_versions: list[object] = []
+    data["schema_version"] = "1.0"
+    project = cast(dict[str, object], data["project"])
+    project["sistema_alimentacao"] = {
+        "fases_disponiveis": ["fase_1"],
+        "neutro_disponivel": True,
+        "tensao_fase_neutro_v": "127",
+        "tensao_fase_fase_v": None,
+        "origem_dados": "declarada_usuario",
+    }
+    migration_called = False
 
-    def synthetic_migration(document: JsonDocument) -> JsonDocument:
-        received_versions.append(document["schema_version"])
-        migrated = deepcopy(document)
-        migrated["schema_version"] = STREAMLIT_PROJECT_JSON_SCHEMA_VERSION
-        return migrated
+    def unexpected_migration(document: JsonDocument) -> JsonDocument:
+        nonlocal migration_called
+        migration_called = True
+        return document
 
     monkeypatch.setattr(
         json_local_module,
         "migrate_project_json_document",
-        synthetic_migration,
+        unexpected_migration,
     )
 
-    imported = import_streamlit_project_from_json(json.dumps(data))
+    with pytest.raises(StreamlitInputValidationError):
+        import_streamlit_project_from_json(json.dumps(data))
 
-    assert received_versions == ["alpha"]
-    assert imported.nome == "Casa JSON"
+    assert migration_called is False
 
 
 def test_import_hides_internal_migration_failure_details(

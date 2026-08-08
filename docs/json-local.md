@@ -1,104 +1,47 @@
 # JSON local do projeto
 
-O JSON local permite salvar e carregar os dados de entrada do MVP Streamlit do
-EletroCopilot. Ele foi criado para uso local e academico, sem banco de dados.
+O JSON local salva e carrega os dados de entrada do MVP Streamlit sem banco de
+dados. A versão pública atual é `1.1`.
 
-## O que o arquivo salva
+## Compatibilidade
 
-- nome do projeto;
-- tensao padrao;
-- ambientes;
-- tipo, area e perimetro de cada ambiente;
-- cargas especificas/TUE declaradas;
-- nome, tipo, potencia, quantidade e tensao opcional da carga;
-- criterios de condutores apenas para rastreabilidade.
+O importador reconhece `1.0` e `1.1`. Arquivos `1.0` são validados primeiro pelo
+contrato histórico e só então passam pela migração dirigida `1.0 → 1.1`.
+A migração altera apenas `schema_version`: não infere fases, neutro, tensões ou
+origem dos dados. Não existe migração automática `1.1 → 1.0`.
 
-## O que o arquivo nao salva
+## Dados persistidos em 1.1
 
-- resultados calculados;
-- memorial renderizado;
-- lista de materiais renderizada;
-- relatorio consolidado renderizado;
-- cache;
-- estado interno desnecessario da sessao Streamlit;
-- PDFs;
-- norma NBR 5410;
-- tabelas normativas;
-- senhas, tokens, chaves ou dados sensiveis.
+Além dos campos já existentes em `1.0`, `project.sistema_alimentacao` pode salvar
+fases disponíveis, neutro, tensão fase-neutro, tensão fase-fase e origem dos
+dados. O campo é omitido quando o sistema de alimentação não foi declarado.
 
-## Como exportar
+Resultados, memoriais, relatórios, fingerprints, rulesets, cache, PDFs, conteúdo
+licenciado de normas, senhas, tokens e chaves não fazem parte do arquivo.
 
-1. Abra a interface local com `uv run streamlit run streamlit_app.py`.
-2. Preencha um projeto valido ou clique em `Carregar exemplo residencial`.
-3. Confira os ambientes e cargas cadastrados.
-4. Use `Exportar projeto JSON`.
-5. Guarde o arquivo como arquivo local do usuario.
+## Pipeline de importação
 
-## Como importar
+1. aplicar limites de tamanho e profundidade;
+2. detectar a versão declarada;
+3. validar o contrato Pydantic da versão de origem;
+4. executar somente migrações dirigidas registradas;
+5. validar novamente como versão atual;
+6. converter e validar os objetos internos;
+7. somente então permitir atualização do `session_state`.
 
-1. Abra a interface local.
-2. Em `Arquivo JSON local`, selecione o arquivo `.json`.
-3. Clique em `Carregar JSON importado`.
-4. Revise os dados importados antes de gerar resultados.
-5. Gere os resultados usando o mesmo fluxo do MVP.
+Essa ordem impede que um arquivo se declare `1.0` usando campos que só nasceram
+em `1.1`.
 
-Antes de atualizar a tela, o arquivo passa por modelos Pydantic especificos do
-contrato JSON. Esses modelos validam estrutura, tipos, campos obrigatorios,
-campos desconhecidos e versao do schema. Somente depois da validacao o arquivo e
-convertido para os objetos internos da interface.
+## Schemas públicos
 
-## Versao do schema
+```text
+schemas/eletrocopilot-project-1.0.schema.json
+schemas/eletrocopilot-project-1.1.schema.json
+```
 
-A versao atual e `1.0`. Esse campo existe para permitir migracoes futuras. Se o
-arquivo tiver uma versao desconhecida, a interface rejeita a importacao com
-mensagem amigavel.
+O `1.0` é histórico e congelado. O `1.1` é o contrato corrente. JSON Schema
+descreve a estrutura pública; limites computacionais completos, agregados e
+certas coerências cruzadas continuam no runtime.
 
-## Campos desconhecidos
-
-Campos desconhecidos sao rejeitados por `ConfigDict(extra="forbid")`. A decisao
-e conservadora: se um arquivo tem dados fora do contrato, o usuario precisa
-revisar a origem antes de carregar no MVP.
-
-## Importacao tudo-ou-nada
-
-A importacao so atualiza o `session_state` depois que o JSON foi lido, validado
-pelo Pydantic e convertido para o modelo interno da interface. Se o arquivo tiver
-erro, a tela mostra mensagem amigavel e os dados ja carregados permanecem como
-estavam.
-
-## Robustez e QA
-
-A Fase 15.2 ampliou a cobertura de casos adversos do JSON local. O contrato
-rejeita, entre outros exemplos:
-
-- arquivo vazio;
-- JSON malformado;
-- conteudo que nao esteja em UTF-8;
-- raiz que nao seja objeto JSON;
-- `schema_version` ausente, desconhecido ou com tipo errado;
-- campos extras em qualquer nivel do arquivo;
-- listas obrigatorias enviadas como objeto ou texto;
-- campos obrigatorios ausentes;
-- nomes vazios;
-- area, perimetro, tensao, potencia ou quantidade com valor zero ou negativo;
-- quantidade decimal, pois o contrato atual exige inteiro;
-- tipos de ambiente, carga ou criterios de condutor desconhecidos.
-
-Esses erros geram mensagens amigaveis, sem traceback cru para o usuario. Quando
-um arquivo e rejeitado, a interface preserva o projeto que ja estava carregado.
-Depois de uma falha, um JSON valido pode ser importado normalmente.
-
-## Papel do Pydantic
-
-Pydantic atua apenas como porteiro do arquivo externo. Ele nao substitui DTOs
-internos, nao entra no motor de engenharia e nao executa calculos. O motor
-deterministico em Python continua sendo a unica fonte de calculos do sistema.
-
-## Segurança e cuidados
-
-O arquivo JSON deve ser tratado como arquivo do usuario. Ele nao deve conter
-norma licenciada, PDF, senhas, tokens, chaves, informacoes pessoais sensiveis ou
-dados de terceiros sem autorizacao.
-
-JSON local nao substitui banco de dados, controle de versao, backup externo nem
-validacao profissional do projeto eletrico.
+A importação permanece tudo-ou-nada. JSON local não substitui banco de dados,
+backup externo nem validação profissional do projeto elétrico.

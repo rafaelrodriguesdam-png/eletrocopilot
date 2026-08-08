@@ -19,9 +19,11 @@ from pydantic import ValidationError as PydanticValidationError
 from pydantic_core import ErrorDetails
 
 from eletrocopilot.domain.enums import (
+    FaseAlimentacao,
     MaterialCondutor,
     MetodoInstalacao,
     NumeroCondutoresCarregados,
+    OrigemDadosAlimentacao,
     TipoAmbiente,
     TipoCarga,
     TipoInstalacao,
@@ -47,6 +49,7 @@ from eletrocopilot.presentation.streamlit.flow import (
     StreamlitInputValidationError,
     StreamlitLoadInput,
     StreamlitProjectInput,
+    StreamlitSupplySystemInput,
     StreamlitValidationIssue,
     ensure_valid_streamlit_project_input,
 )
@@ -55,6 +58,7 @@ from eletrocopilot.presentation.streamlit.json_compatibility import (
     JsonCompatibilityError,
     JsonCompatibilityReason,
     JsonDocument,
+    detect_project_json_schema_version,
     migrate_project_json_document,
 )
 
@@ -283,44 +287,155 @@ class JsonProjectFileModel(BaseModel):
         return self.project.to_streamlit_input()
 
 
+class JsonSupplySystemModel(BaseModel):
+    """Pydantic contract for supply-system input introduced by JSON 1.1."""
+
+    model_config = _JSON_MODEL_CONFIG
+
+    fases_disponiveis: Annotated[
+        tuple[FaseAlimentacao, ...],
+        Field(min_length=1, max_length=3),
+    ]
+    neutro_disponivel: bool
+    tensao_fase_neutro_v: JsonPositiveDecimal | None = None
+    tensao_fase_fase_v: JsonPositiveDecimal | None = None
+    origem_dados: OrigemDadosAlimentacao
+
+    @model_validator(mode="after")
+    def validate_supply_coherence(self) -> Self:
+        """Protect the structural invariants used by the internal input."""
+
+        phases = self.fases_disponiveis
+        if len(set(phases)) != len(phases):
+            raise ValueError("fases_disponiveis nao pode conter fases duplicadas.")
+
+        phase_count = len(phases)
+        if self.neutro_disponivel:
+            if self.tensao_fase_neutro_v is None:
+                raise ValueError(
+                    "tensao fase-neutro deve ser informada quando o neutro "
+                    "estiver disponivel."
+                )
+        elif self.tensao_fase_neutro_v is not None:
+            raise ValueError(
+                "tensao fase-neutro nao pode ser informada sem neutro disponivel."
+            )
+
+        if phase_count == 1:
+            if not self.neutro_disponivel:
+                raise ValueError(
+                    "alimentacao com uma fase precisa disponibilizar neutro."
+                )
+            if self.tensao_fase_fase_v is not None:
+                raise ValueError(
+                    "tensao fase-fase exige ao menos duas fases disponiveis."
+                )
+        elif self.tensao_fase_fase_v is None:
+            raise ValueError(
+                "tensao fase-fase deve ser informada quando houver duas ou "
+                "tres fases disponiveis."
+            )
+
+        return self
+
+    def to_streamlit_input(self) -> StreamlitSupplySystemInput:
+        """Convert validated JSON supply data to the internal Streamlit input."""
+
+        return StreamlitSupplySystemInput(
+            fases_disponiveis=tuple(
+                sorted(self.fases_disponiveis, key=lambda phase: phase.value)
+            ),
+            neutro_disponivel=self.neutro_disponivel,
+            tensao_fase_neutro_v=self.tensao_fase_neutro_v,
+            tensao_fase_fase_v=self.tensao_fase_fase_v,
+            origem_dados=self.origem_dados,
+        )
+
+
+class JsonProjectModelV11(JsonProjectModel):
+    """Pydantic project contract for local JSON version 1.1."""
+
+    sistema_alimentacao: JsonSupplySystemModel | None = None
+
+    def to_streamlit_input(self) -> StreamlitProjectInput:
+        """Convert JSON 1.1 project input to the internal Streamlit input."""
+
+        base = super().to_streamlit_input()
+        return StreamlitProjectInput(
+            nome=base.nome,
+            tensao_padrao_v=base.tensao_padrao_v,
+            ambientes=base.ambientes,
+            sistema_alimentacao=(
+                self.sistema_alimentacao.to_streamlit_input()
+                if self.sistema_alimentacao is not None
+                else None
+            ),
+            criterios_condutor=base.criterios_condutor,
+        )
+
+
+class JsonProjectFileModelV11(BaseModel):
+    """Pydantic contract for the current local JSON project file."""
+
+    model_config = _JSON_MODEL_CONFIG
+
+    schema_version: Literal["1.1"]
+    project: JsonProjectModelV11
+
+    def to_streamlit_input(self) -> StreamlitProjectInput:
+        """Convert validated JSON 1.1 file input to Streamlit input."""
+
+        return self.project.to_streamlit_input()
+
+
+type JsonProjectFileContract = JsonProjectFileModel | JsonProjectFileModelV11
+
+
 def export_streamlit_project_to_json(project: StreamlitProjectInput) -> str:
-    """Serialize valid Streamlit input data to a local JSON document."""
+    """Serialize valid Streamlit input data to the current local JSON document."""
 
     ensure_valid_streamlit_project_input(project)
     data = build_streamlit_project_json_data(project)
-    _validate_json_data_with_pydantic(data)
-    return json.dumps(
+    _validate_json_data_with_pydantic(
         data,
-        ensure_ascii=False,
-        indent=2,
-        sort_keys=True,
+        schema_version=STREAMLIT_PROJECT_JSON_SCHEMA_VERSION,
     )
+    return json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True)
 
 
 def build_streamlit_project_json_data(
     project: StreamlitProjectInput,
 ) -> dict[str, object]:
-    """Build the versioned JSON-compatible data for Streamlit input only."""
+    """Build current versioned JSON-compatible data for Streamlit input only."""
+
+    project_data: dict[str, object] = {
+        "nome": project.nome,
+        "tensao_padrao_v": _decimal_to_json(project.tensao_padrao_v),
+        "criterios_condutor": _conductor_criteria_to_json(project.criterios_condutor),
+        "ambientes": [_environment_to_json(item) for item in project.ambientes],
+    }
+    if project.sistema_alimentacao is not None:
+        project_data["sistema_alimentacao"] = _supply_system_to_json(
+            project.sistema_alimentacao
+        )
 
     return {
         "schema_version": STREAMLIT_PROJECT_JSON_SCHEMA_VERSION,
-        "project": {
-            "nome": project.nome,
-            "tensao_padrao_v": _decimal_to_json(project.tensao_padrao_v),
-            "criterios_condutor": _conductor_criteria_to_json(
-                project.criterios_condutor
-            ),
-            "ambientes": [_environment_to_json(item) for item in project.ambientes],
-        },
+        "project": project_data,
     }
 
 
-def import_streamlit_project_from_json(payload: str | bytes) -> StreamlitProjectInput:
-    """Parse, validate and rebuild Streamlit input data from local JSON."""
+def import_streamlit_project_from_json(
+    payload: str | bytes,
+) -> StreamlitProjectInput:
+    """Parse, validate, migrate and rebuild Streamlit input from local JSON."""
 
     data = _loads_json_payload(payload)
     compatible_data = _prepare_json_data_for_validation(data)
-    json_file = _validate_json_data_with_pydantic(compatible_data)
+    json_file = _validate_json_data_with_pydantic(
+        compatible_data,
+        schema_version=STREAMLIT_PROJECT_JSON_SCHEMA_VERSION,
+    )
     project = json_file.to_streamlit_input()
     ensure_valid_streamlit_project_input(project)
     return project
@@ -376,21 +491,38 @@ def validate_json_depth(data: object) -> None:
         )
 
 
-def _validate_json_data_with_pydantic(data: object) -> JsonProjectFileModel:
+def _validate_json_data_with_pydantic(
+    data: object,
+    *,
+    schema_version: str,
+) -> JsonProjectFileContract:
     try:
-        return JsonProjectFileModel.model_validate(data)
+        if schema_version == "1.0":
+            return JsonProjectFileModel.model_validate(data)
+        if schema_version == "1.1":
+            return JsonProjectFileModelV11.model_validate(data)
     except PydanticValidationError as exc:
         raise StreamlitInputValidationError(_pydantic_errors_to_issues(exc)) from exc
 
+    _raise_issue("json.schema_version", "Versao do arquivo JSON nao reconhecida.")
+
 
 def _prepare_json_data_for_validation(data: object) -> JsonDocument:
-    """Detect and migrate a parsed JSON object before Pydantic validation."""
+    """Validate the declared source contract before any directed migration."""
 
     if not isinstance(data, dict):
         _raise_issue("json", "Estrutura JSON precisa ser um objeto.")
 
+    document = cast(JsonDocument, data)
     try:
-        return migrate_project_json_document(cast(JsonDocument, data))
+        source_version = detect_project_json_schema_version(document)
+    except JsonCompatibilityError as exc:
+        _raise_json_compatibility_issue(exc)
+
+    _validate_json_data_with_pydantic(document, schema_version=source_version)
+
+    try:
+        return migrate_project_json_document(document)
     except JsonCompatibilityError as exc:
         _raise_json_compatibility_issue(exc)
 
@@ -418,6 +550,32 @@ def _raise_json_compatibility_issue(exc: JsonCompatibilityError) -> NoReturn:
         "json.schema_version",
         "O arquivo JSON nao pode ser convertido para a versao atual.",
     )
+
+
+def _supply_system_to_json(
+    supply: StreamlitSupplySystemInput,
+) -> dict[str, object]:
+    return {
+        "fases_disponiveis": [
+            phase.value
+            for phase in sorted(
+                supply.fases_disponiveis,
+                key=lambda phase: phase.value,
+            )
+        ],
+        "neutro_disponivel": supply.neutro_disponivel,
+        "tensao_fase_neutro_v": (
+            _decimal_to_json(supply.tensao_fase_neutro_v)
+            if supply.tensao_fase_neutro_v is not None
+            else None
+        ),
+        "tensao_fase_fase_v": (
+            _decimal_to_json(supply.tensao_fase_fase_v)
+            if supply.tensao_fase_fase_v is not None
+            else None
+        ),
+        "origem_dados": supply.origem_dados.value,
+    }
 
 
 def _conductor_criteria_to_json(

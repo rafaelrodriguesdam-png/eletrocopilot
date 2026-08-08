@@ -15,6 +15,7 @@ from eletrocopilot.engineering.specific_loads import (
     calcular_potencia_total_cargas_especificas,
 )
 from eletrocopilot.presentation.streamlit import (
+    STREAMLIT_PROJECT_JSON_SCHEMA_VERSION,
     StreamlitProjectInput,
     build_current_by_circuit_chart_data,
     build_load_type_distribution_chart_data,
@@ -68,7 +69,7 @@ def test_canonical_json_round_trip_preserves_valid_project(
 
     assert imported == project
     assert canonical_payload == payload
-    assert document["schema_version"] == "1.0"
+    assert document["schema_version"] == STREAMLIT_PROJECT_JSON_SCHEMA_VERSION
     assert isinstance(document["project"]["tensao_padrao_v"], str)
     assert all(
         isinstance(environment["area_m2"], str)

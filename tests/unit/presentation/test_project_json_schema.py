@@ -114,20 +114,21 @@ def test_public_schema_is_valid_draft_2020_12() -> None:
     Draft202012Validator.check_schema(schema)
 
 
-def test_public_schema_keeps_only_project_version_1_0() -> None:
+def test_historical_public_schema_keeps_project_version_1_0() -> None:
     schema = _schema()
     properties = _mapping(schema["properties"])
     version = _mapping(properties["schema_version"])
 
-    assert STREAMLIT_PROJECT_JSON_SCHEMA_VERSION == "1.0"
-    assert version["const"] == STREAMLIT_PROJECT_JSON_SCHEMA_VERSION
+    assert version["const"] == "1.0"
+    assert STREAMLIT_PROJECT_JSON_SCHEMA_VERSION == "1.1"
 
 
-def test_exported_residential_demo_matches_public_schema() -> None:
+def test_current_export_is_not_misclassified_as_historical_1_0() -> None:
     payload = export_streamlit_project_to_json(build_residential_demo_input())
     exported: object = json.loads(payload)
 
-    _validator().validate(exported)
+    with pytest.raises(JsonSchemaValidationError):
+        _validator().validate(exported)
 
 
 def test_valid_public_example_is_importable_by_runtime_contract() -> None:
