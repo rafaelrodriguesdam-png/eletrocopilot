@@ -39,10 +39,10 @@ def _migration_to(target_version: str) -> JsonMigration:
     return migrate
 
 
-def test_public_compatibility_contract_keeps_only_version_1_0() -> None:
-    assert CURRENT_PROJECT_JSON_SCHEMA_VERSION == "1.0"
-    assert frozenset({"1.0"}) == SUPPORTED_PROJECT_JSON_SCHEMA_VERSIONS
-    assert dict(PROJECT_JSON_MIGRATIONS) == {}
+def test_public_compatibility_contract_supports_1_0_and_1_1() -> None:
+    assert CURRENT_PROJECT_JSON_SCHEMA_VERSION == "1.1"
+    assert frozenset({"1.0", "1.1"}) == SUPPORTED_PROJECT_JSON_SCHEMA_VERSIONS
+    assert set(PROJECT_JSON_MIGRATIONS) == {("1.0", "1.1")}
 
 
 def test_production_migration_registry_is_immutable() -> None:
@@ -81,7 +81,7 @@ def test_detect_project_json_schema_version_rejects_wrong_type(
 
 
 def test_current_version_is_a_deep_copy_no_op() -> None:
-    original = _document()
+    original = _document("1.1")
     migrated = migrate_project_json_document(original)
 
     assert migrated == original
@@ -89,14 +89,29 @@ def test_current_version_is_a_deep_copy_no_op() -> None:
     assert migrated["project"] is not original["project"]
 
 
-@pytest.mark.parametrize("source_version", ["0.9", "1.1", "2.0"])
+def test_production_migration_1_0_to_1_1_only_bumps_version() -> None:
+    original = _document("1.0")
+    migrated = migrate_project_json_document(original)
+
+    assert migrated["schema_version"] == "1.1"
+    assert migrated["project"] == original["project"]
+    assert original["schema_version"] == "1.0"
+    assert migrated is not original
+    assert migrated["project"] is not original["project"]
+
+    project = migrated["project"]
+    assert isinstance(project, dict)
+    assert "sistema_alimentacao" not in project
+
+
+@pytest.mark.parametrize("source_version", ["0.9", "1.2", "2.0"])
 def test_unregistered_version_is_rejected(source_version: str) -> None:
     with pytest.raises(JsonCompatibilityError) as exc_info:
         migrate_project_json_document(_document(source_version))
 
     assert exc_info.value.reason == JsonCompatibilityReason.UNSUPPORTED_SCHEMA_VERSION
     assert exc_info.value.source_version == source_version
-    assert exc_info.value.target_version == "1.0"
+    assert exc_info.value.target_version == CURRENT_PROJECT_JSON_SCHEMA_VERSION
 
 
 def test_one_directed_migration_reaches_target() -> None:
@@ -106,6 +121,7 @@ def test_one_directed_migration_reaches_target() -> None:
 
     migrated = migrate_project_json_document(
         _document("alpha"),
+        target_version="1.0",
         migrations=migrations,
     )
 
@@ -134,6 +150,7 @@ def test_two_step_chain_is_applied_in_registered_direction() -> None:
 
     migrated = migrate_project_json_document(
         _document("alpha"),
+        target_version="1.0",
         migrations=migrations,
     )
 
@@ -185,6 +202,7 @@ def test_migration_does_not_modify_original_document() -> None:
 
     migrated = migrate_project_json_document(
         original,
+        target_version="1.0",
         migrations={("alpha", "1.0"): mutating_migration},
     )
 
@@ -200,6 +218,7 @@ def test_migration_must_return_an_object() -> None:
     with pytest.raises(JsonCompatibilityError) as exc_info:
         migrate_project_json_document(
             _document("alpha"),
+            target_version="1.0",
             migrations={("alpha", "1.0"): invalid_migration},
         )
 
@@ -214,6 +233,7 @@ def test_migration_must_declare_expected_destination_version() -> None:
     with pytest.raises(JsonCompatibilityError) as exc_info:
         migrate_project_json_document(
             _document("alpha"),
+            target_version="1.0",
             migrations={("alpha", "1.0"): wrong_version},
         )
 
@@ -230,6 +250,7 @@ def test_migration_step_limit_is_enforced() -> None:
     with pytest.raises(JsonCompatibilityError) as exc_info:
         migrate_project_json_document(
             _document("alpha"),
+            target_version="1.0",
             migrations=migrations,
             max_steps=1,
         )

@@ -56,6 +56,7 @@ from eletrocopilot.presentation.streamlit.flow import (
     StreamlitProjectInputSignature,
     StreamlitProjectSummary,
     StreamlitResultState,
+    StreamlitSupplySystemInput,
     StreamlitValidationIssue,
     add_streamlit_environment,
     add_streamlit_load,
@@ -102,6 +103,7 @@ from eletrocopilot.presentation.streamlit.review_presenter import (
 )
 
 _ENVIRONMENTS_STATE_KEY = "eletrocopilot_streamlit_environments"
+_SUPPLY_SYSTEM_STATE_KEY = "eletrocopilot_streamlit_supply_system"
 _RESULT_STATE_KEY = "eletrocopilot_streamlit_result"
 _RESULT_INPUT_SIGNATURE_STATE_KEY = "eletrocopilot_streamlit_result_input_signature"
 _PROJECT_NAME_STATE_KEY = "eletrocopilot_streamlit_project_name"
@@ -251,6 +253,7 @@ def _initialize_session_state() -> None:
     st.session_state.setdefault(_PROJECT_NAME_STATE_KEY, "Projeto residencial")
     st.session_state.setdefault(_PROJECT_VOLTAGE_STATE_KEY, 127.0)
     st.session_state.setdefault(_ENVIRONMENTS_STATE_KEY, [])
+    st.session_state.setdefault(_SUPPLY_SYSTEM_STATE_KEY, None)
     st.session_state.setdefault(_RESULT_INPUT_SIGNATURE_STATE_KEY, None)
     st.session_state.setdefault(_CONDUCTOR_MATERIAL_STATE_KEY, MaterialCondutor.COBRE)
     st.session_state.setdefault(_CONDUCTOR_INSULATION_STATE_KEY, TipoIsolacao.PVC)
@@ -384,6 +387,7 @@ def _load_project_input(project: StreamlitProjectInput) -> None:
     st.session_state[_PROJECT_NAME_STATE_KEY] = project.nome
     st.session_state[_PROJECT_VOLTAGE_STATE_KEY] = float(project.tensao_padrao_v)
     st.session_state[_ENVIRONMENTS_STATE_KEY] = list(project.ambientes)
+    st.session_state[_SUPPLY_SYSTEM_STATE_KEY] = project.sistema_alimentacao
     st.session_state[_CONDUCTOR_MATERIAL_STATE_KEY] = (
         project.criterios_condutor.material
     )
@@ -516,6 +520,10 @@ def _build_current_project_input(
         nome=project_name,
         tensao_padrao_v=voltage,
         ambientes=tuple(environments),
+        sistema_alimentacao=cast(
+            StreamlitSupplySystemInput | None,
+            st.session_state.get(_SUPPLY_SYSTEM_STATE_KEY),
+        ),
         criterios_condutor=conductor_criteria,
     )
 

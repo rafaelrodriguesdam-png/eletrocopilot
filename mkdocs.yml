@@ -98,7 +98,8 @@ nav:
   - Modelo de Feedback Beta: modelo-feedback-beta.md
   - Checklist Deploy Streamlit: checklist-deploy-streamlit.md
   - JSON Local: json-local.md
-  - JSON Schema do Projeto 1.0: json-schema-projeto-1.0.md
+  - JSON Schema do Projeto 1.1: json-schema-projeto-1.1.md
+  - JSON Schema histórico do Projeto 1.0: json-schema-projeto-1.0.md
   - Como Rodar: como-rodar.md
   - Apresentacao Local: apresentacao-local.md
   - Roteiro de Demonstracao: demo-roteiro.md
@@ -117,6 +118,7 @@ nav:
   - Fase 23K-E: fase-23k-e.md
   - Fase 24A-1: fase-24a-1.md
   - Fase 24A-2A: fase-24a-2a.md
+  - Fase 24A-2B: fase-24a-2b.md
   - Refino visual da demonstração: refino-visual-demonstracao-professor.md
   - Baseline do MVP pos-Fase 23J: baseline-mvp-pos-fase-23j.md
   - Matriz normativa e de cobertura: matriz-normativa.md

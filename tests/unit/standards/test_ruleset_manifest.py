@@ -310,7 +310,7 @@ def test_environment_and_load_order_are_technical_in_version_one() -> None:
     assert first_digest != third_digest
 
 
-def test_json_1_0_export_contract_has_no_provenance_fields() -> None:
+def test_current_json_export_contract_has_no_provenance_fields() -> None:
     project = StreamlitProjectInput(
         nome="Projeto",
         tensao_padrao_v=Decimal("220"),
@@ -327,8 +327,8 @@ def test_json_1_0_export_contract_has_no_provenance_fields() -> None:
 
     exported = export_streamlit_project_to_json(project)
 
-    assert STREAMLIT_PROJECT_JSON_SCHEMA_VERSION == "1.0"
-    assert '"schema_version": "1.0"' in exported
+    assert STREAMLIT_PROJECT_JSON_SCHEMA_VERSION == "1.1"
+    assert '"schema_version": "1.1"' in exported
     assert "fingerprint" not in exported
     assert "ruleset" not in exported
     assert "engine_build" not in exported

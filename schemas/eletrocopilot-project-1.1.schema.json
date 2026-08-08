@@ -1,0 +1,378 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:eletrocopilot:schema:project:1.1",
+  "title": "EletroCopilot residential project file 1.1",
+  "description": "Public structural contract for EletroCopilot local residential project files version 1.1. Version 1.1 adds an optional declared supply system. The executable Pydantic boundary remains responsible for computational Decimal limits, aggregate limits, upload size, nesting depth, cross-field default-voltage coherence and final project validation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.1",
+      "description": "Exact public project file schema version."
+    },
+    "project": {
+      "$ref": "#/$defs/project"
+    }
+  },
+  "$defs": {
+    "requiredText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "\\S",
+      "description": "Required text containing at least one non-whitespace character."
+    },
+    "numericString": {
+      "type": "string",
+      "pattern": "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?$",
+      "description": "Decimal text accepted by the import boundary, including fixed or scientific notation. Computational magnitude and precision limits are enforced by Pydantic at runtime."
+    },
+    "positiveNumericString": {
+      "type": "string",
+      "pattern": "^\\+?(?=[0-9.]*[1-9])(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?$",
+      "description": "Strictly positive Decimal text in fixed or scientific notation. Computational magnitude and precision limits are enforced at runtime."
+    },
+    "positiveDecimal": {
+      "description": "Strictly positive Decimal input. Exported EletroCopilot files use canonical fixed-point strings; imports also accept JSON numbers and safe scientific-notation strings.",
+      "anyOf": [
+        {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        {
+          "$ref": "#/$defs/positiveNumericString"
+        }
+      ]
+    },
+    "optionalPositiveDecimal": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/positiveDecimal"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "temperatureDecimal": {
+      "description": "Ambient temperature. JSON numbers are bounded here; numeric strings are range-checked by the executable Pydantic contract.",
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": -50,
+          "maximum": 100
+        },
+        {
+          "$ref": "#/$defs/numericString"
+        }
+      ]
+    },
+    "load": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nome",
+        "tipo",
+        "potencia_va",
+        "quantidade"
+      ],
+      "properties": {
+        "nome": {
+          "$ref": "#/$defs/requiredText"
+        },
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "iluminacao",
+            "tug",
+            "tue",
+            "equipamento_especifico",
+            "outra"
+          ]
+        },
+        "potencia_va": {
+          "$ref": "#/$defs/positiveDecimal"
+        },
+        "quantidade": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "tensao_v": {
+          "$ref": "#/$defs/optionalPositiveDecimal",
+          "default": null
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nome",
+        "tipo",
+        "area_m2",
+        "perimetro_m",
+        "cargas"
+      ],
+      "properties": {
+        "nome": {
+          "$ref": "#/$defs/requiredText"
+        },
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "area_servico",
+            "banheiro",
+            "copa",
+            "copa_cozinha",
+            "cozinha",
+            "dormitorio",
+            "garagem",
+            "lavanderia",
+            "sala",
+            "varanda",
+            "outro"
+          ]
+        },
+        "area_m2": {
+          "$ref": "#/$defs/positiveDecimal"
+        },
+        "perimetro_m": {
+          "$ref": "#/$defs/positiveDecimal"
+        },
+        "cargas": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/load"
+          }
+        }
+      }
+    },
+    "conductorCriteria": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "material",
+        "tipo_isolacao",
+        "metodo_instalacao",
+        "numero_condutores_carregados",
+        "tipo_instalacao",
+        "temperatura_ambiente_c"
+      ],
+      "properties": {
+        "material": {
+          "type": "string",
+          "enum": [
+            "cobre",
+            "aluminio"
+          ]
+        },
+        "tipo_isolacao": {
+          "type": "string",
+          "enum": [
+            "pvc",
+            "epr",
+            "xlpe"
+          ]
+        },
+        "metodo_instalacao": {
+          "type": "string",
+          "enum": [
+            "eletroduto_embutido",
+            "eletroduto_aparente",
+            "bandeja",
+            "diretamente_enterrado"
+          ]
+        },
+        "numero_condutores_carregados": {
+          "type": "string",
+          "enum": [
+            "dois",
+            "tres"
+          ]
+        },
+        "tipo_instalacao": {
+          "type": "string",
+          "enum": [
+            "interna",
+            "externa",
+            "enterrada"
+          ]
+        },
+        "temperatura_ambiente_c": {
+          "$ref": "#/$defs/temperatureDecimal"
+        }
+      }
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nome",
+        "tensao_padrao_v",
+        "criterios_condutor",
+        "ambientes"
+      ],
+      "properties": {
+        "nome": {
+          "$ref": "#/$defs/requiredText"
+        },
+        "tensao_padrao_v": {
+          "$ref": "#/$defs/positiveDecimal"
+        },
+        "criterios_condutor": {
+          "$ref": "#/$defs/conductorCriteria"
+        },
+        "ambientes": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/environment"
+          },
+          "$comment": "The aggregate limit of 500 loads across all environments is enforced by the executable Pydantic contract."
+        },
+        "sistema_alimentacao": {
+          "$ref": "#/$defs/supplySystem",
+          "description": "Optional explicitly declared residential supply system. Absence means that supply data was not declared."
+        }
+      }
+    },
+    "supplySystem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fases_disponiveis",
+        "neutro_disponivel",
+        "origem_dados"
+      ],
+      "properties": {
+        "fases_disponiveis": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "fase_1",
+              "fase_2",
+              "fase_3"
+            ]
+          }
+        },
+        "neutro_disponivel": {
+          "type": "boolean"
+        },
+        "tensao_fase_neutro_v": {
+          "$ref": "#/$defs/optionalPositiveDecimal",
+          "default": null
+        },
+        "tensao_fase_fase_v": {
+          "$ref": "#/$defs/optionalPositiveDecimal",
+          "default": null
+        },
+        "origem_dados": {
+          "type": "string",
+          "enum": [
+            "declarada_usuario",
+            "exemplo_academico"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "neutro_disponivel": {
+                "const": true
+              }
+            },
+            "required": [
+              "neutro_disponivel"
+            ]
+          },
+          "then": {
+            "required": [
+              "tensao_fase_neutro_v"
+            ],
+            "properties": {
+              "tensao_fase_neutro_v": {
+                "$ref": "#/$defs/positiveDecimal"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "neutro_disponivel": {
+                "const": false
+              }
+            },
+            "required": [
+              "neutro_disponivel"
+            ]
+          },
+          "then": {
+            "properties": {
+              "tensao_fase_neutro_v": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "fases_disponiveis": {
+                "maxItems": 1
+              }
+            },
+            "required": [
+              "fases_disponiveis"
+            ]
+          },
+          "then": {
+            "properties": {
+              "neutro_disponivel": {
+                "const": true
+              },
+              "tensao_fase_fase_v": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "fases_disponiveis": {
+                "minItems": 2
+              }
+            },
+            "required": [
+              "fases_disponiveis"
+            ]
+          },
+          "then": {
+            "required": [
+              "tensao_fase_fase_v"
+            ],
+            "properties": {
+              "tensao_fase_fase_v": {
+                "$ref": "#/$defs/positiveDecimal"
+              }
+            }
+          }
+        }
+      ],
+      "$comment": "The runtime additionally checks that the transitional project default voltage belongs to the voltages declared by this supply system."
+    }
+  }
+}
