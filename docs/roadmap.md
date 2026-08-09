@@ -583,9 +583,19 @@ Sistema de alimentacao e fases disponiveis, dividido em subfases pequenas:
 
 A 24A-1 nao altera a corrente existente nem escolhe a ligacao dos circuitos.
 
-## Fase 24B - Planejada
+## Fase 24B
 
-Ligacao e selecao de fases dos circuitos.
+Ligacao e selecao explicita de fases dos circuitos, dividida em etapas
+pequenas e auditaveis:
+
+- **24B-1:** contrato estrutural imutavel de ligacao de circuito;
+- **24B-2:** associacao das ligacoes a uma divisao deterministica de circuitos;
+- **24B-3:** integracao ao estado reproduzivel e mecanismo de frescor;
+- **24B-4:** interface manual de ligacao por circuito;
+- **24B-5:** persistencia e versionamento do contrato estabilizado.
+
+Nenhuma etapa da 24B calcula corrente conforme a ligacao nem realiza
+balanceamento automatico.
 
 ## Fase 24C - Planejada
 

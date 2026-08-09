@@ -59,7 +59,7 @@ Fontes oficiais de status e acompanhamento:
 | `CAP-CONDUCTOR-CRITERIA` | Critérios de instalação | Dados informados pelo projeto | preparação de condutores | Ledger e bloqueios | `PARTIAL` |
 | `CAP-CONDUCTOR-SIZING` | Seção final de condutor | Política padrão bloqueada | estrutura existente | bloqueios explícitos | `BLOCKED` |
 | `CAP-SUPPLY` | Sistema de alimentação | Contrato estrutural completo no escopo da Fase 24A: domínio, aplicação, assinatura, fingerprint, JSON `1.1` e interface visual; sem ligação de circuitos ou balanceamento | domínio, aplicação, flow, proveniência, JSON e Streamlit | testes das Fases 24A-1, 24A-2A, 24A-2B e 24A-3 | `SUPPORTED` |
-| `CAP-CIRCUIT-CONNECTION` | Ligação e polos | Ainda não definido | Fases 24B–24C | — | `PLANNED` |
+| `CAP-CIRCUIT-CONNECTION` | Ligação e polos | Contrato estrutural de fases utilizadas e neutro iniciado na Fase 24B-1; ainda sem associação persistente aos circuitos, tensão resolvida ou polos de proteção | Fases 24B–24C | testes de `LigacaoCircuito` | `PARTIAL`; contrato estrutural implementado, integração ainda pendente |
 | `CAP-PHASES` | Seleção e balanceamento de fases | Ainda não definido | Fases 24D–24E | — | `PLANNED` |
 | `CAP-BREAKER` | Disjuntor | Ainda não definido | futuro | — | `PLANNED` |
 | `CAP-DR-RCBO` | DR e RCBO | Ainda não definido | futuro | — | `PLANNED` |
