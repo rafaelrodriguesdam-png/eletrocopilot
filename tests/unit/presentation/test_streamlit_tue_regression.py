@@ -54,7 +54,7 @@ def test_streamlit_app_adds_one_two_and_three_tues_without_new_environment() -> 
 
     app = _start_app()
 
-    assert _label_keys(app.checkbox) == ()
+    assert "informar tensao da carga" not in _label_keys(app.checkbox)
     assert set(_label_keys(app.button)) >= {
         "adicionar ambiente",
         "gerar resultados do projeto",

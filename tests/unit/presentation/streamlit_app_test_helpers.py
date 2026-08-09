@@ -23,12 +23,14 @@ from eletrocopilot.presentation.streamlit import (
     StreamlitFlowResult,
     StreamlitProjectInput,
     StreamlitProjectInputSignature,
+    StreamlitSupplySystemInput,
     export_streamlit_project_to_json,
 )
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 ENVIRONMENTS_STATE_KEY = "eletrocopilot_streamlit_environments"
+SUPPLY_SYSTEM_STATE_KEY = "eletrocopilot_streamlit_supply_system"
 RESULT_STATE_KEY = "eletrocopilot_streamlit_result"
 RESULT_INPUT_SIGNATURE_STATE_KEY = "eletrocopilot_streamlit_result_input_signature"
 PROJECT_NAME_STATE_KEY = "eletrocopilot_streamlit_project_name"
@@ -73,6 +75,7 @@ def restart_with_current_inputs(app: AppTest) -> AppTest:
         PROJECT_VOLTAGE_STATE_KEY
     ]
     restarted.session_state[ENVIRONMENTS_STATE_KEY] = list(environments(app))
+    restarted.session_state[SUPPLY_SYSTEM_STATE_KEY] = supply_system(app)
     for key in (
         CONDUCTOR_MATERIAL_STATE_KEY,
         CONDUCTOR_INSULATION_STATE_KEY,
@@ -218,6 +221,7 @@ def project_input_from_app(app: AppTest) -> StreamlitProjectInput:
         nome=cast(str, app.session_state[PROJECT_NAME_STATE_KEY]),
         tensao_padrao_v=Decimal(str(app.session_state[PROJECT_VOLTAGE_STATE_KEY])),
         ambientes=tuple(environments(app)),
+        sistema_alimentacao=supply_system(app),
         criterios_condutor=StreamlitConductorCriteriaInput(
             material=cast(
                 MaterialCondutor, app.session_state[CONDUCTOR_MATERIAL_STATE_KEY]
@@ -242,6 +246,15 @@ def project_input_from_app(app: AppTest) -> StreamlitProjectInput:
                 str(app.session_state[CONDUCTOR_TEMPERATURE_STATE_KEY])
             ),
         ),
+    )
+
+
+def supply_system(app: AppTest) -> StreamlitSupplySystemInput | None:
+    # Return the committed residential supply system from session state.
+
+    return cast(
+        StreamlitSupplySystemInput | None,
+        app.session_state[SUPPLY_SYSTEM_STATE_KEY],
     )
 
 

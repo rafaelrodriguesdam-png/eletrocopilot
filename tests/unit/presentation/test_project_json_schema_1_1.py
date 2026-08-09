@@ -130,9 +130,10 @@ def test_invalid_supply_example_fails_schema_and_runtime() -> None:
 
 @pytest.mark.parametrize("with_supply", [False, True])
 def test_current_export_matches_public_1_1_schema(with_supply: bool) -> None:
-    project = build_residential_demo_input()
-    if with_supply:
-        project = replace(project, sistema_alimentacao=_supply())
+    project = replace(
+        build_residential_demo_input(),
+        sistema_alimentacao=_supply() if with_supply else None,
+    )
     exported: object = json.loads(export_streamlit_project_to_json(project))
     _validator().validate(exported)
     assert isinstance(exported, dict)

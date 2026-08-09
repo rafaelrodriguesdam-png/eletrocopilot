@@ -1,9 +1,15 @@
 """Tests for Streamlit residential demonstration data."""
 
 from datetime import UTC, datetime
+from decimal import Decimal
 from pathlib import Path
 
-from eletrocopilot.domain.enums import TipoAmbiente, TipoCarga
+from eletrocopilot.domain.enums import (
+    FaseAlimentacao,
+    OrigemDadosAlimentacao,
+    TipoAmbiente,
+    TipoCarga,
+)
 from eletrocopilot.engineering.memorial.initial import (
     ConductorSizingMemorialStatusType,
 )
@@ -31,6 +37,17 @@ def test_residential_demo_input_is_valid() -> None:
 
     assert demo.nome == "Demonstração residencial EletroCopilot"
     assert demo.tensao_padrao_v > 0
+    assert demo.sistema_alimentacao is not None
+    assert demo.sistema_alimentacao.fases_disponiveis == (
+        FaseAlimentacao.FASE_1,
+        FaseAlimentacao.FASE_2,
+    )
+    assert demo.sistema_alimentacao.neutro_disponivel is True
+    assert demo.sistema_alimentacao.tensao_fase_neutro_v == Decimal("127")
+    assert demo.sistema_alimentacao.tensao_fase_fase_v == Decimal("220")
+    assert demo.sistema_alimentacao.origem_dados == (
+        OrigemDadosAlimentacao.EXEMPLO_ACADEMICO
+    )
     assert validate_streamlit_project_input(demo) == ()
     assert {ambiente.tipo for ambiente in demo.ambientes} >= {
         TipoAmbiente.SALA,
@@ -116,6 +133,7 @@ def test_demo_remains_valid_after_interface_editing_operations() -> None:
         nome=demo.nome,
         tensao_padrao_v=demo.tensao_padrao_v,
         ambientes=edited_environments,
+        sistema_alimentacao=demo.sistema_alimentacao,
         criterios_condutor=demo.criterios_condutor,
     )
 
