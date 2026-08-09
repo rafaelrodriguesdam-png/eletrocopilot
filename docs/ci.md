@@ -5,7 +5,7 @@ do codigo no repositorio publico.
 
 ## O que o CI faz
 
-O workflow `CI` executa os mesmos checks usados localmente:
+O workflow `CI` executa os gates de qualidade do projeto usados localmente:
 
 ```powershell
 uv sync --frozen --group dev
@@ -23,6 +23,17 @@ entrypoint `streamlit_app.py` pode ser importado sem iniciar servidor real e sem
 depender de `requirements.txt`.
 
 Se qualquer comando falhar, o workflow falha.
+
+## Reprodutibilidade e pinagem
+
+As dependencias Python continuam sincronizadas a partir do uv.lock com uv sync --frozen.
+
+A partir da Fase 22C.3, as Actions externas sao referenciadas por SHA completo
+e o CI declara explicitamente a versao do uv. Mudancas nessas referencias
+devem ser deliberadas, revisadas e validadas em Pull Request.
+
+Isso reduz variacao silenciosa, mas nao torna o ambiente totalmente reproduzivel:
+a imagem hospedada do runner e a versao patch do Python ainda podem evoluir.
 
 ## Quando ele roda
 
