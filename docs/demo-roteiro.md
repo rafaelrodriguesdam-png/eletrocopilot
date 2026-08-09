@@ -36,7 +36,7 @@ Nesta versão, não há IA implementada.
 1. Abrir a interface Streamlit local.
 2. Abrir `Exemplos e demonstração`.
 3. Clicar em `Carregar exemplo residencial`.
-4. Mostrar que a interface preenche projeto, ambientes e cargas específicas.
+4. Mostrar que a interface preenche projeto, sistema de alimentação, ambientes e cargas específicas.
 5. Clicar em `Gerar resultados do projeto`.
 6. Navegar pelas abas:
    - previsão;
@@ -51,6 +51,11 @@ exemplo ele deve indicar `Nao gerados`; depois de clicar em
 `Gerar resultados do projeto`, deve indicar `Atualizados`. Se algum dado for
 alterado depois da geracao, explique que o estado muda para `Desatualizados` e
 que as saidas antigas ficam ocultas ate nova geracao.
+
+Antes de gerar, destaque o cartão `Sistema de alimentação`: no exemplo
+acadêmico ele mostra F1/F2, neutro disponível, 127 V fase-neutro e 220 V
+fase-fase. Explique que são dados fictícios declarados para demonstração,
+não uma seleção automática de fornecimento.
 
 ### 5. Resultados gerados
 

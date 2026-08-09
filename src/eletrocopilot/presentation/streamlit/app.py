@@ -9,9 +9,11 @@ from typing import cast
 import streamlit as st
 
 from eletrocopilot.domain.enums import (
+    FaseAlimentacao,
     MaterialCondutor,
     MetodoInstalacao,
     NumeroCondutoresCarregados,
+    OrigemDadosAlimentacao,
     TipoAmbiente,
     TipoCarga,
     TipoInstalacao,
@@ -104,6 +106,19 @@ from eletrocopilot.presentation.streamlit.review_presenter import (
 
 _ENVIRONMENTS_STATE_KEY = "eletrocopilot_streamlit_environments"
 _SUPPLY_SYSTEM_STATE_KEY = "eletrocopilot_streamlit_supply_system"
+_SUPPLY_EDITOR_RESET_PENDING_STATE_KEY = (
+    "eletrocopilot_streamlit_supply_editor_reset_pending"
+)
+_SUPPLY_PHASE_1_EDITOR_STATE_KEY = "eletrocopilot_streamlit_supply_phase_1_editor"
+_SUPPLY_PHASE_2_EDITOR_STATE_KEY = "eletrocopilot_streamlit_supply_phase_2_editor"
+_SUPPLY_PHASE_3_EDITOR_STATE_KEY = "eletrocopilot_streamlit_supply_phase_3_editor"
+_SUPPLY_NEUTRAL_EDITOR_STATE_KEY = "eletrocopilot_streamlit_supply_neutral_editor"
+_SUPPLY_PHASE_NEUTRAL_VOLTAGE_EDITOR_STATE_KEY = (
+    "eletrocopilot_streamlit_supply_phase_neutral_voltage_editor"
+)
+_SUPPLY_PHASE_PHASE_VOLTAGE_EDITOR_STATE_KEY = (
+    "eletrocopilot_streamlit_supply_phase_phase_voltage_editor"
+)
 _RESULT_STATE_KEY = "eletrocopilot_streamlit_result"
 _RESULT_INPUT_SIGNATURE_STATE_KEY = "eletrocopilot_streamlit_result_input_signature"
 _PROJECT_NAME_STATE_KEY = "eletrocopilot_streamlit_project_name"
@@ -161,7 +176,7 @@ def main() -> None:
     _render_flash_message()
 
     environments = _environment_state()
-    project_name, voltage, conductor_criteria = _render_sidebar()
+    project_name, voltage, conductor_criteria = _render_sidebar(environments)
     project_input = _build_current_project_input(
         project_name,
         voltage,
@@ -179,6 +194,7 @@ def main() -> None:
         generated_signature=generated_signature,
     )
     _render_project_summary(project_summary)
+    _render_supply_system_summary(project_input.sistema_alimentacao)
     _render_environment_input(environments)
     _render_environment_table(environments)
     _render_json_import()
@@ -254,6 +270,15 @@ def _initialize_session_state() -> None:
     st.session_state.setdefault(_PROJECT_VOLTAGE_STATE_KEY, 127.0)
     st.session_state.setdefault(_ENVIRONMENTS_STATE_KEY, [])
     st.session_state.setdefault(_SUPPLY_SYSTEM_STATE_KEY, None)
+    st.session_state.setdefault(
+        _SUPPLY_EDITOR_RESET_PENDING_STATE_KEY,
+        False,
+    )
+    if st.session_state[_SUPPLY_EDITOR_RESET_PENDING_STATE_KEY]:
+        _sync_supply_editor_state(_current_supply_system())
+        st.session_state[_SUPPLY_EDITOR_RESET_PENDING_STATE_KEY] = False
+    elif any(key not in st.session_state for key in _supply_editor_keys()):
+        _sync_supply_editor_state(_current_supply_system())
     st.session_state.setdefault(_RESULT_INPUT_SIGNATURE_STATE_KEY, None)
     st.session_state.setdefault(_CONDUCTOR_MATERIAL_STATE_KEY, MaterialCondutor.COBRE)
     st.session_state.setdefault(_CONDUCTOR_INSULATION_STATE_KEY, TipoIsolacao.PVC)
@@ -288,21 +313,23 @@ def _render_examples_and_demo(environments: list[StreamlitEnvironmentInput]) -> 
         )
         st.markdown(
             "1. Clique em **Carregar exemplo residencial**.\n"
-            "2. Confira os ambientes e cargas específicas carregados.\n"
+            "2. Confira o **Sistema de alimentação**, os ambientes e as cargas "
+            "específicas carregadas.\n"
             "3. Clique em **Gerar resultados do projeto**.\n"
             "4. Mostre as abas **Previsão**, **Gráficos**, **Circuitos** e "
             "**Condutores**.\n"
             "5. Abra **Revisar projeto** e mostre estados, fontes, evidências e "
             "bloqueios.\n"
             "6. Mostre **Memorial**, **Materiais**, **Relatório**, JSON e CSV.\n"
-            "7. Explique que condutores, proteções e queda de tensão ficam para "
-            "fases futuras."
+            "7. Explique que a ligação dos circuitos às fases, proteções e "
+            "queda de tensão ficam para fases futuras."
         )
 
         st.markdown("**Demonstração rápida**")
         st.caption(
-            "O exemplo residencial preenche dados acadêmicos para demonstração. "
-            "Ao carregá-lo, os ambientes e cargas atuais serão substituídos."
+            "O exemplo residencial usa dados acadêmicos fictícios, incluindo "
+            "alimentação F1/F2 com neutro e tensões declaradas de 127/220 V. "
+            "Ao carregá-lo, os dados atuais do projeto serão substituídos."
         )
         st.button(
             "Carregar exemplo residencial",
@@ -313,8 +340,9 @@ def _render_examples_and_demo(environments: list[StreamlitEnvironmentInput]) -> 
 
         if st.session_state.get(_DEMO_LOAD_CONFIRMATION_PENDING_STATE_KEY, False):
             st.warning(
-                "Este projeto já possui ambientes ou cargas cadastradas. Confirme "
-                "para substituir os dados atuais pelo exemplo residencial.",
+                "Este projeto já possui dados cadastrados. Confirme para "
+                "substituir os dados atuais (sistema de alimentação, ambientes "
+                "e cargas) pelo exemplo residencial.",
                 icon=":material/warning:",
             )
             col_confirm, col_cancel = st.columns(2)
@@ -332,8 +360,8 @@ def _render_examples_and_demo(environments: list[StreamlitEnvironmentInput]) -> 
 
         st.caption(
             "O exemplo é apenas dado de entrada. Ele não ativa IA, banco, PDF, "
-            "disjuntores, queda de tensão, resultados automáticos ou seleção final "
-            "de cabos."
+            "disjuntores, queda de tensão, resultados automáticos, ligação dos "
+            "circuitos às fases ou seleção final de cabos."
         )
 
 
@@ -360,7 +388,11 @@ def _confirm_demo_project_load() -> None:
 def _project_has_demo_replacement_risk(
     environments: list[StreamlitEnvironmentInput],
 ) -> bool:
-    return bool(environments) or any(environment.cargas for environment in environments)
+    supply = cast(
+        StreamlitSupplySystemInput | None,
+        st.session_state.get(_SUPPLY_SYSTEM_STATE_KEY),
+    )
+    return bool(environments) or supply is not None
 
 
 def _clear_demo_load_confirmation() -> None:
@@ -380,7 +412,7 @@ def _apply_pending_project_input_load() -> None:
 
 
 def _load_demo_project(project: StreamlitProjectInput) -> None:
-    _load_project_input(project)
+    st.session_state[_PENDING_PROJECT_INPUT_LOAD_STATE_KEY] = project
 
 
 def _load_project_input(project: StreamlitProjectInput) -> None:
@@ -388,6 +420,7 @@ def _load_project_input(project: StreamlitProjectInput) -> None:
     st.session_state[_PROJECT_VOLTAGE_STATE_KEY] = float(project.tensao_padrao_v)
     st.session_state[_ENVIRONMENTS_STATE_KEY] = list(project.ambientes)
     st.session_state[_SUPPLY_SYSTEM_STATE_KEY] = project.sistema_alimentacao
+    _sync_supply_editor_state(project.sistema_alimentacao)
     st.session_state[_CONDUCTOR_MATERIAL_STATE_KEY] = (
         project.criterios_condutor.material
     )
@@ -426,8 +459,9 @@ def _render_json_import() -> None:
             type=("json",),
             key=_PROJECT_JSON_UPLOAD_STATE_KEY,
             help=(
-                "Carrega nome do projeto, tensão, ambientes, cargas específicas "
-                "e critérios de condutores para rastreabilidade."
+                "Carrega nome do projeto, tensão, sistema de alimentação quando "
+                "declarado, ambientes, cargas específicas e critérios de "
+                "condutores para rastreabilidade."
             ),
             width="stretch",
         )
@@ -528,7 +562,9 @@ def _build_current_project_input(
     )
 
 
-def _render_sidebar() -> tuple[str, Decimal, StreamlitConductorCriteriaInput]:
+def _render_sidebar(
+    environments: list[StreamlitEnvironmentInput],
+) -> tuple[str, Decimal, StreamlitConductorCriteriaInput]:
     st.sidebar.header("Projeto")
     project_name = st.sidebar.text_input(
         "Nome do projeto",
@@ -542,7 +578,11 @@ def _render_sidebar() -> tuple[str, Decimal, StreamlitConductorCriteriaInput]:
             min_value=0.0,
             step=1.0,
             key=_PROJECT_VOLTAGE_STATE_KEY,
-            help="Valor nominal usado quando o circuito ou a carga não declara tensão.",
+            help=(
+                "Valor transitório usado quando o circuito ou a carga não "
+                "declara tensão. Quando houver sistema de alimentação, precisa "
+                "corresponder a uma das tensões declaradas."
+            ),
         )
     )
 
@@ -591,18 +631,279 @@ def _render_sidebar() -> tuple[str, Decimal, StreamlitConductorCriteriaInput]:
             )
         )
 
-    return (
-        project_name,
-        voltage,
-        StreamlitConductorCriteriaInput(
-            material=material,
-            tipo_isolacao=insulation,
-            metodo_instalacao=method,
-            numero_condutores_carregados=loaded_conductors,
-            tipo_instalacao=installation_type,
-            temperatura_ambiente_c=temperature,
-        ),
+    conductor_criteria = StreamlitConductorCriteriaInput(
+        material=material,
+        tipo_isolacao=insulation,
+        metodo_instalacao=method,
+        numero_condutores_carregados=loaded_conductors,
+        tipo_instalacao=installation_type,
+        temperatura_ambiente_c=temperature,
     )
+
+    _render_supply_system_editor(
+        project_name=project_name,
+        voltage=voltage,
+        conductor_criteria=conductor_criteria,
+        environments=environments,
+    )
+
+    return project_name, voltage, conductor_criteria
+
+
+def _supply_editor_keys() -> tuple[str, ...]:
+    return (
+        _SUPPLY_PHASE_1_EDITOR_STATE_KEY,
+        _SUPPLY_PHASE_2_EDITOR_STATE_KEY,
+        _SUPPLY_PHASE_3_EDITOR_STATE_KEY,
+        _SUPPLY_NEUTRAL_EDITOR_STATE_KEY,
+        _SUPPLY_PHASE_NEUTRAL_VOLTAGE_EDITOR_STATE_KEY,
+        _SUPPLY_PHASE_PHASE_VOLTAGE_EDITOR_STATE_KEY,
+    )
+
+
+def _sync_supply_editor_state(
+    supply: StreamlitSupplySystemInput | None,
+) -> None:
+    phases = set(supply.fases_disponiveis) if supply is not None else set()
+    st.session_state[_SUPPLY_PHASE_1_EDITOR_STATE_KEY] = (
+        FaseAlimentacao.FASE_1 in phases
+    )
+    st.session_state[_SUPPLY_PHASE_2_EDITOR_STATE_KEY] = (
+        FaseAlimentacao.FASE_2 in phases
+    )
+    st.session_state[_SUPPLY_PHASE_3_EDITOR_STATE_KEY] = (
+        FaseAlimentacao.FASE_3 in phases
+    )
+    st.session_state[_SUPPLY_NEUTRAL_EDITOR_STATE_KEY] = (
+        supply.neutro_disponivel if supply is not None else False
+    )
+    st.session_state[_SUPPLY_PHASE_NEUTRAL_VOLTAGE_EDITOR_STATE_KEY] = (
+        float(supply.tensao_fase_neutro_v)
+        if supply is not None and supply.tensao_fase_neutro_v is not None
+        else 0.0
+    )
+    st.session_state[_SUPPLY_PHASE_PHASE_VOLTAGE_EDITOR_STATE_KEY] = (
+        float(supply.tensao_fase_fase_v)
+        if supply is not None and supply.tensao_fase_fase_v is not None
+        else 0.0
+    )
+
+
+def _current_supply_system() -> StreamlitSupplySystemInput | None:
+    return cast(
+        StreamlitSupplySystemInput | None,
+        st.session_state.get(_SUPPLY_SYSTEM_STATE_KEY),
+    )
+
+
+def _render_supply_system_editor(
+    *,
+    project_name: str,
+    voltage: Decimal,
+    conductor_criteria: StreamlitConductorCriteriaInput,
+    environments: list[StreamlitEnvironmentInput],
+) -> None:
+    current_supply = _current_supply_system()
+
+    with st.sidebar.expander("Sistema de alimentação", expanded=False):
+        if current_supply is None:
+            st.caption(
+                "Nenhum sistema de alimentação foi declarado. Preencha os "
+                "campos e salve somente quando os dados forem conhecidos."
+            )
+        else:
+            st.caption(
+                "Os valores abaixo representam o sistema atualmente salvo no "
+                "projeto. Alterações só entram no projeto ao clicar em Salvar."
+            )
+
+        st.markdown("**Fases disponíveis**")
+        col_f1, col_f2, col_f3 = st.columns(3)
+        phase_1 = col_f1.checkbox(
+            "F1",
+            key=_SUPPLY_PHASE_1_EDITOR_STATE_KEY,
+        )
+        phase_2 = col_f2.checkbox(
+            "F2",
+            key=_SUPPLY_PHASE_2_EDITOR_STATE_KEY,
+        )
+        phase_3 = col_f3.checkbox(
+            "F3",
+            key=_SUPPLY_PHASE_3_EDITOR_STATE_KEY,
+        )
+
+        phases = tuple(
+            phase
+            for phase, selected in (
+                (FaseAlimentacao.FASE_1, phase_1),
+                (FaseAlimentacao.FASE_2, phase_2),
+                (FaseAlimentacao.FASE_3, phase_3),
+            )
+            if selected
+        )
+
+        neutral_available = st.checkbox(
+            "Neutro disponível",
+            key=_SUPPLY_NEUTRAL_EDITOR_STATE_KEY,
+        )
+
+        phase_neutral_voltage = _decimal_from_number(
+            st.number_input(
+                "Tensão fase-neutro (V)",
+                min_value=0.0,
+                step=1.0,
+                key=_SUPPLY_PHASE_NEUTRAL_VOLTAGE_EDITOR_STATE_KEY,
+                disabled=not neutral_available,
+                help="Informe somente quando o neutro estiver disponível.",
+            )
+        )
+
+        phase_phase_voltage = _decimal_from_number(
+            st.number_input(
+                "Tensão fase-fase (V)",
+                min_value=0.0,
+                step=1.0,
+                key=_SUPPLY_PHASE_PHASE_VOLTAGE_EDITOR_STATE_KEY,
+                disabled=len(phases) < 2,
+                help="Exige duas ou três fases disponíveis.",
+            )
+        )
+
+        st.caption(
+            "Dados salvos manualmente recebem origem 'Informado pelo usuário'. "
+            "O MVP não escolhe fases nem padrão de concessionária."
+        )
+
+        col_save, col_remove = st.columns(2)
+        save_clicked = col_save.button(
+            "Salvar",
+            type="primary",
+            icon=":material/save:",
+        )
+        remove_clicked = col_remove.button(
+            "Remover",
+            icon=":material/delete:",
+            disabled=current_supply is None,
+        )
+
+    if remove_clicked:
+        st.session_state[_SUPPLY_SYSTEM_STATE_KEY] = None
+        st.session_state[_SUPPLY_EDITOR_RESET_PENDING_STATE_KEY] = True
+        _set_flash_message(
+            "success",
+            "Sistema de alimentação removido do projeto.",
+        )
+        st.rerun()
+
+    if not save_clicked:
+        return
+
+    candidate = StreamlitSupplySystemInput(
+        fases_disponiveis=phases,
+        neutro_disponivel=neutral_available,
+        tensao_fase_neutro_v=(phase_neutral_voltage if neutral_available else None),
+        tensao_fase_fase_v=(phase_phase_voltage if len(phases) >= 2 else None),
+        origem_dados=OrigemDadosAlimentacao.DECLARADA_USUARIO,
+    )
+
+    candidate_project = StreamlitProjectInput(
+        nome=project_name,
+        tensao_padrao_v=voltage,
+        ambientes=tuple(environments),
+        sistema_alimentacao=candidate,
+        criterios_condutor=conductor_criteria,
+    )
+
+    issues = tuple(
+        issue
+        for issue in validate_streamlit_project_input(candidate_project)
+        if issue.campo == "projeto.tensao_padrao_v"
+        or issue.campo.startswith("projeto.sistema_alimentacao")
+    )
+    if issues:
+        _show_validation_issues(issues)
+        return
+
+    # Os widgets já contêm os valores do candidato. Atualizamos somente
+    # o estado oficial da alimentação, sem reescrever suas próprias chaves.
+    st.session_state[_SUPPLY_SYSTEM_STATE_KEY] = candidate
+    st.session_state[_SUPPLY_EDITOR_RESET_PENDING_STATE_KEY] = True
+    _set_flash_message(
+        "success",
+        "Sistema de alimenta\u00e7\u00e3o salvo no projeto.",
+    )
+    st.rerun()
+
+
+def _format_supply_phases(
+    supply: StreamlitSupplySystemInput,
+) -> str:
+    labels = {
+        FaseAlimentacao.FASE_1: "F1",
+        FaseAlimentacao.FASE_2: "F2",
+        FaseAlimentacao.FASE_3: "F3",
+    }
+    return " · ".join(labels[phase] for phase in supply.fases_disponiveis)
+
+
+def _format_supply_origin(
+    origin: OrigemDadosAlimentacao,
+) -> str:
+    if origin == OrigemDadosAlimentacao.EXEMPLO_ACADEMICO:
+        return "Exemplo acadêmico"
+    return "Informado pelo usuário"
+
+
+def _format_optional_supply_voltage(
+    value: Decimal | None,
+) -> str:
+    if value is None:
+        return "—"
+    return format_streamlit_voltage_v(value)
+
+
+def _render_supply_system_summary(
+    supply: StreamlitSupplySystemInput | None,
+) -> None:
+    with st.container(border=True):
+        st.markdown("**Sistema de alimentação**")
+
+        if supply is None:
+            st.metric("Alimentação", "Não declarada")
+            st.caption(
+                "Nenhuma fase ou tensão foi presumida. Use o editor na barra "
+                "lateral quando os dados da alimentação forem conhecidos."
+            )
+            return
+
+        col_phases, col_neutral, col_origin = st.columns(3)
+        col_phases.metric(
+            "Fases disponíveis",
+            _format_supply_phases(supply),
+        )
+        col_neutral.metric(
+            "Neutro",
+            "Disponível" if supply.neutro_disponivel else "Não disponível",
+        )
+        col_origin.metric(
+            "Origem",
+            _format_supply_origin(supply.origem_dados),
+        )
+
+        col_phase_neutral, col_phase_phase = st.columns(2)
+        col_phase_neutral.metric(
+            "Tensão F-N",
+            _format_optional_supply_voltage(supply.tensao_fase_neutro_v),
+        )
+        col_phase_phase.metric(
+            "Tensão F-F",
+            _format_optional_supply_voltage(supply.tensao_fase_fase_v),
+        )
+
+        st.caption(
+            "Dados estruturais da alimentação. A ligação dos circuitos às "
+            "fases será tratada na Fase 24B."
+        )
 
 
 def _render_environment_input(
@@ -1267,8 +1568,8 @@ def _render_demonstration_progress(
             circuit_count,
         )
         st.caption(
-            "Próxima evolução visual: sistema de alimentação, fases "
-            "disponíveis e distribuição dos circuitos."
+            "Próxima evolução visual — Fase 24B: indicar a ligação de cada "
+            "circuito ao sistema de alimentação, sem balanceamento automático."
         )
 
 

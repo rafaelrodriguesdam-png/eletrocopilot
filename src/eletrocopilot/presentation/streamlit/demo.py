@@ -6,9 +6,11 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from eletrocopilot.domain.enums import (
+    FaseAlimentacao,
     MaterialCondutor,
     MetodoInstalacao,
     NumeroCondutoresCarregados,
+    OrigemDadosAlimentacao,
     TipoAmbiente,
     TipoCarga,
     TipoInstalacao,
@@ -19,6 +21,7 @@ from eletrocopilot.presentation.streamlit.flow import (
     StreamlitEnvironmentInput,
     StreamlitLoadInput,
     StreamlitProjectInput,
+    StreamlitSupplySystemInput,
 )
 
 RESIDENTIAL_DEMO_TITLE = "Exemplo residencial acadêmico"
@@ -53,6 +56,16 @@ def build_residential_demo_input() -> StreamlitProjectInput:
     return StreamlitProjectInput(
         nome="Demonstração residencial EletroCopilot",
         tensao_padrao_v=Decimal("127"),
+        sistema_alimentacao=StreamlitSupplySystemInput(
+            fases_disponiveis=(
+                FaseAlimentacao.FASE_1,
+                FaseAlimentacao.FASE_2,
+            ),
+            neutro_disponivel=True,
+            tensao_fase_neutro_v=Decimal("127"),
+            tensao_fase_fase_v=Decimal("220"),
+            origem_dados=OrigemDadosAlimentacao.EXEMPLO_ACADEMICO,
+        ),
         criterios_condutor=StreamlitConductorCriteriaInput(
             material=MaterialCondutor.COBRE,
             tipo_isolacao=TipoIsolacao.PVC,

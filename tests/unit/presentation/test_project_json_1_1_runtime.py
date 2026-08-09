@@ -119,7 +119,7 @@ def test_json_1_1_rejects_incoherent_supply_system() -> None:
         import_streamlit_project_from_json(json.dumps(data))
 
 
-def test_streamlit_import_preserves_supply_in_hidden_session_state() -> None:
+def test_streamlit_import_preserves_supply_in_visible_session_state() -> None:
     payload = export_streamlit_project_to_json(_project()).encode("utf-8")
     app = AppTest.from_file(str(PROJECT_ROOT / "streamlit_app.py"))
     app.run(timeout=20)
@@ -139,4 +139,8 @@ def test_streamlit_import_preserves_supply_in_hidden_session_state() -> None:
         FaseAlimentacao.FASE_2,
     )
     assert stored.tensao_fase_fase_v == Decimal("220")
+    assert any(
+        metric.label == "Fases disponíveis" and str(metric.value) == "F1 · F2"
+        for metric in app.metric
+    )
     assert app.exception == []

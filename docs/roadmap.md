@@ -579,7 +579,7 @@ Sistema de alimentacao e fases disponiveis, dividido em subfases pequenas:
 - **24A-1:** contrato estrutural e imutavel no dominio;
 - **24A-2A:** DTO, caso de uso, assinatura e fingerprint;
 - **24A-2B:** JSON `1.1`, schema público, preservação do contrato histórico `1.0` e migração dirigida `1.0 → 1.1` sem inferir alimentação;
-- **24A-3:** integracao visual no Streamlit, exemplo e documentos.
+- **24A-3:** integração visual do sistema de alimentação, exemplo acadêmico e documentação — implementada; próxima evolução: Fase 24B.
 
 A 24A-1 nao altera a corrente existente nem escolhe a ligacao dos circuitos.
 
