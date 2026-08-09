@@ -31,7 +31,10 @@ jobs:
           version: "0.12.3"
 
       - name: Verify pinned uv version
-        run: test "$(uv --version)" = "uv 0.12.3"
+        run: |
+          actual="$(uv self version --short)"
+          echo "Pinned uv version: $actual"
+          test "$actual" = "0.12.3"
 
       - name: Install dependencies
         run: uv sync --frozen --group dev

@@ -87,3 +87,14 @@ A modernizacao das major versions permanece como trabalho futuro separado.
 
 Dois runs com essa configuracao devem utilizar a mesma versao declarada do uv,
 salvo atualizacao deliberada e revisada.
+
+## Primeira validacao remota
+
+O CI #71 confirmou que as tres Actions foram carregadas pelos SHAs pinados
+e que o setup-uv instalou corretamente uv 0.12.3.
+
+A execucao falhou somente na primeira verificacao literal baseada em
+uv --version. A verificacao foi refinada para usar uv self version --short,
+comparando apenas o numero da versao e registrando o valor observado no log.
+
+Essa falha nao indicou desvio da versao pinada nem falha das Actions.
