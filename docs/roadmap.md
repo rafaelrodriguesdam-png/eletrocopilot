@@ -450,6 +450,15 @@ pacotes permaneceram iguais. A fase nao alterou codigo, testes, CI, interface,
 calculos ou comportamento do produto e nao representa correcao de
 vulnerabilidade.
 
+## Fase 22C.3
+
+Hardening controlado do GitHub Actions para reduzir variacao silenciosa no CI.
+As tres Actions foram pinadas pelos SHAs completos observados no CI #69 e
+o uv foi fixado em 0.12.3 com verificacao explicita da versao instalada.
+A fase nao altera dependencias Python, codigo de produto ou engenharia eletrica.
+Runner hospedado, versao patch do Python e modernizacao futura das Actions
+permanecem fora do escopo; nao ha afirmacao de reproducibilidade total do CI.
+
 ## Fase 23C
 
 Endurecimento das fronteiras numericas externas com politica operacional
