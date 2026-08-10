@@ -17,6 +17,7 @@ from eletrocopilot.domain.enums import (
     TipoInstalacao,
     TipoIsolacao,
 )
+from eletrocopilot.engineering.circuits import PlanoLigacoesCircuitos
 from eletrocopilot.presentation.streamlit import (
     StreamlitConductorCriteriaInput,
     StreamlitEnvironmentInput,
@@ -33,6 +34,7 @@ ENVIRONMENTS_STATE_KEY = "eletrocopilot_streamlit_environments"
 SUPPLY_SYSTEM_STATE_KEY = "eletrocopilot_streamlit_supply_system"
 RESULT_STATE_KEY = "eletrocopilot_streamlit_result"
 RESULT_INPUT_SIGNATURE_STATE_KEY = "eletrocopilot_streamlit_result_input_signature"
+CIRCUIT_CONNECTION_PLAN_STATE_KEY = "eletrocopilot_streamlit_circuit_connection_plan"
 PROJECT_NAME_STATE_KEY = "eletrocopilot_streamlit_project_name"
 PROJECT_VOLTAGE_STATE_KEY = "eletrocopilot_streamlit_project_voltage"
 CONDUCTOR_MATERIAL_STATE_KEY = "eletrocopilot_streamlit_conductor_material"
@@ -94,6 +96,10 @@ def restart_with_current_inputs(app: AppTest) -> AppTest:
     if RESULT_INPUT_SIGNATURE_STATE_KEY in app.session_state:
         restarted.session_state[RESULT_INPUT_SIGNATURE_STATE_KEY] = app.session_state[
             RESULT_INPUT_SIGNATURE_STATE_KEY
+        ]
+    if CIRCUIT_CONNECTION_PLAN_STATE_KEY in app.session_state:
+        restarted.session_state[CIRCUIT_CONNECTION_PLAN_STATE_KEY] = app.session_state[
+            CIRCUIT_CONNECTION_PLAN_STATE_KEY
         ]
     return restarted.run(timeout=20)
 
@@ -271,6 +277,20 @@ def result(app: AppTest) -> StreamlitFlowResult:
     """Return the last generated result from session state."""
 
     return cast(StreamlitFlowResult, app.session_state[RESULT_STATE_KEY])
+
+
+def circuit_connection_plan(
+    app: AppTest,
+) -> PlanoLigacoesCircuitos | None:
+    """Return the temporary manual connection plan from session state."""
+
+    if CIRCUIT_CONNECTION_PLAN_STATE_KEY not in app.session_state:
+        return None
+
+    return cast(
+        PlanoLigacoesCircuitos | None,
+        app.session_state[CIRCUIT_CONNECTION_PLAN_STATE_KEY],
+    )
 
 
 def generated_signature(app: AppTest) -> StreamlitProjectInputSignature | None:
