@@ -45,9 +45,12 @@ def test_generated_results_show_visible_progress_for_professor() -> None:
     )
     assert text_contains(
         app,
-        "Próxima evolução visual",
+        "ligação de cada circuito",
     )
-    assert text_contains(app, "Fase 24B")
+    assert text_contains(
+        app,
+        "balanceamento automático",
+    )
     metric_labels = {metric.label for metric in app.metric if metric.label is not None}
     assert "Ambientes processados" in metric_labels
 

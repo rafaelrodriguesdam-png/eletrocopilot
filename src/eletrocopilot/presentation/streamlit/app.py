@@ -24,6 +24,8 @@ from eletrocopilot.domain.numeric_safety import (
     MAX_LOAD_QUANTITY,
     MIN_AMBIENT_TEMPERATURE_C,
 )
+from eletrocopilot.engineering.circuits import PlanoLigacoesCircuitos
+from eletrocopilot.engineering.exceptions import EngineeringCalculationError
 from eletrocopilot.presentation.error_handling import (
     PresentationOperation,
     log_unexpected_presentation_error,
@@ -35,6 +37,15 @@ from eletrocopilot.presentation.streamlit.charts import (
     build_load_type_distribution_chart_data,
     build_power_by_circuit_chart_data,
     build_power_by_environment_chart_data,
+)
+from eletrocopilot.presentation.streamlit.circuit_connections import (
+    StreamlitCircuitConnectionPlanState,
+    StreamlitCircuitConnectionSelection,
+    StreamlitCircuitConnectionValidationError,
+    build_streamlit_circuit_connection_options,
+    build_streamlit_circuit_connection_plan,
+    determine_streamlit_circuit_connection_plan_state,
+    format_streamlit_circuit_connection,
 )
 from eletrocopilot.presentation.streamlit.csv_export import (
     CIRCUITS_CSV_FILE_NAME,
@@ -121,6 +132,10 @@ _SUPPLY_PHASE_PHASE_VOLTAGE_EDITOR_STATE_KEY = (
 )
 _RESULT_STATE_KEY = "eletrocopilot_streamlit_result"
 _RESULT_INPUT_SIGNATURE_STATE_KEY = "eletrocopilot_streamlit_result_input_signature"
+_CIRCUIT_CONNECTION_PLAN_STATE_KEY = "eletrocopilot_streamlit_circuit_connection_plan"
+_CIRCUIT_CONNECTION_EDITOR_STATE_PREFIX = (
+    "eletrocopilot_streamlit_circuit_connection_editor_"
+)
 _PROJECT_NAME_STATE_KEY = "eletrocopilot_streamlit_project_name"
 _PROJECT_VOLTAGE_STATE_KEY = "eletrocopilot_streamlit_project_voltage"
 _CONDUCTOR_MATERIAL_STATE_KEY = "eletrocopilot_streamlit_conductor_material"
@@ -280,6 +295,7 @@ def _initialize_session_state() -> None:
     elif any(key not in st.session_state for key in _supply_editor_keys()):
         _sync_supply_editor_state(_current_supply_system())
     st.session_state.setdefault(_RESULT_INPUT_SIGNATURE_STATE_KEY, None)
+    st.session_state.setdefault(_CIRCUIT_CONNECTION_PLAN_STATE_KEY, None)
     st.session_state.setdefault(_CONDUCTOR_MATERIAL_STATE_KEY, MaterialCondutor.COBRE)
     st.session_state.setdefault(_CONDUCTOR_INSULATION_STATE_KEY, TipoIsolacao.PVC)
     st.session_state.setdefault(
@@ -444,6 +460,8 @@ def _load_project_input(project: StreamlitProjectInput) -> None:
     _clear_edit_state()
     st.session_state.pop(_RESULT_STATE_KEY, None)
     st.session_state[_RESULT_INPUT_SIGNATURE_STATE_KEY] = None
+    st.session_state[_CIRCUIT_CONNECTION_PLAN_STATE_KEY] = None
+    _clear_circuit_connection_editor_state()
 
 
 def _render_json_import() -> None:
@@ -902,7 +920,8 @@ def _render_supply_system_summary(
 
         st.caption(
             "Dados estruturais da alimentação. A ligação dos circuitos às "
-            "fases será tratada na Fase 24B."
+            "fases pode ser definida manualmente na aba Circuitos, sem "
+            "balanceamento automático."
         )
 
 
@@ -1448,6 +1467,7 @@ def _render_execution(
             st.session_state[_RESULT_INPUT_SIGNATURE_STATE_KEY] = (
                 build_streamlit_input_signature(project_input)
             )
+            _clear_circuit_connection_editor_state()
             _set_flash_message("success", "Resultados do projeto gerados com sucesso.")
             st.rerun()
 
@@ -1568,8 +1588,9 @@ def _render_demonstration_progress(
             circuit_count,
         )
         st.caption(
-            "Próxima evolução visual — Fase 24B: indicar a ligação de cada "
-            "circuito ao sistema de alimentação, sem balanceamento automático."
+            "A ligação de cada circuito ao sistema de alimentação já pode ser "
+            "declarada manualmente na aba Circuitos, sem escolha ou "
+            "balanceamento automático de fases."
         )
 
 
@@ -1580,7 +1601,8 @@ def _render_result_guidance() -> None:
             "declaradas.\n"
             "- **Gráficos** transforma os mesmos resultados em visualizações "
             "rápidas para apresentação.\n"
-            "- **Circuitos** mostra apenas agrupamento lógico, sem proteção ou "
+            "- **Circuitos** mostra o agrupamento lógico e permite registrar "
+            "ligações manuais às fases, sem recalcular corrente, proteção ou "
             "condutor final.\n"
             "- **Condutores** registra o bloqueio por ausência de dados "
             "oficiais/licenciados parametrizados.\n"
@@ -2102,6 +2124,222 @@ def _render_circuits(result: StreamlitFlowResult) -> None:
             ),
         },
     )
+
+    _render_circuit_connection_editor(result)
+
+
+def _render_circuit_connection_editor(
+    result: StreamlitFlowResult,
+) -> None:
+    plan = _current_circuit_connection_plan()
+    supply = result.projeto.sistema_alimentacao
+
+    plan_state = determine_streamlit_circuit_connection_plan_state(
+        plano=plan,
+        divisao=result.divisao_circuitos,
+        sistema=supply,
+    )
+
+    with st.container(border=True):
+        st.markdown("**Ligação manual dos circuitos**")
+        st.caption(
+            "Defina explicitamente a ligação estrutural de cada circuito ao "
+            "sistema de alimentação. Nenhuma fase é escolhida ou balanceada "
+            "automaticamente."
+        )
+
+        st.metric("Plano de ligações", plan_state.value)
+
+        if plan is not None:
+            _render_circuit_connection_plan_table(plan)
+
+        if plan_state == StreamlitCircuitConnectionPlanState.DESATUALIZADO:
+            st.warning(
+                "O plano salvo pertence a outra divisão de circuitos ou "
+                "topologia de alimentação. Ele não será reaproveitado "
+                "silenciosamente."
+            )
+            if st.button(
+                "Descartar plano desatualizado",
+                icon=":material/delete:",
+            ):
+                _discard_circuit_connection_plan(
+                    "Plano de ligações desatualizado descartado."
+                )
+            return
+
+        if supply is None:
+            st.info(
+                "Declare o sistema de alimentação e gere novamente os "
+                "resultados para habilitar as ligações manuais."
+            )
+            return
+
+        st.caption(
+            "A tensão e a corrente exibidas na tabela acima continuam sendo "
+            "os resultados do motor atual e ainda não são recalculadas a "
+            "partir destas ligações. Essa integração pertence à Fase 24C."
+        )
+
+        connection_options = build_streamlit_circuit_connection_options(supply)
+
+        saved_connections = (
+            {
+                association.identificacao_circuito: association.ligacao
+                for association in plan.associacoes
+            }
+            if plan is not None
+            else {}
+        )
+
+        selections: list[StreamlitCircuitConnectionSelection] = []
+
+        for circuit in result.divisao_circuitos.circuitos:
+            saved_connection = saved_connections.get(circuit.identificacao)
+
+            default_index = 0
+            if saved_connection is not None:
+                try:
+                    default_index = connection_options.index(saved_connection) + 1
+                except ValueError:
+                    default_index = 0
+
+            selected_index = int(
+                st.selectbox(
+                    f"Ligação de {circuit.identificacao}",
+                    options=range(len(connection_options) + 1),
+                    index=default_index,
+                    format_func=lambda option_index: (
+                        "Não definida"
+                        if option_index == 0
+                        else format_streamlit_circuit_connection(
+                            connection_options[option_index - 1]
+                        )
+                    ),
+                    key=(
+                        _CIRCUIT_CONNECTION_EDITOR_STATE_PREFIX + circuit.identificacao
+                    ),
+                    help=(
+                        "Escolha manualmente uma ligação disponível ou "
+                        "mantenha este circuito sem ligação definida."
+                    ),
+                )
+            )
+
+            selections.append(
+                StreamlitCircuitConnectionSelection(
+                    identificacao_circuito=circuit.identificacao,
+                    ligacao=(
+                        None
+                        if selected_index == 0
+                        else connection_options[selected_index - 1]
+                    ),
+                )
+            )
+
+        st.caption(
+            "O plano pode ser parcial: circuitos mantidos como "
+            "'Não definida' não recebem ligação automaticamente."
+        )
+
+        col_save, col_remove = st.columns(2)
+
+        if col_save.button(
+            "Salvar plano de ligações",
+            type="primary",
+            icon=":material/save:",
+        ):
+            try:
+                updated_plan = build_streamlit_circuit_connection_plan(
+                    divisao=result.divisao_circuitos,
+                    sistema=supply,
+                    selecoes=selections,
+                )
+            except (
+                StreamlitCircuitConnectionValidationError,
+                EngineeringCalculationError,
+            ) as exc:
+                st.error(str(exc))
+                return
+
+            st.session_state[_CIRCUIT_CONNECTION_PLAN_STATE_KEY] = updated_plan
+            _clear_circuit_connection_editor_state()
+
+            if updated_plan is None:
+                _set_flash_message(
+                    "info",
+                    "Nenhuma ligação foi definida; o plano permanece " "não definido.",
+                )
+            else:
+                _set_flash_message(
+                    "success",
+                    "Plano manual de ligações salvo na sessão.",
+                )
+            st.rerun()
+
+        if col_remove.button(
+            "Remover plano de ligações",
+            icon=":material/delete:",
+            disabled=plan is None,
+        ):
+            _discard_circuit_connection_plan(
+                "Plano manual de ligações removido da sessão."
+            )
+
+
+def _render_circuit_connection_plan_table(
+    plan: PlanoLigacoesCircuitos,
+) -> None:
+    rows = [
+        {
+            "Circuito": association.identificacao_circuito,
+            "Ligação declarada": format_streamlit_circuit_connection(
+                association.ligacao
+            ),
+        }
+        for association in plan.associacoes
+    ]
+    st.dataframe(
+        rows,
+        width="stretch",
+        hide_index=True,
+        column_config={
+            "Circuito": st.column_config.TextColumn(
+                "Circuito",
+                width="medium",
+            ),
+            "Ligação declarada": st.column_config.TextColumn(
+                "Ligação declarada",
+                width="medium",
+            ),
+        },
+    )
+
+
+def _current_circuit_connection_plan() -> PlanoLigacoesCircuitos | None:
+    value = st.session_state.get(_CIRCUIT_CONNECTION_PLAN_STATE_KEY)
+    if value is None:
+        return None
+    if not isinstance(value, PlanoLigacoesCircuitos):
+        st.session_state[_CIRCUIT_CONNECTION_PLAN_STATE_KEY] = None
+        _clear_circuit_connection_editor_state()
+        return None
+    return value
+
+
+def _clear_circuit_connection_editor_state() -> None:
+    for key in tuple(st.session_state.keys()):
+        if isinstance(key, str) and key.startswith(
+            _CIRCUIT_CONNECTION_EDITOR_STATE_PREFIX
+        ):
+            st.session_state.pop(key, None)
+
+
+def _discard_circuit_connection_plan(message: str) -> None:
+    st.session_state[_CIRCUIT_CONNECTION_PLAN_STATE_KEY] = None
+    _clear_circuit_connection_editor_state()
+    _set_flash_message("success", message)
+    st.rerun()
 
 
 def _render_conductors(
