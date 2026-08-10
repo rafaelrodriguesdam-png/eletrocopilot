@@ -599,7 +599,7 @@ pequenas e auditaveis:
 
 - **24B-1:** contrato estrutural imutavel de ligacao de circuito;
 - **24B-2:** plano deterministico de ligacoes vinculado a identidade da divisao e a topologia da alimentacao, com deteccao de obsolescencia - implementada;
-- **24B-3:** integracao ao estado reproduzivel e mecanismo de frescor;
+- **24B-3:** estado reproduzivel composto e mecanismo de frescor independente para calculo e plano de ligacoes no core - implementada;
 - **24B-4:** interface manual de ligacao por circuito;
 - **24B-5:** persistencia e versionamento do contrato estabilizado.
 
