@@ -601,7 +601,7 @@ pequenas e auditaveis:
 - **24B-2:** plano deterministico de ligacoes vinculado a identidade da divisao e a topologia da alimentacao, com deteccao de obsolescencia - implementada;
 - **24B-3:** estado reproduzivel composto e mecanismo de frescor independente para calculo e plano de ligacoes no core - implementada;
 - **24B-4:** interface manual de ligacao dos circuitos, plano parcial em sessao e indicacao de frescor/obsolescencia - implementada;
-- **24B-5:** persistencia e versionamento do contrato estabilizado.
+- **24B-5:** persistência JSON `1.2`, compatibilidade histórica, restauração do plano manual e integração ao fluxo Streamlit - implementada; próxima evolução: Fase 24C.
 
 Nenhuma etapa da 24B calcula corrente conforme a ligacao nem realiza
 balanceamento automatico.

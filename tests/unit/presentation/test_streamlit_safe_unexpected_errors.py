@@ -158,7 +158,7 @@ def test_json_import_unexpected_error_preserves_current_state(
 
     monkeypatch.setattr(
         streamlit_app_module,
-        "import_streamlit_project_from_json",
+        "import_streamlit_project_bundle_from_json",
         raise_unexpected,
     )
 

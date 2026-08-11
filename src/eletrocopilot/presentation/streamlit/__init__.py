@@ -80,8 +80,10 @@ from eletrocopilot.presentation.streamlit.json_local import (
     JsonConductorCriteriaModel,
     JsonProjectFileModel,
     JsonProjectModel,
+    StreamlitProjectJsonImportResult,
     build_streamlit_project_json_data,
     export_streamlit_project_to_json,
+    import_streamlit_project_bundle_from_json,
     import_streamlit_project_from_json,
 )
 
@@ -114,6 +116,7 @@ __all__ = [
     "StreamlitLoadInputSignature",
     "StreamlitProjectInput",
     "StreamlitProjectInputSignature",
+    "StreamlitProjectJsonImportResult",
     "StreamlitProjectSummary",
     "StreamlitResultState",
     "StreamlitSupplySystemInput",
@@ -149,6 +152,7 @@ __all__ = [
     "format_streamlit_power_va",
     "format_streamlit_reason",
     "format_streamlit_voltage_v",
+    "import_streamlit_project_bundle_from_json",
     "import_streamlit_project_from_json",
     "recommend_streamlit_next_step",
     "remove_streamlit_environment",

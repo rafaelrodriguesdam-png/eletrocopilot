@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
 from decimal import Decimal
 from typing import Annotated, Literal, NoReturn, Self, cast
 
@@ -13,6 +14,7 @@ from pydantic import (
     ConfigDict,
     Field,
     StringConstraints,
+    field_validator,
     model_validator,
 )
 from pydantic import ValidationError as PydanticValidationError
@@ -43,6 +45,7 @@ from eletrocopilot.domain.numeric_safety import (
     validate_positive_safe_decimal,
     validate_safe_decimal_range,
 )
+from eletrocopilot.engineering.circuits import PlanoLigacoesCircuitos
 from eletrocopilot.presentation.streamlit.flow import (
     StreamlitConductorCriteriaInput,
     StreamlitEnvironmentInput,
@@ -60,6 +63,12 @@ from eletrocopilot.presentation.streamlit.json_compatibility import (
     JsonDocument,
     detect_project_json_schema_version,
     migrate_project_json_document,
+)
+from eletrocopilot.presentation.streamlit.json_connections import (
+    CircuitConnectionPlanJsonError,
+    JsonCircuitConnectionPlanModel,
+    build_circuit_connection_plan_json_data,
+    parse_circuit_connection_plan_json_data,
 )
 
 STREAMLIT_PROJECT_JSON_SCHEMA_VERSION = CURRENT_PROJECT_JSON_SCHEMA_VERSION
@@ -375,7 +384,7 @@ class JsonProjectModelV11(JsonProjectModel):
 
 
 class JsonProjectFileModelV11(BaseModel):
-    """Pydantic contract for the current local JSON project file."""
+    """Pydantic contract for historical local JSON project file 1.1."""
 
     model_config = _JSON_MODEL_CONFIG
 
@@ -388,14 +397,58 @@ class JsonProjectFileModelV11(BaseModel):
         return self.project.to_streamlit_input()
 
 
-type JsonProjectFileContract = JsonProjectFileModel | JsonProjectFileModelV11
+class JsonProjectFileModelV12(BaseModel):
+    """Pydantic contract for current local JSON project file 1.2."""
+
+    model_config = _JSON_MODEL_CONFIG
+
+    schema_version: Literal["1.2"]
+    project: JsonProjectModelV11
+    plano_ligacoes_circuitos: JsonCircuitConnectionPlanModel | None = None
+
+    @field_validator("plano_ligacoes_circuitos", mode="before")
+    @classmethod
+    def reject_explicit_null_connection_plan(
+        cls,
+        value: object,
+    ) -> object:
+        """Require omission, rather than null, when no plan is persisted."""
+
+        if value is None:
+            raise ValueError("Omita plano_ligacoes_circuitos quando nao houver plano.")
+        return value
+
+    def to_streamlit_input(self) -> StreamlitProjectInput:
+        """Convert validated JSON 1.2 project data to Streamlit input."""
+
+        return self.project.to_streamlit_input()
 
 
-def export_streamlit_project_to_json(project: StreamlitProjectInput) -> str:
-    """Serialize valid Streamlit input data to the current local JSON document."""
+type JsonProjectFileContract = (
+    JsonProjectFileModel | JsonProjectFileModelV11 | JsonProjectFileModelV12
+)
+
+
+@dataclass(frozen=True, slots=True)
+class StreamlitProjectJsonImportResult:
+    """Validated project input and optional persisted connection plan."""
+
+    project: StreamlitProjectInput
+    plano_ligacoes_circuitos: PlanoLigacoesCircuitos | None
+
+
+def export_streamlit_project_to_json(
+    project: StreamlitProjectInput,
+    *,
+    plano_ligacoes_circuitos: PlanoLigacoesCircuitos | None = None,
+) -> str:
+    """Serialize project input and an optional structural connection plan."""
 
     ensure_valid_streamlit_project_input(project)
-    data = build_streamlit_project_json_data(project)
+    data = build_streamlit_project_json_data(
+        project,
+        plano_ligacoes_circuitos=plano_ligacoes_circuitos,
+    )
     _validate_json_data_with_pydantic(
         data,
         schema_version=STREAMLIT_PROJECT_JSON_SCHEMA_VERSION,
@@ -405,8 +458,10 @@ def export_streamlit_project_to_json(project: StreamlitProjectInput) -> str:
 
 def build_streamlit_project_json_data(
     project: StreamlitProjectInput,
+    *,
+    plano_ligacoes_circuitos: PlanoLigacoesCircuitos | None = None,
 ) -> dict[str, object]:
-    """Build current versioned JSON-compatible data for Streamlit input only."""
+    """Build current JSON-compatible project data and optional plan."""
 
     project_data: dict[str, object] = {
         "nome": project.nome,
@@ -419,16 +474,23 @@ def build_streamlit_project_json_data(
             project.sistema_alimentacao
         )
 
-    return {
+    data: dict[str, object] = {
         "schema_version": STREAMLIT_PROJECT_JSON_SCHEMA_VERSION,
         "project": project_data,
     }
 
+    if plano_ligacoes_circuitos is not None:
+        data["plano_ligacoes_circuitos"] = build_circuit_connection_plan_json_data(
+            plano_ligacoes_circuitos
+        )
 
-def import_streamlit_project_from_json(
+    return data
+
+
+def import_streamlit_project_bundle_from_json(
     payload: str | bytes,
-) -> StreamlitProjectInput:
-    """Parse, validate, migrate and rebuild Streamlit input from local JSON."""
+) -> StreamlitProjectJsonImportResult:
+    """Parse project input and an optional persisted connection plan."""
 
     data = _loads_json_payload(payload)
     compatible_data = _prepare_json_data_for_validation(data)
@@ -436,9 +498,38 @@ def import_streamlit_project_from_json(
         compatible_data,
         schema_version=STREAMLIT_PROJECT_JSON_SCHEMA_VERSION,
     )
+
     project = json_file.to_streamlit_input()
     ensure_valid_streamlit_project_input(project)
-    return project
+
+    plan: PlanoLigacoesCircuitos | None = None
+
+    if (
+        isinstance(json_file, JsonProjectFileModelV12)
+        and json_file.plano_ligacoes_circuitos is not None
+    ):
+        try:
+            plan = parse_circuit_connection_plan_json_data(
+                json_file.plano_ligacoes_circuitos.model_dump(mode="json")
+            )
+        except CircuitConnectionPlanJsonError:
+            _raise_issue(
+                "json.plano_ligacoes_circuitos",
+                "Plano de ligacoes persistido invalido.",
+            )
+
+    return StreamlitProjectJsonImportResult(
+        project=project,
+        plano_ligacoes_circuitos=plan,
+    )
+
+
+def import_streamlit_project_from_json(
+    payload: str | bytes,
+) -> StreamlitProjectInput:
+    """Preserve the project-only import API for presentation callers."""
+
+    return import_streamlit_project_bundle_from_json(payload).project
 
 
 def validate_json_uploaded_file_size(size_bytes: int | None) -> None:
@@ -501,6 +592,8 @@ def _validate_json_data_with_pydantic(
             return JsonProjectFileModel.model_validate(data)
         if schema_version == "1.1":
             return JsonProjectFileModelV11.model_validate(data)
+        if schema_version == "1.2":
+            return JsonProjectFileModelV12.model_validate(data)
     except PydanticValidationError as exc:
         raise StreamlitInputValidationError(_pydantic_errors_to_issues(exc)) from exc
 
@@ -672,6 +765,8 @@ def _field_from_loc(loc: tuple[object, ...]) -> str:
         return "json"
     if loc[0] == "schema_version":
         return "json.schema_version"
+    if loc[0] == "plano_ligacoes_circuitos":
+        return "json.plano_ligacoes_circuitos"
     if loc[0] != "project":
         return "json"
     if len(loc) == 1:

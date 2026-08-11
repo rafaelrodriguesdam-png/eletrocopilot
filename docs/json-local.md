@@ -1,47 +1,98 @@
 # JSON local do projeto
 
-O JSON local salva e carrega os dados de entrada do MVP Streamlit sem banco de
-dados. A versão pública atual é `1.1`.
+O JSON local salva e carrega os dados persistíveis do MVP Streamlit sem banco
+de dados. A versão pública atual é `1.2`.
 
 ## Compatibilidade
 
-O importador reconhece `1.0` e `1.1`. Arquivos `1.0` são validados primeiro pelo
-contrato histórico e só então passam pela migração dirigida `1.0 → 1.1`.
-A migração altera apenas `schema_version`: não infere fases, neutro, tensões ou
-origem dos dados. Não existe migração automática `1.1 → 1.0`.
+O importador reconhece:
 
-## Dados persistidos em 1.1
+- `1.0`;
+- `1.1`;
+- `1.2`.
 
-Além dos campos já existentes em `1.0`, `project.sistema_alimentacao` pode salvar
-fases disponíveis, neutro, tensão fase-neutro, tensão fase-fase e origem dos
-dados. O campo é omitido quando o sistema de alimentação não foi declarado.
+A migração é dirigida:
 
-Resultados, memoriais, relatórios, fingerprints, rulesets, cache, PDFs, conteúdo
-licenciado de normas, senhas, tokens e chaves não fazem parte do arquivo.
+```text
+1.0 -> 1.1 -> 1.2
+```
+
+Cada arquivo é validado primeiro pelo contrato da versão que declarou.
+Somente depois são executadas as migrações registradas.
+
+As migrações históricas não inventam dados:
+
+- `1.0 -> 1.1` não inventa sistema de alimentação;
+- `1.1 -> 1.2` não inventa plano de ligações.
+
+Não existe downgrade automático.
+
+## Evolução dos dados persistidos
+
+### 1.0
+
+Persiste os dados básicos de entrada do projeto.
+
+### 1.1
+
+Adicionou `project.sistema_alimentacao` como campo opcional.
+
+### 1.2
+
+Adiciona o campo opcional de raiz:
+
+`plano_ligacoes_circuitos`
+
+Quando presente, ele persiste somente o contrato estrutural do plano:
+
+- assinatura da identidade da divisão;
+- assinatura da topologia da alimentação;
+- identificadores de circuito;
+- fases utilizadas;
+- uso de neutro.
+
+Quando não existe plano, o campo é omitido. `null` explícito é rejeitado.
+
+Persistir um plano não significa declará-lo atualizado. Após gerar novamente
+os resultados, o mecanismo normal de frescor compara suas assinaturas e
+associações com a divisão e a alimentação atuais.
+
+## O que não é persistido
+
+O arquivo não contém:
+
+- resultados calculados;
+- memorial renderizado;
+- relatório;
+- gráficos;
+- cache;
+- PDFs;
+- conteúdo licenciado de normas;
+- senhas;
+- tokens;
+- chaves.
 
 ## Pipeline de importação
 
-1. aplicar limites de tamanho e profundidade;
+1. validar limites de entrada;
 2. detectar a versão declarada;
-3. validar o contrato Pydantic da versão de origem;
-4. executar somente migrações dirigidas registradas;
+3. validar o contrato da versão de origem;
+4. executar somente migrações registradas;
 5. validar novamente como versão atual;
-6. converter e validar os objetos internos;
-7. somente então permitir atualização do `session_state`.
+6. reconstruir os objetos internos;
+7. preparar projeto e plano para atualização conjunta da sessão;
+8. somente então atualizar o `session_state`.
 
-Essa ordem impede que um arquivo se declare `1.0` usando campos que só nasceram
-em `1.1`.
+A importação permanece tudo-ou-nada.
 
 ## Schemas públicos
 
-```text
-schemas/eletrocopilot-project-1.0.schema.json
-schemas/eletrocopilot-project-1.1.schema.json
-```
+- `schemas/eletrocopilot-project-1.0.schema.json`;
+- `schemas/eletrocopilot-project-1.1.schema.json`;
+- `schemas/eletrocopilot-project-1.2.schema.json`.
 
-O `1.0` é histórico e congelado. O `1.1` é o contrato corrente. JSON Schema
-descreve a estrutura pública; limites computacionais completos, agregados e
-certas coerências cruzadas continuam no runtime.
+Os contratos `1.0` e `1.1` são históricos e congelados.
+O contrato `1.2` é o corrente.
 
-A importação permanece tudo-ou-nada. JSON local não substitui banco de dados,
-backup externo nem validação profissional do projeto elétrico.
+JSON local não substitui banco de dados, backup externo nem validação
+profissional do projeto elétrico.

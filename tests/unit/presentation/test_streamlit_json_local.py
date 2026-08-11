@@ -544,7 +544,7 @@ def test_import_streamlit_project_from_json_rejects_missing_schema_version() -> 
     _assert_rejected(payload, "json.schema_version", "Campo obrigatorio")
 
 
-@pytest.mark.parametrize("version", ["0.9", "1.2", "2.0"])
+@pytest.mark.parametrize("version", ["0.9", "1.3", "2.0"])
 def test_import_streamlit_project_from_json_rejects_unknown_schema_version(
     version: str,
 ) -> None:
@@ -1205,19 +1205,26 @@ def test_streamlit_import_applies_state_only_after_valid_json() -> None:
     source = STREAMLIT_APP_SOURCE.read_text(encoding="utf-8")
 
     size_check = source.index("validate_json_uploaded_file_size(uploaded_file.size)")
-    import_call = source.index("imported_project = import_streamlit_project_from_json")
+    import_call = source.index(
+        "imported_bundle = import_streamlit_project_bundle_from_json"
+    )
     getvalue_call = source.index("uploaded_file.getvalue()", size_check)
     error_handler = source.index("except StreamlitInputValidationError", import_call)
-    state_load = source.index(
-        "st.session_state[_PENDING_PROJECT_INPUT_LOAD_STATE_KEY] = imported_project",
+    project_state_load = source.index(
+        "imported_bundle.project",
         import_call,
+    )
+    plan_state_load = source.index(
+        "imported_bundle.plano_ligacoes_circuitos",
+        project_state_load,
     )
     pending_handler = source.index("def _apply_pending_project_input_load")
     pending_state_load = source.index("_load_project_input(project)", pending_handler)
 
     assert size_check < getvalue_call
     assert size_check < import_call
-    assert import_call < error_handler < state_load
+    assert import_call < error_handler < project_state_load
+    assert project_state_load < plan_state_load
     assert pending_handler < pending_state_load
 
 

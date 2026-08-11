@@ -203,14 +203,35 @@ def plano_ligacoes_esta_atualizado(
     divisao: CircuitDivisionResult,
     sistema: SistemaAlimentacao,
 ) -> bool:
-    """Return whether a plan still belongs to the current division and supply."""
+    """Return whether a plan still belongs to the current division and supply.
+
+    Matching persisted signatures are necessary but not sufficient. The
+    associations are also revalidated against the current division and supply
+    so externally persisted data cannot forge an apparently fresh plan.
+    """
 
     if not isinstance(plano, PlanoLigacoesCircuitos):
         raise EngineeringCalculationError("plano deve ser PlanoLigacoesCircuitos.")
 
-    return plano.assinatura_divisao == criar_assinatura_divisao_circuitos(
-        divisao
-    ) and plano.assinatura_alimentacao == criar_assinatura_sistema_alimentacao(sistema)
+    current_division_signature = criar_assinatura_divisao_circuitos(divisao)
+    current_supply_signature = criar_assinatura_sistema_alimentacao(sistema)
+
+    if (
+        plano.assinatura_divisao != current_division_signature
+        or plano.assinatura_alimentacao != current_supply_signature
+    ):
+        return False
+
+    try:
+        criar_plano_ligacoes_circuitos(
+            divisao=divisao,
+            sistema=sistema,
+            associacoes=plano.associacoes,
+        )
+    except EngineeringCalculationError:
+        return False
+
+    return True
 
 
 def _circuit_payload(

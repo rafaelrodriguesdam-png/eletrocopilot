@@ -2,15 +2,18 @@
 
 O contrato histórico permanece congelado em:
 
-```text
-schemas/eletrocopilot-project-1.0.schema.json
-```
+`schemas/eletrocopilot-project-1.0.schema.json`
 
-Identificador: `urn:eletrocopilot:schema:project:1.0`.
+A versão corrente é `1.2`, mas arquivos `1.0` continuam aceitos como origem.
 
-A versão corrente é `1.1`, mas arquivos `1.0` continuam aceitos como origem. Um
-documento declarado `1.0` é validado como `1.0` antes da migração. O campo
-`sistema_alimentacao` não pertence a esse contrato.
+Um documento declarado `1.0` é validado como `1.0` antes de qualquer migração.
+O campo `sistema_alimentacao` e o plano de ligações não pertencem a esse contrato.
 
-A migração `1.0 → 1.1` apenas atualiza `schema_version`; não inventa fases,
-neutro ou tensões. Novas exportações usam `1.1`.
+A evolução suportada é:
+
+`1.0 -> 1.1 -> 1.2`
+
+A migração `1.0 -> 1.1` não inventa sistema de alimentação.
+A migração `1.1 -> 1.2` não inventa plano de ligações.
+
+Novas exportações usam `1.2`.
