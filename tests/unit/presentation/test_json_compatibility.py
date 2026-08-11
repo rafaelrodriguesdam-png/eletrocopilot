@@ -39,10 +39,13 @@ def _migration_to(target_version: str) -> JsonMigration:
     return migrate
 
 
-def test_public_compatibility_contract_supports_1_0_and_1_1() -> None:
-    assert CURRENT_PROJECT_JSON_SCHEMA_VERSION == "1.1"
-    assert frozenset({"1.0", "1.1"}) == SUPPORTED_PROJECT_JSON_SCHEMA_VERSIONS
-    assert set(PROJECT_JSON_MIGRATIONS) == {("1.0", "1.1")}
+def test_public_compatibility_contract_supports_1_0_1_1_and_1_2() -> None:
+    assert CURRENT_PROJECT_JSON_SCHEMA_VERSION == "1.2"
+    assert frozenset({"1.0", "1.1", "1.2"}) == SUPPORTED_PROJECT_JSON_SCHEMA_VERSIONS
+    assert set(PROJECT_JSON_MIGRATIONS) == {
+        ("1.0", "1.1"),
+        ("1.1", "1.2"),
+    }
 
 
 def test_production_migration_registry_is_immutable() -> None:
@@ -81,7 +84,7 @@ def test_detect_project_json_schema_version_rejects_wrong_type(
 
 
 def test_current_version_is_a_deep_copy_no_op() -> None:
-    original = _document("1.1")
+    original = _document("1.2")
     migrated = migrate_project_json_document(original)
 
     assert migrated == original
@@ -91,7 +94,10 @@ def test_current_version_is_a_deep_copy_no_op() -> None:
 
 def test_production_migration_1_0_to_1_1_only_bumps_version() -> None:
     original = _document("1.0")
-    migrated = migrate_project_json_document(original)
+    migrated = migrate_project_json_document(
+        original,
+        target_version="1.1",
+    )
 
     assert migrated["schema_version"] == "1.1"
     assert migrated["project"] == original["project"]
@@ -104,7 +110,7 @@ def test_production_migration_1_0_to_1_1_only_bumps_version() -> None:
     assert "sistema_alimentacao" not in project
 
 
-@pytest.mark.parametrize("source_version", ["0.9", "1.2", "2.0"])
+@pytest.mark.parametrize("source_version", ["0.9", "1.3", "2.0"])
 def test_unregistered_version_is_rejected(source_version: str) -> None:
     with pytest.raises(JsonCompatibilityError) as exc_info:
         migrate_project_json_document(_document(source_version))
@@ -261,3 +267,22 @@ def test_migration_step_limit_is_enforced() -> None:
 def test_negative_step_limit_is_rejected_as_programming_error() -> None:
     with pytest.raises(ValueError, match="max_steps"):
         migrate_project_json_document(_document(), max_steps=-1)
+
+
+def test_production_migration_1_0_to_1_2_does_not_invent_new_fields() -> None:
+    original = _document("1.0")
+    migrated = migrate_project_json_document(original)
+
+    assert migrated["schema_version"] == "1.2"
+    assert migrated["project"] == original["project"]
+    assert "plano_ligacoes_circuitos" not in migrated
+    assert original["schema_version"] == "1.0"
+
+
+def test_production_migration_1_1_to_1_2_does_not_invent_plan() -> None:
+    original = _document("1.1")
+    migrated = migrate_project_json_document(original)
+
+    assert migrated["schema_version"] == "1.2"
+    assert migrated["project"] == original["project"]
+    assert "plano_ligacoes_circuitos" not in migrated

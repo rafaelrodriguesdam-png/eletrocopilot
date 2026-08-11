@@ -102,7 +102,7 @@ from eletrocopilot.presentation.streamlit.json_local import (
     STREAMLIT_PROJECT_JSON_FILE_NAME,
     STREAMLIT_PROJECT_JSON_MIME_TYPE,
     export_streamlit_project_to_json,
-    import_streamlit_project_from_json,
+    import_streamlit_project_bundle_from_json,
     validate_json_uploaded_file_size,
 )
 from eletrocopilot.presentation.streamlit.review_presenter import (
@@ -164,6 +164,9 @@ _DEMO_LOAD_CONFIRMATION_PENDING_STATE_KEY = (
 )
 _PENDING_PROJECT_INPUT_LOAD_STATE_KEY = (
     "eletrocopilot_streamlit_pending_project_input_load"
+)
+_PENDING_CIRCUIT_CONNECTION_PLAN_LOAD_STATE_KEY = (
+    "eletrocopilot_streamlit_pending_circuit_connection_plan_load"
 )
 BETA_VERSION = "Beta fechada 0.1"
 BETA_NOTICE_TITLE = "Versão beta para testes"
@@ -318,6 +321,10 @@ def _initialize_session_state() -> None:
     st.session_state.setdefault(_LOAD_CREATE_ENVIRONMENT_INDEX_STATE_KEY, 0)
     st.session_state.setdefault(_DEMO_LOAD_CONFIRMATION_PENDING_STATE_KEY, False)
     st.session_state.setdefault(_PENDING_PROJECT_INPUT_LOAD_STATE_KEY, None)
+    st.session_state.setdefault(
+        _PENDING_CIRCUIT_CONNECTION_PLAN_LOAD_STATE_KEY,
+        None,
+    )
 
 
 def _render_examples_and_demo(environments: list[StreamlitEnvironmentInput]) -> None:
@@ -337,8 +344,9 @@ def _render_examples_and_demo(environments: list[StreamlitEnvironmentInput]) -> 
             "5. Abra **Revisar projeto** e mostre estados, fontes, evidências e "
             "bloqueios.\n"
             "6. Mostre **Memorial**, **Materiais**, **Relatório**, JSON e CSV.\n"
-            "7. Explique que a ligação dos circuitos às fases, proteções e "
-            "queda de tensão ficam para fases futuras."
+            "7. Mostre que a ligação manual dos circuitos às fases já pode "
+            "ser definida. Proteções e queda de tensão permanecem para fases "
+            "futuras."
         )
 
         st.markdown("**Demonstração rápida**")
@@ -423,12 +431,22 @@ def _apply_pending_project_input_load() -> None:
     if project is None:
         return
 
+    pending_plan = cast(
+        PlanoLigacoesCircuitos | None,
+        st.session_state.get(_PENDING_CIRCUIT_CONNECTION_PLAN_LOAD_STATE_KEY),
+    )
+
     st.session_state[_PENDING_PROJECT_INPUT_LOAD_STATE_KEY] = None
+    st.session_state[_PENDING_CIRCUIT_CONNECTION_PLAN_LOAD_STATE_KEY] = None
+
     _load_project_input(project)
+
+    st.session_state[_CIRCUIT_CONNECTION_PLAN_STATE_KEY] = pending_plan
 
 
 def _load_demo_project(project: StreamlitProjectInput) -> None:
     st.session_state[_PENDING_PROJECT_INPUT_LOAD_STATE_KEY] = project
+    st.session_state[_PENDING_CIRCUIT_CONNECTION_PLAN_LOAD_STATE_KEY] = None
 
 
 def _load_project_input(project: StreamlitProjectInput) -> None:
@@ -468,7 +486,8 @@ def _render_json_import() -> None:
     with st.expander("Carregar projeto JSON local", expanded=False):
         st.subheader("Arquivo JSON local")
         st.caption(
-            "Importe apenas arquivos JSON do EletroCopilot com dados de entrada. "
+            "Importe arquivos JSON do EletroCopilot com dados de entrada e, "
+            "na versão 1.2, o plano manual de ligações quando persistido. "
             "O arquivo não deve conter PDF, norma, senha, token ou resultado "
             "calculado."
         )
@@ -478,8 +497,8 @@ def _render_json_import() -> None:
             key=_PROJECT_JSON_UPLOAD_STATE_KEY,
             help=(
                 "Carrega nome do projeto, tensão, sistema de alimentação quando "
-                "declarado, ambientes, cargas específicas e critérios de "
-                "condutores para rastreabilidade."
+                "declarado, ambientes, cargas específicas, critérios de "
+                "condutores e, no JSON 1.2, o plano manual persistido."
             ),
             width="stretch",
         )
@@ -489,7 +508,7 @@ def _render_json_import() -> None:
         if st.button("Carregar JSON importado", icon=":material/upload_file:"):
             try:
                 validate_json_uploaded_file_size(uploaded_file.size)
-                imported_project = import_streamlit_project_from_json(
+                imported_bundle = import_streamlit_project_bundle_from_json(
                     uploaded_file.getvalue()
                 )
             except StreamlitInputValidationError as exc:
@@ -502,11 +521,28 @@ def _render_json_import() -> None:
                 )
                 return
 
-            st.session_state[_PENDING_PROJECT_INPUT_LOAD_STATE_KEY] = imported_project
+            st.session_state[_PENDING_PROJECT_INPUT_LOAD_STATE_KEY] = (
+                imported_bundle.project
+            )
+            st.session_state[_PENDING_CIRCUIT_CONNECTION_PLAN_LOAD_STATE_KEY] = (
+                imported_bundle.plano_ligacoes_circuitos
+            )
+
+            if imported_bundle.plano_ligacoes_circuitos is None:
+                message = (
+                    "Projeto JSON importado com sucesso. Revise os dados "
+                    "antes de gerar resultados."
+                )
+            else:
+                message = (
+                    "Projeto JSON e plano manual de ligações importados. "
+                    "Gere os resultados para verificar se o plano continua "
+                    "atualizado para a divisão e alimentação carregadas."
+                )
+
             _set_flash_message(
                 "success",
-                "Projeto JSON importado com sucesso. Revise os dados antes "
-                "de gerar resultados.",
+                message,
             )
             st.rerun()
 
@@ -520,9 +556,10 @@ def _render_json_export(
     with st.expander("Salvar projeto JSON local", expanded=False):
         st.subheader("Exportar projeto JSON")
         st.caption(
-            "O arquivo exportado contém somente dados de entrada. Resultados, "
-            "memorial renderizado, relatório, cache e dados de sessão não são "
-            "salvos."
+            "O arquivo exportado contém os dados de entrada e, quando "
+            "presente, o plano manual de ligações com suas assinaturas "
+            "estruturais. Resultados calculados, memorial renderizado, "
+            "relatório, cache e demais dados de sessão não são salvos."
         )
         project_input = _build_current_project_input(
             project_name,
@@ -539,7 +576,10 @@ def _render_json_export(
             return
 
         try:
-            json_payload = export_streamlit_project_to_json(project_input)
+            json_payload = export_streamlit_project_to_json(
+                project_input,
+                plano_ligacoes_circuitos=(_current_circuit_connection_plan()),
+            )
             json_data = json_payload.encode("utf-8")
         except StreamlitInputValidationError as exc:
             _show_validation_issues(exc.issues)

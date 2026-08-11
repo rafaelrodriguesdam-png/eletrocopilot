@@ -415,3 +415,72 @@ def test_plan_is_immutable() -> None:
 
     with pytest.raises(FrozenInstanceError):
         plan.assinatura_divisao = "0" * 64  # type: ignore[misc]
+
+
+def test_freshness_rejects_forged_plan_with_unknown_circuit() -> None:
+    division = dividir_circuitos_residenciais(_project([_load("Forno")]))
+    supply = _supply()
+
+    valid_plan = criar_plano_ligacoes_circuitos(
+        divisao=division,
+        sistema=supply,
+        associacoes=(
+            AssociacaoLigacaoCircuito(
+                identificacao_circuito="CIR-ILU-01",
+                ligacao=_single_phase_connection(),
+            ),
+        ),
+    )
+
+    forged_plan = PlanoLigacoesCircuitos(
+        assinatura_divisao=valid_plan.assinatura_divisao,
+        assinatura_alimentacao=valid_plan.assinatura_alimentacao,
+        associacoes=(
+            AssociacaoLigacaoCircuito(
+                identificacao_circuito="CIR-INEXISTENTE",
+                ligacao=_single_phase_connection(),
+            ),
+        ),
+    )
+
+    assert not plano_ligacoes_esta_atualizado(
+        forged_plan,
+        divisao=division,
+        sistema=supply,
+    )
+
+
+def test_freshness_rejects_forged_plan_incompatible_with_supply() -> None:
+    division = dividir_circuitos_residenciais(_project([_load("Forno")]))
+    supply = _supply()
+
+    valid_plan = criar_plano_ligacoes_circuitos(
+        divisao=division,
+        sistema=supply,
+        associacoes=(
+            AssociacaoLigacaoCircuito(
+                identificacao_circuito="CIR-ILU-01",
+                ligacao=_single_phase_connection(),
+            ),
+        ),
+    )
+
+    forged_plan = PlanoLigacoesCircuitos(
+        assinatura_divisao=valid_plan.assinatura_divisao,
+        assinatura_alimentacao=valid_plan.assinatura_alimentacao,
+        associacoes=(
+            AssociacaoLigacaoCircuito(
+                identificacao_circuito="CIR-ILU-01",
+                ligacao=LigacaoCircuito(
+                    fases_utilizadas=(FaseAlimentacao.FASE_3,),
+                    neutro_utilizado=True,
+                ),
+            ),
+        ),
+    )
+
+    assert not plano_ligacoes_esta_atualizado(
+        forged_plan,
+        divisao=division,
+        sistema=supply,
+    )

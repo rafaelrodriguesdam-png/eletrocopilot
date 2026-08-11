@@ -1,4 +1,4 @@
-"""Tests for the current EletroCopilot project JSON Schema 1.1."""
+"""Tests for the historical EletroCopilot project JSON Schema 1.1."""
 
 from __future__ import annotations
 
@@ -90,10 +90,10 @@ def test_current_public_schema_is_valid_draft_2020_12() -> None:
     Draft202012Validator.check_schema(schema)
 
 
-def test_current_public_schema_matches_runtime_version() -> None:
+def test_historical_public_schema_keeps_version_1_1() -> None:
     version = _mapping(_mapping(_schema()["properties"])["schema_version"])
-    assert STREAMLIT_PROJECT_JSON_SCHEMA_VERSION == "1.1"
-    assert version["const"] == STREAMLIT_PROJECT_JSON_SCHEMA_VERSION
+    assert STREAMLIT_PROJECT_JSON_SCHEMA_VERSION == "1.2"
+    assert version["const"] == "1.1"
 
 
 def test_historical_schema_1_0_is_frozen() -> None:
@@ -135,8 +135,9 @@ def test_current_export_matches_public_1_1_schema(with_supply: bool) -> None:
         sistema_alimentacao=_supply() if with_supply else None,
     )
     exported: object = json.loads(export_streamlit_project_to_json(project))
-    _validator().validate(exported)
     assert isinstance(exported, dict)
+    exported["schema_version"] = "1.1"
+    _validator().validate(exported)
     project_data = cast(JsonObject, exported["project"])
     if with_supply:
         supply = _mapping(project_data["sistema_alimentacao"])

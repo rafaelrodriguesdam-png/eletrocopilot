@@ -120,7 +120,7 @@ def test_historical_public_schema_keeps_project_version_1_0() -> None:
     version = _mapping(properties["schema_version"])
 
     assert version["const"] == "1.0"
-    assert STREAMLIT_PROJECT_JSON_SCHEMA_VERSION == "1.1"
+    assert STREAMLIT_PROJECT_JSON_SCHEMA_VERSION == "1.2"
 
 
 def test_current_export_is_not_misclassified_as_historical_1_0() -> None:
