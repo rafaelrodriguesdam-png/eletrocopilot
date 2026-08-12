@@ -1,5 +1,8 @@
 """Deterministic current calculation algorithms."""
 
+from eletrocopilot.engineering.currents.connection_current import (
+    calcular_corrente_circuito_por_ligacao,
+)
 from eletrocopilot.engineering.currents.connection_voltage import (
     CircuitConnectionVoltageKind,
     CircuitConnectionVoltageResolution,
@@ -20,6 +23,7 @@ __all__ = [
     "CircuitCurrentResult",
     "CircuitVoltageResolution",
     "calcular_corrente_circuito",
+    "calcular_corrente_circuito_por_ligacao",
     "calcular_correntes_divisao_circuitos",
     "resolver_tensao_ligacao_circuito",
 ]
