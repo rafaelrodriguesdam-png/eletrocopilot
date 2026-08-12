@@ -606,9 +606,19 @@ pequenas e auditaveis:
 Nenhuma etapa da 24B calcula corrente conforme a ligacao nem realiza
 balanceamento automatico.
 
-## Fase 24C - Planejada
+## Fase 24C - Em andamento
 
-Corrente conforme o tipo de ligacao.
+Corrente conforme o tipo de ligacao, dividida em subfases pequenas e auditaveis:
+
+- **24C-1:** resolucao nominal da tensao a partir da ligacao explicita e do sistema de alimentacao, sem calcular corrente - implementada;
+- **24C-2:** corrente conforme ligacao suportada;
+- **24C-3:** integracao com o plano de ligacoes e tratamento explicito de plano parcial/obsoleto;
+- **24C-4:** integracao ao fluxo reproduzivel;
+- **24C-5:** apresentacao e regressoes finais da fase.
+
+A 24C-1 nao altera o motor de corrente existente. Ligacoes multifase com neutro
+permanecem bloqueadas enquanto o modelo nao representar de forma inequivoca
+qual tensao a carga utiliza.
 
 ## Fase 24D - Planejada
 
