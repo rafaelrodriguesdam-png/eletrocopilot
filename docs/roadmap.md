@@ -613,10 +613,10 @@ Corrente conforme o tipo de ligacao, dividida em subfases pequenas e auditaveis:
 - **24C-1:** resolucao nominal da tensao a partir da ligacao explicita e do sistema de alimentacao, sem calcular corrente - implementada;
 - **24C-2:** corrente aparente conforme ligacao explicitamente suportada, com 1F+N e 2F via I = S / U e rejeicao explicita de 3F - implementada;
 - **24C-3:** integracao deterministica da corrente ao plano de ligacoes, com planos parciais explicitos, bloqueio de plano obsoleto e ausencia de fallback para o motor historico - implementada;
-- **24C-4:** integracao ao fluxo reproduzivel;
+- **24C-4:** integracao deterministica das correntes conforme o plano ao estado reproduzivel, validando a identidade do fingerprint antes do calculo e preservando o schema existente sem digest redundante das correntes - implementada;
 - **24C-5:** apresentacao e regressoes finais da fase.
 
-A proxima evolucao e a Fase 24C-4.
+A proxima evolucao e a Fase 24C-5.
 
 A 24C-1 nao altera o motor de corrente existente. Ligacoes multifase com neutro
 permanecem bloqueadas enquanto o modelo nao representar de forma inequivoca
