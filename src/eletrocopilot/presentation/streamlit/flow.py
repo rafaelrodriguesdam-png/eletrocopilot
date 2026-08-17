@@ -47,6 +47,7 @@ from eletrocopilot.domain.numeric_safety import (
 )
 from eletrocopilot.engineering.circuits import (
     CircuitDivisionResult,
+    PlanoLigacoesCircuitos,
     dividir_circuitos_residenciais,
 )
 from eletrocopilot.engineering.conductors import (
@@ -56,7 +57,9 @@ from eletrocopilot.engineering.conductors import (
 )
 from eletrocopilot.engineering.currents import (
     CircuitCurrentCalculationResult,
+    ResidentialConnectionPlanCurrentReproducibleResult,
     calcular_correntes_divisao_circuitos,
+    calcular_correntes_plano_ligacoes_reproduziveis,
 )
 from eletrocopilot.engineering.exceptions import EngineeringCalculationError
 from eletrocopilot.engineering.load_forecast import (
@@ -1044,6 +1047,29 @@ def execute_streamlit_mvp_flow(
             lista_materiais,
         ),
         relatorio_consolidado_markdown=renderizar_pacote_relatorios_markdown(pacote),
+    )
+
+
+def calculate_streamlit_connection_plan_currents(
+    result: StreamlitFlowResult,
+    plan: PlanoLigacoesCircuitos,
+) -> ResidentialConnectionPlanCurrentReproducibleResult:
+    """Calculate reproducible currents for the explicit plan shown by Streamlit.
+
+    The historical `correntes_circuitos` stored in `StreamlitFlowResult`
+    remains untouched. This helper builds the same residential project
+    fingerprint used by the Streamlit flow and delegates all electrical
+    calculation and reproducibility rules to the engineering layer.
+    """
+
+    fingerprint = create_residential_project_fingerprint(
+        result.projeto,
+        project_schema_version=_PROJECT_SCHEMA_VERSION,
+    )
+    return calcular_correntes_plano_ligacoes_reproduziveis(
+        result.divisao_circuitos,
+        plano=plan,
+        calculation_fingerprint=fingerprint,
     )
 
 
