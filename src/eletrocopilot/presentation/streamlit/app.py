@@ -75,6 +75,7 @@ from eletrocopilot.presentation.streamlit.flow import (
     add_streamlit_load,
     build_streamlit_input_signature,
     build_streamlit_project_summary,
+    calculate_streamlit_connection_plan_currents,
     can_display_streamlit_outputs,
     execute_streamlit_mvp_flow,
     format_streamlit_area_m2,
@@ -2114,6 +2115,13 @@ def _render_bar_chart(
 
 
 def _render_circuits(result: StreamlitFlowResult) -> None:
+    st.markdown("**Corrente de referência do fluxo histórico**")
+    st.caption(
+        "Esta tabela preserva o resultado histórico usado pelo memorial, "
+        "materiais, gráficos e exportações atuais. A corrente conforme a "
+        "ligação manual é apresentada separadamente abaixo."
+    )
+
     current_by_id = {
         corrente.identificacao: corrente
         for corrente in result.correntes_circuitos.circuitos
@@ -2216,10 +2224,18 @@ def _render_circuit_connection_editor(
             return
 
         st.caption(
-            "A tensão e a corrente exibidas na tabela acima continuam sendo "
-            "os resultados do motor atual e ainda não são recalculadas a "
-            "partir destas ligações. Essa integração pertence à Fase 24C."
+            "A tabela acima preserva a corrente de referência do fluxo "
+            "histórico. O resultado conforme a ligação manual é calculado "
+            "separadamente e não substitui silenciosamente esse contrato."
         )
+
+        if plan is None:
+            st.info(
+                "Salve ao menos uma ligação manual para calcular a corrente "
+                "conforme a ligação declarada."
+            )
+        else:
+            _render_connection_plan_currents(result, plan)
 
         connection_options = build_streamlit_circuit_connection_options(supply)
 
@@ -2325,6 +2341,96 @@ def _render_circuit_connection_editor(
             _discard_circuit_connection_plan(
                 "Plano manual de ligações removido da sessão."
             )
+
+
+def _render_connection_plan_currents(
+    result: StreamlitFlowResult,
+    plan: PlanoLigacoesCircuitos,
+) -> None:
+    st.markdown("**Corrente conforme ligação declarada**")
+    st.caption(
+        "Resultado determinístico calculado somente para circuitos com "
+        "ligação manual explícita. Circuitos pendentes não recebem associação "
+        "nem corrente automaticamente."
+    )
+
+    try:
+        calculation = calculate_streamlit_connection_plan_currents(result, plan)
+    except EngineeringCalculationError as exc:
+        st.warning(
+            "Corrente conforme ligação indisponível para o plano atual: " f"{exc}"
+        )
+        return
+    except Exception as exc:
+        _show_unexpected_error(PresentationOperation.GENERATE_RESULTS, exc)
+        return
+
+    connection_by_id = {
+        association.identificacao_circuito: association.ligacao
+        for association in plan.associacoes
+    }
+    rows = [
+        {
+            "Circuito": current.identificacao,
+            "Ligação declarada": format_streamlit_circuit_connection(
+                connection_by_id[current.identificacao]
+            ),
+            "Tensão resolvida (V)": format_streamlit_voltage_v(current.tensao),
+            "Corrente conforme ligação (A)": format_streamlit_current_a(
+                current.corrente
+            ),
+        }
+        for current in calculation.correntes.circuitos
+    ]
+
+    st.dataframe(
+        rows,
+        width="stretch",
+        hide_index=True,
+        column_config={
+            "Circuito": st.column_config.TextColumn(
+                "Circuito",
+                width="medium",
+            ),
+            "Ligação declarada": st.column_config.TextColumn(
+                "Ligação declarada",
+                width="medium",
+            ),
+            "Tensão resolvida (V)": st.column_config.TextColumn(
+                "Tensão resolvida (V)",
+                width="small",
+            ),
+            "Corrente conforme ligação (A)": st.column_config.TextColumn(
+                "Corrente conforme ligação (A)",
+                width="medium",
+            ),
+        },
+    )
+
+    if calculation.correntes.circuitos_pendentes:
+        st.info(
+            "Circuitos sem ligação definida: "
+            + ", ".join(calculation.correntes.circuitos_pendentes)
+            + "."
+        )
+    else:
+        st.info("Todos os circuitos possuem ligação manual explícita.")
+
+    state = calculation.estado_reproduzivel
+    with st.expander(
+        "Rastreabilidade da corrente conforme ligação",
+        expanded=False,
+    ):
+        st.caption(
+            "Os identificadores abaixo registram as entradas técnicas e a "
+            "escolha manual do plano. Eles não certificam conformidade normativa."
+        )
+        st.markdown("**Fingerprint do projeto**")
+        st.code(state.calculation_fingerprint.fingerprint_digest)
+        st.markdown("**Digest do plano de ligações**")
+        st.code(state.connection_plan_digest or "Plano não definido")
+        st.markdown("**Digest do estado reproduzível**")
+        st.code(state.state_digest)
 
 
 def _render_circuit_connection_plan_table(

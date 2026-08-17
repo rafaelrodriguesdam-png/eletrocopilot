@@ -150,9 +150,9 @@ def test_connection_editor_requires_declared_supply_system() -> None:
     assert app.exception == []
 
 
-def test_connection_editor_does_not_claim_current_recalculation() -> None:
+def test_connection_editor_explains_separate_connection_current_flow() -> None:
     app = _generated_demo()
 
-    assert text_contains(app, "ainda não são recalculadas")
-    assert text_contains(app, "fase 24c")
+    assert text_contains(app, "corrente de referência do fluxo histórico")
+    assert text_contains(app, "salve ao menos uma ligação manual")
     assert app.exception == []
