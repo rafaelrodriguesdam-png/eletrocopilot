@@ -577,9 +577,22 @@ de conformidade.
 
 Gate deterministico e imutavel da fundacao, com verificacoes de identidade,
 proveniencia, evidencias do motor, Calculation Ledger, pacote de relatorios,
-ruleset, achados tecnicos e revisao humana. O estado atual esperado e
-`requer_revisao_humana`, estabelecendo o ponto formal de parada para
-acompanhamento do professor antes da Fase 24A.
+ruleset, achados tecnicos e revisao humana. Naquele checkpoint, o estado
+esperado era `requer_revisao_humana`, estabelecendo o ponto formal de parada
+para acompanhamento do professor antes da Fase 24A.
+
+## Fase 23K-F
+
+Reconciliação pós-24C do subsistema de revisão e governança. Esta fase de
+manutenção preserva o gate pré-24A como registro histórico e separa esse
+checkpoint do estado técnico corrente do projeto.
+
+- **23K-F1:** reconciliação histórica da apresentação do gate pré-24A,
+  preservando seu resultado e `release_target` — implementada;
+- **23K-F2:** leitura técnica atual pós-24C, consumindo capacidades já
+  implementadas sem convertê-las em alegações normativas — planejada;
+- **23K-F3:** reconciliação final da revisão, documentação e UX, incluindo a
+  política de registro da revisão humana — planejada.
 
 ## Fase 24A
 

@@ -13,7 +13,7 @@ from eletrocopilot.presentation.streamlit.governance_presenter import (
 )
 
 
-def test_presenter_exposes_current_handoff_state_without_recalculation() -> None:
+def test_presenter_exposes_historical_gate_checkpoint_without_recalculation() -> None:
     gate = execute_streamlit_mvp_flow(build_residential_demo_input()).governance_gate
 
     assert gate.status == "requer_revisao_humana"
@@ -22,7 +22,14 @@ def test_presenter_exposes_current_handoff_state_without_recalculation() -> None
     assert gate.bloqueadas == 0
     assert gate.pendentes >= 1
     assert gate.aprovadas + gate.pendentes + gate.bloqueadas == len(gate.verificacoes)
+    # mensagem deve ser histórica e mencionar revisão humana/professor
+    assert (
+        "checkpoint" in gate.mensagem.casefold()
+        or "histórico" in gate.mensagem.casefold()
+    )
     assert "professor" in gate.mensagem.casefold()
+    # não deve instruir que a Fase 24A ainda deva aguardar como evento futuro atual
+    assert "deve aguardar" not in gate.mensagem.casefold()
 
     with pytest.raises(FrozenInstanceError):
         gate.status = "alterado"  # type: ignore[misc]
