@@ -57,21 +57,27 @@ def test_review_screen_exposes_traceability_without_certification_claim() -> Non
     assert app.exception == []
 
 
-def test_review_screen_marks_the_professor_handoff_gate() -> None:
+def test_review_screen_presents_the_pre_24a_gate_as_historical_marker() -> None:
     app = start_app()
     app = add_environment(app, "Sala")
     app = generate_results(app)
     gate = result(app).governance_gate
-
-    assert text_contains(app, "Gate da fundação para a Fase 24A")
+    assert text_contains(app, "Marco histórico da fundação")
+    assert text_contains(
+        app,
+        "não define a próxima fase do desenvolvimento",
+    )
     assert text_contains(app, gate.status_rotulo)
+    # manter referência à revisão humana / professor no checkpoint histórico
     assert text_contains(app, "acompanhamento do professor")
+    # garantir que não apareça a frase que indica pendência operacional futura
+    assert not text_contains(app, "A Fase 24A deve aguardar")
     metrics = {
         unicodedata.normalize("NFC", metric.label).casefold(): metric.value
         for metric in app.metric
         if metric.label
     }
-    assert metrics["verifica\u00e7\u00f5es aprovadas"] == str(gate.aprovadas)
-    assert metrics["verifica\u00e7\u00f5es pendentes"] == str(gate.pendentes)
-    assert metrics["verifica\u00e7\u00f5es bloqueadas"] == str(gate.bloqueadas)
+    assert metrics["verifica\u00e7\u00f5es do marco aprovadas"] == str(gate.aprovadas)
+    assert metrics["verifica\u00e7\u00f5es do marco pendentes"] == str(gate.pendentes)
+    assert metrics["verifica\u00e7\u00f5es do marco bloqueadas"] == str(gate.bloqueadas)
     assert app.exception == []

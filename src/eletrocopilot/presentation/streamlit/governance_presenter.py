@@ -107,17 +107,18 @@ def build_streamlit_governance_table_rows(
 def _gate_message(status: GovernanceGateStatus) -> str:
     if status == GovernanceGateStatus.LIBERADO:
         return (
-            "A fundação está formalmente liberada para iniciar a Fase 24A, "
-            "sem representar certificação normativa do projeto."
+            "Neste checkpoint histórico, a fundação estava formalmente "
+            "liberada para iniciar a Fase 24A, sem representar certificação "
+            "normativa do projeto."
         )
     if status == GovernanceGateStatus.BLOQUEADO:
         return (
-            "A Fase 24A não deve começar enquanto existirem inconsistências "
-            "bloqueantes no gate."
+            "Neste checkpoint histórico, a Fase 24A não deveria começar "
+            "enquanto existissem inconsistências bloqueantes no gate."
         )
     return (
-        "A fundação técnica está organizada, mas a Fase 24A deve aguardar "
-        "revisão humana e acompanhamento do professor."
+        "Neste checkpoint histórico, a continuidade então planejada para a "
+        "Fase 24A exigia revisão humana e acompanhamento do professor."
     )
 
 

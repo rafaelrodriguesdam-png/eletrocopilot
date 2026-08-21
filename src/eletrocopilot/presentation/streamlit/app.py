@@ -1666,10 +1666,12 @@ def _render_review(
 
 def _render_governance_gate(gate: StreamlitGovernanceGateView) -> None:
     with st.container(border=True):
-        st.markdown("**Gate da fundação para a Fase 24A**")
+        st.markdown("**Marco histórico da fundação — pré-Fase 24A**")
         st.caption(
-            "Decisão de continuidade acadêmica e de desenvolvimento. "
-            "Não representa aprovação normativa ou profissional."
+            "Este registro preserva o gate de governança usado antes do início "
+            "da Fase 24A. Seu resultado representa aquele checkpoint histórico "
+            "e não define a próxima fase do desenvolvimento. Não "
+            "representa aprovação normativa ou profissional."
         )
         if gate.status == "liberado":
             st.toast(gate.mensagem)
@@ -1679,15 +1681,15 @@ def _render_governance_gate(gate: StreamlitGovernanceGateView) -> None:
             st.warning(gate.mensagem)
 
         col_approved, col_pending, col_blocked = st.columns(3)
-        col_approved.metric("Verificações aprovadas", gate.aprovadas)
-        col_pending.metric("Verificações pendentes", gate.pendentes)
-        col_blocked.metric("Verificações bloqueadas", gate.bloqueadas)
+        col_approved.metric("Verificações do marco aprovadas", gate.aprovadas)
+        col_pending.metric("Verificações do marco pendentes", gate.pendentes)
+        col_blocked.metric("Verificações do marco bloqueadas", gate.bloqueadas)
         st.caption(
-            f"Estado: {gate.status_rotulo}. "
-            f"Destino controlado: {gate.release_target}."
+            f"Estado registrado no marco: {gate.status_rotulo}. "
+            f"Destino histórico: {gate.release_target}."
         )
         with st.expander(
-            "Detalhes das verificações do gate",
+            "Detalhes das verificações do marco histórico",
             expanded=False,
         ):
             st.dataframe(
