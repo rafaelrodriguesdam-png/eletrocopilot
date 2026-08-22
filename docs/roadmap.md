@@ -590,7 +590,7 @@ checkpoint do estado técnico corrente do projeto.
 - **23K-F1:** reconciliação histórica da apresentação do gate pré-24A,
   preservando seu resultado e `release_target` — implementada;
 - **23K-F2:** leitura técnica atual pós-24C, consumindo capacidades já
-  implementadas sem convertê-las em alegações normativas — planejada;
+  implementadas sem convertê-las em alegações normativas — implementada;
 - **23K-F3:** reconciliação final da revisão, documentação e UX, incluindo a
   política de registro da revisão humana — planejada.
 
