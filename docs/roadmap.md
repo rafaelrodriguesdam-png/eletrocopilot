@@ -591,8 +591,10 @@ checkpoint do estado técnico corrente do projeto.
   preservando seu resultado e `release_target` — implementada;
 - **23K-F2:** leitura técnica atual pós-24C, consumindo capacidades já
   implementadas sem convertê-las em alegações normativas — implementada;
-- **23K-F3:** reconciliação final da revisão, documentação e UX, incluindo a
-  política de registro da revisão humana — planejada.
+- **23K-F3:** reconciliação final da revisão, documentação e UX, com separação
+  entre estado técnico pós-24C, revisão normativa e marco histórico; política
+  de revisão humana externa e somente leitura explicitada — implementada;
+  reconciliação pós-24C encerrada.
 
 ## Fase 24A
 
@@ -629,7 +631,7 @@ Corrente conforme o tipo de ligacao, dividida em subfases pequenas e auditaveis:
 - **24C-4:** integracao deterministica das correntes conforme o plano ao estado reproduzivel, validando a identidade do fingerprint antes do calculo e preservando o schema existente sem digest redundante das correntes - implementada;
 - **24C-5:** integração à apresentação Streamlit, separando explicitamente a corrente histórica da corrente conforme ligação declarada, com rastreabilidade, planos parciais, bloqueio 3F controlado e regressões finais - implementada.
 
-A proxima evolucao e a Fase 24D.
+A próxima evolução volta a ser a Fase 24D.
 
 A 24C-1 nao altera o motor de corrente existente. Ligacoes multifase com neutro
 permanecem bloqueadas enquanto o modelo nao representar de forma inequivoca

@@ -92,6 +92,10 @@ from eletrocopilot.engineering.review import (
 from eletrocopilot.engineering.review.governance import (
     avaliar_gate_governanca_residencial,
 )
+from eletrocopilot.engineering.review.technical_state import (
+    ResidentialPost24CTechnicalState,
+    construir_estado_tecnico_residencial_pos_24c,
+)
 from eletrocopilot.infrastructure.reports import (
     renderizar_lista_materiais_markdown,
     renderizar_memorial_markdown,
@@ -1070,6 +1074,30 @@ def calculate_streamlit_connection_plan_currents(
         result.divisao_circuitos,
         plano=plan,
         calculation_fingerprint=fingerprint,
+    )
+
+
+def build_streamlit_post_24c_technical_state(
+    result: StreamlitFlowResult,
+    *,
+    plano: PlanoLigacoesCircuitos | None,
+    resultado_correntes: (
+        ResidentialConnectionPlanCurrentReproducibleResult | None
+    ) = None,
+) -> ResidentialPost24CTechnicalState:
+    """Adapt current Streamlit results into the post-24C technical read model."""
+
+    if not isinstance(result, StreamlitFlowResult):
+        raise TypeError("result deve ser StreamlitFlowResult.")
+    fingerprint = create_residential_project_fingerprint(
+        result.projeto,
+        project_schema_version=_PROJECT_SCHEMA_VERSION,
+    )
+    return construir_estado_tecnico_residencial_pos_24c(
+        result.divisao_circuitos,
+        calculation_fingerprint=fingerprint,
+        plano=plano,
+        resultado_correntes=resultado_correntes,
     )
 
 
