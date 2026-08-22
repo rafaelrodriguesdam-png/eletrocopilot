@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from dataclasses import dataclass
+from decimal import Decimal, localcontext
 
 from eletrocopilot.domain.entities import Carga
 from eletrocopilot.domain.enums import TipoCarga
@@ -89,10 +90,24 @@ def _validate_specific_loads(cargas: Iterable[Carga]) -> tuple[Carga, ...]:
 
 
 def _sum_power_values(potencias: tuple[PotenciaVA, ...]) -> PotenciaVA:
-    total = potencias[0].valor
-    for potencia in potencias[1:]:
-        total += potencia.valor
+    values = tuple(potencia.valor for potencia in potencias)
+    minimum_exponent = min(_finite_decimal_exponent(value) for value in values)
+    maximum_adjusted = max(value.adjusted() for value in values)
+    carry_digits = len(str(len(values)))
+    exact_precision = maximum_adjusted - minimum_exponent + carry_digits + 1
+
+    with localcontext() as context:
+        context.prec = max(context.prec, exact_precision)
+        total = sum(values, Decimal(0))
+
     return PotenciaVA(total)
+
+
+def _finite_decimal_exponent(value: Decimal) -> int:
+    exponent = value.as_tuple().exponent
+    if not isinstance(exponent, int):
+        raise EngineeringCalculationError("potencia deve possuir valor decimal finito.")
+    return exponent
 
 
 def _build_specific_load_step(
