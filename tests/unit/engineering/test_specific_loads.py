@@ -52,6 +52,43 @@ def test_calcula_multiplas_cargas_especificas() -> None:
     assert result.ledger.passos[-1].resultado.valor == Decimal("3200")
 
 
+def test_soma_de_cargas_especificas_independe_da_ordem_com_magnitudes_distintas() -> (
+    None
+):
+    cargas = (
+        Carga(
+            nome="Carga 1",
+            tipo=TipoCarga.TUE,
+            potencia_va=PotenciaVA(Decimal("1")),
+            quantidade=1,
+        ),
+        Carga(
+            nome="Carga 2",
+            tipo=TipoCarga.TUE,
+            potencia_va=PotenciaVA(Decimal("1E-12")),
+            quantidade=2,
+        ),
+        Carga(
+            nome="Carga 3",
+            tipo=TipoCarga.TUE,
+            potencia_va=PotenciaVA(Decimal("2E-12")),
+            quantidade=42,
+        ),
+        Carga(
+            nome="Carga 4",
+            tipo=TipoCarga.TUE,
+            potencia_va=PotenciaVA(Decimal("13520819449")),
+            quantidade=998146,
+        ),
+    )
+
+    original = calcular_potencia_total_cargas_especificas(cargas)
+    invertido = calcular_potencia_total_cargas_especificas(reversed(cargas))
+
+    assert original.potencia_total == invertido.potencia_total
+    assert original.potencia_total.valor == Decimal("13495751849741555.000000000086")
+
+
 def test_calcula_tue_com_tensao_sem_usar_tensao_na_formula() -> None:
     carga = Carga(
         nome="Chuveiro eletrico",
