@@ -326,8 +326,10 @@ def _build_circuit_grouping_finding(
         capacidade_id="CAP-CIRCUIT-GROUPING",
         titulo="Divisao final dos circuitos",
         descricao=(
-            "A organizacao atual continua logica e preliminar; ainda depende "
-            "de protecoes, queda de tensao, alimentacao, fases e revisao tecnica."
+            "A organizacao atual continua logica e preliminar. O sistema de "
+            "alimentacao e as ligacoes explicitas ja podem ser representados, "
+            "mas a divisao executiva final ainda depende de protecoes, queda "
+            "de tensao, balanceamento, condutores finais e revisao tecnica."
         ),
         status=NormativeFindingStatus.PENDENTE,
         severidade=NormativeFindingSeverity.ALTA,
@@ -403,8 +405,9 @@ def _build_voltage_provenance_finding(
             NormativeAssumption(
                 identificacao="ASM-VOLTAGE-PROVENANCE-NOT-SUPPLY",
                 descricao=(
-                    "Rastrear a tensao usada nao define o sistema de "
-                    "alimentacao definitivo."
+                    "Esta verificacao cobre a corrente de referencia do "
+                    "fluxo-base e nao substitui a rastreabilidade da corrente "
+                    "conforme ligacao pos-24C."
                 ),
             ),
         ),

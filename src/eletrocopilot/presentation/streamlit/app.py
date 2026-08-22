@@ -25,6 +25,9 @@ from eletrocopilot.domain.numeric_safety import (
     MIN_AMBIENT_TEMPERATURE_C,
 )
 from eletrocopilot.engineering.circuits import PlanoLigacoesCircuitos
+from eletrocopilot.engineering.currents import (
+    ResidentialConnectionPlanCurrentReproducibleResult,
+)
 from eletrocopilot.engineering.exceptions import EngineeringCalculationError
 from eletrocopilot.presentation.error_handling import (
     PresentationOperation,
@@ -74,6 +77,7 @@ from eletrocopilot.presentation.streamlit.flow import (
     add_streamlit_environment,
     add_streamlit_load,
     build_streamlit_input_signature,
+    build_streamlit_post_24c_technical_state,
     build_streamlit_project_summary,
     calculate_streamlit_connection_plan_currents,
     can_display_streamlit_outputs,
@@ -114,6 +118,10 @@ from eletrocopilot.presentation.streamlit.review_presenter import (
     filter_streamlit_review_findings,
     format_review_severity_filter,
     format_review_status_filter,
+)
+from eletrocopilot.presentation.streamlit.technical_state_presenter import (
+    StreamlitPost24CTechnicalStateView,
+    build_streamlit_post_24c_technical_state_view,
 )
 
 _ENVIRONMENTS_STATE_KEY = "eletrocopilot_streamlit_environments"
@@ -1580,11 +1588,16 @@ def _render_result(
     with tabs[1]:
         _render_charts(result)
     with tabs[2]:
-        _render_circuits(result)
+        connection_current_result = _render_circuits(result)
     with tabs[3]:
         _render_conductors(result)
     with tabs[4]:
-        _render_review(result.revisao, result.governance_gate)
+        _render_review(
+            result,
+            result.revisao,
+            result.governance_gate,
+            connection_current_result,
+        )
     with tabs[5]:
         _render_markdown_output(
             result.memorial_markdown,
@@ -1655,11 +1668,25 @@ def _render_result_guidance() -> None:
 
 
 def _render_review(
+    result: StreamlitFlowResult,
     review: StreamlitReviewView,
     gate: StreamlitGovernanceGateView,
+    connection_current_result: (
+        ResidentialConnectionPlanCurrentReproducibleResult | None
+    ) = None,
 ) -> None:
     try:
-        _render_review_content(review, gate)
+        plan = _current_circuit_connection_plan()
+        technical_state = build_streamlit_post_24c_technical_state(
+            result,
+            plano=plan,
+            resultado_correntes=connection_current_result,
+        )
+        _render_review_content(
+            review,
+            gate,
+            build_streamlit_post_24c_technical_state_view(technical_state),
+        )
     except Exception as exc:
         _show_unexpected_error(PresentationOperation.RENDER_REVIEW, exc)
 
@@ -1716,9 +1743,10 @@ def _render_governance_gate(gate: StreamlitGovernanceGateView) -> None:
 def _render_review_content(
     review: StreamlitReviewView,
     gate: StreamlitGovernanceGateView,
+    technical_state: StreamlitPost24CTechnicalStateView,
 ) -> None:
-    _render_governance_gate(gate)
-    st.markdown("**Revisão técnica do projeto**")
+    _render_post_24c_technical_state(technical_state)
+    st.markdown("**Revisão normativa do escopo implementado**")
     st.warning(
         "Esta revisão apresenta verificações determinísticas dentro do escopo "
         "implementado. Ela não representa certificação, aprovação profissional "
@@ -1727,6 +1755,11 @@ def _render_review_content(
     st.caption(
         "Os estados abaixo vêm do caso de uso de revisão. A interface apenas "
         "organiza os achados e não recalcula regras elétricas."
+    )
+    st.info(
+        "A revisão humana permanece externa ao aplicativo nesta versão. A "
+        "interface é somente leitura e não registra identidade, decisão ou "
+        "assinatura de revisor."
     )
     st.caption(
         "Identificadores e hashes servem somente para rastreabilidade; "
@@ -1883,6 +1916,75 @@ def _render_review_content(
                 st.markdown("**Dependências bloqueantes**")
                 for dependency in finding.dependencias_bloqueantes:
                     st.warning(f"{dependency.tipo_rotulo}: {dependency.descricao}")
+    _render_governance_gate(gate)
+
+
+def _render_post_24c_technical_state(
+    state: StreamlitPost24CTechnicalStateView,
+) -> None:
+    st.markdown("**Estado técnico atual pós-24C**")
+    st.caption(
+        "Leitura técnica do estado atualmente implementado. Não é revisão "
+        "normativa, certificação ou aprovação profissional."
+    )
+    cols = st.columns(4)
+    cols[0].metric("Sistema de alimentação", state.supply_status_label)
+    cols[1].metric("Circuitos atuais", state.circuit_count)
+    cols[2].metric("Plano de ligações", state.plan_freshness_label)
+    cols[3].metric("Corrente conforme ligação", state.current_result_status_label)
+    cols = st.columns(4)
+    cols[0].metric("Circuitos associados", state.associated_circuit_count)
+    cols[1].metric("Sem associação", state.without_association_count)
+    cols[2].metric("Correntes calculadas", state.calculated_current_count)
+    cols[3].metric("Correntes pendentes", state.pending_current_count)
+    st.caption(
+        f"Fases disponíveis: {state.phases_label}. Neutro: {state.neutral_label}. "
+        f"F-N: {state.phase_neutral_voltage_label}; "
+        f"F-F: {state.phase_phase_voltage_label}."
+    )
+    if not state.has_plan:
+        st.info("Nenhuma ligação manual foi registrada; o plano não está definido.")
+    if state.circuits_without_association:
+        st.caption(
+            "Circuitos sem associação: "
+            + ", ".join(state.circuits_without_association)
+            + "."
+        )
+    if state.has_current_result:
+        st.caption(
+            "Correntes calculadas: "
+            + (", ".join(state.calculated_current_circuit_ids) or "nenhuma")
+            + ". Pendentes: "
+            + (", ".join(state.pending_current_circuit_ids) or "nenhuma")
+            + "."
+        )
+    with st.expander("Rastreabilidade técnica pós-24C", expanded=False):
+        st.caption(
+            "Fingerprints e digests são identificadores de rastreabilidade, "
+            "não selos de conformidade."
+        )
+        st.markdown(f"**Schema do read model:** {state.schema_version}")
+        st.markdown("**Fingerprint atual**")
+        st.code(state.fingerprint_digest)
+        st.markdown("**Digest do plano**")
+        st.code(state.connection_plan_digest or "Plano não definido")
+        st.markdown("**State digest**")
+        st.code(state.state_digest)
+        if state.calculation_fingerprint_matches is not None:
+            st.caption(
+                "Freshness reproduz\u00edvel \u2014 fingerprint: "
+                f"{_format_optional_bool(state.calculation_fingerprint_matches)}; "
+                "plano: "
+                f"{_format_optional_bool(state.connection_plan_digest_matches)}; "
+                "estado: "
+                f"{_format_optional_bool(state.state_digest_matches)}."
+            )
+
+
+def _format_optional_bool(value: bool | None) -> str:
+    if value is None:
+        return "N\u00e3o avali\u00e1vel"
+    return "Sim" if value else "N\u00e3o"
 
 
 def _render_csv_exports(result: StreamlitFlowResult) -> None:
@@ -2116,7 +2218,9 @@ def _render_bar_chart(
         )
 
 
-def _render_circuits(result: StreamlitFlowResult) -> None:
+def _render_circuits(
+    result: StreamlitFlowResult,
+) -> ResidentialConnectionPlanCurrentReproducibleResult | None:
     st.markdown("**Corrente de referência do fluxo histórico**")
     st.caption(
         "Esta tabela preserva o resultado histórico usado pelo memorial, "
@@ -2175,12 +2279,12 @@ def _render_circuits(result: StreamlitFlowResult) -> None:
         },
     )
 
-    _render_circuit_connection_editor(result)
+    return _render_circuit_connection_editor(result)
 
 
 def _render_circuit_connection_editor(
     result: StreamlitFlowResult,
-) -> None:
+) -> ResidentialConnectionPlanCurrentReproducibleResult | None:
     plan = _current_circuit_connection_plan()
     supply = result.projeto.sistema_alimentacao
 
@@ -2216,14 +2320,14 @@ def _render_circuit_connection_editor(
                 _discard_circuit_connection_plan(
                     "Plano de ligações desatualizado descartado."
                 )
-            return
+            return None
 
         if supply is None:
             st.info(
                 "Declare o sistema de alimentação e gere novamente os "
                 "resultados para habilitar as ligações manuais."
             )
-            return
+            return None
 
         st.caption(
             "A tabela acima preserva a corrente de referência do fluxo "
@@ -2237,7 +2341,7 @@ def _render_circuit_connection_editor(
                 "conforme a ligação declarada."
             )
         else:
-            _render_connection_plan_currents(result, plan)
+            connection_current_result = _render_connection_plan_currents(result, plan)
 
         connection_options = build_streamlit_circuit_connection_options(supply)
 
@@ -2318,7 +2422,7 @@ def _render_circuit_connection_editor(
                 EngineeringCalculationError,
             ) as exc:
                 st.error(str(exc))
-                return
+                return None
 
             st.session_state[_CIRCUIT_CONNECTION_PLAN_STATE_KEY] = updated_plan
             _clear_circuit_connection_editor_state()
@@ -2343,12 +2447,13 @@ def _render_circuit_connection_editor(
             _discard_circuit_connection_plan(
                 "Plano manual de ligações removido da sessão."
             )
+        return connection_current_result if plan is not None else None
 
 
 def _render_connection_plan_currents(
     result: StreamlitFlowResult,
     plan: PlanoLigacoesCircuitos,
-) -> None:
+) -> ResidentialConnectionPlanCurrentReproducibleResult | None:
     st.markdown("**Corrente conforme ligação declarada**")
     st.caption(
         "Resultado determinístico calculado somente para circuitos com "
@@ -2362,10 +2467,10 @@ def _render_connection_plan_currents(
         st.warning(
             "Corrente conforme ligação indisponível para o plano atual: " f"{exc}"
         )
-        return
+        return None
     except Exception as exc:
         _show_unexpected_error(PresentationOperation.GENERATE_RESULTS, exc)
-        return
+        return None
 
     connection_by_id = {
         association.identificacao_circuito: association.ligacao
@@ -2433,6 +2538,7 @@ def _render_connection_plan_currents(
         st.code(state.connection_plan_digest or "Plano não definido")
         st.markdown("**Digest do estado reproduzível**")
         st.code(state.state_digest)
+    return calculation
 
 
 def _render_circuit_connection_plan_table(
