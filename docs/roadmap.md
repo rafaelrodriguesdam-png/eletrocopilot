@@ -641,9 +641,18 @@ qual tensao a carga utiliza.
 
 - **24D-1:** agregacao descritiva das correntes ja calculadas por fase,
   conforme plano manual explicito, com preservacao de planos parciais e
-  bloqueio de 3F - implementada.
+  bloqueio de 3F - implementada;
+- **24D-2:** metricas descritivas de desequilibrio entre as correntes por fase,
+  incluindo minimo, maximo, amplitude, empates e diferencas absolutas entre
+  pares, sem percentual, limite normativo ou sugestao automatica - implementada;
+- **24D-3:** integracao reproduzivel das metricas ao fluxo tecnico, sem
+  recalculo de corrente - planejada;
+- **24D-4:** apresentacao e interacao para balanceamento manual de fases, sem
+  sugestao automatica - planejada;
+- **24D-5:** regressões finais e encerramento da Fase 24D - planejada.
 
-Balanceamento manual de fases.
+A Fase 24D permanece manual e descritiva. Selecao ou sugestao automatica de
+fases permanece reservada para a Fase 24E.
 
 ## Fase 24E - Planejada
 
