@@ -19,6 +19,8 @@ O resultado é descritivo e aritmético, não normativo. Ligações 3F são
 bloqueadas explicitamente, assim como ligações multifásicas com neutro, que
 continuam fora do suporte da 24C.
 
-Média, desequilíbrio, limiares, classificação e sugestões automáticas ficam
-para as fases 24D-2 e 24D-4. Seleção automática, condutores, proteção e demais
-decisões de projeto permanecem posteriores, incluindo a Fase 24E.
+Métricas descritivas de desequilíbrio ficam para a Fase 24D-2; integração
+reproduzível, interação de balanceamento manual e regressões finais permanecem
+nas subfases seguintes da 24D. Limiares normativos, classificação e seleção ou
+sugestão automática não pertencem à 24D. Condutores, proteção e demais decisões
+de projeto permanecem posteriores, incluindo a Fase 24E.
