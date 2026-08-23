@@ -637,7 +637,11 @@ A 24C-1 nao altera o motor de corrente existente. Ligacoes multifase com neutro
 permanecem bloqueadas enquanto o modelo nao representar de forma inequivoca
 qual tensao a carga utiliza.
 
-## Fase 24D - Planejada
+## Fase 24D - Em andamento
+
+- **24D-1:** agregacao descritiva das correntes ja calculadas por fase,
+  conforme plano manual explicito, com preservacao de planos parciais e
+  bloqueio de 3F - implementada.
 
 Balanceamento manual de fases.
 
