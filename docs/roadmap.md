@@ -645,8 +645,9 @@ qual tensao a carga utiliza.
 - **24D-2:** metricas descritivas de desequilibrio entre as correntes por fase,
   incluindo minimo, maximo, amplitude, empates e diferencas absolutas entre
   pares, sem percentual, limite normativo ou sugestao automatica - implementada;
-- **24D-3:** integracao reproduzivel das metricas ao fluxo tecnico, sem
-  recalculo de corrente - planejada;
+- **24D-3:** integracao reproduzivel das metricas ao fluxo tecnico, encadeando
+  correntes por ligacao, agregacao por fase e metricas sob o mesmo estado
+  reproduzivel, sem novo digest ou recalculo redundante - implementada;
 - **24D-4:** apresentacao e interacao para balanceamento manual de fases, sem
   sugestao automatica - planejada;
 - **24D-5:** regressões finais e encerramento da Fase 24D - planejada.
