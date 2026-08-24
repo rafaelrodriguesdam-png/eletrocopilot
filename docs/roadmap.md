@@ -637,7 +637,7 @@ A 24C-1 nao altera o motor de corrente existente. Ligacoes multifase com neutro
 permanecem bloqueadas enquanto o modelo nao representar de forma inequivoca
 qual tensao a carga utiliza.
 
-## Fase 24D - Em andamento
+## Fase 24D - Concluida
 
 - **24D-1:** agregacao descritiva das correntes ja calculadas por fase,
   conforme plano manual explicito, com preservacao de planos parciais e
@@ -651,12 +651,31 @@ qual tensao a carga utiliza.
 - **24D-4:** apresentacao e interacao para balanceamento manual de fases, com
   correntes por fase, extremos, amplitude, diferencas entre pares, pendencias
   e rastreabilidade, sem recomendacao ou sugestao automatica - implementada;
-- **24D-5:** regressões finais e encerramento da Fase 24D - planejada.
+- **24D-5:** regressoes finais, protecao contra apresentacao de estado
+  desatualizado e encerramento da Fase 24D - implementada.
 
 A Fase 24D permanece manual e descritiva. Selecao ou sugestao automatica de
 fases permanece reservada para a Fase 24E.
 
-## Fase 24E - Planejada
+## Fase 24UX - Planejada antes da 24E
+
+Reavaliacao dedicada da experiencia do usuario, arquitetura de informacao e
+frontend antes da introducao da sugestao automatica de balanceamento.
+
+A fase deve:
+
+- estabelecer um baseline mensuravel da experiencia atual;
+- separar fluxo principal de informacoes avancadas de auditoria;
+- prototipar uma reorganizacao multipagina do Streamlit;
+- realizar um spike controlado com alternativa Python-first, inicialmente
+  NiceGUI;
+- comparar as alternativas com as mesmas tarefas e criterios de UX,
+  testabilidade, manutencao, deploy e custo de migracao;
+- registrar a decisao arquitetural antes de qualquer migracao ampla.
+
+Nenhuma tecnologia de frontend e considerada escolhida antecipadamente.
+
+## Fase 24E - Planejada apos a 24UX
 
 Sugestao deterministica de balanceamento.
 
