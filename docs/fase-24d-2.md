@@ -74,7 +74,7 @@ determinísticas continuam reservadas para a Fase 24E.
 
 Após a 24D-2 permanecem planejadas:
 
-- **24D-3:** integração reproduzível das métricas ao fluxo técnico;
+- **24D-3:** integração reproduzível das métricas ao fluxo técnico — implementada;
 - **24D-4:** apresentação e interação para balanceamento manual;
 - **24D-5:** regressões finais e encerramento da Fase 24D.
 
