@@ -45,6 +45,10 @@ from eletrocopilot.domain.numeric_safety import (
     validate_positive_safe_decimal,
     validate_safe_decimal_range,
 )
+from eletrocopilot.engineering.balancing import (
+    ResidentialPhaseMetricsReproducibleResult,
+    calcular_metricas_desequilibrio_fases_reproduziveis,
+)
 from eletrocopilot.engineering.circuits import (
     CircuitDivisionResult,
     PlanoLigacoesCircuitos,
@@ -1071,6 +1075,28 @@ def calculate_streamlit_connection_plan_currents(
         project_schema_version=_PROJECT_SCHEMA_VERSION,
     )
     return calcular_correntes_plano_ligacoes_reproduziveis(
+        result.divisao_circuitos,
+        plano=plan,
+        calculation_fingerprint=fingerprint,
+    )
+
+
+def calculate_streamlit_manual_phase_balance(
+    result: StreamlitFlowResult,
+    plan: PlanoLigacoesCircuitos,
+) -> ResidentialPhaseMetricsReproducibleResult:
+    """Calculate reproducible descriptive phase metrics for the manual plan."""
+
+    if not isinstance(result, StreamlitFlowResult):
+        raise TypeError("result deve ser StreamlitFlowResult.")
+    if not isinstance(plan, PlanoLigacoesCircuitos):
+        raise TypeError("plan deve ser PlanoLigacoesCircuitos.")
+
+    fingerprint = create_residential_project_fingerprint(
+        result.projeto,
+        project_schema_version=_PROJECT_SCHEMA_VERSION,
+    )
+    return calcular_metricas_desequilibrio_fases_reproduziveis(
         result.divisao_circuitos,
         plano=plan,
         calculation_fingerprint=fingerprint,

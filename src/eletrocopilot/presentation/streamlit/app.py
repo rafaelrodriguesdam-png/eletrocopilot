@@ -79,7 +79,7 @@ from eletrocopilot.presentation.streamlit.flow import (
     build_streamlit_input_signature,
     build_streamlit_post_24c_technical_state,
     build_streamlit_project_summary,
-    calculate_streamlit_connection_plan_currents,
+    calculate_streamlit_manual_phase_balance,
     can_display_streamlit_outputs,
     execute_streamlit_mvp_flow,
     format_streamlit_area_m2,
@@ -109,6 +109,10 @@ from eletrocopilot.presentation.streamlit.json_local import (
     export_streamlit_project_to_json,
     import_streamlit_project_bundle_from_json,
     validate_json_uploaded_file_size,
+)
+from eletrocopilot.presentation.streamlit.phase_balance_presenter import (
+    StreamlitManualPhaseBalanceView,
+    build_streamlit_manual_phase_balance_view,
 )
 from eletrocopilot.presentation.streamlit.review_presenter import (
     REVIEW_SEVERITY_FILTER_OPTIONS,
@@ -2462,7 +2466,7 @@ def _render_connection_plan_currents(
     )
 
     try:
-        calculation = calculate_streamlit_connection_plan_currents(result, plan)
+        phase_calculation = calculate_streamlit_manual_phase_balance(result, plan)
     except EngineeringCalculationError as exc:
         st.warning(
             "Corrente conforme ligação indisponível para o plano atual: " f"{exc}"
@@ -2471,6 +2475,11 @@ def _render_connection_plan_currents(
     except Exception as exc:
         _show_unexpected_error(PresentationOperation.GENERATE_RESULTS, exc)
         return None
+
+    calculation = ResidentialConnectionPlanCurrentReproducibleResult(
+        correntes=phase_calculation.correntes,
+        estado_reproduzivel=phase_calculation.estado_reproduzivel,
+    )
 
     connection_by_id = {
         association.identificacao_circuito: association.ligacao
@@ -2538,7 +2547,98 @@ def _render_connection_plan_currents(
         st.code(state.connection_plan_digest or "Plano não definido")
         st.markdown("**Digest do estado reproduzível**")
         st.code(state.state_digest)
+    _render_manual_phase_balance_metrics(
+        build_streamlit_manual_phase_balance_view(phase_calculation)
+    )
     return calculation
+
+
+def _render_manual_phase_balance_metrics(
+    view: StreamlitManualPhaseBalanceView,
+) -> None:
+    st.markdown("**Balanceamento manual — leitura descritiva**")
+    st.caption(
+        "As métricas abaixo descrevem somente o plano manual atualmente "
+        "salvo. A tela não recomenda fase, não aplica limite normativo e "
+        "não classifica o resultado como adequado ou inadequado."
+    )
+
+    phase_columns = st.columns(len(view.correntes_fases))
+    for column, phase_current in zip(
+        phase_columns,
+        view.correntes_fases,
+        strict=True,
+    ):
+        column.metric(
+            f"Corrente {phase_current.fase}",
+            phase_current.corrente,
+        )
+
+    col_minimum, col_maximum, col_amplitude = st.columns(3)
+    col_minimum.metric(
+        "Corrente mínima",
+        view.corrente_minima,
+    )
+    col_maximum.metric(
+        "Corrente máxima",
+        view.corrente_maxima,
+    )
+    col_amplitude.metric(
+        "Amplitude entre fases",
+        view.amplitude,
+    )
+
+    st.caption(
+        f"Fases com menor corrente: {view.fases_minimas}. "
+        f"Fases com maior corrente: {view.fases_maximas}."
+    )
+
+    if view.diferencas_pares:
+        st.markdown("**Diferenças absolutas entre fases**")
+        st.dataframe(
+            [
+                {
+                    "Par de fases": item.fases,
+                    "Diferença de corrente": item.diferenca,
+                }
+                for item in view.diferencas_pares
+            ],
+            width="stretch",
+            hide_index=True,
+            column_config={
+                "Par de fases": st.column_config.TextColumn(
+                    "Par de fases",
+                    width="medium",
+                ),
+                "Diferença de corrente": st.column_config.TextColumn(
+                    "Diferença de corrente",
+                    width="medium",
+                ),
+            },
+        )
+
+    if view.circuitos_pendentes:
+        st.info(
+            "Circuitos ainda sem ligação: " + ", ".join(view.circuitos_pendentes) + "."
+        )
+    else:
+        st.info("Todos os circuitos considerados possuem ligação manual explícita.")
+
+    st.caption(
+        "Para comparar outro arranjo, altere manualmente as ligações acima "
+        "e salve novamente o plano. Nenhuma alteração é sugerida "
+        "automaticamente."
+    )
+
+    with st.expander(
+        "Rastreabilidade do balanceamento manual",
+        expanded=False,
+    ):
+        st.caption(
+            "O digest identifica o estado técnico reproduzível usado nestas "
+            "métricas; não representa aprovação ou conformidade normativa."
+        )
+        st.code(view.state_digest)
 
 
 def _render_circuit_connection_plan_table(

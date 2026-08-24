@@ -86,7 +86,7 @@ Ligações trifásicas continuam bloqueadas conforme os limites atuais da
 
 Após a 24D-3 permanecem:
 
-- **24D-4:** apresentação e interação para balanceamento manual;
+- **24D-4:** apresentação e interação para balanceamento manual — implementada;
 - **24D-5:** regressões finais e encerramento da Fase 24D.
 
 Sugestão automática determinística de fases permanece reservada para a
