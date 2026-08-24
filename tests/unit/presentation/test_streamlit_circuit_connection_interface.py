@@ -210,3 +210,85 @@ def test_manual_phase_metrics_do_not_present_automatic_recommendation() -> None:
     assert text_contains(app, "nenhuma alteracao e sugerida automaticamente")
     assert not text_contains(app, "fase recomendada")
     assert app.exception == []
+
+
+def test_removing_plan_removes_manual_phase_metrics() -> None:
+    app = _generated_demo()
+    app = _save_first_circuit_on_f2(app)
+
+    assert text_contains(
+        app,
+        "balanceamento manual — leitura descritiva",
+    )
+    assert circuit_connection_plan(app) is not None
+
+    app = click_button(app, "remover plano de ligacoes")
+
+    assert circuit_connection_plan(app) is None
+    assert metric_value(app, "plano de ligacoes") == "Não definido"
+    assert not text_contains(
+        app,
+        "balanceamento manual — leitura descritiva",
+    )
+    assert app.exception == []
+
+
+def test_stale_plan_does_not_expose_manual_phase_metrics_as_current() -> None:
+    app = _generated_demo()
+    app = _save_first_circuit_on_f2(app)
+
+    assert text_contains(
+        app,
+        "balanceamento manual — leitura descritiva",
+    )
+
+    app = set_checkbox(app, "f3", True)
+    app = click_button(app, "salvar")
+    app = generate_results(app)
+
+    assert circuit_connection_plan(app) is not None
+    assert metric_value(app, "plano de ligacoes") == "Desatualizado"
+    assert text_contains(
+        app,
+        "não será reaproveitado silenciosamente",
+    )
+    assert not text_contains(
+        app,
+        "balanceamento manual — leitura descritiva",
+    )
+    assert app.exception == []
+
+
+def test_mixed_manual_plan_keeps_loaded_phases_and_pending_circuits() -> None:
+    app = _generated_demo()
+
+    circuits = result(app).divisao_circuitos.circuitos
+    first_id = circuits[0].identificacao
+    second_id = circuits[1].identificacao
+
+    app = set_selectbox(
+        app,
+        label_key(f"Ligação de {first_id}"),
+        1,
+    )
+    app = set_selectbox(
+        app,
+        label_key(f"Ligação de {second_id}"),
+        2,
+    )
+    app = click_button(app, "salvar plano de ligacoes")
+
+    plan = circuit_connection_plan(app)
+
+    assert plan is not None
+    assert len(plan.associacoes) == 2
+    assert plan.associacoes[0].identificacao_circuito == first_id
+    assert plan.associacoes[0].ligacao.fases_utilizadas == (FaseAlimentacao.FASE_1,)
+    assert plan.associacoes[1].identificacao_circuito == second_id
+    assert plan.associacoes[1].ligacao.fases_utilizadas == (FaseAlimentacao.FASE_2,)
+
+    assert not metric_value(app, "corrente f1").startswith("0")
+    assert not metric_value(app, "corrente f2").startswith("0")
+    assert text_contains(app, "diferenças absolutas entre fases")
+    assert text_contains(app, "circuitos ainda sem ligacao")
+    assert app.exception == []
