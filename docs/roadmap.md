@@ -648,8 +648,9 @@ qual tensao a carga utiliza.
 - **24D-3:** integracao reproduzivel das metricas ao fluxo tecnico, encadeando
   correntes por ligacao, agregacao por fase e metricas sob o mesmo estado
   reproduzivel, sem novo digest ou recalculo redundante - implementada;
-- **24D-4:** apresentacao e interacao para balanceamento manual de fases, sem
-  sugestao automatica - planejada;
+- **24D-4:** apresentacao e interacao para balanceamento manual de fases, com
+  correntes por fase, extremos, amplitude, diferencas entre pares, pendencias
+  e rastreabilidade, sem recomendacao ou sugestao automatica - implementada;
 - **24D-5:** regressões finais e encerramento da Fase 24D - planejada.
 
 A Fase 24D permanece manual e descritiva. Selecao ou sugestao automatica de

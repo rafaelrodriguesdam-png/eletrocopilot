@@ -156,3 +156,57 @@ def test_connection_editor_explains_separate_connection_current_flow() -> None:
     assert text_contains(app, "corrente de referência do fluxo histórico")
     assert text_contains(app, "salve ao menos uma ligação manual")
     assert app.exception == []
+
+
+def test_manual_phase_metrics_appear_after_saving_plan() -> None:
+    app = _generated_demo()
+
+    assert not text_contains(
+        app,
+        "balanceamento manual — leitura descritiva",
+    )
+
+    app = _save_first_circuit_on_f2(app)
+
+    assert text_contains(
+        app,
+        "balanceamento manual — leitura descritiva",
+    )
+    assert metric_value(app, "corrente f1").startswith("0")
+    assert not metric_value(app, "corrente f2").startswith("0")
+    assert metric_value(app, "corrente minima")
+    assert metric_value(app, "corrente maxima")
+    assert metric_value(app, "amplitude entre fases")
+    assert text_contains(app, "fases com maior corrente: f2")
+    assert text_contains(app, "circuitos ainda sem ligacao")
+    assert app.exception == []
+
+
+def test_manual_phase_change_updates_descriptive_extremes() -> None:
+    app = _generated_demo()
+    app = _save_first_circuit_on_f2(app)
+
+    assert text_contains(app, "fases com maior corrente: f2")
+    assert text_contains(app, "fases com menor corrente: f1")
+
+    first_circuit_id = result(app).divisao_circuitos.circuitos[0].identificacao
+    app = set_selectbox(
+        app,
+        label_key(f"Ligação de {first_circuit_id}"),
+        1,
+    )
+    app = click_button(app, "salvar plano de ligacoes")
+
+    assert text_contains(app, "fases com maior corrente: f1")
+    assert text_contains(app, "fases com menor corrente: f2")
+    assert app.exception == []
+
+
+def test_manual_phase_metrics_do_not_present_automatic_recommendation() -> None:
+    app = _generated_demo()
+    app = _save_first_circuit_on_f2(app)
+
+    assert text_contains(app, "a tela nao recomenda fase")
+    assert text_contains(app, "nenhuma alteracao e sugerida automaticamente")
+    assert not text_contains(app, "fase recomendada")
+    assert app.exception == []
