@@ -681,9 +681,9 @@ do snapshot de encerramento da 24D.
 
 Subfases:
 
-- **24UX-0:** baseline de UX, arquitetura, fluxos e criterios - em andamento;
-- **24UX-1a:** decomposicao de estado e componentes do frontend sem alteracao
-  funcional - planejada;
+- **24UX-0:** baseline de UX, arquitetura, fluxos e criterios - implementada;
+- **24UX-1a:** decomposicao inicial do gerenciamento de estado do frontend,
+  preservando comportamento e contratos existentes - implementada;
 - **24UX-1b:** reorganizacao Streamlit multipagina - planejada;
 - **24UX-2:** validacao mensuravel da interface reorganizada e gate de decisao
   - planejada;
