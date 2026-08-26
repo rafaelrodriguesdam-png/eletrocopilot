@@ -123,12 +123,16 @@ from eletrocopilot.presentation.streamlit.review_presenter import (
     format_review_severity_filter,
     format_review_status_filter,
 )
+from eletrocopilot.presentation.streamlit.state import editing as editing_state
+from eletrocopilot.presentation.streamlit.state import (
+    environments as environments_state,
+)
+from eletrocopilot.presentation.streamlit.state import flash as flash_state
 from eletrocopilot.presentation.streamlit.technical_state_presenter import (
     StreamlitPost24CTechnicalStateView,
     build_streamlit_post_24c_technical_state_view,
 )
 
-_ENVIRONMENTS_STATE_KEY = "eletrocopilot_streamlit_environments"
 _SUPPLY_SYSTEM_STATE_KEY = "eletrocopilot_streamlit_supply_system"
 _SUPPLY_EDITOR_RESET_PENDING_STATE_KEY = (
     "eletrocopilot_streamlit_supply_editor_reset_pending"
@@ -157,20 +161,11 @@ _CONDUCTOR_METHOD_STATE_KEY = "eletrocopilot_streamlit_conductor_method"
 _CONDUCTOR_LOADED_STATE_KEY = "eletrocopilot_streamlit_conductor_loaded"
 _CONDUCTOR_INSTALLATION_STATE_KEY = "eletrocopilot_streamlit_conductor_installation"
 _CONDUCTOR_TEMPERATURE_STATE_KEY = "eletrocopilot_streamlit_conductor_temperature"
-_EDIT_TARGET_STATE_KEY = "eletrocopilot_streamlit_edit_target"
-_EDIT_KIND_ENVIRONMENT = "environment"
-_EDIT_KIND_LOAD = "load"
-_LEGACY_EDIT_STATE_KEYS = (
-    "eletrocopilot_streamlit_environment_edit_index",
-    "eletrocopilot_streamlit_load_edit_environment_index",
-    "eletrocopilot_streamlit_load_edit_index",
-)
 _ENVIRONMENT_ACTION_INDEX_STATE_KEY = "eletrocopilot_streamlit_environment_action_index"
 _LOAD_ACTION_INDEX_STATE_KEY = "eletrocopilot_streamlit_load_action_index"
 _LOAD_CREATE_ENVIRONMENT_INDEX_STATE_KEY = (
     "eletrocopilot_streamlit_load_create_environment_index"
 )
-_FLASH_MESSAGE_STATE_KEY = "eletrocopilot_streamlit_flash_message"
 _PROJECT_JSON_UPLOAD_STATE_KEY = "eletrocopilot_streamlit_project_json_upload"
 _DEMO_LOAD_CONFIRMATION_PENDING_STATE_KEY = (
     "eletrocopilot_streamlit_demo_load_confirmation_pending"
@@ -188,7 +183,72 @@ BETA_NOTICE_TEXT = (
     "e não substitui validação profissional."
 )
 
-type EditTarget = tuple[str, int, int | None]
+
+def _session_state() -> editing_state.SessionState:
+    """Adapt Streamlit SessionStateProxy to the extracted state contract."""
+
+    return cast(editing_state.SessionState, st.session_state)
+
+
+def _current_environment_edit_index(
+    environments: list[StreamlitEnvironmentInput],
+) -> int | None:
+    return editing_state.current_environment_edit_index(
+        _session_state(),
+        environments,
+    )
+
+
+def _current_load_edit_target(
+    environments: list[StreamlitEnvironmentInput],
+) -> tuple[int, int] | None:
+    return editing_state.current_load_edit_target(
+        _session_state(),
+        environments,
+    )
+
+
+def _current_edit_target(
+    environments: list[StreamlitEnvironmentInput],
+) -> editing_state.EditTarget | None:
+    return editing_state.current_edit_target(
+        _session_state(),
+        environments,
+    )
+
+
+def _has_active_edit(environments: list[StreamlitEnvironmentInput]) -> bool:
+    return editing_state.has_active_edit(
+        _session_state(),
+        environments,
+    )
+
+
+def _set_environment_edit_target(environment_index: int) -> None:
+    editing_state.set_environment_edit_target(
+        _session_state(),
+        environment_index,
+    )
+
+
+def _set_load_edit_target(environment_index: int, load_index: int) -> None:
+    editing_state.set_load_edit_target(
+        _session_state(),
+        environment_index,
+        load_index,
+    )
+
+
+def _clear_edit_state() -> None:
+    editing_state.clear_edit_state(_session_state())
+
+
+def _clear_out_of_range_index(key: str, length: int) -> None:
+    editing_state.clear_out_of_range_index(
+        _session_state(),
+        key,
+        length,
+    )
 
 
 def main() -> None:
@@ -299,7 +359,7 @@ def _render_project_summary(summary: StreamlitProjectSummary) -> None:
 def _initialize_session_state() -> None:
     st.session_state.setdefault(_PROJECT_NAME_STATE_KEY, "Projeto residencial")
     st.session_state.setdefault(_PROJECT_VOLTAGE_STATE_KEY, 127.0)
-    st.session_state.setdefault(_ENVIRONMENTS_STATE_KEY, [])
+    environments_state.initialize_environment_state(_session_state())
     st.session_state.setdefault(_SUPPLY_SYSTEM_STATE_KEY, None)
     st.session_state.setdefault(
         _SUPPLY_EDITOR_RESET_PENDING_STATE_KEY,
@@ -326,9 +386,7 @@ def _initialize_session_state() -> None:
         _CONDUCTOR_INSTALLATION_STATE_KEY, TipoInstalacao.INTERNA
     )
     st.session_state.setdefault(_CONDUCTOR_TEMPERATURE_STATE_KEY, 30.0)
-    for key in _LEGACY_EDIT_STATE_KEYS:
-        st.session_state.pop(key, None)
-    st.session_state.setdefault(_EDIT_TARGET_STATE_KEY, None)
+    editing_state.initialize_edit_state(_session_state())
     st.session_state.setdefault(_ENVIRONMENT_ACTION_INDEX_STATE_KEY, 0)
     st.session_state.setdefault(_LOAD_ACTION_INDEX_STATE_KEY, 0)
     st.session_state.setdefault(_LOAD_CREATE_ENVIRONMENT_INDEX_STATE_KEY, 0)
@@ -465,7 +523,10 @@ def _load_demo_project(project: StreamlitProjectInput) -> None:
 def _load_project_input(project: StreamlitProjectInput) -> None:
     st.session_state[_PROJECT_NAME_STATE_KEY] = project.nome
     st.session_state[_PROJECT_VOLTAGE_STATE_KEY] = float(project.tensao_padrao_v)
-    st.session_state[_ENVIRONMENTS_STATE_KEY] = list(project.ambientes)
+    environments_state.set_environment_state(
+        _session_state(),
+        project.ambientes,
+    )
     st.session_state[_SUPPLY_SYSTEM_STATE_KEY] = project.sistema_alimentacao
     _sync_supply_editor_state(project.sistema_alimentacao)
     st.session_state[_CONDUCTOR_MATERIAL_STATE_KEY] = (
@@ -2744,98 +2805,19 @@ def _render_conductors(
 
 
 def _environment_state() -> list[StreamlitEnvironmentInput]:
-    if _ENVIRONMENTS_STATE_KEY not in st.session_state:
-        st.session_state[_ENVIRONMENTS_STATE_KEY] = []
-    return cast(
-        list[StreamlitEnvironmentInput], st.session_state[_ENVIRONMENTS_STATE_KEY]
-    )
+    return environments_state.environment_state(_session_state())
 
 
 def _replace_environment_state(
     environments: list[StreamlitEnvironmentInput],
     updated_environments: tuple[StreamlitEnvironmentInput, ...],
 ) -> None:
-    environments.clear()
-    environments.extend(updated_environments)
-    st.session_state[_ENVIRONMENTS_STATE_KEY] = environments
+    environments_state.replace_environment_state(
+        _session_state(),
+        environments,
+        updated_environments,
+    )
     _clear_demo_load_confirmation()
-
-
-def _current_environment_edit_index(
-    environments: list[StreamlitEnvironmentInput],
-) -> int | None:
-    target = _current_edit_target(environments)
-    if target is not None and target[0] == _EDIT_KIND_ENVIRONMENT:
-        return target[1]
-    return None
-
-
-def _current_load_edit_target(
-    environments: list[StreamlitEnvironmentInput],
-) -> tuple[int, int] | None:
-    target = _current_edit_target(environments)
-    if target is None or target[0] != _EDIT_KIND_LOAD:
-        return None
-
-    environment_index, load_index = target[1], target[2]
-    if isinstance(load_index, int):
-        return environment_index, load_index
-    return None
-
-
-def _current_edit_target(
-    environments: list[StreamlitEnvironmentInput],
-) -> EditTarget | None:
-    raw_target = st.session_state.get(_EDIT_TARGET_STATE_KEY)
-    if raw_target is None:
-        return None
-
-    if (
-        not isinstance(raw_target, tuple)
-        or len(raw_target) != 3
-        or not isinstance(raw_target[0], str)
-        or not isinstance(raw_target[1], int)
-    ):
-        _clear_edit_state()
-        return None
-
-    kind, environment_index, load_index = raw_target
-    if kind == _EDIT_KIND_ENVIRONMENT:
-        if load_index is None and 0 <= environment_index < len(environments):
-            return kind, environment_index, None
-        _clear_edit_state()
-        return None
-
-    if kind == _EDIT_KIND_LOAD and isinstance(load_index, int):
-        if 0 <= environment_index < len(environments) and 0 <= load_index < len(
-            environments[environment_index].cargas
-        ):
-            return kind, environment_index, load_index
-        _clear_edit_state()
-        return None
-
-    _clear_edit_state()
-    return None
-
-
-def _has_active_edit(environments: list[StreamlitEnvironmentInput]) -> bool:
-    return _current_edit_target(environments) is not None
-
-
-def _set_environment_edit_target(environment_index: int) -> None:
-    st.session_state[_EDIT_TARGET_STATE_KEY] = (
-        _EDIT_KIND_ENVIRONMENT,
-        environment_index,
-        None,
-    )
-
-
-def _set_load_edit_target(environment_index: int, load_index: int) -> None:
-    st.session_state[_EDIT_TARGET_STATE_KEY] = (
-        _EDIT_KIND_LOAD,
-        environment_index,
-        load_index,
-    )
 
 
 def _specific_load_targets(
@@ -2858,28 +2840,20 @@ def _format_load_target(
     return f"{environment.nome} - {load.nome}"
 
 
-def _clear_edit_state() -> None:
-    st.session_state[_EDIT_TARGET_STATE_KEY] = None
-    for key in _LEGACY_EDIT_STATE_KEYS:
-        st.session_state.pop(key, None)
-
-
-def _clear_out_of_range_index(key: str, length: int) -> None:
-    current = st.session_state.get(key)
-    if not isinstance(current, int) or current < 0 or current >= length:
-        st.session_state[key] = 0
-
-
 def _set_flash_message(kind: str, message: str) -> None:
-    st.session_state[_FLASH_MESSAGE_STATE_KEY] = (kind, message)
+    flash_state.set_flash_message(
+        _session_state(),
+        kind,
+        message,
+    )
 
 
 def _render_flash_message() -> None:
-    message = st.session_state.pop(_FLASH_MESSAGE_STATE_KEY, None)
+    message = flash_state.pop_flash_message(_session_state())
     if message is None:
         return
 
-    kind, text = cast(tuple[str, str], message)
+    kind, text = message
     if kind == "success":
         _show_success_notification(text)
     elif kind == "warning":
