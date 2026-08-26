@@ -657,7 +657,7 @@ qual tensao a carga utiliza.
 A Fase 24D permanece manual e descritiva. Selecao ou sugestao automatica de
 fases permanece reservada para a Fase 24E.
 
-## Fase 24UX - Planejada antes da 24E
+## Fase 24UX - Em andamento antes da 24E
 
 Reavaliacao dedicada da experiencia do usuario, arquitetura de informacao e
 frontend antes da introducao da sugestao automatica de balanceamento.
@@ -674,6 +674,27 @@ A fase deve:
 - registrar a decisao arquitetural antes de qualquer migracao ampla.
 
 Nenhuma tecnologia de frontend e considerada escolhida antecipadamente.
+
+
+A estrategia foi refinada apos o baseline estrutural e uma auditoria independente
+do snapshot de encerramento da 24D.
+
+Subfases:
+
+- **24UX-0:** baseline de UX, arquitetura, fluxos e criterios - em andamento;
+- **24UX-1a:** decomposicao de estado e componentes do frontend sem alteracao
+  funcional - planejada;
+- **24UX-1b:** reorganizacao Streamlit multipagina - planejada;
+- **24UX-2:** validacao mensuravel da interface reorganizada e gate de decisao
+  - planejada;
+- **24UX-3:** spike controlado NiceGUI com os mesmos fluxos de referencia,
+  limitado ao necessario para comparacao arquitetural - planejada;
+- **24UX-4:** ADR da decisao arquitetural - planejada;
+- **24UX-5:** consolidacao da alternativa escolhida - planejada.
+
+A reorganizacao Streamlit sera avaliada primeiro. Em seguida, um spike NiceGUI
+pequeno e controlado implementara somente os mesmos fluxos de referencia,
+permitindo comparacao objetiva sem exigir migracao ampla do aplicativo.
 
 ## Fase 24E - Planejada apos a 24UX
 
