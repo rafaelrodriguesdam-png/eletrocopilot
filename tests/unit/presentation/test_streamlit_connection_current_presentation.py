@@ -86,15 +86,19 @@ def test_partial_plan_shows_connection_current_pending_circuits_and_traceability
     assert text_contains(app, "resultado deterministico calculado somente")
     assert not text_contains(app, "essa integracao pertence a fase 24c")
 
+    assert any(
+        expander.label == "Rastreabilidade da corrente conforme ligação"
+        for expander in app.expander
+    )
+    app = app.switch_page(
+        "src/eletrocopilot/presentation/streamlit/pages/audit.py"
+    ).run(timeout=20)
+
     assert text_contains(app, "Freshness reproduz\u00edvel")
     assert text_contains(app, "fingerprint: Sim")
     assert text_contains(app, "plano: Sim")
     assert text_contains(app, "estado: Sim")
 
-    expander_labels = {
-        expander.label for expander in app.expander if expander.label is not None
-    }
-    assert "Rastreabilidade da corrente conforme ligação" in expander_labels
     assert app.exception == []
 
 

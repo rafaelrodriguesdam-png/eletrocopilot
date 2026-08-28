@@ -110,6 +110,7 @@ from eletrocopilot.presentation.streamlit.json_local import (
     import_streamlit_project_bundle_from_json,
     validate_json_uploaded_file_size,
 )
+from eletrocopilot.presentation.streamlit.navigation import run_navigation
 from eletrocopilot.presentation.streamlit.phase_balance_presenter import (
     StreamlitManualPhaseBalanceView,
     build_streamlit_manual_phase_balance_view,
@@ -252,7 +253,7 @@ def _clear_out_of_range_index(key: str, length: int) -> None:
 
 
 def main() -> None:
-    """Run the Streamlit MVP interface."""
+    """Run the Streamlit multipage shell."""
 
     st.set_page_config(
         page_title="EletroCopilot MVP",
@@ -261,13 +262,70 @@ def main() -> None:
     )
     _initialize_session_state()
     _apply_pending_project_input_load()
+    _render_sidebar(_environment_state())
+    run_navigation()
+
+
+def _current_project_controls() -> tuple[str, Decimal, StreamlitConductorCriteriaInput]:
+    """Read the project controls already rendered by the global sidebar."""
+
+    project_name = cast(
+        str,
+        st.session_state[_PROJECT_NAME_STATE_KEY],
+    )
+    voltage = _decimal_from_number(
+        cast(
+            float,
+            st.session_state[_PROJECT_VOLTAGE_STATE_KEY],
+        )
+    )
+
+    conductor_criteria = StreamlitConductorCriteriaInput(
+        material=cast(
+            MaterialCondutor,
+            st.session_state[_CONDUCTOR_MATERIAL_STATE_KEY],
+        ),
+        tipo_isolacao=cast(
+            TipoIsolacao,
+            st.session_state[_CONDUCTOR_INSULATION_STATE_KEY],
+        ),
+        metodo_instalacao=cast(
+            MetodoInstalacao,
+            st.session_state[_CONDUCTOR_METHOD_STATE_KEY],
+        ),
+        numero_condutores_carregados=cast(
+            NumeroCondutoresCarregados,
+            st.session_state[_CONDUCTOR_LOADED_STATE_KEY],
+        ),
+        tipo_instalacao=cast(
+            TipoInstalacao,
+            st.session_state[_CONDUCTOR_INSTALLATION_STATE_KEY],
+        ),
+        temperatura_ambiente_c=_decimal_from_number(
+            cast(
+                float,
+                st.session_state[_CONDUCTOR_TEMPERATURE_STATE_KEY],
+            )
+        ),
+    )
+
+    return (
+        project_name,
+        voltage,
+        conductor_criteria,
+    )
+
+
+def render_legacy_application() -> None:
+    """Render the pre-24UX-1b interface during incremental migration."""
+
     st.title("EletroCopilot - MVP acadêmico")
     _render_beta_notice()
     _render_intro()
     _render_flash_message()
 
     environments = _environment_state()
-    project_name, voltage, conductor_criteria = _render_sidebar(environments)
+    project_name, voltage, conductor_criteria = _current_project_controls()
     project_input = _build_current_project_input(
         project_name,
         voltage,
@@ -293,6 +351,562 @@ def main() -> None:
     _render_examples_and_demo(environments)
     _render_execution(project_input, project_summary.estado_resultados)
     _render_result(result, project_summary.estado_resultados)
+
+
+def render_multipage_placeholder(
+    title: str,
+    description: str,
+) -> None:
+    """Render an intentionally minimal page during the migration."""
+
+    st.title(title)
+    _render_beta_notice()
+    _render_flash_message()
+    st.caption(description)
+    st.info(
+        "Esta area ja esta registrada na navegacao multipagina. "
+        "O conteudo existente sera migrado de forma incremental nesta "
+        "subfase, sem alterar o motor tecnico."
+    )
+
+
+def render_project_page() -> None:
+    """Render the project data page using the existing official state."""
+
+    st.title("Projeto")
+    _render_beta_notice()
+    _render_flash_message()
+    st.caption(
+        "Configure os dados gerais e o sistema de alimentacao, "
+        "ou carregue um projeto existente."
+    )
+
+    environments = _environment_state()
+
+    project_name, voltage, conductor_criteria = _current_project_controls()
+
+    project_input = _build_current_project_input(
+        project_name,
+        voltage,
+        conductor_criteria,
+        environments,
+    )
+
+    result = cast(
+        StreamlitFlowResult | None,
+        st.session_state.get(_RESULT_STATE_KEY),
+    )
+    generated_signature = cast(
+        StreamlitProjectInputSignature | None,
+        st.session_state.get(_RESULT_INPUT_SIGNATURE_STATE_KEY),
+    )
+
+    project_summary = build_streamlit_project_summary(
+        data=project_input,
+        result=result,
+        generated_signature=generated_signature,
+    )
+
+    _render_project_summary(project_summary)
+    _render_supply_system_summary(project_input.sistema_alimentacao)
+
+    st.subheader("Arquivo e demonstracao")
+    _render_json_import()
+    _render_json_export(
+        project_name,
+        voltage,
+        conductor_criteria,
+        environments,
+    )
+    _render_examples_and_demo(environments)
+
+
+def render_environments_page() -> None:
+    """Render environment and specific-load editing."""
+
+    st.title("Ambientes e cargas")
+    _render_beta_notice()
+    _render_flash_message()
+    st.caption(
+        "Cadastre ambientes, informe area e perimetro e registre "
+        "as cargas especificas conhecidas."
+    )
+
+    environments = _environment_state()
+
+    _render_environment_input(environments)
+    _render_environment_table(environments)
+
+
+def render_results_page() -> None:
+    """Render result generation and result-only visualizations."""
+
+    st.title("Resultados")
+    _render_beta_notice()
+    _render_flash_message()
+    st.caption(
+        "Gere os resultados determin\u00edsticos do projeto e consulte "
+        "previs\u00e3o, gr\u00e1ficos e o estado de dimensionamento "
+        "dos condutores."
+    )
+
+    environments = _environment_state()
+
+    project_name, voltage, conductor_criteria = _current_project_controls()
+
+    project_input = _build_current_project_input(
+        project_name,
+        voltage,
+        conductor_criteria,
+        environments,
+    )
+
+    result = cast(
+        StreamlitFlowResult | None,
+        st.session_state.get(_RESULT_STATE_KEY),
+    )
+    generated_signature = cast(
+        StreamlitProjectInputSignature | None,
+        st.session_state.get(_RESULT_INPUT_SIGNATURE_STATE_KEY),
+    )
+
+    project_summary = build_streamlit_project_summary(
+        data=project_input,
+        result=result,
+        generated_signature=generated_signature,
+    )
+
+    _render_project_summary(project_summary)
+    _render_execution(
+        project_input,
+        project_summary.estado_resultados,
+    )
+    _render_results_page_content(
+        result,
+        project_summary.estado_resultados,
+    )
+
+
+def render_circuits_page() -> None:
+    """Render circuit organization and manual phase connections."""
+
+    st.title("Circuitos e fases")
+    _render_beta_notice()
+    _render_flash_message()
+
+    st.caption(
+        "Consulte os circuitos produzidos pelo motor tecnico, "
+        "registre manualmente suas ligacoes ao sistema de "
+        "alimentacao e acompanhe as correntes e metricas "
+        "descritivas decorrentes desse plano."
+    )
+
+    environments = _environment_state()
+
+    project_name, voltage, conductor_criteria = _current_project_controls()
+
+    project_input = _build_current_project_input(
+        project_name,
+        voltage,
+        conductor_criteria,
+        environments,
+    )
+
+    result = cast(
+        StreamlitFlowResult | None,
+        st.session_state.get(_RESULT_STATE_KEY),
+    )
+
+    generated_signature = cast(
+        StreamlitProjectInputSignature | None,
+        st.session_state.get(_RESULT_INPUT_SIGNATURE_STATE_KEY),
+    )
+
+    project_summary = build_streamlit_project_summary(
+        data=project_input,
+        result=result,
+        generated_signature=generated_signature,
+    )
+
+    _render_project_summary(project_summary)
+
+    result_state = project_summary.estado_resultados
+
+    if result_state == StreamlitResultState.NAO_GERADOS:
+        st.info(
+            "Os circuitos ainda nao estao disponiveis. "
+            "Gere os resultados do projeto antes de definir "
+            "ligacoes manuais."
+        )
+        return
+
+    if not can_display_streamlit_outputs(result_state) or result is None:
+        st.warning(
+            "Os dados do projeto foram alterados apos a ultima "
+            "geracao. Gere os resultados novamente antes de "
+            "consultar circuitos ou editar o plano de ligacoes."
+        )
+        return
+
+    st.info(
+        "As ligacoes de fases sao declaradas manualmente. "
+        "Esta tela nao escolhe, recomenda ou balanceia fases "
+        "automaticamente."
+    )
+
+    _render_circuits(result)
+
+
+def render_review_page() -> None:
+    """Render technical review independently from page visit order."""
+
+    st.title("Revisao tecnica")
+    _render_beta_notice()
+    _render_flash_message()
+
+    st.caption(
+        "Consulte os achados estruturados, o estado tecnico atual "
+        "e a rastreabilidade do escopo implementado. Esta pagina "
+        "nao declara conformidade normativa integral."
+    )
+
+    environments = _environment_state()
+
+    project_name, voltage, conductor_criteria = _current_project_controls()
+
+    project_input = _build_current_project_input(
+        project_name,
+        voltage,
+        conductor_criteria,
+        environments,
+    )
+
+    result = cast(
+        StreamlitFlowResult | None,
+        st.session_state.get(_RESULT_STATE_KEY),
+    )
+
+    generated_signature = cast(
+        StreamlitProjectInputSignature | None,
+        st.session_state.get(_RESULT_INPUT_SIGNATURE_STATE_KEY),
+    )
+
+    project_summary = build_streamlit_project_summary(
+        data=project_input,
+        result=result,
+        generated_signature=generated_signature,
+    )
+
+    _render_project_summary(project_summary)
+
+    result_state = project_summary.estado_resultados
+
+    if result_state == StreamlitResultState.NAO_GERADOS:
+        st.info(
+            "A revisao tecnica ainda nao esta disponivel. "
+            "Gere os resultados do projeto primeiro."
+        )
+        return
+
+    if not can_display_streamlit_outputs(result_state) or result is None:
+        st.warning(
+            "Os dados do projeto foram alterados apos a ultima "
+            "geracao. Gere os resultados novamente antes de "
+            "consultar a revisao tecnica."
+        )
+        return
+
+    _render_review(result.revisao)
+
+
+def _rebuild_connection_current_result_for_review(
+    result: StreamlitFlowResult,
+) -> ResidentialConnectionPlanCurrentReproducibleResult | None:
+    """Rebuild connection currents from official result and manual plan."""
+
+    plan = _current_circuit_connection_plan()
+
+    if plan is None:
+        return None
+
+    try:
+        phase_calculation = calculate_streamlit_manual_phase_balance(
+            result,
+            plan,
+        )
+    except EngineeringCalculationError:
+        # Plano inexistente, incompat?vel ou desatualizado n?o deve ser
+        # reaproveitado silenciosamente pela revis?o.
+        return None
+
+    return ResidentialConnectionPlanCurrentReproducibleResult(
+        correntes=phase_calculation.correntes,
+        estado_reproduzivel=phase_calculation.estado_reproduzivel,
+    )
+
+
+def _render_results_page_content(
+    result: StreamlitFlowResult | None,
+    result_state: StreamlitResultState,
+) -> None:
+    """Render only the outputs owned by the Results page."""
+
+    st.subheader("Resultados t\u00e9cnicos")
+
+    if result_state == StreamlitResultState.NAO_GERADOS:
+        st.info(
+            "Os resultados ainda n\u00e3o foram gerados. "
+            "Revise os dados do projeto e clique em "
+            "Gerar resultados do projeto."
+        )
+        st.info(
+            "Previs\u00e3o, gr\u00e1ficos e condutores ficam "
+            "dispon\u00edveis depois da gera\u00e7\u00e3o."
+        )
+        return
+
+    if not can_display_streamlit_outputs(result_state) or result is None:
+        st.warning(
+            "Os dados do projeto foram alterados ap\u00f3s a "
+            "\u00faltima gera\u00e7\u00e3o. Gere os resultados "
+            "novamente para atualizar esta p\u00e1gina."
+        )
+        st.info(
+            "Previs\u00e3o, gr\u00e1ficos e condutores ficam "
+            "ocultos enquanto os resultados estiverem "
+            "desatualizados."
+        )
+        return
+
+    st.caption(
+        "Esta p\u00e1gina apresenta somente resultados "
+        "determin\u00edsticos j\u00e1 produzidos pelo motor "
+        "t\u00e9cnico. Circuitos, revis\u00e3o e relat\u00f3rios "
+        "possuem \u00e1reas pr\u00f3prias na navega\u00e7\u00e3o."
+    )
+
+    col_power, col_circuits, col_blocks = st.columns(3)
+
+    col_power.metric(
+        "Pot\u00eancia prevista",
+        format_streamlit_power_va(result.previsao_carga.potencia_total),
+    )
+
+    col_circuits.metric(
+        "Circuitos sugeridos",
+        len(result.divisao_circuitos.circuitos),
+    )
+
+    col_blocks.metric(
+        "Condutores pendentes",
+        sum(
+            1
+            for status in result.status_dimensionamento_condutores
+            if status.status.value == "bloqueado"
+        ),
+    )
+
+    tabs = st.tabs(
+        [
+            "Previs\u00e3o",
+            "Gr\u00e1ficos",
+            "Condutores",
+        ]
+    )
+
+    with tabs[0]:
+        _render_forecast(result)
+
+    with tabs[1]:
+        _render_charts(result)
+
+    with tabs[2]:
+        _render_conductors(result)
+
+
+def render_reports_page() -> None:
+    """Render editable project export and fresh derived deliverables."""
+
+    st.title("Relatorios e exportacao")
+    _render_beta_notice()
+    _render_flash_message()
+
+    st.caption(
+        "Salve os dados editaveis do projeto em JSON e consulte "
+        "os entregaveis derivados quando os resultados estiverem atuais."
+    )
+
+    environments = _environment_state()
+
+    project_name, voltage, conductor_criteria = _current_project_controls()
+
+    project_input = _build_current_project_input(
+        project_name,
+        voltage,
+        conductor_criteria,
+        environments,
+    )
+
+    result = cast(
+        StreamlitFlowResult | None,
+        st.session_state.get(_RESULT_STATE_KEY),
+    )
+
+    generated_signature = cast(
+        StreamlitProjectInputSignature | None,
+        st.session_state.get(_RESULT_INPUT_SIGNATURE_STATE_KEY),
+    )
+
+    project_summary = build_streamlit_project_summary(
+        data=project_input,
+        result=result,
+        generated_signature=generated_signature,
+    )
+
+    _render_project_summary(project_summary)
+
+    st.subheader("Projeto editavel")
+    st.caption(
+        "O JSON contem dados de entrada e o plano manual de ligacoes, "
+        "quando presente. Resultados calculados nao sao persistidos nele."
+    )
+
+    _render_json_export(
+        project_name,
+        voltage,
+        conductor_criteria,
+        environments,
+    )
+
+    st.subheader("Entregaveis derivados")
+
+    result_state = project_summary.estado_resultados
+
+    if result_state == StreamlitResultState.NAO_GERADOS:
+        st.info(
+            "CSV, memorial, materiais e relatorio ficam disponiveis "
+            "depois que os resultados do projeto forem gerados."
+        )
+        return
+
+    if not can_display_streamlit_outputs(result_state) or result is None:
+        st.warning(
+            "Os dados do projeto foram alterados apos a ultima geracao. "
+            "O JSON editavel continua disponivel, mas os entregaveis "
+            "derivados ficam ocultos ate que os resultados sejam gerados "
+            "novamente."
+        )
+        return
+
+    _render_csv_exports(result)
+
+    tabs = st.tabs(
+        [
+            "Memorial",
+            "Materiais",
+            "Relatorio",
+        ]
+    )
+
+    with tabs[0]:
+        _render_markdown_output(
+            result.memorial_markdown,
+            PresentationOperation.RENDER_MEMORIAL,
+        )
+
+    with tabs[1]:
+        _render_markdown_output(
+            result.lista_materiais_markdown,
+            PresentationOperation.RENDER_MATERIALS,
+        )
+
+    with tabs[2]:
+        _render_markdown_output(
+            result.relatorio_consolidado_markdown,
+            PresentationOperation.RENDER_CONSOLIDATED_REPORT,
+        )
+
+
+def render_audit_page() -> None:
+    """Render technical state, traceability and historical governance."""
+
+    st.title("Avancado / Auditoria")
+    _render_beta_notice()
+    _render_flash_message()
+
+    st.caption(
+        "Consulte estado tecnico, fingerprints, digests, freshness "
+        "e registros historicos de governanca. Estes identificadores "
+        "servem para rastreabilidade e nao representam certificacao "
+        "ou conformidade normativa."
+    )
+
+    environments = _environment_state()
+
+    project_name, voltage, conductor_criteria = _current_project_controls()
+
+    project_input = _build_current_project_input(
+        project_name,
+        voltage,
+        conductor_criteria,
+        environments,
+    )
+
+    result = cast(
+        StreamlitFlowResult | None,
+        st.session_state.get(_RESULT_STATE_KEY),
+    )
+
+    generated_signature = cast(
+        StreamlitProjectInputSignature | None,
+        st.session_state.get(_RESULT_INPUT_SIGNATURE_STATE_KEY),
+    )
+
+    project_summary = build_streamlit_project_summary(
+        data=project_input,
+        result=result,
+        generated_signature=generated_signature,
+    )
+
+    _render_project_summary(project_summary)
+
+    result_state = project_summary.estado_resultados
+
+    if result_state == StreamlitResultState.NAO_GERADOS:
+        st.info(
+            "A auditoria tecnica derivada ainda nao esta disponivel. "
+            "Gere os resultados do projeto primeiro."
+        )
+        return
+
+    if not can_display_streamlit_outputs(result_state) or result is None:
+        st.warning(
+            "Os dados do projeto foram alterados apos a ultima "
+            "geracao. Gere os resultados novamente antes de "
+            "consultar fingerprints, digests e o estado tecnico."
+        )
+        return
+
+    connection_current_result = _rebuild_connection_current_result_for_review(result)
+
+    technical_state = build_streamlit_post_24c_technical_state(
+        result,
+        plano=_current_circuit_connection_plan(),
+        resultado_correntes=connection_current_result,
+    )
+
+    technical_state_view = build_streamlit_post_24c_technical_state_view(
+        technical_state
+    )
+
+    st.subheader("Estado tecnico e freshness")
+    _render_post_24c_technical_state(technical_state_view)
+
+    st.subheader("Rastreabilidade da revisao")
+    _render_review_traceability(result.revisao)
+
+    st.subheader("Governanca historica")
+    _render_governance_gate(result.governance_gate)
 
 
 def _render_beta_notice() -> None:
@@ -1653,16 +2267,11 @@ def _render_result(
     with tabs[1]:
         _render_charts(result)
     with tabs[2]:
-        connection_current_result = _render_circuits(result)
+        _render_circuits(result)
     with tabs[3]:
         _render_conductors(result)
     with tabs[4]:
-        _render_review(
-            result,
-            result.revisao,
-            result.governance_gate,
-            connection_current_result,
-        )
+        _render_review(result.revisao)
     with tabs[5]:
         _render_markdown_output(
             result.memorial_markdown,
@@ -1733,25 +2342,10 @@ def _render_result_guidance() -> None:
 
 
 def _render_review(
-    result: StreamlitFlowResult,
     review: StreamlitReviewView,
-    gate: StreamlitGovernanceGateView,
-    connection_current_result: (
-        ResidentialConnectionPlanCurrentReproducibleResult | None
-    ) = None,
 ) -> None:
     try:
-        plan = _current_circuit_connection_plan()
-        technical_state = build_streamlit_post_24c_technical_state(
-            result,
-            plano=plan,
-            resultado_correntes=connection_current_result,
-        )
-        _render_review_content(
-            review,
-            gate,
-            build_streamlit_post_24c_technical_state_view(technical_state),
-        )
+        _render_review_content(review)
     except Exception as exc:
         _show_unexpected_error(PresentationOperation.RENDER_REVIEW, exc)
 
@@ -1805,12 +2399,41 @@ def _render_governance_gate(gate: StreamlitGovernanceGateView) -> None:
             )
 
 
+def _render_review_traceability(
+    review: StreamlitReviewView,
+) -> None:
+    with st.expander("Governança e rastreabilidade", expanded=False):
+        st.caption(
+            f"Ruleset: {review.ruleset_id} — versão {review.ruleset_version} — "
+            f"estado {review.ruleset_status_rotulo}."
+        )
+        st.caption(
+            f"Contrato da revisão: {review.review_schema_version}. "
+            f"Fingerprint: {review.fingerprint_algorithm}."
+        )
+        st.caption(
+            "O hash identifica conteúdo versionado e o fingerprint identifica "
+            "os dados técnicos considerados. Nenhum deles certifica correção "
+            "ou conformidade normativa."
+        )
+        st.markdown("**Hash do ruleset**")
+        st.code(review.ruleset_content_hash)
+        st.markdown("**Fingerprint do projeto**")
+        st.code(review.fingerprint_digest)
+        st.markdown("**Identificação técnica do projeto**")
+        st.code(review.identificacao_tecnica_projeto)
+        st.markdown("**Fontes controladas**")
+        for source in review.fontes:
+            st.markdown(
+                f"- **{source.titulo}** — {source.edicao}; "
+                f"estado: {source.status_rotulo}; "
+                f"referência: `{source.referencia_controlada}`."
+            )
+
+
 def _render_review_content(
     review: StreamlitReviewView,
-    gate: StreamlitGovernanceGateView,
-    technical_state: StreamlitPost24CTechnicalStateView,
 ) -> None:
-    _render_post_24c_technical_state(technical_state)
     st.markdown("**Revisão normativa do escopo implementado**")
     st.warning(
         "Esta revisão apresenta verificações determinísticas dentro do escopo "
@@ -1907,34 +2530,6 @@ def _render_review_content(
     else:
         st.info("Nenhum achado corresponde aos filtros selecionados.")
 
-    with st.expander("Governança e rastreabilidade", expanded=False):
-        st.caption(
-            f"Ruleset: {review.ruleset_id} — versão {review.ruleset_version} — "
-            f"estado {review.ruleset_status_rotulo}."
-        )
-        st.caption(
-            f"Contrato da revisão: {review.review_schema_version}. "
-            f"Fingerprint: {review.fingerprint_algorithm}."
-        )
-        st.caption(
-            "O hash identifica conteúdo versionado e o fingerprint identifica "
-            "os dados técnicos considerados. Nenhum deles certifica correção "
-            "ou conformidade normativa."
-        )
-        st.markdown("**Hash do ruleset**")
-        st.code(review.ruleset_content_hash)
-        st.markdown("**Fingerprint do projeto**")
-        st.code(review.fingerprint_digest)
-        st.markdown("**Identificação técnica do projeto**")
-        st.code(review.identificacao_tecnica_projeto)
-        st.markdown("**Fontes controladas**")
-        for source in review.fontes:
-            st.markdown(
-                f"- **{source.titulo}** — {source.edicao}; "
-                f"estado: {source.status_rotulo}; "
-                f"referência: `{source.referencia_controlada}`."
-            )
-
     for finding in filtered_findings:
         title = (
             f"{finding.status_rotulo} · {finding.severidade_rotulo} — "
@@ -1981,7 +2576,6 @@ def _render_review_content(
                 st.markdown("**Dependências bloqueantes**")
                 for dependency in finding.dependencias_bloqueantes:
                     st.warning(f"{dependency.tipo_rotulo}: {dependency.descricao}")
-    _render_governance_gate(gate)
 
 
 def _render_post_24c_technical_state(
