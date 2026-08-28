@@ -1,17 +1,28 @@
-"""Streamlit journey tests for the residential project review screen."""
+"""Streamlit journey tests for review and advanced audit."""
 
 from __future__ import annotations
 
 import unicodedata
 
+from streamlit.testing.v1 import AppTest
 from streamlit_app_test_helpers import (
     add_environment,
     generate_results,
+    markdown_values,
     metric_value,
     result,
     start_app,
     text_contains,
 )
+
+_PAGE_ROOT = "src/eletrocopilot/presentation/streamlit/pages"
+
+
+def _open_page(
+    app: AppTest,
+    filename: str,
+) -> AppTest:
+    return app.switch_page(f"{_PAGE_ROOT}/{filename}").run(timeout=20)
 
 
 def test_review_screen_appears_only_after_current_results() -> None:
@@ -40,11 +51,36 @@ def test_review_screen_appears_only_after_current_results() -> None:
     assert app.exception == []
 
 
-def test_review_screen_exposes_traceability_without_certification_claim() -> None:
+def test_multipage_review_focuses_on_findings_not_advanced_audit() -> None:
+    app = start_app()
+    app = add_environment(app, "Sala")
+    app = generate_results(app)
+
+    app = _open_page(app, "review.py")
+
+    assert text_contains(
+        app,
+        "revisao normativa do escopo implementado",
+    )
+    assert not text_contains(
+        app,
+        "estado tecnico atual pos-24c",
+    )
+    assert "**Hash do ruleset**" not in markdown_values(app)
+    assert not text_contains(
+        app,
+        "marco historico da fundacao",
+    )
+    assert app.exception == []
+
+
+def test_audit_screen_exposes_traceability_without_certification_claim() -> None:
     app = start_app()
     app = add_environment(app, "Sala")
     app = generate_results(app)
     review = result(app).revisao
+
+    app = _open_page(app, "audit.py")
 
     assert text_contains(app, review.ruleset_version)
     assert text_contains(app, review.ruleset_status_rotulo)
@@ -52,32 +88,50 @@ def test_review_screen_exposes_traceability_without_certification_claim() -> Non
     assert text_contains(app, "rastreabilidade")
     assert text_contains(
         app,
-        "n\u00e3o representa certifica\u00e7\u00e3o",
+        "nao representam certificacao",
     )
     assert app.exception == []
 
 
-def test_review_screen_presents_the_pre_24a_gate_as_historical_marker() -> None:
+def test_audit_screen_presents_pre_24a_gate_as_historical_marker() -> None:
     app = start_app()
     app = add_environment(app, "Sala")
     app = generate_results(app)
     gate = result(app).governance_gate
-    assert text_contains(app, "Marco histórico da fundação")
+
+    app = _open_page(app, "audit.py")
+
     assert text_contains(
         app,
-        "não define a próxima fase do desenvolvimento",
+        "Marco historico da fundacao",
+    )
+    assert text_contains(
+        app,
+        "nao define a proxima fase do desenvolvimento",
     )
     assert text_contains(app, gate.status_rotulo)
-    # manter referência à revisão humana / professor no checkpoint histórico
-    assert text_contains(app, "acompanhamento do professor")
-    # garantir que não apareça a frase que indica pendência operacional futura
-    assert not text_contains(app, "A Fase 24A deve aguardar")
+    assert text_contains(
+        app,
+        "acompanhamento do professor",
+    )
+    assert not text_contains(
+        app,
+        "A Fase 24A deve aguardar",
+    )
+
     metrics = {
-        unicodedata.normalize("NFC", metric.label).casefold(): metric.value
+        unicodedata.normalize(
+            "NFC",
+            metric.label,
+        ).casefold(): metric.value
         for metric in app.metric
         if metric.label
     }
+
     assert metrics["verifica\u00e7\u00f5es do marco aprovadas"] == str(gate.aprovadas)
+
     assert metrics["verifica\u00e7\u00f5es do marco pendentes"] == str(gate.pendentes)
+
     assert metrics["verifica\u00e7\u00f5es do marco bloqueadas"] == str(gate.bloqueadas)
+
     assert app.exception == []

@@ -684,7 +684,7 @@ Subfases:
 - **24UX-0:** baseline de UX, arquitetura, fluxos e criterios - implementada;
 - **24UX-1a:** decomposicao inicial do gerenciamento de estado do frontend,
   preservando comportamento e contratos existentes - implementada;
-- **24UX-1b:** reorganizacao Streamlit multipagina - planejada;
+- **24UX-1b:** reorganizacao Streamlit multipagina, com oito areas funcionais, separacao entre Revisao tecnica e Auditoria, freshness explicito e preservacao das fronteiras do motor - implementada;
 - **24UX-2:** validacao mensuravel da interface reorganizada e gate de decisao
   - planejada;
 - **24UX-3:** spike controlado NiceGUI com os mesmos fluxos de referencia,

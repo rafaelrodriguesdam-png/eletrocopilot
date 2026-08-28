@@ -1,1 +1,1 @@
-"""Streamlit pages will live here in later phases."""
+"""File-backed pages for the Streamlit multipage interface."""
