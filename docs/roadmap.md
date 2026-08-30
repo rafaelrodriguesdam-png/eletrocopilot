@@ -686,7 +686,8 @@ Subfases:
   preservando comportamento e contratos existentes - implementada;
 - **24UX-1b:** reorganizacao Streamlit multipagina, com oito areas funcionais, separacao entre Revisao tecnica e Auditoria, freshness explicito e preservacao das fronteiras do motor - implementada;
 - **24UX-2:** validacao mensuravel da interface reorganizada e gate de decisao
-  - planejada;
+  - implementada com validacao interna favoravel, gate comparativo aprovado
+    com ressalvas e validacao externa adiada;
 - **24UX-3:** spike controlado NiceGUI com os mesmos fluxos de referencia,
   limitado ao necessario para comparacao arquitetural - planejada;
 - **24UX-4:** ADR da decisao arquitetural - planejada;
