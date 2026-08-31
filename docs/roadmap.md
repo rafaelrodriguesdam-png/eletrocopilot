@@ -689,13 +689,15 @@ Subfases:
   - implementada com validacao interna favoravel, gate comparativo aprovado
     com ressalvas e validacao externa adiada;
 - **24UX-3:** spike controlado NiceGUI com os mesmos fluxos de referencia,
-  limitado ao necessario para comparacao arquitetural - planejada;
+  concluido como experimento reversivel; NiceGUI mostrou viabilidade tecnica,
+  mas a recomendacao e manter o Streamlit multipagina nesta etapa - implementada;
 - **24UX-4:** ADR da decisao arquitetural - planejada;
 - **24UX-5:** consolidacao da alternativa escolhida - planejada.
 
-A reorganizacao Streamlit sera avaliada primeiro. Em seguida, um spike NiceGUI
-pequeno e controlado implementara somente os mesmos fluxos de referencia,
-permitindo comparacao objetiva sem exigir migracao ampla do aplicativo.
+A reorganizacao Streamlit foi avaliada primeiro. Em seguida, o spike NiceGUI
+pequeno e controlado confirmou a viabilidade tecnica de reaproveitar o motor
+sem exigir migracao ampla. A recomendacao resultante sera formalizada na
+24UX-4 por meio de ADR.
 
 ## Fase 24E - Planejada apos a 24UX
 
