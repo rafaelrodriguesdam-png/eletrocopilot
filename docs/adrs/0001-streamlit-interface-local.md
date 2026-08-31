@@ -4,6 +4,10 @@
 > interface desacoplada do motor permanece válida, mas a afirmação histórica de
 > ausência de deploy público deixou de representar o estado após a publicação da
 > beta pública.
+>
+> **Atualização arquitetural:** a ADR 0010 mantém o Streamlit multipágina como
+> frontend atual após a comparação da Fase 24UX e define gatilhos explícitos para
+> futura reavaliação.
 
 
 Status: Aceita

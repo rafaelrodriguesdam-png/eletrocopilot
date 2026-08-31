@@ -145,6 +145,7 @@ nav:
   - Fase 24UX-1b: fase-24ux-1b.md
   - Fase 24UX-2: fase-24ux-2.md
   - Fase 24UX-3: fase-24ux-3.md
+  - Fase 24UX-4: fase-24ux-4.md
   - Refino visual da demonstração: refino-visual-demonstracao-professor.md
   - Baseline do MVP pos-Fase 23J: baseline-mvp-pos-fase-23j.md
   - Matriz normativa e de cobertura: matriz-normativa.md
@@ -161,5 +162,6 @@ nav:
       - ADR 0007 - Limite NBR 5410: adrs/0007-nao-conformidade-completa-nbr5410.md
       - ADR 0008 - Precisao, unidades e arredondamento: adrs/0008-politica-precisao-unidades-arredondamento.md
       - ADR 0009 - Versionamento e reprodutibilidade: adrs/0009-politica-versionamento-proveniencia-reprodutibilidade.md
+      - ADR 0010 - Streamlit multipagina como frontend atual: adrs/0010-manter-streamlit-multipagina.md
   - Decisoes:
       - ADR 0001: adr/0001-base-arquitetural.md

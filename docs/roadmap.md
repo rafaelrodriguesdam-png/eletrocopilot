@@ -691,13 +691,13 @@ Subfases:
 - **24UX-3:** spike controlado NiceGUI com os mesmos fluxos de referencia,
   concluido como experimento reversivel; NiceGUI mostrou viabilidade tecnica,
   mas a recomendacao e manter o Streamlit multipagina nesta etapa - implementada;
-- **24UX-4:** ADR da decisao arquitetural - planejada;
+- **24UX-4:** ADR 0010 formalizando Streamlit multipagina como frontend atual, com NiceGUI preservado como alternativa futura e gatilhos de reavaliacao - implementada;
 - **24UX-5:** consolidacao da alternativa escolhida - planejada.
 
 A reorganizacao Streamlit foi avaliada primeiro. Em seguida, o spike NiceGUI
 pequeno e controlado confirmou a viabilidade tecnica de reaproveitar o motor
-sem exigir migracao ampla. A recomendacao resultante sera formalizada na
-24UX-4 por meio de ADR.
+sem exigir migracao ampla. A decisao resultante foi formalizada na 24UX-4 pela
+ADR 0010.
 
 ## Fase 24E - Planejada apos a 24UX
 
