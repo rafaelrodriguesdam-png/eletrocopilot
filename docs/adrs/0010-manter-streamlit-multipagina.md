@@ -1,4 +1,4 @@
-﻿# ADR 0010 - Manter Streamlit multipagina como frontend atual
+# ADR 0010 - Manter Streamlit multipagina como frontend atual
 
 Status: Aceita
 
@@ -83,8 +83,11 @@ A decisao se apoia nos seguintes fatores:
 ## Consequencias negativas e dividas aceitas
 
 - Streamlit possui menor liberdade visual que frontends mais customizaveis;
-- pp.py permanece com concentracao arquitetural relevante;
+- app.py permanece com concentracao arquitetural relevante;
 - alguns contratos reutilizaveis ainda carregam nomes associados a Streamlit;
+- a pagina Visao geral ainda preserva temporariamente a interface legada como
+  camada de compatibilidade e controle de regressao; sua remocao exige
+  migracao planejada da suite AppTest;
 - validacao externa da UX permanece pendente;
 - necessidades futuras de interacao mais rica podem exigir nova avaliacao.
 

@@ -657,7 +657,7 @@ qual tensao a carga utiliza.
 A Fase 24D permanece manual e descritiva. Selecao ou sugestao automatica de
 fases permanece reservada para a Fase 24E.
 
-## Fase 24UX - Em andamento antes da 24E
+## Fase 24UX - Concluida antes da 24E
 
 Reavaliacao dedicada da experiencia do usuario, arquitetura de informacao e
 frontend antes da introducao da sugestao automatica de balanceamento.
@@ -692,12 +692,17 @@ Subfases:
   concluido como experimento reversivel; NiceGUI mostrou viabilidade tecnica,
   mas a recomendacao e manter o Streamlit multipagina nesta etapa - implementada;
 - **24UX-4:** ADR 0010 formalizando Streamlit multipagina como frontend atual, com NiceGUI preservado como alternativa futura e gatilhos de reavaliacao - implementada;
-- **24UX-5:** consolidacao da alternativa escolhida - planejada.
+- **24UX-5:** consolidacao documental do Streamlit multipagina, com registro explicito da compatibilidade temporaria da Visao geral legada e da futura migracao dos AppTests - implementada.
 
 A reorganizacao Streamlit foi avaliada primeiro. Em seguida, o spike NiceGUI
 pequeno e controlado confirmou a viabilidade tecnica de reaproveitar o motor
 sem exigir migracao ampla. A decisao resultante foi formalizada na 24UX-4 pela
 ADR 0010.
+
+A 24UX-5 encerrou a fase sem nova migracao ampla de frontend. A remocao
+da Visao geral legada foi investigada, mas foi mantida como divida explicita
+porque sua retirada exige migracao planejada de uma parcela relevante dos
+AppTests historicamente acoplados ao fluxo de pagina unica.
 
 ## Fase 24E - Planejada apos a 24UX
 
