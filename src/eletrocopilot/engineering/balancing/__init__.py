@@ -14,14 +14,28 @@ from eletrocopilot.engineering.balancing.phase_metrics_reproducible import (
     ResidentialPhaseMetricsReproducibleResult,
     calcular_metricas_desequilibrio_fases_reproduziveis,
 )
+from eletrocopilot.engineering.balancing.phase_suggestion import (
+    EXACT_CIRCUIT_LIMIT,
+    BalanceableCircuit,
+    PhaseBalanceSuggestion,
+    SuggestedPhaseAssignment,
+    suggest_monophase_balance,
+    suggest_reproducible_monophase_balance,
+)
 
 __all__ = [
+    "EXACT_CIRCUIT_LIMIT",
+    "BalanceableCircuit",
+    "PhaseBalanceSuggestion",
     "PhaseCurrent",
     "PhaseCurrentAggregationResult",
     "PhaseCurrentPairDifference",
     "PhaseImbalanceMetrics",
     "ResidentialPhaseMetricsReproducibleResult",
+    "SuggestedPhaseAssignment",
     "agregar_correntes_por_fase",
     "calcular_metricas_desequilibrio_fases",
     "calcular_metricas_desequilibrio_fases_reproduziveis",
+    "suggest_monophase_balance",
+    "suggest_reproducible_monophase_balance",
 ]

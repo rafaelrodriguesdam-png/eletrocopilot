@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 from eletrocopilot.domain.enums import FaseAlimentacao
 from eletrocopilot.engineering.balancing import (
+    PhaseBalanceSuggestion,
     ResidentialPhaseMetricsReproducibleResult,
 )
 from eletrocopilot.infrastructure.reports.formatting import format_current_a
@@ -46,6 +47,16 @@ class StreamlitManualPhaseBalanceView:
     diferencas_pares: tuple[StreamlitPhasePairDifferenceView, ...]
     circuitos_pendentes: tuple[str, ...]
     state_digest: str
+
+
+@dataclass(frozen=True, slots=True)
+class StreamlitPhaseBalanceSuggestionView:
+    """Read-only suggestion prepared by the engineering layer."""
+
+    status: str
+    method: str
+    optimality_notice: str
+    changes: tuple[tuple[str, str, str], ...]
 
 
 def build_streamlit_manual_phase_balance_view(
@@ -89,9 +100,38 @@ def build_streamlit_manual_phase_balance_view(
     )
 
 
+def build_streamlit_phase_balance_suggestion_view(
+    suggestion: PhaseBalanceSuggestion,
+) -> StreamlitPhaseBalanceSuggestionView:
+    """Convert an already calculated suggestion without recalculating it."""
+
+    if not isinstance(suggestion, PhaseBalanceSuggestion):
+        raise TypeError("suggestion deve ser PhaseBalanceSuggestion.")
+    return StreamlitPhaseBalanceSuggestionView(
+        status=suggestion.status,
+        method=suggestion.method,
+        optimality_notice=(
+            "Solução ótima pela busca exata."
+            if suggestion.is_optimal
+            else "Sugestão heurística; não há alegação de solução ótima."
+        ),
+        changes=tuple(
+            (
+                item.identificacao_circuito,
+                _PHASE_LABELS[item.fase_atual] if item.fase_atual else "Pendente",
+                _PHASE_LABELS[item.fase_sugerida],
+            )
+            for item in suggestion.assignments
+            if item.fase_atual != item.fase_sugerida
+        ),
+    )
+
+
 __all__ = [
     "StreamlitManualPhaseBalanceView",
+    "StreamlitPhaseBalanceSuggestionView",
     "StreamlitPhaseCurrentView",
     "StreamlitPhasePairDifferenceView",
     "build_streamlit_manual_phase_balance_view",
+    "build_streamlit_phase_balance_suggestion_view",
 ]

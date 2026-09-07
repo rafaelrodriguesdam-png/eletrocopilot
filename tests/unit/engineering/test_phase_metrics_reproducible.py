@@ -25,6 +25,7 @@ from eletrocopilot.domain.value_objects import (
 from eletrocopilot.engineering.balancing import (
     ResidentialPhaseMetricsReproducibleResult,
     calcular_metricas_desequilibrio_fases_reproduziveis,
+    suggest_reproducible_monophase_balance,
 )
 from eletrocopilot.engineering.circuits import (
     AssociacaoLigacaoCircuito,
@@ -160,6 +161,24 @@ def test_resultado_encadeia_correntes_agregacao_metricas_e_estado() -> None:
     assert result.metricas.corrente_minima.valor == Decimal("0")
     assert result.metricas.fases_maximas == (FaseAlimentacao.FASE_1,)
     assert result.metricas.fases_minimas == (FaseAlimentacao.FASE_2,)
+
+
+def test_sugestao_reutiliza_apenas_resultado_reproduzivel_atual() -> None:
+    supply = _supply()
+    project = _project(supply)
+    division = dividir_circuitos_residenciais(project)
+    result = calcular_metricas_desequilibrio_fases_reproduziveis(
+        division,
+        plano=_plan(division, supply),
+        calculation_fingerprint=_fingerprint(project),
+    )
+
+    suggestion = suggest_reproducible_monophase_balance(result)
+
+    assert suggestion.method == "exact"
+    assert suggestion.is_optimal is True
+    assert suggestion.baseline_key is not None
+    assert all(item.fase_atual is not None for item in suggestion.assignments)
 
 
 def test_mesmo_estado_produz_resultado_deterministico() -> None:
