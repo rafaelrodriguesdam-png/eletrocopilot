@@ -16,11 +16,13 @@ from eletrocopilot.domain.enums import (
 )
 from eletrocopilot.domain.value_objects import CorrenteA
 from eletrocopilot.engineering.balancing import (
+    BalanceableCircuit,
     PhaseCurrent,
     PhaseCurrentAggregationResult,
     PhaseCurrentPairDifference,
     PhaseImbalanceMetrics,
     ResidentialPhaseMetricsReproducibleResult,
+    suggest_monophase_balance,
 )
 from eletrocopilot.engineering.circuits import PlanoLigacoesCircuitos
 from eletrocopilot.engineering.memorial import CalculationLedger
@@ -39,6 +41,7 @@ from eletrocopilot.presentation.streamlit.flow import (
 from eletrocopilot.presentation.streamlit.phase_balance_presenter import (
     StreamlitManualPhaseBalanceView,
     build_streamlit_manual_phase_balance_view,
+    build_streamlit_phase_balance_suggestion_view,
 )
 
 
@@ -227,6 +230,22 @@ def test_presenter_exibe_empate_sem_desempatar_arbitrariamente() -> None:
     assert view.amplitude.startswith("0")
     assert view.diferencas_pares[0].fases == "F1 - F2"
     assert view.diferencas_pares[0].diferenca.startswith("0")
+
+
+def test_presenter_exibe_sugestao_sem_aplicar_plano() -> None:
+    suggestion = suggest_monophase_balance(
+        (
+            BalanceableCircuit("C1", Decimal("5"), FaseAlimentacao.FASE_1),
+            BalanceableCircuit("C2", Decimal("7"), FaseAlimentacao.FASE_1),
+        ),
+        available_phases=(FaseAlimentacao.FASE_1, FaseAlimentacao.FASE_2),
+    )
+
+    view = build_streamlit_phase_balance_suggestion_view(suggestion)
+
+    assert view.status == "suggested"
+    assert view.optimality_notice.startswith("Solução ótima")
+    assert view.changes == (("C2", "F1", "F2"),)
 
 
 def test_flow_rejeita_resultado_invalido() -> None:

@@ -24,6 +24,7 @@ from eletrocopilot.domain.numeric_safety import (
     MAX_LOAD_QUANTITY,
     MIN_AMBIENT_TEMPERATURE_C,
 )
+from eletrocopilot.engineering.balancing import suggest_reproducible_monophase_balance
 from eletrocopilot.engineering.circuits import PlanoLigacoesCircuitos
 from eletrocopilot.engineering.currents import (
     ResidentialConnectionPlanCurrentReproducibleResult,
@@ -113,7 +114,9 @@ from eletrocopilot.presentation.streamlit.json_local import (
 from eletrocopilot.presentation.streamlit.navigation import run_navigation
 from eletrocopilot.presentation.streamlit.phase_balance_presenter import (
     StreamlitManualPhaseBalanceView,
+    StreamlitPhaseBalanceSuggestionView,
     build_streamlit_manual_phase_balance_view,
+    build_streamlit_phase_balance_suggestion_view,
 )
 from eletrocopilot.presentation.streamlit.review_presenter import (
     REVIEW_SEVERITY_FILTER_OPTIONS,
@@ -3205,6 +3208,11 @@ def _render_connection_plan_currents(
     _render_manual_phase_balance_metrics(
         build_streamlit_manual_phase_balance_view(phase_calculation)
     )
+    _render_phase_balance_suggestion(
+        build_streamlit_phase_balance_suggestion_view(
+            suggest_reproducible_monophase_balance(phase_calculation)
+        )
+    )
     return calculation
 
 
@@ -3294,6 +3302,31 @@ def _render_manual_phase_balance_metrics(
             "métricas; não representa aprovação ou conformidade normativa."
         )
         st.code(view.state_digest)
+
+
+def _render_phase_balance_suggestion(
+    view: StreamlitPhaseBalanceSuggestionView,
+) -> None:
+    st.markdown("**Sugestão de balanceamento — revisão manual necessária**")
+    st.caption(
+        "A proposta não altera o plano, não é instrução de execução e não "
+        "declara conformidade normativa."
+    )
+    st.info(view.optimality_notice)
+    if view.status == "no_improvement":
+        st.info("Não foi encontrada melhoria em relação ao plano manual atual.")
+        return
+    if not view.changes:
+        st.info("A proposta mantém as fases atuais.")
+        return
+    st.dataframe(
+        [
+            {"Circuito": circuit, "Fase atual": before, "Fase sugerida": after}
+            for circuit, before, after in view.changes
+        ],
+        width="stretch",
+        hide_index=True,
+    )
 
 
 def _render_circuit_connection_plan_table(
