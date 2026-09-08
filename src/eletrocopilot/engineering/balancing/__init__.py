@@ -1,5 +1,9 @@
-﻿"""Deterministic descriptive phase-current aggregation and metrics."""
+"""Deterministic descriptive phase-current aggregation and metrics."""
 
+from eletrocopilot.engineering.balancing.phase_application import (
+    PhaseSuggestionApplicationResult,
+    apply_phase_balance_suggestion,
+)
 from eletrocopilot.engineering.balancing.phase_currents import (
     PhaseCurrent,
     PhaseCurrentAggregationResult,
@@ -31,9 +35,11 @@ __all__ = [
     "PhaseCurrentAggregationResult",
     "PhaseCurrentPairDifference",
     "PhaseImbalanceMetrics",
+    "PhaseSuggestionApplicationResult",
     "ResidentialPhaseMetricsReproducibleResult",
     "SuggestedPhaseAssignment",
     "agregar_correntes_por_fase",
+    "apply_phase_balance_suggestion",
     "calcular_metricas_desequilibrio_fases",
     "calcular_metricas_desequilibrio_fases_reproduziveis",
     "suggest_monophase_balance",
