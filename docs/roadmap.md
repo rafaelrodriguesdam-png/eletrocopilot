@@ -704,9 +704,21 @@ da Visao geral legada foi investigada, mas foi mantida como divida explicita
 porque sua retirada exige migracao planejada de uma parcela relevante dos
 AppTests historicamente acoplados ao fluxo de pagina unica.
 
-## Fase 24E - Planejada apos a 24UX
+## Fase 24E - Concluída
 
-Sugestao deterministica de balanceamento.
+Sugestão determinística e revisável de balanceamento para circuitos
+monofásicos já calculados, preservando o plano manual como referência.
+
+- busca exata até 12 circuitos elegíveis, com resultado ótimo para o objetivo
+  declarado;
+- heurística determinística acima desse limite, sem alegação de ótima global;
+- comparação lexicográfica por corrente máxima, amplitude, soma das diferenças
+  entre pares e desempate canônico;
+- apresentação somente leitura para revisão humana, sem aplicação automática;
+- nenhum resultado derivado é persistido no JSON.
+
+Circuitos trifásicos, condutores, proteções, queda de tensão e alegações
+normativas permanecem fora do escopo.
 
 ## Fases posteriores
 
