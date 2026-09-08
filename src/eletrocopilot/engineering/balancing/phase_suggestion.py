@@ -58,6 +58,8 @@ class PhaseBalanceSuggestion:
     baseline_key: tuple[Decimal, Decimal, Decimal] | None
     proposal_key: tuple[Decimal, Decimal, Decimal]
     phase_currents: tuple[tuple[FaseAlimentacao, Decimal], ...]
+    source_state_digest: str | None = None
+    source_connection_plan_digest: str | None = None
 
 
 def suggest_monophase_balance(
@@ -136,7 +138,10 @@ def suggest_reproducible_monophase_balance(
         raise EngineeringCalculationError(
             "sugestao exige ao menos um circuito monofasico calculado."
         )
-    return suggest_monophase_balance(eligible, available_phases=phases)
+    suggestion = suggest_monophase_balance(eligible, available_phases=phases)
+    return PhaseBalanceSuggestion(
+        **{**suggestion.__dict__, "source_state_digest": result.estado_reproduzivel.state_digest, "source_connection_plan_digest": result.estado_reproduzivel.connection_plan_digest}
+    )
 
 
 def _validate_input(
