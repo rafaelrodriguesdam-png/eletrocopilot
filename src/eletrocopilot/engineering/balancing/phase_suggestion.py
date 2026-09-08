@@ -140,7 +140,10 @@ def suggest_reproducible_monophase_balance(
         )
     suggestion = suggest_monophase_balance(eligible, available_phases=phases)
     return PhaseBalanceSuggestion(
-        **{**suggestion.__dict__, "source_state_digest": result.estado_reproduzivel.state_digest, "source_connection_plan_digest": result.estado_reproduzivel.connection_plan_digest}
+        suggestion.status, suggestion.method, suggestion.is_optimal, suggestion.assignments,
+        suggestion.baseline_key, suggestion.proposal_key, suggestion.phase_currents,
+        result.estado_reproduzivel.state_digest,
+        result.estado_reproduzivel.connection_plan_digest,
     )
 
 
