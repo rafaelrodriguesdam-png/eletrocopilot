@@ -8,6 +8,7 @@ from typing import cast
 
 import streamlit as st
 
+from eletrocopilot.domain.entities import SistemaAlimentacao
 from eletrocopilot.domain.enums import (
     FaseAlimentacao,
     MaterialCondutor,
@@ -30,7 +31,10 @@ from eletrocopilot.engineering.balancing import (
     apply_phase_balance_suggestion,
     suggest_reproducible_monophase_balance,
 )
-from eletrocopilot.engineering.circuits import PlanoLigacoesCircuitos
+from eletrocopilot.engineering.circuits import (
+    CircuitDivisionResult,
+    PlanoLigacoesCircuitos,
+)
 from eletrocopilot.engineering.currents import (
     ResidentialConnectionPlanCurrentReproducibleResult,
 )
@@ -3223,11 +3227,10 @@ def _render_connection_plan_currents(
     )
     supply = result.projeto.sistema_alimentacao
     assert supply is not None
+    suggestion = suggest_reproducible_monophase_balance(phase_calculation)
     _render_phase_balance_suggestion(
-        suggestion=suggest_reproducible_monophase_balance(phase_calculation),
-        view=build_streamlit_phase_balance_suggestion_view(
-            suggest_reproducible_monophase_balance(phase_calculation)
-        ),
+        suggestion=suggestion,
+        view=build_streamlit_phase_balance_suggestion_view(suggestion),
         calculation=phase_calculation,
         plan=plan,
         division=result.divisao_circuitos,
@@ -3330,8 +3333,8 @@ def _render_phase_balance_suggestion(
     view: StreamlitPhaseBalanceSuggestionView,
     calculation: ResidentialPhaseMetricsReproducibleResult,
     plan: PlanoLigacoesCircuitos,
-    division: object,
-    supply: object,
+    division: CircuitDivisionResult,
+    supply: SistemaAlimentacao,
 ) -> None:
     st.markdown("**Sugestão de balanceamento — revisão manual necessária**")
     st.caption(
