@@ -36,6 +36,8 @@ def apply_phase_balance_suggestion(
 ) -> PhaseSuggestionApplicationResult:
     """Build a new plan atomically, preserving associations outside the proposal."""
 
+    if suggestion.source_connection_plan_digest != create_residential_connection_plan_digest(plan):
+        raise EngineeringCalculationError("sugestao de balanceamento desatualizada.")
     if not plano_ligacoes_esta_atualizado(plan, divisao=division, sistema=supply):
         raise EngineeringCalculationError("plano de ligacoes desatualizado.")
     if suggestion.status != "suggested":
