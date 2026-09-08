@@ -20,6 +20,7 @@ from eletrocopilot.domain.enums import (
 from eletrocopilot.domain.value_objects import AreaM2, PerimetroM, TensaoV
 from eletrocopilot.engineering.balancing import (
     PhaseBalanceSuggestion,
+    ResidentialPhaseMetricsReproducibleResult,
     SuggestedPhaseAssignment,
     apply_phase_balance_suggestion,
     calcular_metricas_desequilibrio_fases_reproduziveis,
@@ -27,15 +28,14 @@ from eletrocopilot.engineering.balancing import (
 )
 from eletrocopilot.engineering.circuits import (
     AssociacaoLigacaoCircuito,
+    CircuitDivisionResult,
+    PlanoLigacoesCircuitos,
     criar_plano_ligacoes_circuitos,
     dividir_circuitos_residenciais,
 )
 from eletrocopilot.engineering.exceptions import EngineeringCalculationError
 from eletrocopilot.engineering.provenance.residential import (
     create_residential_project_fingerprint,
-)
-from eletrocopilot.engineering.provenance.residential_connections import (
-    create_residential_connection_plan_digest,
 )
 
 
@@ -75,7 +75,13 @@ def _connection(phase: FaseAlimentacao) -> LigacaoCircuito:
     return LigacaoCircuito(fases_utilizadas=(phase,), neutro_utilizado=True)
 
 
-def _context() -> tuple[object, object, object, object, object]:
+def _context() -> tuple[
+    SistemaAlimentacao,
+    CircuitDivisionResult,
+    PlanoLigacoesCircuitos,
+    ResidentialPhaseMetricsReproducibleResult,
+    PhaseBalanceSuggestion,
+]:
     supply = _supply()
     project = _project(supply)
     division = dividir_circuitos_residenciais(project)
@@ -83,7 +89,10 @@ def _context() -> tuple[object, object, object, object, object]:
         divisao=division,
         sistema=supply,
         associacoes=tuple(
-            AssociacaoLigacaoCircuito(circuit.identificacao, _connection(FaseAlimentacao.FASE_1))
+            AssociacaoLigacaoCircuito(
+                circuit.identificacao,
+                _connection(FaseAlimentacao.FASE_1),
+            )
             for circuit in division.circuitos
         ),
     )
@@ -96,7 +105,13 @@ def _context() -> tuple[object, object, object, object, object]:
         plano=plan,
         calculation_fingerprint=fingerprint,
     )
-    return supply, division, plan, result, suggest_reproducible_monophase_balance(result)
+    return (
+        supply,
+        division,
+        plan,
+        result,
+        suggest_reproducible_monophase_balance(result),
+    )
 
 
 def test_applies_suggestion_without_mutating_source_plan() -> None:
@@ -176,7 +191,9 @@ def test_rejects_assignment_that_no_longer_matches_manual_phase() -> None:
         proposal_key=suggestion.proposal_key,
         phase_currents=suggestion.phase_currents,
         source_state_digest=result.estado_reproduzivel.state_digest,
-        source_connection_plan_digest=create_residential_connection_plan_digest(plan),
+        source_connection_plan_digest=(
+            result.estado_reproduzivel.connection_plan_digest
+        ),
     )
 
     with pytest.raises(EngineeringCalculationError, match="desatualizada"):
@@ -200,7 +217,9 @@ def test_no_improvement_is_idempotent_and_returns_same_plan() -> None:
         proposal_key=suggestion.proposal_key,
         phase_currents=suggestion.phase_currents,
         source_state_digest=result.estado_reproduzivel.state_digest,
-        source_connection_plan_digest=create_residential_connection_plan_digest(plan),
+        source_connection_plan_digest=(
+            result.estado_reproduzivel.connection_plan_digest
+        ),
     )
 
     applied = apply_phase_balance_suggestion(
