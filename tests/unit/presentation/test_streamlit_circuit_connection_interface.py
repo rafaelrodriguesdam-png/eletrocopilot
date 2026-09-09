@@ -5,7 +5,6 @@ from __future__ import annotations
 from streamlit.testing.v1 import AppTest
 from streamlit_app_test_helpers import (
     add_environment,
-    add_specific_load,
     circuit_connection_plan,
     click_button,
     generate_results,
@@ -28,17 +27,6 @@ from eletrocopilot.domain.enums import FaseAlimentacao
 def _generated_demo() -> AppTest:
     app = start_app()
     app = click_button(app, "carregar exemplo residencial")
-    return generate_results(app)
-
-
-def _generated_demo_with_multiple_monophase_circuits() -> AppTest:
-    app = _generated_demo()
-    app = add_specific_load(
-        app,
-        "Aquecedor",
-        1_000,
-        voltage_v=127.0,
-    )
     return generate_results(app)
 
 
@@ -308,8 +296,11 @@ def test_mixed_manual_plan_keeps_loaded_phases_and_pending_circuits() -> None:
 
 
 
-def _save_all_circuits_on_f1(app: AppTest) -> AppTest:
-    for circuit in result(app).divisao_circuitos.circuitos:
+def _save_two_monophase_circuits_on_f1(app: AppTest) -> AppTest:
+    circuits = result(app).divisao_circuitos.circuitos[:2]
+    assert len(circuits) == 2
+
+    for circuit in circuits:
         app = set_selectbox(
             app,
             label_key(f"Ligação de {circuit.identificacao}"),
@@ -319,8 +310,8 @@ def _save_all_circuits_on_f1(app: AppTest) -> AppTest:
 
 
 def test_phase_suggestion_requires_confirmation_and_invalidates_results() -> None:
-    app = _generated_demo_with_multiple_monophase_circuits()
-    app = _save_all_circuits_on_f1(app)
+    app = _generated_demo()
+    app = _save_two_monophase_circuits_on_f1(app)
     source_plan = circuit_connection_plan(app)
 
     assert source_plan is not None
