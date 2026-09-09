@@ -30,6 +30,17 @@ def _generated_demo() -> AppTest:
     return generate_results(app)
 
 
+def _generated_demo_with_two_rooms() -> AppTest:
+    app = _generated_demo()
+    app = add_environment(
+        app,
+        "Cozinha",
+        area_m2=9.0,
+        perimeter_m=12.0,
+    )
+    return generate_results(app)
+
+
 def _save_first_circuit_on_f2(app: AppTest) -> AppTest:
     first_circuit_id = result(app).divisao_circuitos.circuitos[0].identificacao
     app = set_selectbox(
@@ -310,7 +321,7 @@ def _save_two_monophase_circuits_on_f1(app: AppTest) -> AppTest:
 
 
 def test_phase_suggestion_requires_confirmation_and_invalidates_results() -> None:
-    app = _generated_demo()
+    app = _generated_demo_with_two_rooms()
     app = _save_two_monophase_circuits_on_f1(app)
     source_plan = circuit_connection_plan(app)
 
@@ -335,7 +346,7 @@ def test_phase_suggestion_requires_confirmation_and_invalidates_results() -> Non
 
 
 def test_phase_suggestion_cancel_preserves_plan_and_results() -> None:
-    app = _generated_demo_with_multiple_monophase_circuits()
+    app = _generated_demo_with_two_rooms()
     app = _save_all_circuits_on_f1(app)
     source_plan = circuit_connection_plan(app)
     source_result = result(app)
