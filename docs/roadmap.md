@@ -720,6 +720,19 @@ monofásicos já calculados, preservando o plano manual como referência.
 Circuitos trifásicos, condutores, proteções, queda de tensão e alegações
 normativas permanecem fora do escopo.
 
+## Fase 24F - Concluída
+
+Aplicação controlada e atômica da sugestão da 24E, sempre sob confirmação
+humana. A proposta carrega o digest do estado e do plano de origem; os dois são
+revalidados antes de criar um novo plano manual na sessão. Aplicar não altera o
+JSON e invalida os resultados anteriores, exigindo uma nova geração normal.
+
+A fase preserva associações fora da proposta, não introduz ligação trifásica e
+não acrescenta qualquer seleção de condutor, proteção, queda de tensão ou regra
+normativa.
+
+Validação local: 1.343 testes aprovados em 08/09/2026.
+
 ## Fases posteriores
 
 Permanecem posteriores: coleta de feedback da beta, checklist visual do GitHub
