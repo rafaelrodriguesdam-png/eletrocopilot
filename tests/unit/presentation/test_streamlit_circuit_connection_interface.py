@@ -5,6 +5,7 @@ from __future__ import annotations
 from streamlit.testing.v1 import AppTest
 from streamlit_app_test_helpers import (
     add_environment,
+    add_specific_load,
     circuit_connection_plan,
     click_button,
     generate_results,
@@ -27,6 +28,17 @@ from eletrocopilot.domain.enums import FaseAlimentacao
 def _generated_demo() -> AppTest:
     app = start_app()
     app = click_button(app, "carregar exemplo residencial")
+    return generate_results(app)
+
+
+def _generated_demo_with_multiple_monophase_circuits() -> AppTest:
+    app = _generated_demo()
+    app = add_specific_load(
+        app,
+        "Aquecedor",
+        1_000,
+        voltage_v=127.0,
+    )
     return generate_results(app)
 
 
@@ -307,7 +319,7 @@ def _save_all_circuits_on_f1(app: AppTest) -> AppTest:
 
 
 def test_phase_suggestion_requires_confirmation_and_invalidates_results() -> None:
-    app = _generated_demo()
+    app = _generated_demo_with_multiple_monophase_circuits()
     app = _save_all_circuits_on_f1(app)
     source_plan = circuit_connection_plan(app)
 
@@ -332,7 +344,7 @@ def test_phase_suggestion_requires_confirmation_and_invalidates_results() -> Non
 
 
 def test_phase_suggestion_cancel_preserves_plan_and_results() -> None:
-    app = _generated_demo()
+    app = _generated_demo_with_multiple_monophase_circuits()
     app = _save_all_circuits_on_f1(app)
     source_plan = circuit_connection_plan(app)
     source_result = result(app)
