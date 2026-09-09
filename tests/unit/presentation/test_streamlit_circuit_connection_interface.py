@@ -8,6 +8,7 @@ from streamlit_app_test_helpers import (
     circuit_connection_plan,
     click_button,
     generate_results,
+    generated_signature,
     label_key,
     metric_value,
     result,
@@ -291,4 +292,56 @@ def test_mixed_manual_plan_keeps_loaded_phases_and_pending_circuits() -> None:
     assert not metric_value(app, "corrente f2").startswith("0")
     assert text_contains(app, "diferenças absolutas entre fases")
     assert text_contains(app, "circuitos ainda sem ligacao")
+    assert app.exception == []
+
+
+
+def _save_all_circuits_on_f1(app: AppTest) -> AppTest:
+    for circuit in result(app).divisao_circuitos.circuitos:
+        app = set_selectbox(
+            app,
+            label_key(f"Ligação de {circuit.identificacao}"),
+            1,
+        )
+    return click_button(app, "salvar plano de ligacoes")
+
+
+def test_phase_suggestion_requires_confirmation_and_invalidates_results() -> None:
+    app = _generated_demo()
+    app = _save_all_circuits_on_f1(app)
+    source_plan = circuit_connection_plan(app)
+
+    assert source_plan is not None
+    assert text_contains(app, "aplicar sugestao")
+
+    app = click_button(app, "aplicar sugestao")
+
+    assert text_contains(app, "confirme a aplicacao")
+    assert circuit_connection_plan(app) is source_plan
+
+    app = click_button(app, "confirmar aplicacao")
+
+    applied_plan = circuit_connection_plan(app)
+
+    assert applied_plan is not None
+    assert applied_plan != source_plan
+    assert result(app) is None
+    assert generated_signature(app) is None
+    assert text_contains(app, "os resultados ainda não foram gerados")
+    assert app.exception == []
+
+
+def test_phase_suggestion_cancel_preserves_plan_and_results() -> None:
+    app = _generated_demo()
+    app = _save_all_circuits_on_f1(app)
+    source_plan = circuit_connection_plan(app)
+    source_result = result(app)
+
+    assert source_plan is not None
+
+    app = click_button(app, "aplicar sugestao")
+    app = click_button(app, "cancelar")
+
+    assert circuit_connection_plan(app) is source_plan
+    assert result(app) is source_result
     assert app.exception == []
