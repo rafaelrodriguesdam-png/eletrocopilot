@@ -3366,9 +3366,7 @@ def _render_phase_balance_suggestion(
             "Aplicar sugestão",
             icon=":material/published_with_changes:",
         ):
-            st.session_state[
-                _PHASE_SUGGESTION_CONFIRMATION_PENDING_STATE_KEY
-            ] = True
+            st.session_state[_PHASE_SUGGESTION_CONFIRMATION_PENDING_STATE_KEY] = True
             st.rerun()
         return
 
@@ -3391,18 +3389,14 @@ def _render_phase_balance_suggestion(
                 current_state_digest=calculation.estado_reproduzivel.state_digest,
             )
         except EngineeringCalculationError:
-            st.session_state[
-                _PHASE_SUGGESTION_CONFIRMATION_PENDING_STATE_KEY
-            ] = False
+            st.session_state[_PHASE_SUGGESTION_CONFIRMATION_PENDING_STATE_KEY] = False
             st.error(
                 "A sugestão está desatualizada. Gere uma nova sugestão antes "
                 "de aplicar."
             )
             return
 
-        st.session_state[
-            _PHASE_SUGGESTION_CONFIRMATION_PENDING_STATE_KEY
-        ] = False
+        st.session_state[_PHASE_SUGGESTION_CONFIRMATION_PENDING_STATE_KEY] = False
         if application.status == "no_change":
             st.info("A sugestão não introduz alterações no plano manual.")
             return

@@ -79,10 +79,9 @@ def apply_phase_balance_suggestion(
         sistema=supply,
         associacoes=associations,
     )
-    if (
-        create_residential_connection_plan_digest(updated)
-        == create_residential_connection_plan_digest(plan)
-    ):
+    if create_residential_connection_plan_digest(
+        updated
+    ) == create_residential_connection_plan_digest(plan):
         return PhaseSuggestionApplicationResult("no_change", plan)
     return PhaseSuggestionApplicationResult("applied", updated)
 
@@ -108,7 +107,9 @@ def _validate_assignments(
                 "sugestao so pode aplicar circuitos monofasicos com neutro."
             )
         if connection.fases_utilizadas[0] != item.fase_atual:
-            raise EngineeringCalculationError("sugestao de balanceamento desatualizada.")
+            raise EngineeringCalculationError(
+                "sugestao de balanceamento desatualizada."
+            )
 
 
 __all__ = [

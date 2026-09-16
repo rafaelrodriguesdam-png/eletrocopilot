@@ -8,7 +8,6 @@ from streamlit_app_test_helpers import (
     circuit_connection_plan,
     click_button,
     generate_results,
-    generated_signature,
     label_key,
     metric_value,
     result,
@@ -304,8 +303,6 @@ def test_mixed_manual_plan_keeps_loaded_phases_and_pending_circuits() -> None:
     assert text_contains(app, "diferenças absolutas entre fases")
     assert text_contains(app, "circuitos ainda sem ligacao")
     assert app.exception == []
-
-
 
 
 def test_phase_suggestion_without_improvement_has_no_apply_action() -> None:
