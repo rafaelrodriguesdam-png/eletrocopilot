@@ -29,6 +29,17 @@ def _generated_demo() -> AppTest:
     return generate_results(app)
 
 
+def _generated_demo_with_two_rooms() -> AppTest:
+    app = _generated_demo()
+    app = add_environment(
+        app,
+        "Cozinha",
+        area_m2=9.0,
+        perimeter_m=12.0,
+    )
+    return generate_results(app)
+
+
 def _save_first_circuit_on_f2(app: AppTest) -> AppTest:
     first_circuit_id = result(app).divisao_circuitos.circuitos[0].identificacao
     app = set_selectbox(
@@ -291,4 +302,12 @@ def test_mixed_manual_plan_keeps_loaded_phases_and_pending_circuits() -> None:
     assert not metric_value(app, "corrente f2").startswith("0")
     assert text_contains(app, "diferenças absolutas entre fases")
     assert text_contains(app, "circuitos ainda sem ligacao")
+    assert app.exception == []
+
+
+def test_phase_suggestion_without_improvement_has_no_apply_action() -> None:
+    app = _generated_demo()
+    app = _save_first_circuit_on_f2(app)
+
+    assert not text_contains(app, "aplicar sugestao")
     assert app.exception == []

@@ -8,6 +8,7 @@ from typing import cast
 
 import streamlit as st
 
+from eletrocopilot.domain.entities import SistemaAlimentacao
 from eletrocopilot.domain.enums import (
     FaseAlimentacao,
     MaterialCondutor,
@@ -24,8 +25,16 @@ from eletrocopilot.domain.numeric_safety import (
     MAX_LOAD_QUANTITY,
     MIN_AMBIENT_TEMPERATURE_C,
 )
-from eletrocopilot.engineering.balancing import suggest_reproducible_monophase_balance
-from eletrocopilot.engineering.circuits import PlanoLigacoesCircuitos
+from eletrocopilot.engineering.balancing import (
+    PhaseBalanceSuggestion,
+    ResidentialPhaseMetricsReproducibleResult,
+    apply_phase_balance_suggestion,
+    suggest_reproducible_monophase_balance,
+)
+from eletrocopilot.engineering.circuits import (
+    CircuitDivisionResult,
+    PlanoLigacoesCircuitos,
+)
 from eletrocopilot.engineering.currents import (
     ResidentialConnectionPlanCurrentReproducibleResult,
 )
@@ -154,6 +163,9 @@ _SUPPLY_PHASE_PHASE_VOLTAGE_EDITOR_STATE_KEY = (
 _RESULT_STATE_KEY = "eletrocopilot_streamlit_result"
 _RESULT_INPUT_SIGNATURE_STATE_KEY = "eletrocopilot_streamlit_result_input_signature"
 _CIRCUIT_CONNECTION_PLAN_STATE_KEY = "eletrocopilot_streamlit_circuit_connection_plan"
+_PHASE_SUGGESTION_CONFIRMATION_PENDING_STATE_KEY = (
+    "eletrocopilot_streamlit_phase_suggestion_confirmation_pending"
+)
 _CIRCUIT_CONNECTION_EDITOR_STATE_PREFIX = (
     "eletrocopilot_streamlit_circuit_connection_editor_"
 )
@@ -989,6 +1001,10 @@ def _initialize_session_state() -> None:
         _sync_supply_editor_state(_current_supply_system())
     st.session_state.setdefault(_RESULT_INPUT_SIGNATURE_STATE_KEY, None)
     st.session_state.setdefault(_CIRCUIT_CONNECTION_PLAN_STATE_KEY, None)
+    st.session_state.setdefault(
+        _PHASE_SUGGESTION_CONFIRMATION_PENDING_STATE_KEY,
+        False,
+    )
     st.session_state.setdefault(_CONDUCTOR_MATERIAL_STATE_KEY, MaterialCondutor.COBRE)
     st.session_state.setdefault(_CONDUCTOR_INSULATION_STATE_KEY, TipoIsolacao.PVC)
     st.session_state.setdefault(
@@ -3087,6 +3103,7 @@ def _render_circuit_connection_editor(
                 return None
 
             st.session_state[_CIRCUIT_CONNECTION_PLAN_STATE_KEY] = updated_plan
+            _clear_phase_suggestion_confirmation()
             _clear_circuit_connection_editor_state()
 
             if updated_plan is None:
@@ -3208,10 +3225,16 @@ def _render_connection_plan_currents(
     _render_manual_phase_balance_metrics(
         build_streamlit_manual_phase_balance_view(phase_calculation)
     )
+    supply = result.projeto.sistema_alimentacao
+    assert supply is not None
+    suggestion = suggest_reproducible_monophase_balance(phase_calculation)
     _render_phase_balance_suggestion(
-        build_streamlit_phase_balance_suggestion_view(
-            suggest_reproducible_monophase_balance(phase_calculation)
-        )
+        suggestion=suggestion,
+        view=build_streamlit_phase_balance_suggestion_view(suggestion),
+        calculation=phase_calculation,
+        plan=plan,
+        division=result.divisao_circuitos,
+        supply=supply,
     )
     return calculation
 
@@ -3305,12 +3328,18 @@ def _render_manual_phase_balance_metrics(
 
 
 def _render_phase_balance_suggestion(
+    *,
+    suggestion: PhaseBalanceSuggestion,
     view: StreamlitPhaseBalanceSuggestionView,
+    calculation: ResidentialPhaseMetricsReproducibleResult,
+    plan: PlanoLigacoesCircuitos,
+    division: CircuitDivisionResult,
+    supply: SistemaAlimentacao,
 ) -> None:
     st.markdown("**Sugestão de balanceamento — revisão manual necessária**")
     st.caption(
-        "A proposta não altera o plano, não é instrução de execução e não "
-        "declara conformidade normativa."
+        "A proposta não altera o plano até a confirmação humana, não é "
+        "instrução de execução e não declara conformidade normativa."
     )
     st.info(view.optimality_notice)
     if view.status == "no_improvement":
@@ -3327,6 +3356,63 @@ def _render_phase_balance_suggestion(
         width="stretch",
         hide_index=True,
     )
+    st.caption(
+        "Aplicar altera somente o plano manual desta sessão. O JSON não é "
+        "alterado automaticamente; exporte-o normalmente se desejar salvá-lo."
+    )
+
+    if not st.session_state[_PHASE_SUGGESTION_CONFIRMATION_PENDING_STATE_KEY]:
+        if st.button(
+            "Aplicar sugestão",
+            icon=":material/published_with_changes:",
+        ):
+            st.session_state[_PHASE_SUGGESTION_CONFIRMATION_PENDING_STATE_KEY] = True
+            st.rerun()
+        return
+
+    st.warning(
+        "Confirme a aplicação. Os resultados atuais serão invalidados e você "
+        "deverá gerar os resultados novamente."
+    )
+    confirm_column, cancel_column = st.columns(2)
+    if confirm_column.button(
+        "Confirmar aplicação",
+        type="primary",
+        icon=":material/check:",
+    ):
+        try:
+            application = apply_phase_balance_suggestion(
+                suggestion,
+                plan=plan,
+                division=division,
+                supply=supply,
+                current_state_digest=calculation.estado_reproduzivel.state_digest,
+            )
+        except EngineeringCalculationError:
+            st.session_state[_PHASE_SUGGESTION_CONFIRMATION_PENDING_STATE_KEY] = False
+            st.error(
+                "A sugestão está desatualizada. Gere uma nova sugestão antes "
+                "de aplicar."
+            )
+            return
+
+        st.session_state[_PHASE_SUGGESTION_CONFIRMATION_PENDING_STATE_KEY] = False
+        if application.status == "no_change":
+            st.info("A sugestão não introduz alterações no plano manual.")
+            return
+        st.session_state[_CIRCUIT_CONNECTION_PLAN_STATE_KEY] = application.plan
+        st.session_state[_RESULT_STATE_KEY] = None
+        st.session_state[_RESULT_INPUT_SIGNATURE_STATE_KEY] = None
+        _clear_circuit_connection_editor_state()
+        _set_flash_message(
+            "success",
+            "Sugestão aplicada ao plano da sessão. Gere os resultados novamente.",
+        )
+        st.rerun()
+
+    if cancel_column.button("Cancelar", icon=":material/close:"):
+        st.session_state[_PHASE_SUGGESTION_CONFIRMATION_PENDING_STATE_KEY] = False
+        st.rerun()
 
 
 def _render_circuit_connection_plan_table(
@@ -3369,6 +3455,10 @@ def _current_circuit_connection_plan() -> PlanoLigacoesCircuitos | None:
     return value
 
 
+def _clear_phase_suggestion_confirmation() -> None:
+    st.session_state[_PHASE_SUGGESTION_CONFIRMATION_PENDING_STATE_KEY] = False
+
+
 def _clear_circuit_connection_editor_state() -> None:
     for key in tuple(st.session_state.keys()):
         if isinstance(key, str) and key.startswith(
@@ -3379,6 +3469,7 @@ def _clear_circuit_connection_editor_state() -> None:
 
 def _discard_circuit_connection_plan(message: str) -> None:
     st.session_state[_CIRCUIT_CONNECTION_PLAN_STATE_KEY] = None
+    _clear_phase_suggestion_confirmation()
     _clear_circuit_connection_editor_state()
     _set_flash_message("success", message)
     st.rerun()
