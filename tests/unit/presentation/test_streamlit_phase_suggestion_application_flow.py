@@ -6,6 +6,7 @@ from streamlit.testing.v1 import AppTest
 
 from eletrocopilot.domain.enums import FaseAlimentacao
 from streamlit_app_test_helpers import (
+    add_environment,
     circuit_connection_plan,
     click_button,
     generate_results,
@@ -22,8 +23,6 @@ def _generated_demo_with_two_rooms() -> AppTest:
     app = click_button(app, "carregar exemplo residencial")
     app = click_button(app, "gerar resultados do projeto")
     # The second room makes the manually completed plan non-trivial.
-    from streamlit_app_test_helpers import add_environment
-
     app = add_environment(
         app,
         "Sala adicional",
@@ -76,12 +75,12 @@ def test_phase_suggestion_confirmation_invalidates_results_then_regenerates() ->
     assert text_contains(app, "sugestao aplicada ao plano da sessao")
     assert circuit_connection_plan(app) is not None
     assert circuit_connection_plan(app) != source_plan
-    assert "eletrocopilot_streamlit_result" not in app.session_state
+    assert app.session_state["eletrocopilot_streamlit_result"] is None
 
     app = generate_results(app)
 
     assert circuit_connection_plan(app) is not None
-    assert result(app).divisao_circuitos == result(app).divisao_circuitos
+    assert result(app) is not None
     assert app.exception == []
 
 
