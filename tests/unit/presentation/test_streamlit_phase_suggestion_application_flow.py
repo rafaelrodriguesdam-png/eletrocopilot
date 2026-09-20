@@ -53,7 +53,9 @@ def _app_with_applicable_suggestion() -> AppTest:
     app = _save_all_circuits_on_f1(app)
 
     labels = tuple(label_key(button.label) for button in app.button)
-    assert _has_button(app, "aplicar sugestao"), (labels, visible_texts(app))
+    print("24G buttons:", labels)
+    print("24G texts:", "\\n".join(visible_texts(app)))
+    assert _has_button(app, "aplicar sugestao")
     return app
 
 
