@@ -15,6 +15,7 @@ from streamlit_app_test_helpers import (
     set_selectbox,
     start_app,
     text_contains,
+    visible_texts,
 )
 
 
@@ -51,7 +52,8 @@ def _app_with_applicable_suggestion() -> AppTest:
     app = _generated_demo_with_two_rooms()
     app = _save_all_circuits_on_f1(app)
 
-    assert _has_button(app, "aplicar sugestao")
+    labels = tuple(label_key(button.label) for button in app.button)
+    assert _has_button(app, "aplicar sugestao"), (labels, visible_texts(app))
     return app
 
 
