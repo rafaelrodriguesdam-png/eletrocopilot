@@ -654,8 +654,8 @@ qual tensao a carga utiliza.
 - **24D-5:** regressoes finais, protecao contra apresentacao de estado
   desatualizado e encerramento da Fase 24D - implementada.
 
-A Fase 24D permanece manual e descritiva. Selecao ou sugestao automatica de
-fases permanece reservada para a Fase 24E.
+A Fase 24D permanece manual e descritiva. A sugestão determinística foi
+implementada na Fase 24E, com aplicação humana controlada na 24F.
 
 ## Fase 24UX - Concluida antes da 24E
 
@@ -709,14 +709,18 @@ AppTests historicamente acoplados ao fluxo de pagina unica.
 Sugestão determinística e revisável de balanceamento para circuitos
 monofásicos já calculados, preservando o plano manual como referência.
 
-- busca exata até 12 circuitos elegíveis, com resultado ótimo para o objetivo
-  declarado;
+- o objetivo inclui o plano completo: correntes fixas mantêm suas fases e
+  circuitos 2F contribuem para ambas as fases envolvidas;
+- busca exata até 12 circuitos elegíveis, ótima para o objetivo declarado do
+  plano completo;
 - heurística determinística acima desse limite, sem alegação de ótima global;
 - comparação lexicográfica por corrente máxima, amplitude, soma das diferenças
   entre pares e desempate canônico;
 - apresentação somente leitura para revisão humana, sem aplicação automática;
 - nenhum resultado derivado é persistido no JSON.
 
+Quando disponíveis, os valores antes/depois por fase vêm da camada técnica e
+representam soma das magnitudes estimadas, não corrente resultante fasorial.
 Circuitos trifásicos, condutores, proteções, queda de tensão e alegações
 normativas permanecem fora do escopo.
 
@@ -733,10 +737,53 @@ normativa.
 
 Validação local: 1.343 testes aprovados em 08/09/2026.
 
-## Fases posteriores
+## Fase 24G — Integração E2E de balanceamento
+
+Valida pela interface Streamlit o ciclo completo da sugestão e da aplicação
+controlada das Fases 24E–24F. A cobertura de AppTest inclui apresentação da
+proposta, confirmação, cancelamento, rejeição de sugestão desatualizada,
+invalidação dos resultados anteriores e regeneração.
+
+A fixture usa tensões de 127/220 V coerentes com a alimentação. A prévia de
+corrente antes/depois é recebida da camada técnica; a interface apenas a
+apresenta e informa que os totais são soma das magnitudes estimadas por fase,
+sem interpretação fasorial.
+
+A correção AUD-12 inclui a base fixa no score do plano completo. A busca exata
+cobre até 12 circuitos móveis; acima disso, a heurística é determinística e não
+promete ótimo global. A aplicação continua sujeita a confirmação humana e não
+grava resultados derivados no JSON.
+
+Implementação e regressões estão na PR #49, ainda aberta. No commit
+`ff34366685e8351c6ea951f36374f1dafb983dd9`, a CI #128 (tentativa 4) passou em
+Black, Ruff, MyPy, testes e MkDocs estrito. Essa validação se refere a esse
+commit; qualquer atualização posterior da branch requer sua própria CI.
+
+## Gate G5 / Fase 24H — Documentação
+
+O alinhamento documental foi preparado nesta atualização: README e arquitetura
+descrevem o produto atual; a matriz distingue balanceamento parcial e
+descritivo de conformidade normativa; o roadmap registra as Fases 24G–24H e os
+limites validados. A documentação da 24G também está incluída na navegação do
+MkDocs. A integração dessas mudanças ainda depende de revisão da PR #49.
+
+## Próximos gates
+
+- **G6 / 24I — JSON:** investigar precisão Decimal, limites de sessão antes de
+  mutação, rejeição de chaves duplicadas, round-trip e compatibilidade. Não
+  alterar schema sem decisão aprovada.
+- **G7 / AUD-19 — revisão normativa:** exigir responsável qualificado e acesso
+  legítimo às fontes; manter a matriz requisito → fonte/cláusula →
+  implementação → teste. Não declarar conformidade antes dessa revisão.
+
+Depois desses gates, 24J pode tratar robustez de dependências e matriz de
+versões Python. Isso não autoriza novas regras elétricas.
+
+## Fases futuras fora do escopo atual
 
 Permanecem posteriores: coleta de feedback da beta, checklist visual do GitHub
 e Streamlit Cloud, revisao de dependencias aparentemente nao utilizadas, dados
 oficiais/licenciados de condutores, protecoes, queda de tensao, lista de
 materiais mais forte, orcamento, planta visual, pontos editaveis, banco de
 dados, PDF, IA, login e demais verificacoes.
+

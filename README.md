@@ -5,21 +5,15 @@ Assistente técnico para apoiar a organização de projetos elétricos residenci
 O EletroCopilot é um MVP acadêmico. Ele não substitui validação profissional e
 não declara conformidade completa com a ABNT NBR 5410.
 
-Este repositório público no GitHub armazena o código e a documentação.
-A interface roda localmente e também está publicada como beta pública no
-Streamlit Community Cloud:
+Este repositório é privado. A interface Streamlit pode ser executada
+localmente seguindo as instruções abaixo.
 
-```text
-https://eletrocopilot-beta.streamlit.app
-```
-
-Use somente dados fictícios. A publicação não transforma o MVP em projeto
-executivo nem em declaração de conformidade normativa.
+Use somente dados fictícios. O uso do MVP não o transforma em projeto executivo
+nem em declaração de conformidade normativa.
 
 ## Status atual
 
-O projeto já possui uma interface Streamlit que roda localmente e também está
-publicada como beta pública com:
+O projeto possui uma interface Streamlit multipágina executada localmente, com:
 
 - cadastro de projeto, ambientes e cargas específicas;
 - edição e remoção de ambientes e cargas específicas;
@@ -34,6 +28,12 @@ publicada como beta pública com:
 - soma de TUE/cargas específicas;
 - divisão lógica inicial de circuitos;
 - corrente por circuito;
+- configuração explícita do sistema de alimentação e plano manual de ligações;
+- métricas descritivas de corrente por fase;
+- sugestão determinística para circuitos elegíveis, com confirmação humana
+  antes de aplicar;
+- comparação antes/depois por fase identificada como soma de magnitudes
+  estimadas, sem interpretação fasorial;
 - memorial de cálculo inicial;
 - levantamento preliminar de pontos, cargas e circuitos;
 - relatório preliminar do projeto elétrico em Markdown;
@@ -48,6 +48,7 @@ Ainda não há:
 - login;
 - disjuntores;
 - queda de tensão;
+- corrente conforme ligação trifásica;
 - DR, DPS ou eletrodutos;
 - diagrama unifilar ou planta elétrica;
 - seleção final de cabos.
@@ -64,7 +65,7 @@ matemática permanece em algoritmos determinísticos em Python.
 
 Requisitos:
 
-- Python 3.13 ou superior;
+- Python 3.13 (versão usada na CI atual);
 - `uv`;
 - PowerShell ou terminal equivalente.
 
@@ -77,19 +78,19 @@ cd "<pasta-do-repositorio>"
 Instale as dependências:
 
 ```powershell
-uv sync --group dev
+uv sync --frozen --group dev
 ```
 
 Rode os testes:
 
 ```powershell
-uv run pytest
+uv run --frozen pytest
 ```
 
 Abra a interface:
 
 ```powershell
-uv run streamlit run streamlit_app.py
+uv run --frozen streamlit run streamlit_app.py
 ```
 
 Acesse no navegador:
@@ -103,13 +104,8 @@ não é um deploy online.
 
 ## Demonstração rápida
 
-Na interface:
-
-1. Abra `Exemplos e demonstração`.
-2. Clique em `Carregar exemplo residencial`.
-3. Clique em `Gerar resultados do projeto`.
-4. Navegue pelas abas `Previsão`, `Gráficos`, `Circuitos`, `Condutores`,
-   `Memorial`, `Materiais` e `Relatório`.
+Na interface, abra `Exemplos e demonstração`, carregue o exemplo residencial,
+gere os resultados e use o menu lateral para navegar pelas páginas.
 
 Também é possível exportar os dados de entrada em `eletrocopilot-projeto.json`
 e importar esse arquivo depois. O JSON local não é banco de dados e não salva
@@ -144,6 +140,9 @@ Documentos úteis:
 - `docs/demo-roteiro.md`;
 - `docs/checklist-ensaio-final.md`;
 - `docs/resumo-para-grupo.md`;
+- `docs/fase-24e.md`;
+- `docs/fase-24f.md`;
+- `docs/fase-24g.md`;
 - `docs/roadmap.md`;
 - `docs/baseline-mvp-pos-fase-23j.md`;
 - `docs/matriz-normativa.md`;
