@@ -246,6 +246,15 @@ def test_presenter_exibe_sugestao_sem_aplicar_plano() -> None:
     assert view.status == "suggested"
     assert view.optimality_notice.startswith("Solução ótima")
     assert view.changes == (("C2", "F1", "F2"),)
+    assert tuple(item.fase for item in view.current_comparison) == ("F1", "F2")
+    assert tuple(item.antes for item in view.current_comparison) == (
+        "12,00 A",
+        "0,00 A",
+    )
+    assert tuple(item.depois for item in view.current_comparison) == (
+        "5,00 A",
+        "7,00 A",
+    )
 
 
 def test_flow_rejeita_resultado_invalido() -> None:

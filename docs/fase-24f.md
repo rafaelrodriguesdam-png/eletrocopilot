@@ -17,6 +17,11 @@ plano manual de ligações continua sendo a entrada editável do projeto.
 5. A sessão recebe o novo plano; resultados anteriores são invalidados.
 6. A pessoa usa **Gerar resultados do projeto** para obter o novo resultado.
 
+Na revisão, a interface também mostra a corrente estimada por fase antes e
+depois da proposta, quando todas as fases de origem são conhecidas. Os valores
+são a soma das magnitudes estimadas dos circuitos em cada fase; não representam
+uma soma fasorial nem corrente resultante.
+
 Cancelar não altera o plano, os resultados ou o arquivo JSON.
 
 ## Gates obrigatórios

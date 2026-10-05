@@ -35,6 +35,15 @@ class StreamlitPhasePairDifferenceView:
 
 
 @dataclass(frozen=True, slots=True)
+class StreamlitPhaseCurrentComparisonView:
+    """Engine-calculated phase current before and after a proposal."""
+
+    fase: str
+    antes: str
+    depois: str
+
+
+@dataclass(frozen=True, slots=True)
 class StreamlitManualPhaseBalanceView:
     """Read-only presentation model for the current manual phase plan."""
 
@@ -57,6 +66,7 @@ class StreamlitPhaseBalanceSuggestionView:
     method: str
     optimality_notice: str
     changes: tuple[tuple[str, str, str], ...]
+    current_comparison: tuple[StreamlitPhaseCurrentComparisonView, ...]
 
 
 def build_streamlit_manual_phase_balance_view(
@@ -115,6 +125,18 @@ def build_streamlit_phase_balance_suggestion_view(
             if suggestion.is_optimal
             else "Sugestão heurística; não há alegação de solução ótima."
         ),
+        current_comparison=(
+            tuple(
+                StreamlitPhaseCurrentComparisonView(
+                    fase=_PHASE_LABELS[phase],
+                    antes=format_current_a(current),
+                    depois=format_current_a(dict(suggestion.phase_currents)[phase]),
+                )
+                for phase, current in suggestion.baseline_phase_currents
+            )
+            if suggestion.baseline_phase_currents is not None
+            else ()
+        ),
         changes=tuple(
             (
                 item.identificacao_circuito,
@@ -130,6 +152,7 @@ def build_streamlit_phase_balance_suggestion_view(
 __all__ = [
     "StreamlitManualPhaseBalanceView",
     "StreamlitPhaseBalanceSuggestionView",
+    "StreamlitPhaseCurrentComparisonView",
     "StreamlitPhaseCurrentView",
     "StreamlitPhasePairDifferenceView",
     "build_streamlit_manual_phase_balance_view",

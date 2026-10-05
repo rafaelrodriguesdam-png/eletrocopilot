@@ -8,6 +8,7 @@ import pytest
 
 from eletrocopilot.domain.entities import (
     Ambiente,
+    Carga,
     LigacaoCircuito,
     Projeto,
     SistemaAlimentacao,
@@ -16,14 +17,17 @@ from eletrocopilot.domain.enums import (
     FaseAlimentacao,
     OrigemDadosAlimentacao,
     TipoAmbiente,
+    TipoCarga,
 )
 from eletrocopilot.domain.value_objects import (
     AreaM2,
     PerimetroM,
+    PotenciaVA,
     TensaoV,
 )
 from eletrocopilot.engineering.balancing import (
     ResidentialPhaseMetricsReproducibleResult,
+    apply_phase_balance_suggestion,
     calcular_metricas_desequilibrio_fases_reproduziveis,
     suggest_reproducible_monophase_balance,
 )
@@ -179,6 +183,117 @@ def test_sugestao_reutiliza_apenas_resultado_reproduzivel_atual() -> None:
     assert suggestion.is_optimal is True
     assert suggestion.baseline_key is not None
     assert all(item.fase_atual is not None for item in suggestion.assignments)
+
+
+def test_sugestao_otimiza_o_plano_completo_com_circuito_fixo_2f() -> None:
+    supply = _supply(three_phase=True)
+    project = _project(supply)
+    sala = project.ambientes[0]
+    sala.adicionar_carga(
+        Carga(
+            nome="Base 2F",
+            tipo=TipoCarga.TUE,
+            potencia_va=PotenciaVA(Decimal("3300")),
+            tensao_v=TensaoV(Decimal("220")),
+        )
+    )
+    sala.adicionar_carga(
+        Carga(
+            nome="Carga 9 A",
+            tipo=TipoCarga.TUE,
+            potencia_va=PotenciaVA(Decimal("1143")),
+            tensao_v=TensaoV(Decimal("127")),
+        )
+    )
+    sala.adicionar_carga(
+        Carga(
+            nome="Carga 8 A",
+            tipo=TipoCarga.TUE,
+            potencia_va=PotenciaVA(Decimal("1016")),
+            tensao_v=TensaoV(Decimal("127")),
+        )
+    )
+    division = dividir_circuitos_residenciais(project)
+    specific_circuits = tuple(
+        circuit
+        for circuit in division.circuitos
+        if circuit.identificacao.startswith("CIR-ESP-")
+    )
+    assert len(specific_circuits) == 3
+    fixed, load_9a, load_8a = specific_circuits
+    plan = criar_plano_ligacoes_circuitos(
+        divisao=division,
+        sistema=supply,
+        associacoes=(
+            AssociacaoLigacaoCircuito(
+                fixed.identificacao,
+                LigacaoCircuito(
+                    fases_utilizadas=(
+                        FaseAlimentacao.FASE_1,
+                        FaseAlimentacao.FASE_2,
+                    ),
+                    neutro_utilizado=False,
+                ),
+            ),
+            AssociacaoLigacaoCircuito(
+                load_9a.identificacao,
+                _connection(FaseAlimentacao.FASE_1),
+            ),
+            AssociacaoLigacaoCircuito(
+                load_8a.identificacao,
+                _connection(FaseAlimentacao.FASE_1),
+            ),
+        ),
+    )
+    fingerprint = _fingerprint(project)
+    result = calcular_metricas_desequilibrio_fases_reproduziveis(
+        division,
+        plano=plan,
+        calculation_fingerprint=fingerprint,
+    )
+
+    suggestion = suggest_reproducible_monophase_balance(result)
+
+    assert tuple(item.corrente.valor for item in result.correntes_por_fase.fases) == (
+        Decimal("32"),
+        Decimal("15"),
+        Decimal("0"),
+    )
+    assert suggestion.baseline_key == (
+        Decimal("32"),
+        Decimal("32"),
+        Decimal("64"),
+    )
+    assert suggestion.proposal_key == (
+        Decimal("17"),
+        Decimal("2"),
+        Decimal("4"),
+    )
+    assert tuple(item.fase_sugerida for item in suggestion.assignments) == (
+        FaseAlimentacao.FASE_3,
+        FaseAlimentacao.FASE_3,
+    )
+    assert suggestion.phase_currents == (
+        (FaseAlimentacao.FASE_1, Decimal("15")),
+        (FaseAlimentacao.FASE_2, Decimal("15")),
+        (FaseAlimentacao.FASE_3, Decimal("17")),
+    )
+
+    applied = apply_phase_balance_suggestion(
+        suggestion,
+        plan=plan,
+        division=division,
+        supply=supply,
+        current_state_digest=result.estado_reproduzivel.state_digest,
+    )
+    updated_result = calcular_metricas_desequilibrio_fases_reproduziveis(
+        division,
+        plano=applied.plan,
+        calculation_fingerprint=fingerprint,
+    )
+    assert tuple(
+        item.corrente.valor for item in updated_result.correntes_por_fase.fases
+    ) == tuple(current for _, current in suggestion.phase_currents)
 
 
 def test_mesmo_estado_produz_resultado_deterministico() -> None:

@@ -29,6 +29,11 @@ distribuição é comparada, nesta ordem:
 3. menor soma das diferenças absolutas entre pares de fases;
 4. desempate canônico pelas fases atribuídas.
 
+A função objetivo considera o plano completo: circuitos elegíveis são
+redistribuídos, enquanto correntes de circuitos não elegíveis permanecem como
+base fixa nas fases declaradas. Uma ligação 2F contribui com sua corrente às
+duas fases envolvidas, conforme a agregação descritiva da Fase 24D.
+
 Com até 12 circuitos elegíveis, a busca é exata e a solução é marcada como
 ótima para esse objetivo. Acima desse limite, a fase usa uma heurística
 determinística: ordenação decrescente por corrente, alocação gulosa com os
@@ -42,7 +47,10 @@ Quando o plano manual completo já é tão bom quanto a proposta, o resultado é
 
 A interface Streamlit recebe a sugestão pronta por um presenter somente leitura.
 Ela mostra o método usado, o aviso de otimalidade aplicável e as mudanças
-propostas, sempre com a indicação de que é necessária revisão manual.
+propostas, sempre com a indicação de que é necessária revisão manual. Quando
+as fases de origem são conhecidas, também compara correntes estimadas por fase
+antes e depois. Essa comparação soma magnitudes e não representa uma soma
+fasorial ou corrente resultante.
 
 ## Limites
 
@@ -66,6 +74,7 @@ Evidências registradas na integração:
 - Black, Ruff, MyPy e MkDocs strict aprovados localmente;
 - CI #122 concluída com sucesso.
 
-A cobertura inclui busca exata, desempate canônico, preservação do plano manual,
-sinalização de ausência de melhoria, caminho heurístico determinístico e
-apresentação sem aplicação do plano.
+A cobertura inclui busca exata com base fixa, oracle independente para o caso de
+duas cargas móveis, limite de 12/13 circuitos, determinismo, desempate canônico,
+preservação do plano manual, agregação do plano completo e apresentação sem
+aplicação do plano.
