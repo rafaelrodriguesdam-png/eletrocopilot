@@ -85,6 +85,23 @@ MAX_JSON_REPORTED_ISSUES = 20
 _JSON_MODEL_CONFIG = ConfigDict(extra="forbid", frozen=True)
 
 
+class _DuplicateJsonKeyError(ValueError):
+    """Raised when an object in an imported JSON document repeats a key."""
+
+
+def _reject_duplicate_json_keys(
+    pairs: list[tuple[str, object]],
+) -> dict[str, object]:
+    """Build one JSON object while rejecting ambiguous repeated keys."""
+
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise _DuplicateJsonKeyError(key)
+        result[key] = value
+    return result
+
+
 def _parse_decimal_value(value: object) -> Decimal:
     try:
         return coerce_safe_decimal(value)
@@ -714,9 +731,18 @@ def _loads_json_payload(payload: str | bytes) -> object:
         _raise_issue("json.arquivo", "Arquivo JSON precisa estar em UTF-8.")
 
     try:
-        data = json.loads(text)
+        data = json.loads(
+            text,
+            parse_float=Decimal,
+            object_pairs_hook=_reject_duplicate_json_keys,
+        )
     except json.JSONDecodeError:
         _raise_issue("json.arquivo", "Arquivo JSON malformado.")
+    except _DuplicateJsonKeyError:
+        _raise_issue(
+            "json.arquivo",
+            "O arquivo JSON contem uma chave duplicada.",
+        )
     except RecursionError:
         _raise_recursion_issue()
     except ValueError:

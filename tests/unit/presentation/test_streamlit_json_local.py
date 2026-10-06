@@ -225,6 +225,30 @@ def test_import_streamlit_project_from_json_round_trips_valid_project() -> None:
     assert imported == _sample_project()
 
 
+def test_import_preserves_precision_of_json_decimal_number_tokens() -> None:
+    payload = export_streamlit_project_to_json(_sample_project()).replace(
+        '"potencia_va": "2200"',
+        '"potencia_va": 0.10000000000000001',
+    )
+
+    imported = import_streamlit_project_from_json(payload)
+
+    assert imported.ambientes[1].cargas[0].potencia_va == Decimal(
+        "0.10000000000000001"
+    )
+
+
+@pytest.mark.parametrize(
+    "payload",
+    (
+        '{"schema_version":"1.2","schema_version":"1.2","project":{}}',
+        '{"schema_version":"1.2","project":{"nome":"A","nome":"B"}}',
+    ),
+)
+def test_import_rejects_duplicate_json_keys(payload: str) -> None:
+    _assert_rejected(payload, "json.arquivo", "chave duplicada")
+
+
 def test_full_round_trip_preserves_all_decimal_inputs_and_canonical_strings() -> None:
     base = _sample_project()
     kitchen = base.ambientes[1]

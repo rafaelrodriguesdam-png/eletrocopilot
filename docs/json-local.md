@@ -74,14 +74,21 @@ O arquivo não contém:
 
 ## Pipeline de importação
 
-1. validar limites de entrada;
-2. detectar a versão declarada;
-3. validar o contrato da versão de origem;
-4. executar somente migrações registradas;
-5. validar novamente como versão atual;
-6. reconstruir os objetos internos;
-7. preparar projeto e plano para atualização conjunta da sessão;
-8. somente então atualizar o `session_state`.
+1. validar o limite de 1 MiB antes de ler e decodificar o arquivo;
+2. interpretar tokens decimais JSON diretamente como `Decimal` e rejeitar
+   chaves repetidas em qualquer objeto;
+3. validar a profundidade e detectar a versão declarada;
+4. validar o contrato da versão de origem;
+5. executar somente migrações registradas;
+6. validar novamente como versão atual;
+7. reconstruir os objetos internos;
+8. preparar projeto e plano para atualização conjunta da sessão;
+9. somente então atualizar o `session_state`.
+
+Valores decimais exportados continuam serializados como texto fixo. A
+importação também preserva o valor literal dos números JSON quando um arquivo
+válido fornece uma grandeza como token numérico. Chaves duplicadas são
+rejeitadas para evitar interpretação ambígua do mesmo campo.
 
 A importação permanece tudo-ou-nada.
 

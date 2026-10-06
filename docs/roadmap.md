@@ -733,6 +733,14 @@ normativa.
 
 Validação local: 1.343 testes aprovados em 08/09/2026.
 
+## Gate G6 / Fase 24I — Integridade do JSON local
+
+A importação preserva a precisão lexical de tokens decimais JSON e rejeita
+chaves duplicadas em qualquer objeto. O export continua serializando grandezas
+como texto fixo, e o schema público permanece na versão 1.2. Os testes de
+regressão cobrem número decimal de alta precisão e duplicatas na raiz e em
+objeto aninhado. A validação da CI acompanha esta fase.
+
 ## Fases posteriores
 
 Permanecem posteriores: coleta de feedback da beta, checklist visual do GitHub
