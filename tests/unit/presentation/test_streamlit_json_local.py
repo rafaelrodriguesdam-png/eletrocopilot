@@ -492,7 +492,7 @@ def test_json_depth_ignores_brackets_and_quotes_inside_strings() -> None:
 def test_json_loads_recursion_error_is_controlled(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    def raise_recursion(_text: str) -> object:
+    def raise_recursion(_text: str, **_kwargs: object) -> object:
         raise RecursionError
 
     monkeypatch.setattr(cast(Any, json_local_module).json, "loads", raise_recursion)
@@ -503,7 +503,7 @@ def test_json_loads_recursion_error_is_controlled(
 def test_json_loads_value_error_is_controlled(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    def raise_value_error(_text: str) -> object:
+    def raise_value_error(_text: str, **_kwargs: object) -> object:
         raise ValueError("detalhe interno sensivel")
 
     monkeypatch.setattr(cast(Any, json_local_module).json, "loads", raise_value_error)
