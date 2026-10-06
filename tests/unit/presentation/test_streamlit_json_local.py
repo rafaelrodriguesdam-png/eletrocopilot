@@ -233,9 +233,7 @@ def test_import_preserves_precision_of_json_decimal_number_tokens() -> None:
 
     imported = import_streamlit_project_from_json(payload)
 
-    assert imported.ambientes[1].cargas[0].potencia_va == Decimal(
-        "0.10000000000000001"
-    )
+    assert imported.ambientes[1].cargas[0].potencia_va == Decimal("0.10000000000000001")
 
 
 @pytest.mark.parametrize(
