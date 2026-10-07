@@ -46,6 +46,7 @@ from eletrocopilot.domain.numeric_safety import (
     validate_safe_decimal_range,
 )
 from eletrocopilot.engineering.circuits import PlanoLigacoesCircuitos
+from eletrocopilot.presentation.streamlit import project_limits as _project_limits
 from eletrocopilot.presentation.streamlit.flow import (
     StreamlitConductorCriteriaInput,
     StreamlitEnvironmentInput,
@@ -70,7 +71,6 @@ from eletrocopilot.presentation.streamlit.json_connections import (
     build_circuit_connection_plan_json_data,
     parse_circuit_connection_plan_json_data,
 )
-from eletrocopilot.presentation.streamlit import project_limits as _project_limits
 
 STREAMLIT_PROJECT_JSON_SCHEMA_VERSION = CURRENT_PROJECT_JSON_SCHEMA_VERSION
 STREAMLIT_PROJECT_JSON_FILE_NAME = "eletrocopilot-projeto.json"
