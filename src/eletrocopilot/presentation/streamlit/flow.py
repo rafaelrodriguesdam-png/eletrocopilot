@@ -100,11 +100,6 @@ from eletrocopilot.engineering.review.technical_state import (
     ResidentialPost24CTechnicalState,
     construir_estado_tecnico_residencial_pos_24c,
 )
-from eletrocopilot.presentation.streamlit.project_limits import (
-    MAX_JSON_ENVIRONMENTS,
-    MAX_JSON_LOADS_PER_ENVIRONMENT,
-    MAX_JSON_TOTAL_LOADS,
-)
 from eletrocopilot.infrastructure.reports import (
     renderizar_lista_materiais_markdown,
     renderizar_memorial_markdown,
@@ -122,6 +117,11 @@ from eletrocopilot.infrastructure.reports.formatting import (
 from eletrocopilot.presentation.streamlit.governance_presenter import (
     StreamlitGovernanceGateView,
     build_streamlit_governance_gate_view,
+)
+from eletrocopilot.presentation.streamlit.project_limits import (
+    MAX_JSON_ENVIRONMENTS,
+    MAX_JSON_LOADS_PER_ENVIRONMENT,
+    MAX_JSON_TOTAL_LOADS,
 )
 from eletrocopilot.presentation.streamlit.review_presenter import (
     StreamlitReviewView,
