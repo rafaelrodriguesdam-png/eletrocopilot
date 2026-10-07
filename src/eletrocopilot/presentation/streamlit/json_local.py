@@ -70,19 +70,15 @@ from eletrocopilot.presentation.streamlit.json_connections import (
     build_circuit_connection_plan_json_data,
     parse_circuit_connection_plan_json_data,
 )
-from eletrocopilot.presentation.streamlit.project_limits import (
-    MAX_JSON_ENVIRONMENTS as _MAX_JSON_ENVIRONMENTS,
-    MAX_JSON_LOADS_PER_ENVIRONMENT as _MAX_JSON_LOADS_PER_ENVIRONMENT,
-    MAX_JSON_TOTAL_LOADS as _MAX_JSON_TOTAL_LOADS,
-)
+from eletrocopilot.presentation.streamlit import project_limits as _project_limits
 
 STREAMLIT_PROJECT_JSON_SCHEMA_VERSION = CURRENT_PROJECT_JSON_SCHEMA_VERSION
 STREAMLIT_PROJECT_JSON_FILE_NAME = "eletrocopilot-projeto.json"
 STREAMLIT_PROJECT_JSON_MIME_TYPE = "application/json"
 MAX_JSON_UPLOAD_BYTES = 1_048_576
-MAX_JSON_ENVIRONMENTS = _MAX_JSON_ENVIRONMENTS
-MAX_JSON_LOADS_PER_ENVIRONMENT = _MAX_JSON_LOADS_PER_ENVIRONMENT
-MAX_JSON_TOTAL_LOADS = _MAX_JSON_TOTAL_LOADS
+MAX_JSON_ENVIRONMENTS = _project_limits.MAX_JSON_ENVIRONMENTS
+MAX_JSON_LOADS_PER_ENVIRONMENT = _project_limits.MAX_JSON_LOADS_PER_ENVIRONMENT
+MAX_JSON_TOTAL_LOADS = _project_limits.MAX_JSON_TOTAL_LOADS
 MAX_JSON_TEXT_LENGTH = 120
 MAX_JSON_NESTING_DEPTH = 20
 MAX_JSON_REPORTED_ISSUES = 20
