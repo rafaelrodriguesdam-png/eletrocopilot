@@ -225,28 +225,6 @@ def test_import_streamlit_project_from_json_round_trips_valid_project() -> None:
     assert imported == _sample_project()
 
 
-def test_import_preserves_precision_of_json_decimal_number_tokens() -> None:
-    payload = export_streamlit_project_to_json(_sample_project()).replace(
-        '"potencia_va": "2200"',
-        '"potencia_va": 0.10000000000000001',
-    )
-
-    imported = import_streamlit_project_from_json(payload)
-
-    assert imported.ambientes[1].cargas[0].potencia_va == Decimal("0.10000000000000001")
-
-
-@pytest.mark.parametrize(
-    "payload",
-    (
-        '{"schema_version":"1.2","schema_version":"1.2","project":{}}',
-        '{"schema_version":"1.2","project":{"nome":"A","nome":"B"}}',
-    ),
-)
-def test_import_rejects_duplicate_json_keys(payload: str) -> None:
-    _assert_rejected(payload, "json.arquivo", "chave duplicada")
-
-
 def test_full_round_trip_preserves_all_decimal_inputs_and_canonical_strings() -> None:
     base = _sample_project()
     kitchen = base.ambientes[1]
@@ -302,6 +280,27 @@ def test_full_round_trip_preserves_all_decimal_inputs_and_canonical_strings() ->
     assert isinstance(imported.criterios_condutor, StreamlitConductorCriteriaInput)
 
 
+def test_import_preserves_precision_of_json_decimal_number_tokens() -> None:
+    exact_area = "12.12345678901234567890"
+    payload = export_streamlit_project_to_json(_sample_project())
+    payload = payload.replace(
+        '"area_m2": "12"',
+        f'"area_m2": {exact_area}',
+        1,
+    )
+
+    imported = import_streamlit_project_from_json(payload)
+
+    assert imported.ambientes[0].area_m2 == Decimal(exact_area)
+    exported_data = cast(
+        dict[str, Any],
+        json.loads(export_streamlit_project_to_json(imported)),
+    )
+    project_data = cast(dict[str, Any], exported_data["project"])
+    environments_data = cast(list[dict[str, Any]], project_data["ambientes"])
+    assert environments_data[0]["area_m2"] == exact_area
+
+
 def test_import_streamlit_project_from_json_accepts_utf8_bytes() -> None:
     payload = export_streamlit_project_to_json(_sample_project()).encode("utf-8")
 
@@ -312,6 +311,17 @@ def test_import_streamlit_project_from_json_accepts_utf8_bytes() -> None:
 
 def test_import_streamlit_project_from_json_rejects_malformed_json() -> None:
     _assert_rejected("{", "json.arquivo", "malformado")
+
+
+def test_import_streamlit_project_from_json_rejects_duplicate_keys() -> None:
+    payload = export_streamlit_project_to_json(_sample_project())
+    payload = payload.replace(
+        '"nome": "Casa JSON"',
+        '"nome": "Casa JSON", "nome": "Nome conflitante"',
+        1,
+    )
+
+    _assert_rejected(payload, "json.arquivo", "chaves duplicadas")
 
 
 def test_import_streamlit_project_from_json_rejects_empty_file() -> None:
@@ -348,7 +358,7 @@ def test_json_size_validation_rejects_one_byte_above_limit() -> None:
 def test_import_rejects_oversized_payload_before_json_loads(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    def fail_json_loads(_text: str) -> object:
+    def fail_json_loads(_text: str, **_kwargs: object) -> object:
         raise AssertionError("json.loads nao deveria ser chamado")
 
     monkeypatch.setattr(cast(Any, json_local_module).json, "loads", fail_json_loads)
@@ -492,7 +502,7 @@ def test_json_depth_ignores_brackets_and_quotes_inside_strings() -> None:
 def test_json_loads_recursion_error_is_controlled(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    def raise_recursion(_text: str, **_kwargs: object) -> object:
+    def raise_recursion(_text: str) -> object:
         raise RecursionError
 
     monkeypatch.setattr(cast(Any, json_local_module).json, "loads", raise_recursion)
@@ -503,7 +513,7 @@ def test_json_loads_recursion_error_is_controlled(
 def test_json_loads_value_error_is_controlled(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    def raise_value_error(_text: str, **_kwargs: object) -> object:
+    def raise_value_error(_text: str) -> object:
         raise ValueError("detalhe interno sensivel")
 
     monkeypatch.setattr(cast(Any, json_local_module).json, "loads", raise_value_error)

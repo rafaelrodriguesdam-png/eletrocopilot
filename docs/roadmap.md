@@ -737,10 +737,12 @@ Validação local: 1.343 testes aprovados em 08/09/2026.
 
 A importação preserva a precisão lexical de tokens decimais JSON e rejeita
 chaves duplicadas em qualquer objeto. O export continua serializando grandezas
-como texto fixo, e o schema público permanece na versão 1.2. Os testes de
-regressão cobrem número decimal de alta precisão e duplicatas na raiz e em
-objeto aninhado. A validação da CI acompanha esta fase.
-
+como texto fixo, e o schema público permanece na versão 1.2. Os limites de
+100 ambientes, 100 cargas por ambiente e 500 cargas por projeto também são
+aplicados às alterações mantidas em sessão, antes de retornar o estado atualizado.
+Os testes de regressão cobrem precisão decimal, duplicatas, limites exatos e
+excesso de cada coleção. A CI deve validar esta atualização antes do fechamento
+da fase.
 ## Fases posteriores
 
 Permanecem posteriores: coleta de feedback da beta, checklist visual do GitHub
