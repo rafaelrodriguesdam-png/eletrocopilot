@@ -71,9 +71,9 @@ from eletrocopilot.presentation.streamlit.json_connections import (
     parse_circuit_connection_plan_json_data,
 )
 from eletrocopilot.presentation.streamlit.project_limits import (
-    MAX_JSON_ENVIRONMENTS,
-    MAX_JSON_LOADS_PER_ENVIRONMENT,
-    MAX_JSON_TOTAL_LOADS,
+    MAX_JSON_ENVIRONMENTS as MAX_JSON_ENVIRONMENTS,
+    MAX_JSON_LOADS_PER_ENVIRONMENT as MAX_JSON_LOADS_PER_ENVIRONMENT,
+    MAX_JSON_TOTAL_LOADS as MAX_JSON_TOTAL_LOADS,
 )
 
 STREAMLIT_PROJECT_JSON_SCHEMA_VERSION = CURRENT_PROJECT_JSON_SCHEMA_VERSION
