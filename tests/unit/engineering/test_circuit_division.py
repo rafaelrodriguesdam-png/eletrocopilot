@@ -188,8 +188,9 @@ def test_novos_tipos_tug_ficam_no_circuito_cozinha_servico(
         area_m2=AreaM2(Decimal("8")),
         perimetro_m=PerimetroM(Decimal("7")),
     )
+    living_room = _sala()
     result = dividir_circuitos_residenciais(
-        Projeto(nome="Casa", ambientes=[_sala(), analogous_environment])
+        Projeto(nome="Casa", ambientes=[living_room, analogous_environment])
     )
     tug_circuits = {
         circuit.identificacao: circuit
@@ -198,7 +199,7 @@ def test_novos_tipos_tug_ficam_no_circuito_cozinha_servico(
     }
 
     assert set(tug_circuits) == {"CIR-TUG-GER-01", "CIR-TUG-CS-01"}
-    assert tug_circuits["CIR-TUG-GER-01"].ambientes == (_sala(),)
+    assert tug_circuits["CIR-TUG-GER-01"].ambientes == (living_room,)
     assert tug_circuits["CIR-TUG-CS-01"].ambientes == (analogous_environment,)
 
 

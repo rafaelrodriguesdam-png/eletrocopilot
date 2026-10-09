@@ -576,7 +576,7 @@ def test_import_streamlit_project_from_json_rejects_missing_schema_version() -> 
     _assert_rejected(payload, "json.schema_version", "Campo obrigatorio")
 
 
-@pytest.mark.parametrize("version", ["0.9", "1.3", "2.0"])
+@pytest.mark.parametrize("version", ["0.9", "2.0"])
 def test_import_streamlit_project_from_json_rejects_unknown_schema_version(
     version: str,
 ) -> None:

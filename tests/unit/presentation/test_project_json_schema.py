@@ -221,7 +221,9 @@ def test_public_schema_limits_match_runtime_constants() -> None:
 
 
 def test_public_schema_enum_values_match_domain_contract() -> None:
-    schema = _schema()
+    schema = _load_json_object(
+        PROJECT_ROOT / "schemas" / "eletrocopilot-project-1.3.schema.json"
+    )
     definitions = _mapping(schema["$defs"])
 
     assert _string_list(_property(definitions, "load", "tipo")["enum"]) == [

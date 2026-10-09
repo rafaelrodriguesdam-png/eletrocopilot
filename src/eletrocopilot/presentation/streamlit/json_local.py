@@ -538,7 +538,7 @@ def import_streamlit_project_bundle_from_json(
     plan: PlanoLigacoesCircuitos | None = None
 
     if (
-        isinstance(json_file, JsonProjectFileModelV12)
+        isinstance(json_file, (JsonProjectFileModelV12, JsonProjectFileModelV13))
         and json_file.plano_ligacoes_circuitos is not None
     ):
         try:
