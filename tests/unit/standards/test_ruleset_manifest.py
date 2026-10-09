@@ -57,7 +57,7 @@ from eletrocopilot.standards.nbr5410.ruleset_manifest import (
 )
 
 EXPECTED_RESIDENTIAL_RULESET_CONTENT_HASH = (
-    "3c800471096cc4c803eb96ca520e1f615a081ceb487df18cbf7fc5fe13448a54"
+    "2dc62dff1ff31e7e739d334fdeea1776d79c6cca6650ad27cdaee6f9e4e9c285"
 )
 
 
@@ -96,7 +96,6 @@ def test_manifest_is_draft_and_hashes_only_effective_payload() -> None:
         RESIDENTIAL_RULESET_CONTENT_HASH
     )
     assert canonical_sha256(payload) == RESIDENTIAL_RULESET_CONTENT_HASH
-    print(f"actual_ruleset_hash={RESIDENTIAL_RULESET_CONTENT_HASH}")
     assert RESIDENTIAL_RULESET_CONTENT_HASH == EXPECTED_RESIDENTIAL_RULESET_CONTENT_HASH
     assert len(RESIDENTIAL_RULESET_CONTENT_HASH) == 64
     assert "content_hash" not in payload

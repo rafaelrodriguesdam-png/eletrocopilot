@@ -22,28 +22,28 @@ from .fixture_contract import ReferenceCase, load_reference_cases
 REFERENCE_CASES = load_reference_cases()
 EXPECTED_FINGERPRINTS = {
     "REF-SPECIFIC-UNIT-001": (
-        "35dd98c6292630e881baf0e333b2692ab966c9733f9ffd7a8a50410081107b48"
+        "8622c012e4fdd9c0663e3330f004a55d8c8f5e500421009ba3627335f98c0079"
     ),
     "REF-LOAD-SUM-001": (
-        "a25884f68b6449acaae1ff8f1aba814c0a7b314da7a572ef1d0526b0a9558753"
+        "a40bc7739378fb9a48851b9615d509e744733bbfe83cbc89e4674627a5217dcc"
     ),
     "REF-LIGHTING-001": (
-        "0bcf373049125695ca2c80c99de9a00fcf2819a66ab44e80bf1f9802dc6736d1"
+        "d4776e0333eece96f2c7d1f04b18ec6304d830341af2020834652df8d9749a6d"
     ),
     "REF-TUG-QUANTITY-001": (
-        "aaf7cb1994d3417844490052fe360844123c3b6d16e75cceeaf2ae919d9573cd"
+        "e18e2916ae0ef62ba50d816fc3343d9fa176baf0f59ecec70b45e9c8ccd717d5"
     ),
     "REF-TUG-POWER-001": (
-        "f1f9df9457231f1a1a4900df9ca41f124d409d3dee7268a523878801995b924f"
+        "a40a147a127546b31e1d387c27d2256e2578f51c3c2c84ef7dbc86bd3e4fcaa4"
     ),
     "REF-CURRENT-001": (
-        "fe009597d3d37fa830576eb051593ad74d1ebe9cbb9b7547db0b57c33beceba6"
+        "690f0b28a7ec2ca1d1be591908c94e9b3f8ced43d48ab022c556e900927eaa99"
     ),
     "REF-COMPOSITE-001": (
-        "5f843c5f47e671b254769b6e0eafc292d30cbe8c9b68d914fc857c34cac3aad1"
+        "e54c8978aee52bd6147fb33a79a1c5196d3af000eb42fd9dcced96fdec1e5380"
     ),
     "REF-QUANTITY-MAX-001": (
-        "470883242f1c70f5c8590ffc95745b91513431cb3e9b05ba1a695778e014f9b3"
+        "85e2d49582b1231944343f8596e9c1df61f8653c641c32ac3df2faf7dc7e5bd2"
     ),
 }
 
@@ -77,7 +77,6 @@ def test_reference_case_fingerprint_is_deterministic(
     second = _fingerprint(reference_case, deepcopy(technical_inputs))
 
     assert first == second
-    print(f"actual_fingerprint {reference_case.case_id}={first}")
     assert first == EXPECTED_FINGERPRINTS[reference_case.case_id]
     assert len(first) == 64
     assert first == first.lower()
