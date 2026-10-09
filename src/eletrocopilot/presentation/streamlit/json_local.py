@@ -415,12 +415,12 @@ class JsonProjectFileModelV11(BaseModel):
         return self.project.to_streamlit_input()
 
 
-class JsonProjectFileModelV12(BaseModel):
-    """Pydantic contract for historical local JSON project file 1.2."""
+class _JsonProjectFileModelV12Plus(BaseModel):
+    """Shared Pydantic contract fields for JSON project files 1.2 and 1.3."""
 
     model_config = _JSON_MODEL_CONFIG
 
-    schema_version: Literal["1.2"]
+    schema_version: Literal["1.2", "1.3"]
     project: JsonProjectModelV11
     plano_ligacoes_circuitos: JsonCircuitConnectionPlanModel | None = None
 
@@ -437,12 +437,18 @@ class JsonProjectFileModelV12(BaseModel):
         return value
 
     def to_streamlit_input(self) -> StreamlitProjectInput:
-        """Convert validated historical JSON 1.2 project data to input."""
+        """Convert validated JSON 1.2 or 1.3 project data to input."""
 
         return self.project.to_streamlit_input()
 
 
-class JsonProjectFileModelV13(JsonProjectFileModelV12):
+class JsonProjectFileModelV12(_JsonProjectFileModelV12Plus):
+    """Pydantic contract for historical local JSON project file 1.2."""
+
+    schema_version: Literal["1.2"]
+
+
+class JsonProjectFileModelV13(_JsonProjectFileModelV12Plus):
     """Pydantic contract for current local JSON project file 1.3."""
 
     schema_version: Literal["1.3"]
