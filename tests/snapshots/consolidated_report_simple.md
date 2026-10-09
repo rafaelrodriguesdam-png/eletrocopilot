@@ -24,7 +24,7 @@ Este documento reúne os resultados preliminares já calculados pelo EletroCopil
 - O EletroCopilot é um copiloto técnico e não substitui validação profissional.
 - O relatório é preliminar e não representa projeto executivo pronto.
 - Referência normativa: ABNT NBR 5410:2004, versão corrigida 2008.
-- Versão da política interna: EletroCopilot NBR5410 residencial MVP v0.10.
+- Versão da política interna: EletroCopilot NBR5410 residencial MVP v0.11.
 - A NBR 5410 completa não está implementada.
 - Dados normativos protegidos não são copiados no código.
 - Condutores seguem bloqueados sem dados oficiais/licenciados completos e validados.
@@ -113,6 +113,7 @@ A quantificação de cabos, eletrodutos, caixas, proteções, quadros, conectore
 - Cargas específicas são apenas somadas como potência aparente declarada.
 - Demandas, simultaneidade e critérios de circuito dedicado permanecem fora do escopo desta fase.
 - A quantidade de circuitos de iluminação e TUG não é otimizada por corrente ou queda de tensão nesta fase.
+- A previsão mínima de TUG ainda não modela duas tomadas sobre a bancada da pia nem a alternativa de potência quando o conjunto supera seis pontos.
 - Corrente calculada não implica escolha automática de proteção, condutor, DR, DPS ou eletroduto.
 - Material, isolação, método de instalação, número de condutores carregados, temperatura e agrupamento são armazenados sem aplicar tabelas normativas.
 - Selecoes demonstrativas exigem política marcada como não profissional e habilitação explícita no algoritmo.
@@ -124,15 +125,15 @@ Esta seção concentra identificadores internos, referências ECOP-* e Calculati
 
 ### Referências internas
 
-- ECOP-SPECIFIC-LOAD-TOTAL: Agregação de potência aparente de cargas específicas declaradas (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.10).
-- ECOP-LOAD-FORECAST-AGGREGATION: Agregação das parcelas da previsão de carga do ambiente (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.10).
-- ECOP-PROJECT-LOAD-FORECAST-AGGREGATION: Agregação das previsões de carga dos ambientes do projeto (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.10).
-- ECOP-CIRCUIT-DIVISION-LOGICAL-GROUPING: Agrupamento lógico inicial de circuitos residenciais (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.10).
-- ECOP-CIRCUIT-APPARENT-CURRENT: Cálculo determinístico de corrente aparente por circuito (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.10).
-- ECOP-CONDUCTOR-SIZING-PREPARATION: Preparação de critérios de instalação para dimensionamento futuro (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.10).
-- ECOP-CONDUCTOR-PRELIMINARY-SIZING: Seleção preliminar parametrizada de seção de condutor (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.10).
-- ECOP-CONDUCTOR-PARAMETERIZATION-GOVERNANCE: Governança de parametrização oficial para condutores (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.10).
-- ECOP-NORMATIVE-SOURCE-REGISTRATION: Registro da fonte normativa de referência do MVP (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.10).
+- ECOP-SPECIFIC-LOAD-TOTAL: Agregação de potência aparente de cargas específicas declaradas (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.11).
+- ECOP-LOAD-FORECAST-AGGREGATION: Agregação das parcelas da previsão de carga do ambiente (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.11).
+- ECOP-PROJECT-LOAD-FORECAST-AGGREGATION: Agregação das previsões de carga dos ambientes do projeto (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.11).
+- ECOP-CIRCUIT-DIVISION-LOGICAL-GROUPING: Agrupamento lógico inicial de circuitos residenciais (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.11).
+- ECOP-CIRCUIT-APPARENT-CURRENT: Cálculo determinístico de corrente aparente por circuito (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.11).
+- ECOP-CONDUCTOR-SIZING-PREPARATION: Preparação de critérios de instalação para dimensionamento futuro (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.11).
+- ECOP-CONDUCTOR-PRELIMINARY-SIZING: Seleção preliminar parametrizada de seção de condutor (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.11).
+- ECOP-CONDUCTOR-PARAMETERIZATION-GOVERNANCE: Governança de parametrização oficial para condutores (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.11).
+- ECOP-NORMATIVE-SOURCE-REGISTRATION: Registro da fonte normativa de referência do MVP (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.11).
 
 ### Calculation Ledger
 
@@ -211,12 +212,12 @@ Esta seção concentra identificadores internos, referências ECOP-* e Calculati
   - Fórmula: `P_circuito = soma(P_carga_i)`.
   - Resultado: 300 VA.
   - Regras/referências: ECOP-CIRCUIT-DIVISION-LOGICAL-GROUPING.
-  - Justificativa: Circuito lógico preliminar de tomadas dos ambientes gerais, separado das tomadas de cozinha, copa, copa-cozinha, área de serviço e lavanderia. Ainda não ha verificacao de corrente, proteção, condutor ou queda de tensão.
+  - Justificativa: Circuito lógico preliminar de tomadas dos ambientes gerais, separado do grupo funcional de cozinha e serviço. Ainda não há verificação de corrente, proteção, condutor ou queda de tensão.
 - Passo: Circuito sugerido CIR-TUG-CS-01.
   - Fórmula: `P_circuito = soma(P_carga_i)`.
   - Resultado: 1.900 VA.
   - Regras/referências: ECOP-CIRCUIT-DIVISION-LOGICAL-GROUPING.
-  - Justificativa: Circuito lógico preliminar exclusivo para tomadas de cozinha, copa, copa-cozinha, área de serviço e lavanderia, sem mistura com os ambientes gerais. Ainda não ha verificacao de corrente, proteção, condutor, DR ou queda de tensão.
+  - Justificativa: Circuito lógico preliminar exclusivo para tomadas do grupo funcional de cozinha e serviço, sem mistura com ambientes gerais. Ainda não há verificação de corrente, proteção, condutor, DR ou queda de tensão.
 - Passo: Circuito sugerido CIR-ESP-01.
   - Fórmula: `P_circuito = soma(P_carga_i)`.
   - Resultado: 2.200 VA.
@@ -242,7 +243,7 @@ Esta seção concentra identificadores internos, referências ECOP-* e Calculati
   - Fórmula: `P_circuito = soma(P_carga_i)`.
   - Resultado: 300 VA.
   - Regras/referências: ECOP-CIRCUIT-DIVISION-LOGICAL-GROUPING.
-  - Justificativa: Circuito lógico preliminar de tomadas dos ambientes gerais, separado das tomadas de cozinha, copa, copa-cozinha, área de serviço e lavanderia. Ainda não ha verificacao de corrente, proteção, condutor ou queda de tensão.
+  - Justificativa: Circuito lógico preliminar de tomadas dos ambientes gerais, separado do grupo funcional de cozinha e serviço. Ainda não há verificação de corrente, proteção, condutor ou queda de tensão.
 
 #### Circuito sugerido - CIR-TUG-CS-01
 
@@ -250,7 +251,7 @@ Esta seção concentra identificadores internos, referências ECOP-* e Calculati
   - Fórmula: `P_circuito = soma(P_carga_i)`.
   - Resultado: 1.900 VA.
   - Regras/referências: ECOP-CIRCUIT-DIVISION-LOGICAL-GROUPING.
-  - Justificativa: Circuito lógico preliminar exclusivo para tomadas de cozinha, copa, copa-cozinha, área de serviço e lavanderia, sem mistura com os ambientes gerais. Ainda não ha verificacao de corrente, proteção, condutor, DR ou queda de tensão.
+  - Justificativa: Circuito lógico preliminar exclusivo para tomadas do grupo funcional de cozinha e serviço, sem mistura com ambientes gerais. Ainda não há verificação de corrente, proteção, condutor, DR ou queda de tensão.
 
 #### Circuito sugerido - CIR-ESP-01
 

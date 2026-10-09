@@ -9,9 +9,9 @@ A versão `1.1` introduziu `project.sistema_alimentacao` como campo opcional.
 Quando declarado, registra fases disponíveis, neutro, tensões e origem dos dados.
 A ausência do campo significa que esses dados não foram declarados.
 
-A versão corrente é `1.2`. Arquivos `1.1` continuam aceitos e seguem:
+A versão corrente é `1.3`. Arquivos `1.1` continuam aceitos e seguem:
 
-`1.1 -> 1.2`
+`1.1 -> 1.2 -> 1.3`
 
 Essa migração altera somente `schema_version` e não inventa
 `plano_ligacoes_circuitos`.

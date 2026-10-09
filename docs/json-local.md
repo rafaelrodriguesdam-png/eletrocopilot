@@ -1,7 +1,7 @@
 # JSON local do projeto
 
 O JSON local salva e carrega os dados persistíveis do MVP Streamlit sem banco
-de dados. A versão pública atual é `1.2`.
+de dados. A versão pública atual é `1.3`.
 
 ## Compatibilidade
 
@@ -9,12 +9,13 @@ O importador reconhece:
 
 - `1.0`;
 - `1.1`;
-- `1.2`.
+- `1.2`;
+- `1.3`.
 
 A migração é dirigida:
 
 ```text
-1.0 -> 1.1 -> 1.2
+1.0 -> 1.1 -> 1.2 -> 1.3
 ```
 
 Cada arquivo é validado primeiro pelo contrato da versão que declarou.
@@ -23,7 +24,9 @@ Somente depois são executadas as migrações registradas.
 As migrações históricas não inventam dados:
 
 - `1.0 -> 1.1` não inventa sistema de alimentação;
-- `1.1 -> 1.2` não inventa plano de ligações.
+- `1.1 -> 1.2` não inventa plano de ligações;
+- `1.2 -> 1.3` mantém os dados de entrada e apenas amplia as classificações
+  de ambiente disponíveis.
 
 Não existe downgrade automático.
 
@@ -56,6 +59,12 @@ Quando não existe plano, o campo é omitido. `null` explícito é rejeitado.
 Persistir um plano não significa declará-lo atualizado. Após gerar novamente
 os resultados, o mecanismo normal de frescor compara suas assinaturas e
 associações com a divisão e a alimentação atuais.
+
+### 1.3
+
+Adiciona `cozinha_area_servico` e `analogo_cozinha_servico`. A classificação
+de um local como análogo é manual; o sistema não decide essa equivalência.
+As versões 1.0, 1.1 e 1.2 permanecem históricas e congeladas.
 
 ## O que não é persistido
 
@@ -96,10 +105,11 @@ A importação permanece tudo-ou-nada.
 
 - `schemas/eletrocopilot-project-1.0.schema.json`;
 - `schemas/eletrocopilot-project-1.1.schema.json`;
-- `schemas/eletrocopilot-project-1.2.schema.json`.
+- `schemas/eletrocopilot-project-1.2.schema.json`;
+- `schemas/eletrocopilot-project-1.3.schema.json`.
 
-Os contratos `1.0` e `1.1` são históricos e congelados.
-O contrato `1.2` é o corrente.
+Os contratos `1.0`, `1.1` e `1.2` são históricos e congelados.
+O contrato `1.3` é o corrente.
 
 JSON local não substitui banco de dados, backup externo nem validação
 profissional do projeto elétrico.

@@ -1,4 +1,4 @@
-"Runtime tests for local project JSON version 1.2."
+"Runtime tests for current and historical local project JSON contracts."
 
 from __future__ import annotations
 
@@ -44,18 +44,18 @@ def _plan() -> PlanoLigacoesCircuitos:
     )
 
 
-def test_current_runtime_contract_is_1_2() -> None:
-    assert STREAMLIT_PROJECT_JSON_SCHEMA_VERSION == "1.2"
+def test_current_runtime_contract_is_1_3() -> None:
+    assert STREAMLIT_PROJECT_JSON_SCHEMA_VERSION == "1.3"
 
 
-def test_export_1_2_without_plan_omits_optional_root_field() -> None:
+def test_export_1_3_without_plan_omits_optional_root_field() -> None:
     data = build_streamlit_project_json_data(build_residential_demo_input())
 
-    assert data["schema_version"] == "1.2"
+    assert data["schema_version"] == "1.3"
     assert "plano_ligacoes_circuitos" not in data
 
 
-def test_json_1_2_rejects_explicit_null_connection_plan() -> None:
+def test_json_1_3_rejects_explicit_null_connection_plan() -> None:
     data = build_streamlit_project_json_data(build_residential_demo_input())
     data["plano_ligacoes_circuitos"] = None
 
@@ -63,7 +63,7 @@ def test_json_1_2_rejects_explicit_null_connection_plan() -> None:
         import_streamlit_project_bundle_from_json(json.dumps(data))
 
 
-def test_export_1_2_with_plan_uses_structural_root_contract() -> None:
+def test_export_1_3_with_plan_uses_structural_root_contract() -> None:
     data = build_streamlit_project_json_data(
         build_residential_demo_input(),
         plano_ligacoes_circuitos=_plan(),
@@ -83,7 +83,7 @@ def test_export_1_2_with_plan_uses_structural_root_contract() -> None:
     assert "disjuntor" not in serialized
 
 
-def test_round_trip_1_2_preserves_project_and_plan() -> None:
+def test_round_trip_1_3_preserves_project_and_plan() -> None:
     project = build_residential_demo_input()
     plan = _plan()
 
@@ -96,6 +96,34 @@ def test_round_trip_1_2_preserves_project_and_plan() -> None:
 
     assert imported.project == project
     assert imported.plano_ligacoes_circuitos == plan
+
+
+@pytest.mark.parametrize(
+    "environment_type",
+    ["cozinha_area_servico", "analogo_cozinha_servico"],
+)
+def test_json_1_3_round_trip_preserves_new_environment_types(
+    environment_type: str,
+) -> None:
+    data = build_streamlit_project_json_data(build_residential_demo_input())
+    project = cast(dict[str, object], data["project"])
+    environments = cast(list[dict[str, object]], project["ambientes"])
+    environments[0]["tipo"] = environment_type
+
+    imported = import_streamlit_project_bundle_from_json(json.dumps(data))
+
+    assert imported.project.ambientes[0].tipo.value == environment_type
+
+
+def test_json_1_2_rejects_environment_types_introduced_in_1_3() -> None:
+    data = build_streamlit_project_json_data(build_residential_demo_input())
+    data["schema_version"] = "1.2"
+    project = cast(dict[str, object], data["project"])
+    environments = cast(list[dict[str, object]], project["ambientes"])
+    environments[0]["tipo"] = "cozinha_area_servico"
+
+    with pytest.raises(StreamlitInputValidationError):
+        import_streamlit_project_bundle_from_json(json.dumps(data))
 
 
 def test_legacy_project_only_import_api_ignores_plan_in_return_type() -> None:
@@ -131,7 +159,7 @@ def test_declared_1_1_rejects_future_connection_plan_field() -> None:
         import_streamlit_project_bundle_from_json(json.dumps(data))
 
 
-def test_json_1_2_rejects_unknown_root_field() -> None:
+def test_json_1_3_rejects_unknown_root_field() -> None:
     data = build_streamlit_project_json_data(build_residential_demo_input())
     data["campo_desconhecido"] = True
 
@@ -139,7 +167,7 @@ def test_json_1_2_rejects_unknown_root_field() -> None:
         import_streamlit_project_bundle_from_json(json.dumps(data))
 
 
-def test_json_1_2_rejects_structurally_invalid_plan() -> None:
+def test_json_1_3_rejects_structurally_invalid_plan() -> None:
     data = build_streamlit_project_json_data(
         build_residential_demo_input(),
         plano_ligacoes_circuitos=_plan(),

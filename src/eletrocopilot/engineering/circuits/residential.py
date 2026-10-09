@@ -196,8 +196,8 @@ def _build_tug_circuits(
                 identificacao="CIR-TUG-GER-01",
                 justificativa_tecnica=(
                     "Circuito logico preliminar de tomadas dos ambientes gerais, "
-                    "separado das tomadas de cozinha, copa, copa-cozinha, area de "
-                    "servico e lavanderia. Ainda nao ha verificacao de corrente, "
+                    "separado do grupo funcional de cozinha e servico. Ainda não "
+                    "há verificação de corrente, "
                     "protecao, condutor ou queda de tensao."
                 ),
             )
@@ -210,9 +210,9 @@ def _build_tug_circuits(
                 policy,
                 identificacao="CIR-TUG-CS-01",
                 justificativa_tecnica=(
-                    "Circuito logico preliminar exclusivo para tomadas de cozinha, "
-                    "copa, copa-cozinha, area de servico e lavanderia, sem mistura "
-                    "com os ambientes gerais. Ainda nao ha verificacao de corrente, "
+                    "Circuito logico preliminar exclusivo para tomadas do grupo "
+                    "funcional de cozinha e servico, sem mistura com ambientes "
+                    "gerais. Ainda não há verificação de corrente, "
                     "protecao, condutor, DR ou queda de tensao."
                 ),
             )

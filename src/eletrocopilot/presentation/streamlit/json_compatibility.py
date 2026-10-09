@@ -8,9 +8,9 @@ from copy import deepcopy
 from enum import StrEnum
 from types import MappingProxyType
 
-CURRENT_PROJECT_JSON_SCHEMA_VERSION = "1.2"
+CURRENT_PROJECT_JSON_SCHEMA_VERSION = "1.3"
 SUPPORTED_PROJECT_JSON_SCHEMA_VERSIONS = frozenset(
-    {"1.0", "1.1", CURRENT_PROJECT_JSON_SCHEMA_VERSION}
+    {"1.0", "1.1", "1.2", CURRENT_PROJECT_JSON_SCHEMA_VERSION}
 )
 MAX_PROJECT_JSON_MIGRATION_STEPS = 16
 
@@ -68,10 +68,21 @@ def _migrate_project_json_1_1_to_1_2(
     return migrated
 
 
+def _migrate_project_json_1_2_to_1_3(
+    document: JsonDocument,
+) -> JsonDocument:
+    """Bump the version without changing any previously stored input."""
+
+    migrated = deepcopy(document)
+    migrated["schema_version"] = "1.3"
+    return migrated
+
+
 PROJECT_JSON_MIGRATIONS: Mapping[MigrationKey, JsonMigration] = MappingProxyType(
     {
         ("1.0", "1.1"): _migrate_project_json_1_0_to_1_1,
         ("1.1", "1.2"): _migrate_project_json_1_1_to_1_2,
+        ("1.2", "1.3"): _migrate_project_json_1_2_to_1_3,
     }
 )
 

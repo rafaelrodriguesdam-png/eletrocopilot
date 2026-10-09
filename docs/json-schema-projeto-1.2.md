@@ -1,6 +1,6 @@
-# JSON Schema público do projeto 1.2
+# JSON Schema histórico do projeto 1.2
 
-O contrato público corrente está em:
+O contrato histórico permanece congelado em:
 
 `schemas/eletrocopilot-project-1.2.schema.json`
 
@@ -9,7 +9,10 @@ de raiz `plano_ligacoes_circuitos`.
 
 A compatibilidade suportada é:
 
-`1.0 -> 1.1 -> 1.2`
+`1.0 -> 1.1 -> 1.2 -> 1.3`
+
+A versão corrente é `1.3`. O contrato 1.2 permanece congelado; consulte
+`docs/json-schema-projeto-1.3.md` para as classificações adicionadas.
 
 As migrações não inventam sistema de alimentação nem plano de ligações.
 

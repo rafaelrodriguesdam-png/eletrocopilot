@@ -1194,7 +1194,7 @@ def _render_json_import() -> None:
         st.subheader("Arquivo JSON local")
         st.caption(
             "Importe arquivos JSON do EletroCopilot com dados de entrada e, "
-            "na versão 1.2, o plano manual de ligações quando persistido. "
+            "na versão 1.3, o plano manual de ligações quando persistido. "
             "O arquivo não deve conter PDF, norma, senha, token ou resultado "
             "calculado."
         )
@@ -1205,7 +1205,7 @@ def _render_json_import() -> None:
             help=(
                 "Carrega nome do projeto, tensão, sistema de alimentação quando "
                 "declarado, ambientes, cargas específicas, critérios de "
-                "condutores e, no JSON 1.2, o plano manual persistido."
+                "condutores e, no JSON 1.3, o plano manual persistido."
             ),
             width="stretch",
         )
@@ -1727,6 +1727,12 @@ def _render_environment_input(
                 ),
                 format_func=format_streamlit_label,
                 key=f"environment_type_{form_suffix}",
+                help=(
+                    "Use 'Cozinha-área de serviço' para esse ambiente integrado. "
+                    "Selecione 'Análogo ao grupo cozinha/serviço' somente quando a "
+                    "classificação técnica do projeto justificar a analogia. "
+                    "'Outro' continua usando a regra geral e requer revisão."
+                ),
             )
 
         col_area, col_perimeter = st.columns(2)

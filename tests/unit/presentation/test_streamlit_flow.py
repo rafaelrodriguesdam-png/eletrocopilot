@@ -968,6 +968,14 @@ def test_streamlit_edit_helpers_reject_invalid_indexes_and_data() -> None:
 
 def test_format_streamlit_label_returns_readable_labels() -> None:
     assert format_streamlit_label(TipoAmbiente.SALA) == "Sala"
+    assert (
+        format_streamlit_label(TipoAmbiente.COZINHA_AREA_SERVICO)
+        == "Cozinha-área de serviço"
+    )
+    assert (
+        format_streamlit_label(TipoAmbiente.ANALOGO_COZINHA_SERVICO)
+        == "Análogo ao grupo cozinha/serviço"
+    )
     assert format_streamlit_label(MaterialCondutor.COBRE) == "Cobre"
     assert format_streamlit_label(TipoIsolacao.PVC) == "PVC"
     assert (

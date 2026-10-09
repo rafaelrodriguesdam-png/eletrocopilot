@@ -41,6 +41,8 @@ def test_quantidade_tug_cozinha_usa_fracao_de_perimetro() -> None:
     [
         TipoAmbiente.COPA,
         TipoAmbiente.COPA_COZINHA,
+        TipoAmbiente.COZINHA_AREA_SERVICO,
+        TipoAmbiente.ANALOGO_COZINHA_SERVICO,
         TipoAmbiente.LAVANDERIA,
     ],
 )
@@ -70,6 +72,27 @@ def test_quantidade_tug_cozinha_respeita_limite_exato_de_perimetro() -> None:
 
     assert exact.quantidade == 2
     assert above.quantidade == 3
+
+
+@pytest.mark.parametrize(
+    "tipo_ambiente",
+    [TipoAmbiente.COZINHA_AREA_SERVICO, TipoAmbiente.ANALOGO_COZINHA_SERVICO],
+)
+def test_novos_tipos_usam_politica_de_cozinha_e_servico(
+    tipo_ambiente: TipoAmbiente,
+) -> None:
+    quantity = calcular_quantidade_minima_tug(
+        tipo_ambiente=tipo_ambiente,
+        area=AreaM2(Decimal("8")),
+        perimetro=PerimetroM(Decimal("7")),
+    )
+    power = calcular_potencia_minima_tug(
+        tipo_ambiente=tipo_ambiente,
+        quantidade_tug=2,
+    )
+
+    assert quantity.quantidade == 2
+    assert power.potencia == PotenciaVA(Decimal("1200"))
 
 
 def test_quantidade_tug_sala_usa_perimetro_geral() -> None:

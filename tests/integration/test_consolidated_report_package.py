@@ -167,7 +167,7 @@ def test_markdown_consolidado_corresponde_ao_snapshot_esperado(
         "## 9. Levantamento preliminar de pontos, cargas e circuitos",
         "## 11. Apêndice de rastreabilidade",
         "ABNT NBR 5410",
-        "EletroCopilot NBR5410 residencial MVP v0.10",
+        "EletroCopilot NBR5410 residencial MVP v0.11",
         (
             "Condutores seguem bloqueados sem dados oficiais/licenciados "
             "completos e validados."

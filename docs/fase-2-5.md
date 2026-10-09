@@ -62,7 +62,7 @@ Tipos suportados:
 
 | Grupo funcional | Tipos |
 | --- | --- |
-| Cozinha e servico | `COZINHA`, `COPA`, `COPA_COZINHA`, `AREA_SERVICO`, `LAVANDERIA` |
+| Cozinha e serviço | `COZINHA`, `COPA`, `COPA_COZINHA`, `AREA_SERVICO`, `LAVANDERIA`, `COZINHA_AREA_SERVICO`, `ANALOGO_COZINHA_SERVICO` |
 | Banheiro | `BANHEIRO` |
 | Varanda | `VARANDA` |
 | Regra geral | `SALA`, `DORMITORIO`, `GARAGEM`, `OUTRO` |
@@ -75,6 +75,10 @@ como ambientes molhados.
 
 `OUTRO` foi mantido para compatibilidade. Seu uso exige revisao profissional,
 pois um nome generico nao garante que o criterio geral seja adequado.
+`COZINHA_AREA_SERVICO` representa a categoria explicitamente citada na NBR
+5410. `ANALOGO_COZINHA_SERVICO` só deve ser escolhida após classificação
+manual do projetista; o programa não infere analogia pelo nome do ambiente.
+As duas categorias usam o grupo de política de cozinha e serviço já existente.
 
 ## Preparacao para TUE
 

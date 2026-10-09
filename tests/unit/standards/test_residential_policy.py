@@ -35,6 +35,8 @@ def test_taxonomia_residencial_suportada_e_explicita() -> None:
         TipoAmbiente.COPA,
         TipoAmbiente.COPA_COZINHA,
         TipoAmbiente.COZINHA,
+        TipoAmbiente.COZINHA_AREA_SERVICO,
+        TipoAmbiente.ANALOGO_COZINHA_SERVICO,
         TipoAmbiente.DORMITORIO,
         TipoAmbiente.GARAGEM,
         TipoAmbiente.LAVANDERIA,

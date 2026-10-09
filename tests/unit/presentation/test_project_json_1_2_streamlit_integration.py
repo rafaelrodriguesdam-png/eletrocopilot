@@ -1,4 +1,4 @@
-"AppTest coverage for JSON 1.2 circuit-plan persistence."
+"AppTest coverage for current JSON circuit-plan persistence."
 
 from __future__ import annotations
 
@@ -70,7 +70,7 @@ def _upload_json(
     payload: bytes,
 ) -> AppTest:
     app.file_uploader[0].upload(
-        "eletrocopilot-projeto-1.2.json",
+        "eletrocopilot-projeto-1.3.json",
         payload,
         "application/json",
     ).run(timeout=20)
@@ -103,7 +103,7 @@ def _generated_demo_with_manual_plan() -> AppTest:
     )
 
 
-def test_json_1_2_import_restores_persisted_plan_in_session() -> None:
+def test_json_1_3_import_restores_persisted_plan_in_session() -> None:
     project, plan = _project_and_plan()
 
     payload = export_streamlit_project_to_json(

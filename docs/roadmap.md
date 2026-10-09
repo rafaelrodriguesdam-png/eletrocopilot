@@ -745,6 +745,15 @@ excesso de cada coleção. A CI #140 passou em 07/10/2026: Black, Ruff, MyPy,
 1.350 testes e MkDocs estrito. O G6 está validado tecnicamente neste commit; a
 PR #50 permanece aberta como rascunho. O gate normativo G7 ainda exige revisão e
 aprovação de responsável qualificado.
+## Preparação normativa — classificação cozinha/serviço
+
+A implementação local acrescenta as categorias `cozinha_area_servico` e
+`analogo_cozinha_servico`. A categoria análoga é selecionada manualmente pelo
+projetista. As duas reutilizam as políticas funcionais existentes; não criam
+novos valores numéricos. A cobertura de quantidade e potência de TUG continua
+parcial conforme a matriz. Esta preparação ainda requer revisão técnica
+qualificada e não declara conformidade integral com a NBR 5410.
+
 ## Fases posteriores
 
 Permanecem posteriores: coleta de feedback da beta, checklist visual do GitHub

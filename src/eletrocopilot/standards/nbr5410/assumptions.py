@@ -11,6 +11,9 @@ ASSUMPTIONS: tuple[str, ...] = (
     "e perimetro.",
     "Cozinha, copa, copa-cozinha, area de servico e lavanderia formam um grupo "
     "funcional de politica; isso nao os classifica genericamente como molhados.",
+    "A categoria cozinha-área de serviço é explícita. O uso de 'Análogo ao "
+    "grupo cozinha/serviço' depende de classificação manual do projetista e adota "
+    "o grupo funcional de cozinha e serviço.",
     "OUTRO permanece uma categoria de compatibilidade e exige revisao manual "
     "do projetista para confirmar que a regra geral e adequada.",
     "Cargas de uso especifico sao declaradas pelo projetista em VA no MVP.",
@@ -45,6 +48,8 @@ MVP_LIMITATIONS: tuple[str, ...] = (
     "do escopo desta fase.",
     "A quantidade de circuitos de iluminacao e TUG nao e otimizada por corrente "
     "ou queda de tensao nesta fase.",
+    "A previsão mínima de TUG ainda não modela duas tomadas sobre a bancada da "
+    "pia nem a alternativa de potência quando o conjunto supera seis pontos.",
     "Corrente calculada nao implica escolha automatica de protecao, condutor, "
     "DR, DPS ou eletroduto.",
     "Material, isolacao, metodo de instalacao, numero de condutores carregados, "

@@ -32,7 +32,8 @@ CIR-TUG-GER-01
 Ambientes gerais, isto é, ambientes que não pertencem ao grupo cozinha/serviço.
 
 CIR-TUG-CS-01
-Cozinha, copa, copa-cozinha, área de serviço e lavanderia.
+Cozinha, copa, copa-cozinha, cozinha-área de serviço, área de serviço,
+lavanderia e locais análogos classificados manualmente para esse grupo.
 ```
 
 A classificação é funcional e explícita. A fase não introduz a categoria

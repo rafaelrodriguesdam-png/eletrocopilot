@@ -33,6 +33,8 @@ _FRIENDLY_LABELS: dict[StrEnum, str] = {
     TipoAmbiente.COPA: "Copa",
     TipoAmbiente.COPA_COZINHA: "Copa/cozinha",
     TipoAmbiente.COZINHA: "Cozinha",
+    TipoAmbiente.COZINHA_AREA_SERVICO: "Cozinha-área de serviço",
+    TipoAmbiente.ANALOGO_COZINHA_SERVICO: "Análogo ao grupo cozinha/serviço",
     TipoAmbiente.DORMITORIO: "Dormitório",
     TipoAmbiente.GARAGEM: "Garagem",
     TipoAmbiente.LAVANDERIA: "Lavanderia",

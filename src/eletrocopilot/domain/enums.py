@@ -21,6 +21,8 @@ class TipoAmbiente(StrEnum):
     COPA = "copa"
     COPA_COZINHA = "copa_cozinha"
     COZINHA = "cozinha"
+    COZINHA_AREA_SERVICO = "cozinha_area_servico"
+    ANALOGO_COZINHA_SERVICO = "analogo_cozinha_servico"
     DORMITORIO = "dormitorio"
     GARAGEM = "garagem"
     LAVANDERIA = "lavanderia"

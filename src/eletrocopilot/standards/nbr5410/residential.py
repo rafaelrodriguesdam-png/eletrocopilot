@@ -254,6 +254,8 @@ TUG_QUANTITY_POLICY = TugQuantityPolicy(
             TipoAmbiente.COPA,
             TipoAmbiente.COPA_COZINHA,
             TipoAmbiente.COZINHA,
+            TipoAmbiente.COZINHA_AREA_SERVICO,
+            TipoAmbiente.ANALOGO_COZINHA_SERVICO,
             TipoAmbiente.LAVANDERIA,
         }
     ),
@@ -277,6 +279,8 @@ TUG_POWER_POLICY = TugPowerPolicy(
             TipoAmbiente.COPA,
             TipoAmbiente.COPA_COZINHA,
             TipoAmbiente.COZINHA,
+            TipoAmbiente.COZINHA_AREA_SERVICO,
+            TipoAmbiente.ANALOGO_COZINHA_SERVICO,
             TipoAmbiente.LAVANDERIA,
         }
     ),

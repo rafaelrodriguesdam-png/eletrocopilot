@@ -55,6 +55,8 @@ COOKING_SERVICE_ENVIRONMENT_TYPES = frozenset(
         TipoAmbiente.COPA,
         TipoAmbiente.COPA_COZINHA,
         TipoAmbiente.COZINHA,
+        TipoAmbiente.COZINHA_AREA_SERVICO,
+        TipoAmbiente.ANALOGO_COZINHA_SERVICO,
         TipoAmbiente.LAVANDERIA,
     }
 )
@@ -171,6 +173,33 @@ def test_tug_de_cozinha_e_servico_nao_compartilha_circuito_com_areas_gerais() ->
             f"{circuito.identificacao} mistura o grupo cozinha/servico "
             f"com outros ambientes: {sorted(tipo.value for tipo in tipos)}"
         )
+
+
+@pytest.mark.parametrize(
+    "environment_type",
+    [TipoAmbiente.COZINHA_AREA_SERVICO, TipoAmbiente.ANALOGO_COZINHA_SERVICO],
+)
+def test_novos_tipos_tug_ficam_no_circuito_cozinha_servico(
+    environment_type: TipoAmbiente,
+) -> None:
+    analogous_environment = Ambiente(
+        nome="Ambiente classificado manualmente",
+        tipo=environment_type,
+        area_m2=AreaM2(Decimal("8")),
+        perimetro_m=PerimetroM(Decimal("7")),
+    )
+    result = dividir_circuitos_residenciais(
+        Projeto(nome="Casa", ambientes=[_sala(), analogous_environment])
+    )
+    tug_circuits = {
+        circuit.identificacao: circuit
+        for circuit in result.circuitos
+        if circuit.tipo == TipoCircuito.TOMADAS_USO_GERAL
+    }
+
+    assert set(tug_circuits) == {"CIR-TUG-GER-01", "CIR-TUG-CS-01"}
+    assert tug_circuits["CIR-TUG-GER-01"].ambientes == (_sala(),)
+    assert tug_circuits["CIR-TUG-CS-01"].ambientes == (analogous_environment,)
 
 
 def test_multiplas_cargas_especificas_geram_circuitos_proprios() -> None:

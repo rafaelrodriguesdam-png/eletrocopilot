@@ -1,4 +1,4 @@
-"Tests for the current EletroCopilot project JSON Schema 1.2."
+"Tests for the current EletroCopilot project JSON Schema 1.3."
 
 from __future__ import annotations
 
@@ -27,10 +27,16 @@ from eletrocopilot.presentation.streamlit.json_local import (
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 SCHEMA_11_PATH = PROJECT_ROOT / "schemas" / "eletrocopilot-project-1.1.schema.json"
-SCHEMA_12_PATH = PROJECT_ROOT / "schemas" / "eletrocopilot-project-1.2.schema.json"
+HISTORICAL_SCHEMA_13_PATH = (
+    PROJECT_ROOT / "schemas" / "eletrocopilot-project-1.2.schema.json"
+)
+SCHEMA_13_PATH = PROJECT_ROOT / "schemas" / "eletrocopilot-project-1.3.schema.json"
 
 HISTORICAL_SCHEMA_1_1_SHA256 = (
     "e88f08415b25a9b2e6dde0ea49bcf169b5b2db1244475d746ad3fbd5d6281837"
+)
+HISTORICAL_SCHEMA_1_2_SHA256 = (
+    "995cb7d1c10ecdbaa07975148f6ae589465b5773c3e2861e35e99af43d801457"
 )
 
 JsonObject = dict[str, Any]
@@ -43,7 +49,7 @@ def _load(path: Path) -> JsonObject:
 
 
 def _schema() -> JsonObject:
-    return _load(SCHEMA_12_PATH)
+    return _load(SCHEMA_13_PATH)
 
 
 def _validator() -> Draft202012Validator:
@@ -70,7 +76,7 @@ def test_current_public_schema_is_valid_draft_2020_12() -> None:
     schema = _schema()
 
     assert schema["$schema"] == ("https://json-schema.org/draft/2020-12/schema")
-    assert schema["$id"] == "urn:eletrocopilot:schema:project:1.2"
+    assert schema["$id"] == "urn:eletrocopilot:schema:project:1.3"
     Draft202012Validator.check_schema(schema)
 
 
@@ -78,8 +84,8 @@ def test_current_public_schema_matches_runtime_version() -> None:
     properties = cast(JsonObject, _schema()["properties"])
     version = cast(JsonObject, properties["schema_version"])
 
-    assert STREAMLIT_PROJECT_JSON_SCHEMA_VERSION == "1.2"
-    assert version["const"] == "1.2"
+    assert STREAMLIT_PROJECT_JSON_SCHEMA_VERSION == "1.3"
+    assert version["const"] == "1.3"
 
 
 def test_historical_schema_1_1_is_frozen() -> None:
@@ -88,8 +94,45 @@ def test_historical_schema_1_1_is_frozen() -> None:
     assert digest == HISTORICAL_SCHEMA_1_1_SHA256
 
 
+def test_historical_schema_1_2_is_frozen() -> None:
+    digest = hashlib.sha256(HISTORICAL_SCHEMA_13_PATH.read_bytes()).hexdigest()
+
+    assert digest == HISTORICAL_SCHEMA_1_2_SHA256
+
+
+@pytest.mark.parametrize(
+    "environment_type",
+    ["cozinha_area_servico", "analogo_cozinha_servico"],
+)
+def test_current_schema_accepts_new_environment_types(
+    environment_type: str,
+) -> None:
+    exported = json.loads(
+        export_streamlit_project_to_json(build_residential_demo_input())
+    )
+    environments = cast(JsonObject, exported["project"])["ambientes"]
+    assert isinstance(environments, list)
+    cast(JsonObject, environments[0])["tipo"] = environment_type
+
+    _validator().validate(exported)
+
+
+def test_historical_schema_1_2_rejects_new_environment_types() -> None:
+    exported = json.loads(
+        export_streamlit_project_to_json(build_residential_demo_input())
+    )
+    exported["schema_version"] = "1.2"
+    environments = cast(JsonObject, cast(JsonObject, exported["project"])["ambientes"])
+    assert isinstance(environments, list)
+    cast(JsonObject, environments[0])["tipo"] = "cozinha_area_servico"
+    historical_validator = Draft202012Validator(_load(HISTORICAL_SCHEMA_13_PATH))
+
+    with pytest.raises(JsonSchemaValidationError):
+        historical_validator.validate(exported)
+
+
 @pytest.mark.parametrize("with_plan", [False, True])
-def test_current_export_matches_public_1_2_schema(
+def test_current_export_matches_public_1_3_schema(
     with_plan: bool,
 ) -> None:
     payload = export_streamlit_project_to_json(
@@ -101,7 +144,7 @@ def test_current_export_matches_public_1_2_schema(
     _validator().validate(exported)
 
 
-def test_public_1_2_schema_rejects_explicit_null_plan() -> None:
+def test_public_1_3_schema_rejects_explicit_null_plan() -> None:
     exported = json.loads(
         export_streamlit_project_to_json(build_residential_demo_input())
     )
@@ -111,7 +154,7 @@ def test_public_1_2_schema_rejects_explicit_null_plan() -> None:
         _validator().validate(exported)
 
 
-def test_public_1_2_schema_rejects_uppercase_plan_digest() -> None:
+def test_public_1_3_schema_rejects_uppercase_plan_digest() -> None:
     exported = json.loads(
         export_streamlit_project_to_json(
             build_residential_demo_input(),
@@ -126,7 +169,7 @@ def test_public_1_2_schema_rejects_uppercase_plan_digest() -> None:
         _validator().validate(exported)
 
 
-def test_public_1_2_schema_rejects_duplicate_connection_phases() -> None:
+def test_public_1_3_schema_rejects_duplicate_connection_phases() -> None:
     exported = json.loads(
         export_streamlit_project_to_json(
             build_residential_demo_input(),
@@ -149,7 +192,7 @@ def test_public_1_2_schema_rejects_duplicate_connection_phases() -> None:
         _validator().validate(exported)
 
 
-def test_public_1_2_schema_rejects_single_phase_without_neutral() -> None:
+def test_public_1_3_schema_rejects_single_phase_without_neutral() -> None:
     exported = json.loads(
         export_streamlit_project_to_json(
             build_residential_demo_input(),

@@ -86,6 +86,23 @@ MAX_JSON_REPORTED_ISSUES = 20
 _JSON_MODEL_CONFIG = ConfigDict(extra="forbid", frozen=True)
 
 
+class _DuplicateJsonKeyError(ValueError):
+    """Raised when an object in an imported JSON document repeats a key."""
+
+
+def _reject_duplicate_json_keys(
+    pairs: list[tuple[str, object]],
+) -> dict[str, object]:
+    """Build one JSON object while rejecting ambiguous repeated keys."""
+
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise _DuplicateJsonKeyError(key)
+        result[key] = value
+    return result
+
+
 def _parse_decimal_value(value: object) -> Decimal:
     try:
         return coerce_safe_decimal(value)
@@ -399,7 +416,7 @@ class JsonProjectFileModelV11(BaseModel):
 
 
 class JsonProjectFileModelV12(BaseModel):
-    """Pydantic contract for current local JSON project file 1.2."""
+    """Pydantic contract for historical local JSON project file 1.2."""
 
     model_config = _JSON_MODEL_CONFIG
 
@@ -420,13 +437,22 @@ class JsonProjectFileModelV12(BaseModel):
         return value
 
     def to_streamlit_input(self) -> StreamlitProjectInput:
-        """Convert validated JSON 1.2 project data to Streamlit input."""
+        """Convert validated historical JSON 1.2 project data to input."""
 
         return self.project.to_streamlit_input()
 
 
+class JsonProjectFileModelV13(JsonProjectFileModelV12):
+    """Pydantic contract for current local JSON project file 1.3."""
+
+    schema_version: Literal["1.3"]
+
+
 type JsonProjectFileContract = (
-    JsonProjectFileModel | JsonProjectFileModelV11 | JsonProjectFileModelV12
+    JsonProjectFileModel
+    | JsonProjectFileModelV11
+    | JsonProjectFileModelV12
+    | JsonProjectFileModelV13
 )
 
 
@@ -590,15 +616,47 @@ def _validate_json_data_with_pydantic(
 ) -> JsonProjectFileContract:
     try:
         if schema_version == "1.0":
+            _reject_v13_environment_types(data)
             return JsonProjectFileModel.model_validate(data)
         if schema_version == "1.1":
+            _reject_v13_environment_types(data)
             return JsonProjectFileModelV11.model_validate(data)
         if schema_version == "1.2":
+            _reject_v13_environment_types(data)
             return JsonProjectFileModelV12.model_validate(data)
+        if schema_version == "1.3":
+            return JsonProjectFileModelV13.model_validate(data)
     except PydanticValidationError as exc:
         raise StreamlitInputValidationError(_pydantic_errors_to_issues(exc)) from exc
 
     _raise_issue("json.schema_version", "Versao do arquivo JSON nao reconhecida.")
+
+
+def _reject_v13_environment_types(data: object) -> None:
+    """Keep newly added environment values out of historical JSON contracts."""
+
+    if not isinstance(data, dict):
+        return
+    project = data.get("project")
+    if not isinstance(project, dict):
+        return
+    environments = project.get("ambientes")
+    if not isinstance(environments, list):
+        return
+    future_types = {
+        TipoAmbiente.COZINHA_AREA_SERVICO.value,
+        TipoAmbiente.ANALOGO_COZINHA_SERVICO.value,
+    }
+    if any(
+        isinstance(environment, dict)
+        and isinstance(environment.get("tipo"), str)
+        and environment.get("tipo") in future_types
+        for environment in environments
+    ):
+        _raise_issue(
+            "json.project.ambientes.tipo",
+            "Esta classificacao de ambiente exige o contrato JSON 1.3.",
+        )
 
 
 def _prepare_json_data_for_validation(data: object) -> JsonDocument:
@@ -703,21 +761,6 @@ def _load_to_json(load: StreamlitLoadInput) -> dict[str, object]:
         "quantidade": load.quantidade,
         "tensao_v": _decimal_to_json(load.tensao_v) if load.tensao_v else None,
     }
-
-
-class _DuplicateJsonKeyError(ValueError):
-    """Raised when an object repeats a member name."""
-
-
-def _reject_duplicate_json_keys(
-    pairs: list[tuple[str, object]],
-) -> dict[str, object]:
-    result: dict[str, object] = {}
-    for key, value in pairs:
-        if key in result:
-            raise _DuplicateJsonKeyError(key)
-        result[key] = value
-    return result
 
 
 def _loads_json_payload(payload: str | bytes) -> object:
