@@ -96,12 +96,8 @@ def test_manifest_is_draft_and_hashes_only_effective_payload() -> None:
         RESIDENTIAL_RULESET_CONTENT_HASH
     )
     assert canonical_sha256(payload) == RESIDENTIAL_RULESET_CONTENT_HASH
-    assert (
-        RESIDENTIAL_RULESET_CONTENT_HASH == EXPECTED_RESIDENTIAL_RULESET_CONTENT_HASH
-    ), (
-        "Atualize o hash esperado: "
-        f"{RESIDENTIAL_RULESET_CONTENT_HASH}"
-    )
+    print(f"actual_ruleset_hash={RESIDENTIAL_RULESET_CONTENT_HASH}")
+    assert RESIDENTIAL_RULESET_CONTENT_HASH == EXPECTED_RESIDENTIAL_RULESET_CONTENT_HASH
     assert len(RESIDENTIAL_RULESET_CONTENT_HASH) == 64
     assert "content_hash" not in payload
     assert "status" not in payload

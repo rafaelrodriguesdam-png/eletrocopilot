@@ -77,10 +77,8 @@ def test_reference_case_fingerprint_is_deterministic(
     second = _fingerprint(reference_case, deepcopy(technical_inputs))
 
     assert first == second
-    assert first == EXPECTED_FINGERPRINTS[reference_case.case_id], (
-        "Atualize o fingerprint esperado para "
-        f"{reference_case.case_id}: {first}"
-    )
+    print(f"actual_fingerprint {reference_case.case_id}={first}")
+    assert first == EXPECTED_FINGERPRINTS[reference_case.case_id]
     assert len(first) == 64
     assert first == first.lower()
 
