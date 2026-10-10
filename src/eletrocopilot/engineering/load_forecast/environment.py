@@ -23,11 +23,11 @@ from eletrocopilot.engineering.specific_loads import (
     SPECIFIC_LOAD_TYPES,
     calcular_potencia_total_cargas_especificas,
 )
-from eletrocopilot.standards.nbr5410.residential import TUG_POWER_POLICY
 from eletrocopilot.standards.nbr5410.references import (
     LOAD_FORECAST_AGGREGATION,
     PROJECT_LOAD_FORECAST_AGGREGATION,
 )
+from eletrocopilot.standards.nbr5410.residential import TUG_POWER_POLICY
 
 
 @dataclass(frozen=True, slots=True)
