@@ -58,6 +58,8 @@ class _TugPowerCalculation:
     potencia: PotenciaVA
     higher_power_points: int
     standard_power_points: int
+    higher_power_first_points: int
+    covered_environment_points_total: int | None
     uses_higher_power: bool
 
 
@@ -123,6 +125,8 @@ def calcular_potencia_minima_tug(
     quantidade_tug: int,
     ledger: CalculationLedger | None = None,
     policy: TugPowerPolicy = TUG_POWER_POLICY,
+    higher_power_first_points: int | None = None,
+    covered_environment_points_total: int | None = None,
 ) -> TugPowerResult:
     """Calculate minimum apparent power assigned to TUG points."""
 
@@ -137,6 +141,8 @@ def calcular_potencia_minima_tug(
         tipo_ambiente=tipo_ambiente,
         quantidade_tug=quantidade_tug,
         policy=policy,
+        higher_power_first_points=higher_power_first_points,
+        covered_environment_points_total=covered_environment_points_total,
     )
     step = CalculationStep(
         titulo="Potencia minima de TUG",
@@ -186,12 +192,13 @@ def _minimum_tug_quantity(
         )
 
     if tipo_ambiente in policy.cooking_service_types:
+        perimeter_points = _ceil_points_by_perimeter(
+            perimetro=perimetro,
+            step=policy.cooking_service_perimeter_step,
+            field_name=tipo_ambiente.value,
+        )
         return _TugQuantityCalculation(
-            quantidade=_ceil_points_by_perimeter(
-                perimetro=perimetro,
-                step=policy.cooking_service_perimeter_step,
-                field_name=tipo_ambiente.value,
-            ),
+            quantidade=perimeter_points,
             criterion=_TugQuantityCriterion.COOKING_SERVICE_PERIMETER,
         )
 
@@ -220,14 +227,21 @@ def _minimum_tug_power(
     tipo_ambiente: TipoAmbiente,
     quantidade_tug: int,
     policy: TugPowerPolicy,
+    higher_power_first_points: int | None,
+    covered_environment_points_total: int | None,
 ) -> _TugPowerCalculation:
     if tipo_ambiente in policy.higher_power_types:
+        point_limit = (
+            higher_power_first_points
+            if higher_power_first_points is not None
+            else policy.higher_power_first_points
+        )
         higher_power_points = min(
             quantidade_tug,
-            policy.higher_power_first_points,
+            point_limit,
         )
         standard_points = max(
-            quantidade_tug - policy.higher_power_first_points,
+            quantidade_tug - point_limit,
             0,
         )
         return _TugPowerCalculation(
@@ -237,6 +251,8 @@ def _minimum_tug_power(
             ),
             higher_power_points=higher_power_points,
             standard_power_points=standard_points,
+            higher_power_first_points=point_limit,
+            covered_environment_points_total=covered_environment_points_total,
             uses_higher_power=True,
         )
 
@@ -245,6 +261,8 @@ def _minimum_tug_power(
             potencia=PotenciaVA(policy.standard_power_va.valor * quantidade_tug),
             higher_power_points=0,
             standard_power_points=quantidade_tug,
+            higher_power_first_points=0,
+            covered_environment_points_total=None,
             uses_higher_power=False,
         )
 
@@ -376,7 +394,7 @@ def _power_inputs(
             (
                 LedgerValue.from_integer(
                     "limite de primeiros pontos de maior potencia",
-                    policy.higher_power_first_points,
+                    calculation.higher_power_first_points,
                     unidade="pontos",
                 ),
                 LedgerValue.from_integer(
@@ -399,6 +417,30 @@ def _power_inputs(
                 ),
             )
         )
+        if calculation.covered_environment_points_total is not None:
+            inputs.extend(
+                (
+                    LedgerValue.from_integer(
+                        "total de pontos nos ambientes abrangidos",
+                        calculation.covered_environment_points_total,
+                        unidade="pontos",
+                    ),
+                    LedgerValue.from_integer(
+                        "limite para criterio alternativo de potencia",
+                        policy.alternative_total_points_threshold,
+                        unidade="pontos",
+                    ),
+                    LedgerValue(
+                        nome="criterio alternativo de potencia aplicado",
+                        valor=(
+                            "sim"
+                            if calculation.covered_environment_points_total
+                            > policy.alternative_total_points_threshold
+                            else "nao"
+                        ),
+                    ),
+                )
+            )
     else:
         inputs.extend(
             (

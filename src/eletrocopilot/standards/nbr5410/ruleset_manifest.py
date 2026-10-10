@@ -138,7 +138,9 @@ def build_residential_ruleset_payload() -> dict[str, object]:
                 "formulas": {
                     "higher_power_types": (
                         "P_tug = Q_maior * P_maior + Q_padrao * P_padrao; "
-                        "Q_maior = min(Q_tug, limite_maior)"
+                        "Q_maior = min(Q_tug, limite_maior); "
+                        "limite_maior = 2 se total_pontos_ambientes_abrangidos > 6, "
+                        "senao 3"
                     ),
                     "standard_power_types": "P_tug = Q_tug * P_padrao",
                 },
@@ -148,6 +150,12 @@ def build_residential_ruleset_payload() -> dict[str, object]:
                     "standard_power_types": tug_power_policy.standard_power_types,
                     "higher_power_first_points": (
                         tug_power_policy.higher_power_first_points
+                    ),
+                    "alternative_total_points_threshold": (
+                        tug_power_policy.alternative_total_points_threshold
+                    ),
+                    "alternative_higher_power_first_points": (
+                        tug_power_policy.alternative_higher_power_first_points
                     ),
                     "higher_power_va": tug_power_policy.higher_power_va.valor,
                     "standard_power_va": tug_power_policy.standard_power_va.valor,

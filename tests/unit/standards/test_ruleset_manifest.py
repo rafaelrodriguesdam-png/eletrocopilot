@@ -57,7 +57,7 @@ from eletrocopilot.standards.nbr5410.ruleset_manifest import (
 )
 
 EXPECTED_RESIDENTIAL_RULESET_CONTENT_HASH = (
-    "2dc62dff1ff31e7e739d334fdeea1776d79c6cca6650ad27cdaee6f9e4e9c285"
+    "3c800471096cc4c803eb96ca520e1f615a081ceb487df18cbf7fc5fe13448a54"
 )
 
 
@@ -156,6 +156,8 @@ def test_ruleset_parameters_match_real_policy_objects() -> None:
     assert tug_power_parameters["higher_power_first_points"] == (
         TUG_POWER_POLICY.higher_power_first_points
     )
+    assert tug_power_parameters["alternative_total_points_threshold"] == 6
+    assert tug_power_parameters["alternative_higher_power_first_points"] == 2
     assert tug_power_parameters["higher_power_types"] == (
         TUG_POWER_POLICY.higher_power_types
     )

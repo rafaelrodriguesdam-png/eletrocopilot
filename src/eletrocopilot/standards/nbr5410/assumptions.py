@@ -2,7 +2,8 @@
 
 ASSUMPTIONS: tuple[str, ...] = (
     "O MVP calcula apenas previsao minima de carga residencial por ambiente.",
-    "Posicionamento fisico de tomadas nao e modelado nesta fase.",
+    "O posicionamento fisico de tomadas nao e modelado nesta fase; a equipe de "
+    "projeto deve verificar as duas tomadas de corrente sobre a bancada da pia.",
     "Restricoes de zonas de banheiro, bancadas e uniformidade de distribuicao "
     "devem ser verificadas pelo projetista fora do algoritmo desta fase.",
     "Varandas sempre recebem uma tomada minima no MVP; excecoes construtivas "
@@ -48,8 +49,9 @@ MVP_LIMITATIONS: tuple[str, ...] = (
     "do escopo desta fase.",
     "A quantidade de circuitos de iluminacao e TUG nao e otimizada por corrente "
     "ou queda de tensao nesta fase.",
-    "A previsão mínima de TUG ainda não modela duas tomadas sobre a bancada da "
-    "pia nem a alternativa de potência quando o conjunto supera seis pontos.",
+    "A previsão mínima de TUG ainda não modela as duas tomadas de corrente "
+    "sobre a bancada da pia; a alternativa de potência acima de seis pontos é "
+    "aplicada na previsão do projeto, mas não no cálculo isolado de ambiente.",
     "Corrente calculada nao implica escolha automatica de protecao, condutor, "
     "DR, DPS ou eletroduto.",
     "Material, isolacao, metodo de instalacao, numero de condutores carregados, "

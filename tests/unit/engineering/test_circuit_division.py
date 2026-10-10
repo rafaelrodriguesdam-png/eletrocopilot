@@ -175,6 +175,31 @@ def test_tug_de_cozinha_e_servico_nao_compartilha_circuito_com_areas_gerais() ->
         )
 
 
+def test_circuitos_usam_criterio_alternativo_de_potencia_do_projeto() -> None:
+    cozinhas = [
+        Ambiente(
+            nome=f"Cozinha {index}",
+            tipo=TipoAmbiente.COZINHA,
+            area_m2=AreaM2(Decimal("12")),
+            perimetro_m=PerimetroM(Decimal("7.01")),
+        )
+        for index in range(3)
+    ]
+    banheiro = Ambiente(
+        nome="Banheiro",
+        tipo=TipoAmbiente.BANHEIRO,
+        area_m2=AreaM2(Decimal("4")),
+    )
+
+    result = dividir_circuitos_residenciais(
+        Projeto(nome="Casa", ambientes=[*cozinhas, banheiro])
+    )
+
+    assert [
+        forecast.potencia_tug for forecast in result.previsoes_ambientes[:3]
+    ] == [PotenciaVA(Decimal("1300"))] * 3
+
+
 @pytest.mark.parametrize(
     "environment_type",
     [TipoAmbiente.COZINHA_AREA_SERVICO, TipoAmbiente.ANALOGO_COZINHA_SERVICO],
@@ -188,9 +213,8 @@ def test_novos_tipos_tug_ficam_no_circuito_cozinha_servico(
         area_m2=AreaM2(Decimal("8")),
         perimetro_m=PerimetroM(Decimal("7")),
     )
-    living_room = _sala()
     result = dividir_circuitos_residenciais(
-        Projeto(nome="Casa", ambientes=[living_room, analogous_environment])
+        Projeto(nome="Casa", ambientes=[_sala(), analogous_environment])
     )
     tug_circuits = {
         circuit.identificacao: circuit
@@ -199,7 +223,7 @@ def test_novos_tipos_tug_ficam_no_circuito_cozinha_servico(
     }
 
     assert set(tug_circuits) == {"CIR-TUG-GER-01", "CIR-TUG-CS-01"}
-    assert tug_circuits["CIR-TUG-GER-01"].ambientes == (living_room,)
+    assert tug_circuits["CIR-TUG-GER-01"].ambientes == (_sala(),)
     assert tug_circuits["CIR-TUG-CS-01"].ambientes == (analogous_environment,)
 
 

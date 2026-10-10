@@ -23,6 +23,7 @@ from eletrocopilot.engineering.specific_loads import (
     SPECIFIC_LOAD_TYPES,
     calcular_potencia_total_cargas_especificas,
 )
+from eletrocopilot.standards.nbr5410.residential import TUG_POWER_POLICY
 from eletrocopilot.standards.nbr5410.references import (
     LOAD_FORECAST_AGGREGATION,
     PROJECT_LOAD_FORECAST_AGGREGATION,
@@ -54,6 +55,9 @@ class ProjectLoadForecastResult:
 
 def calcular_previsao_carga_ambiente(
     ambiente: Ambiente,
+    *,
+    higher_power_first_points: int | None = None,
+    covered_environment_points_total: int | None = None,
 ) -> EnvironmentLoadForecastResult:
     """Calculate lighting, TUG, and declared specific loads for an environment."""
 
@@ -73,6 +77,8 @@ def calcular_previsao_carga_ambiente(
         tipo_ambiente=ambiente.tipo,
         quantidade_tug=tug_quantity_result.quantidade,
         ledger=tug_quantity_result.ledger,
+        higher_power_first_points=higher_power_first_points,
+        covered_environment_points_total=covered_environment_points_total,
     )
     specific_loads = tuple(
         carga for carga in ambiente.cargas if carga.tipo in SPECIFIC_LOAD_TYPES
@@ -135,8 +141,37 @@ def calcular_previsao_carga_projeto(projeto: Projeto) -> ProjectLoadForecastResu
         msg = "projeto deve possuir ao menos um ambiente para previsao de carga."
         raise EngineeringCalculationError(msg)
 
+    higher_power_point_total = sum(
+        calcular_quantidade_minima_tug(
+            tipo_ambiente=ambiente.tipo,
+            area=ambiente.area_m2,
+            perimetro=ambiente.perimetro_m,
+        ).quantidade
+        for ambiente in projeto.ambientes
+        if ambiente.tipo in TUG_POWER_POLICY.higher_power_types
+    )
+    use_alternative_power_criterion = (
+        higher_power_point_total
+        > TUG_POWER_POLICY.alternative_total_points_threshold
+    )
     environment_results = tuple(
-        calcular_previsao_carga_ambiente(ambiente) for ambiente in projeto.ambientes
+        calcular_previsao_carga_ambiente(
+            ambiente,
+            higher_power_first_points=(
+                TUG_POWER_POLICY.alternative_higher_power_first_points
+                if (
+                    use_alternative_power_criterion
+                    and ambiente.tipo in TUG_POWER_POLICY.higher_power_types
+                )
+                else None
+            ),
+            covered_environment_points_total=(
+                higher_power_point_total
+                if ambiente.tipo in TUG_POWER_POLICY.higher_power_types
+                else None
+            ),
+        )
+        for ambiente in projeto.ambientes
     )
     potencia_total = _sum_environment_powers(environment_results)
     ledger = CalculationLedger(contexto=f"Previsao de carga - {projeto.nome}")

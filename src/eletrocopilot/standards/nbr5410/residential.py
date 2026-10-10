@@ -81,6 +81,8 @@ class TugPowerPolicy:
     higher_power_types: frozenset[TipoAmbiente]
     standard_power_types: frozenset[TipoAmbiente]
     higher_power_first_points: int
+    alternative_total_points_threshold: int
+    alternative_higher_power_first_points: int
     higher_power_va: PotenciaVA
     standard_power_va: PotenciaVA
 
@@ -91,6 +93,22 @@ class TugPowerPolicy:
             validate_positive_int(
                 self.higher_power_first_points,
                 "higher_power_first_points",
+            ),
+        )
+        object.__setattr__(
+            self,
+            "alternative_total_points_threshold",
+            validate_positive_int(
+                self.alternative_total_points_threshold,
+                "alternative_total_points_threshold",
+            ),
+        )
+        object.__setattr__(
+            self,
+            "alternative_higher_power_first_points",
+            validate_positive_int(
+                self.alternative_higher_power_first_points,
+                "alternative_higher_power_first_points",
             ),
         )
         _validate_environment_partition(
@@ -294,6 +312,8 @@ TUG_POWER_POLICY = TugPowerPolicy(
         }
     ),
     higher_power_first_points=3,
+    alternative_total_points_threshold=6,
+    alternative_higher_power_first_points=2,
     higher_power_va=PotenciaVA(Decimal("600")),
     standard_power_va=PotenciaVA(Decimal("100")),
 )

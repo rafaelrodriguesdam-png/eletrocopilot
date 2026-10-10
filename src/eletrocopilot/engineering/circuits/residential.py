@@ -11,7 +11,7 @@ from eletrocopilot.engineering._ledger import applied_rule_from_reference
 from eletrocopilot.engineering.exceptions import EngineeringCalculationError
 from eletrocopilot.engineering.load_forecast import (
     EnvironmentLoadForecastResult,
-    calcular_previsao_carga_ambiente,
+    calcular_previsao_carga_projeto,
 )
 from eletrocopilot.engineering.memorial import (
     CalculationLedger,
@@ -74,9 +74,7 @@ def dividir_circuitos_residenciais(
     _validate_supported_policy(policy)
     _validate_declared_loads(projeto)
 
-    previsoes = tuple(
-        calcular_previsao_carga_ambiente(ambiente) for ambiente in projeto.ambientes
-    )
+    previsoes = calcular_previsao_carga_projeto(projeto).ambientes
     circuitos = (
         _build_lighting_circuit(previsoes, policy),
         *_build_tug_circuits(previsoes, policy),

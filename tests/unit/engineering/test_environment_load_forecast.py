@@ -128,6 +128,72 @@ def test_previsao_carga_projeto_soma_ambientes_sem_circuitos() -> None:
     )
 
 
+def test_criterio_alternativo_aplica_com_mais_de_seis_pontos() -> None:
+    cozinhas = [
+        Ambiente(
+            nome=f"Cozinha {index}",
+            tipo=TipoAmbiente.COZINHA,
+            area_m2=AreaM2(Decimal("12")),
+            perimetro_m=PerimetroM(Decimal("7.01")),
+        )
+        for index in range(3)
+    ]
+    banheiro = Ambiente(
+        nome="Banheiro",
+        tipo=TipoAmbiente.BANHEIRO,
+        area_m2=AreaM2(Decimal("4")),
+    )
+    projeto = Projeto(nome="Casa", ambientes=[*cozinhas, banheiro])
+
+    result = calcular_previsao_carga_projeto(projeto)
+
+    assert [ambiente.quantidade_tug for ambiente in result.ambientes] == [3, 3, 3, 1]
+    assert [ambiente.potencia_tug for ambiente in result.ambientes] == [
+        PotenciaVA(Decimal("1300")),
+        PotenciaVA(Decimal("1300")),
+        PotenciaVA(Decimal("1300")),
+        PotenciaVA(Decimal("600")),
+    ]
+    power_inputs = {
+        item.nome: item for item in result.ambientes[0].ledger.passos[2].entradas
+    }
+    assert (
+        power_inputs["total de pontos nos ambientes abrangidos"].valor
+        == Decimal("10")
+    )
+    assert power_inputs["criterio alternativo de potencia aplicado"].valor == "sim"
+
+
+def test_criterio_alternativo_de_potencia_nao_aplica_com_seis_tug() -> None:
+    ambientes = [
+        Ambiente(
+            nome=f"Cozinha {index}",
+            tipo=TipoAmbiente.COZINHA,
+            area_m2=AreaM2(Decimal("8")),
+            perimetro_m=PerimetroM(Decimal("7")),
+        )
+        for index in range(2)
+    ]
+    ambientes.extend(
+        Ambiente(
+            nome=f"Banheiro {index}",
+            tipo=TipoAmbiente.BANHEIRO,
+            area_m2=AreaM2(Decimal("4")),
+        )
+        for index in range(2)
+    )
+
+    result = calcular_previsao_carga_projeto(Projeto(nome="Casa", ambientes=ambientes))
+
+    assert sum(ambiente.quantidade_tug for ambiente in result.ambientes) == 6
+    assert [ambiente.potencia_tug for ambiente in result.ambientes] == [
+        PotenciaVA(Decimal("1200")),
+        PotenciaVA(Decimal("1200")),
+        PotenciaVA(Decimal("600")),
+        PotenciaVA(Decimal("600")),
+    ]
+
+
 def test_previsao_carga_projeto_rejeita_projeto_sem_ambientes() -> None:
     projeto = Projeto(nome="Casa vazia")
 

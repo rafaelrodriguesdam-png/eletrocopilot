@@ -158,6 +158,21 @@ def test_potencia_tug_cozinha_aplica_primeiros_pontos_maiores() -> None:
     assert result.ledger.passos[0].resultado.valor == Decimal("1900")
 
 
+def test_potencia_tug_aceita_limite_alternativo_de_dois_pontos_maiores() -> None:
+    result = calcular_potencia_minima_tug(
+        tipo_ambiente=TipoAmbiente.COZINHA,
+        quantidade_tug=4,
+        higher_power_first_points=2,
+    )
+
+    assert result.potencia == PotenciaVA(Decimal("1400"))
+    step_inputs = {item.nome: item for item in result.ledger.passos[0].entradas}
+    assert (
+        step_inputs["limite de primeiros pontos de maior potencia"].valor
+        == Decimal("2")
+    )
+
+
 @pytest.mark.parametrize(
     "tipo_ambiente",
     [

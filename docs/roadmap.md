@@ -754,6 +754,15 @@ novos valores numéricos. A cobertura de quantidade e potência de TUG continua
 parcial conforme a matriz. Esta preparação ainda requer revisão técnica
 qualificada e não declara conformidade integral com a NBR 5410.
 
+## Fase 24J — Regras mínimas de TUG
+
+O motor aplica o critério alternativo de potência quando o conjunto dos
+ambientes abrangidos excede seis pontos. O Ledger registra o total considerado
+e o critério selecionado. A quantidade segue parcial: o sistema não representa
+as duas tomadas de corrente sobre a bancada da pia, que podem estar no mesmo
+ponto ou em pontos distintos; não há geometria física no modelo. Esta fase não
+declara conformidade integral com a NBR 5410.
+
 ## Fases posteriores
 
 Permanecem posteriores: coleta de feedback da beta, checklist visual do GitHub
