@@ -195,9 +195,9 @@ def test_circuitos_usam_criterio_alternativo_de_potencia_do_projeto() -> None:
         Projeto(nome="Casa", ambientes=[*cozinhas, banheiro])
     )
 
-    assert [
-        forecast.potencia_tug for forecast in result.previsoes_ambientes[:3]
-    ] == [PotenciaVA(Decimal("1300"))] * 3
+    assert [forecast.potencia_tug for forecast in result.previsoes_ambientes[:3]] == [
+        PotenciaVA(Decimal("1300"))
+    ] * 3
 
 
 @pytest.mark.parametrize(

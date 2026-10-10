@@ -167,9 +167,8 @@ def test_potencia_tug_aceita_limite_alternativo_de_dois_pontos_maiores() -> None
 
     assert result.potencia == PotenciaVA(Decimal("1400"))
     step_inputs = {item.nome: item for item in result.ledger.passos[0].entradas}
-    assert (
-        step_inputs["limite de primeiros pontos de maior potencia"].valor
-        == Decimal("2")
+    assert step_inputs["limite de primeiros pontos de maior potencia"].valor == Decimal(
+        "2"
     )
 
 

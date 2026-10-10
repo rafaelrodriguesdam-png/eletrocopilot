@@ -157,9 +157,8 @@ def test_criterio_alternativo_aplica_com_mais_de_seis_pontos() -> None:
     power_inputs = {
         item.nome: item for item in result.ambientes[0].ledger.passos[2].entradas
     }
-    assert (
-        power_inputs["total de pontos nos ambientes abrangidos"].valor
-        == Decimal("10")
+    assert power_inputs["total de pontos nos ambientes abrangidos"].valor == Decimal(
+        "10"
     )
     assert power_inputs["criterio alternativo de potencia aplicado"].valor == "sim"
 

@@ -151,8 +151,7 @@ def calcular_previsao_carga_projeto(projeto: Projeto) -> ProjectLoadForecastResu
         if ambiente.tipo in TUG_POWER_POLICY.higher_power_types
     )
     use_alternative_power_criterion = (
-        higher_power_point_total
-        > TUG_POWER_POLICY.alternative_total_points_threshold
+        higher_power_point_total > TUG_POWER_POLICY.alternative_total_points_threshold
     )
     environment_results = tuple(
         calcular_previsao_carga_ambiente(
