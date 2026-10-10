@@ -107,8 +107,7 @@ def test_ruleset_formulas_and_references_cover_reference_case_ledgers() -> None:
             section = _payload_section(payload, path)
 
             assert any(
-                expectation.formula in formula
-                for formula in _section_formulas(section)
+                expectation.formula in formula for formula in _section_formulas(section)
             ), reference_case.case_id
             assert (
                 expectation.rule_code,
