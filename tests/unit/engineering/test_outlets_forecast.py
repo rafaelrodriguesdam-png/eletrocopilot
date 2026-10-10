@@ -1,6 +1,7 @@
 """Tests for residential TUG forecast."""
 
 from decimal import Decimal
+from typing import cast
 
 import pytest
 
@@ -190,13 +191,13 @@ def test_potencia_tug_nao_ativa_criterio_alternativo_com_seis_pontos() -> None:
 
 @pytest.mark.parametrize("total", [0, -1, 1.5, True])
 def test_potencia_tug_rejeita_total_de_pontos_abrangidos_invalido(
-    total: int | float | bool,
+    total: object,
 ) -> None:
     with pytest.raises(EngineeringCalculationError):
         calcular_potencia_minima_tug(
             tipo_ambiente=TipoAmbiente.COZINHA,
             quantidade_tug=4,
-            covered_environment_points_total=total,
+            covered_environment_points_total=cast(int, total),
         )
 
 
