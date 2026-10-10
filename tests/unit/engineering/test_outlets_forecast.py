@@ -158,11 +158,11 @@ def test_potencia_tug_cozinha_aplica_primeiros_pontos_maiores() -> None:
     assert result.ledger.passos[0].resultado.valor == Decimal("1900")
 
 
-def test_potencia_tug_aceita_limite_alternativo_de_dois_pontos_maiores() -> None:
+def test_potencia_tug_ativa_criterio_alternativo_acima_de_seis_pontos() -> None:
     result = calcular_potencia_minima_tug(
         tipo_ambiente=TipoAmbiente.COZINHA,
         quantidade_tug=4,
-        higher_power_first_points=2,
+        covered_environment_points_total=7,
     )
 
     assert result.potencia == PotenciaVA(Decimal("1400"))
@@ -170,6 +170,34 @@ def test_potencia_tug_aceita_limite_alternativo_de_dois_pontos_maiores() -> None
     assert step_inputs["limite de primeiros pontos de maior potencia"].valor == Decimal(
         "2"
     )
+    assert step_inputs["criterio alternativo de potencia aplicado"].valor == "sim"
+
+
+def test_potencia_tug_nao_ativa_criterio_alternativo_com_seis_pontos() -> None:
+    result = calcular_potencia_minima_tug(
+        tipo_ambiente=TipoAmbiente.COZINHA,
+        quantidade_tug=4,
+        covered_environment_points_total=6,
+    )
+
+    assert result.potencia == PotenciaVA(Decimal("1900"))
+    step_inputs = {item.nome: item for item in result.ledger.passos[0].entradas}
+    assert step_inputs["limite de primeiros pontos de maior potencia"].valor == Decimal(
+        "3"
+    )
+    assert step_inputs["criterio alternativo de potencia aplicado"].valor == "nao"
+
+
+@pytest.mark.parametrize("total", [0, -1, 1.5, True])
+def test_potencia_tug_rejeita_total_de_pontos_abrangidos_invalido(
+    total: int | float | bool,
+) -> None:
+    with pytest.raises(EngineeringCalculationError):
+        calcular_potencia_minima_tug(
+            tipo_ambiente=TipoAmbiente.COZINHA,
+            quantidade_tug=4,
+            covered_environment_points_total=total,
+        )
 
 
 @pytest.mark.parametrize(
