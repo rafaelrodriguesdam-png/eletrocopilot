@@ -125,13 +125,19 @@ def calcular_potencia_minima_tug(
     quantidade_tug: int,
     ledger: CalculationLedger | None = None,
     policy: TugPowerPolicy = TUG_POWER_POLICY,
-    higher_power_first_points: int | None = None,
     covered_environment_points_total: int | None = None,
 ) -> TugPowerResult:
     """Calculate minimum apparent power assigned to TUG points."""
 
     if quantidade_tug < 1:
         msg = "quantidade_tug deve ser maior que zero."
+        raise EngineeringCalculationError(msg)
+    if covered_environment_points_total is not None and (
+        isinstance(covered_environment_points_total, bool)
+        or not isinstance(covered_environment_points_total, int)
+        or covered_environment_points_total < 1
+    ):
+        msg = "covered_environment_points_total deve ser um inteiro positivo."
         raise EngineeringCalculationError(msg)
 
     calculation_ledger = ledger or CalculationLedger(
@@ -141,7 +147,6 @@ def calcular_potencia_minima_tug(
         tipo_ambiente=tipo_ambiente,
         quantidade_tug=quantidade_tug,
         policy=policy,
-        higher_power_first_points=higher_power_first_points,
         covered_environment_points_total=covered_environment_points_total,
     )
     step = CalculationStep(
@@ -227,13 +232,17 @@ def _minimum_tug_power(
     tipo_ambiente: TipoAmbiente,
     quantidade_tug: int,
     policy: TugPowerPolicy,
-    higher_power_first_points: int | None,
     covered_environment_points_total: int | None,
 ) -> _TugPowerCalculation:
     if tipo_ambiente in policy.higher_power_types:
+        use_alternative_criterion = (
+            covered_environment_points_total is not None
+            and covered_environment_points_total
+            > policy.alternative_total_points_threshold
+        )
         point_limit = (
-            higher_power_first_points
-            if higher_power_first_points is not None
+            policy.alternative_higher_power_first_points
+            if use_alternative_criterion
             else policy.higher_power_first_points
         )
         higher_power_points = min(
