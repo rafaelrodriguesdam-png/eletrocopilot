@@ -57,7 +57,7 @@ from eletrocopilot.standards.nbr5410.ruleset_manifest import (
 )
 
 EXPECTED_RESIDENTIAL_RULESET_CONTENT_HASH = (
-    "3c800471096cc4c803eb96ca520e1f615a081ceb487df18cbf7fc5fe13448a54"
+    "9f3d16db5ba5ebb334b9f388c3ef3c7041999f37eefd99141916866b99ad6300"
 )
 
 

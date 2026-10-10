@@ -207,7 +207,7 @@
       "ledger_expectations": [
         {
           "ledger": "tug_power",
-          "formula": "P_tug = Q_maior * P_maior + Q_padrao * P_padrao; Q_maior = min(Q_tug, limite_maior)",
+          "formula": "P_tug = Q_maior * P_maior + Q_padrao * P_padrao; Q_maior = min(Q_tug, limite_maior); limite_maior = 2 se total_pontos_ambientes_abrangidos > 6, senao 3",
           "rule_code": "NBR5410-9.5.2.2.2",
           "rule_source": "ABNT NBR 5410",
           "result": "1900",

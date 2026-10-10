@@ -207,6 +207,7 @@ def test_circuitos_usam_criterio_alternativo_de_potencia_do_projeto() -> None:
 def test_novos_tipos_tug_ficam_no_circuito_cozinha_servico(
     environment_type: TipoAmbiente,
 ) -> None:
+    general_environment = _sala()
     analogous_environment = Ambiente(
         nome="Ambiente classificado manualmente",
         tipo=environment_type,
@@ -214,7 +215,7 @@ def test_novos_tipos_tug_ficam_no_circuito_cozinha_servico(
         perimetro_m=PerimetroM(Decimal("7")),
     )
     result = dividir_circuitos_residenciais(
-        Projeto(nome="Casa", ambientes=[_sala(), analogous_environment])
+        Projeto(nome="Casa", ambientes=[general_environment, analogous_environment])
     )
     tug_circuits = {
         circuit.identificacao: circuit
@@ -223,7 +224,7 @@ def test_novos_tipos_tug_ficam_no_circuito_cozinha_servico(
     }
 
     assert set(tug_circuits) == {"CIR-TUG-GER-01", "CIR-TUG-CS-01"}
-    assert tug_circuits["CIR-TUG-GER-01"].ambientes == (_sala(),)
+    assert tug_circuits["CIR-TUG-GER-01"].ambientes == (general_environment,)
     assert tug_circuits["CIR-TUG-CS-01"].ambientes == (analogous_environment,)
 
 
