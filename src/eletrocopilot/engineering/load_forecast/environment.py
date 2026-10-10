@@ -56,7 +56,6 @@ class ProjectLoadForecastResult:
 def calcular_previsao_carga_ambiente(
     ambiente: Ambiente,
     *,
-    higher_power_first_points: int | None = None,
     covered_environment_points_total: int | None = None,
 ) -> EnvironmentLoadForecastResult:
     """Calculate lighting, TUG, and declared specific loads for an environment."""
@@ -77,7 +76,6 @@ def calcular_previsao_carga_ambiente(
         tipo_ambiente=ambiente.tipo,
         quantidade_tug=tug_quantity_result.quantidade,
         ledger=tug_quantity_result.ledger,
-        higher_power_first_points=higher_power_first_points,
         covered_environment_points_total=covered_environment_points_total,
     )
     specific_loads = tuple(
@@ -150,20 +148,9 @@ def calcular_previsao_carga_projeto(projeto: Projeto) -> ProjectLoadForecastResu
         for ambiente in projeto.ambientes
         if ambiente.tipo in TUG_POWER_POLICY.higher_power_types
     )
-    use_alternative_power_criterion = (
-        higher_power_point_total > TUG_POWER_POLICY.alternative_total_points_threshold
-    )
     environment_results = tuple(
         calcular_previsao_carga_ambiente(
             ambiente,
-            higher_power_first_points=(
-                TUG_POWER_POLICY.alternative_higher_power_first_points
-                if (
-                    use_alternative_power_criterion
-                    and ambiente.tipo in TUG_POWER_POLICY.higher_power_types
-                )
-                else None
-            ),
             covered_environment_points_total=(
                 higher_power_point_total
                 if ambiente.tipo in TUG_POWER_POLICY.higher_power_types
