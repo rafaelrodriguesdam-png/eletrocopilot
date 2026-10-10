@@ -90,7 +90,7 @@ Seleção bloqueada até que os critérios e dados normativos necessários estej
 ### Hipóteses adotadas
 
 - O MVP calcula apenas previsão mínima de carga residencial por ambiente.
-- Posicionamento físico de tomadas não é modelado nesta fase.
+- O posicionamento físico de tomadas não é modelado nesta fase; a equipe de projeto deve verificar as duas tomadas de corrente sobre a bancada da pia.
 - Restricoes de zonas de banheiro, bancadas e uniformidade de distribuição devem ser verificadas pelo projetista fora do algoritmo desta fase.
 - Varandas sempre recebem uma tomada mínima no MVP; exceções construtivas não são modeladas.
 - Ambientes classificados como OUTRO ou GARAGEM usam regra geral por área e perímetro.

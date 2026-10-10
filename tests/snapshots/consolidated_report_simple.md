@@ -117,7 +117,6 @@ A quantificação de cabos, eletrodutos, caixas, proteções, quadros, conectore
 - Corrente calculada não implica escolha automática de proteção, condutor, DR, DPS ou eletroduto.
 - Material, isolação, método de instalação, número de condutores carregados, temperatura e agrupamento são armazenados sem aplicar tabelas normativas.
 - Selecoes demonstrativas exigem política marcada como não profissional e habilitação explícita no algoritmo.
-- A Fase 8 não declara conformidade profissional de dimensionamento de condutores sem dados oficiais/licenciados completos e rastreáveis.
 
 ## 11. Apêndice de rastreabilidade
 
