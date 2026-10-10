@@ -22,10 +22,10 @@ fontes oficiais nem constitui declaração de conformidade.
 
 | ID | Fonte | Edição/situação adotada | Papel no projeto | Estado |
 | --- | --- | --- | --- | --- |
-| `SRC-NBR5410-MVP` | ABNT NBR 5410 | 2004, versão corrigida 2008 | Núcleo técnico do MVP de baixa tensão | Referência adotada; conferir catálogo antes de uso profissional |
+| `SRC-NBR5410-MVP` | ABNT NBR 5410 | 2004, versão corrigida 2008 | Núcleo técnico do MVP de baixa tensão | O catálogo oficial lista esta edição em 10/10/2026; ainda requer conferência de emendas, status formal e texto controlado antes de uso profissional |
 | `SRC-NR10-CURRENT` | NR-10 | Texto oficial com última modificação indicada pela Portaria SEPRT nº 915/2019 | Segurança, documentação e responsabilidades | Vigente no período de corte |
 | `SRC-NR10-FUTURE-2026` | Portaria MTE nº 737/2026 — nova NR-10 | Publicada em 2026, com vigência futura em 01/06/2027 | Planejamento de transição normativa | Futura; não aplicar como vigente |
-| `SRC-EDP-INDIVIDUAL-ES` | EDP `PT.DT.PDN.00061` | Versão 13, publicada em 30/04/2026 | Fornecimento em tensão secundária para edificações individuais | Documento oficial ainda precisa ser incorporado à revisão por cláusula |
+| `SRC-EDP-INDIVIDUAL-ES` | EDP `PT.DT.PDN.00061` | Versão 13, publicada em 30/04/2026 | Fornecimento em tensão secundária para edificações individuais no Espírito Santo | Listada na página oficial da EDP; revisar cláusulas pertinentes e confirmar aplicabilidade à distribuidora/localidade do projeto |
 | `SRC-EDP-COLLECTIVE` | EDP `PT.DT.PDN.00052` | Versão 8 | Edificações coletivas | `OUT_OF_SCOPE` para o MVP residencial individual |
 | `SRC-NBR5444-HIST` | ABNT NBR 5444:1989 | Documento histórico | Convenções tradicionais de símbolos | `HISTORICAL`; não usar como norma vigente |
 | `SRC-DRAWING-16752` | ABNT NBR 16752 | Edição e status a confirmar no catálogo | Apresentação de folhas e documentos gráficos | `PENDING_SOURCE_REVIEW` |
@@ -39,8 +39,8 @@ Fontes oficiais de status e acompanhamento:
 
 - Ministério do Trabalho e Emprego — página oficial da NR-10;
 - Ministério do Trabalho e Emprego — Portaria MTE nº 737/2026;
-- EDP — página de normas e padrões técnicos;
-- Catálogo ABNT — confirmação de edição, vigência e cancelamento.
+- [EDP — página de normas e padrões técnicos](https://www.edp.com.br/normas-e-padroes-tecnicos/) — lista PT.DT.PDN.00061, versão 13, publicada em 30/04/2026; o PDF oficial é [PT.DT.PDN.00061 V13](https://www.edp.com.br/Ginp/Download/PT.DT.PDN.00061_V13.pdf);
+- [Catálogo ABNT](https://www.abntcatalogo.com.br/) — lista ABNT NBR 5410:2004 Versão Corrigida:2008 em 10/10/2026. A listagem não substitui a conferência de emendas, status formal nem consulta ao texto controlado.
 
 ## Cobertura de capacidades
 
@@ -96,7 +96,7 @@ humana e o estado do ruleset continuam necessários.
 
 ## Pendências de fonte
 
-- obter e revisar a `PT.DT.PDN.00061` versão 13;
+- revisar as cláusulas pertinentes da `PT.DT.PDN.00061` versão 13 e confirmar aplicabilidade à distribuidora/localidade do projeto;
 - confirmar no Catálogo ABNT o status das normas de desenho;
 - definir o documento vigente de simbologia;
 - registrar transição da NR-10 atual para o texto com vigência em 2027;
