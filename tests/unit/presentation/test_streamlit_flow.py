@@ -57,6 +57,11 @@ from eletrocopilot.presentation.streamlit import (
     validate_streamlit_project_input,
     validate_streamlit_supply_system_input,
 )
+from eletrocopilot.presentation.streamlit.project_limits import (
+    MAX_JSON_ENVIRONMENTS,
+    MAX_JSON_LOADS_PER_ENVIRONMENT,
+    MAX_JSON_TOTAL_LOADS,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 STREAMLIT_SOURCE_FILES = (
@@ -673,6 +678,30 @@ def test_add_streamlit_environment_appends_valid_environment() -> None:
     assert updated[1].nome == "Quarto"
 
 
+def test_add_streamlit_environment_rejects_limit_plus_one_before_mutation() -> None:
+    environment = _sample_input().ambientes[0]
+    environments = (environment,) * MAX_JSON_ENVIRONMENTS
+    candidate = replace(environment, nome="Ambiente novo")
+
+    with pytest.raises(StreamlitInputValidationError) as exc_info:
+        add_streamlit_environment(environments, candidate)
+
+    assert exc_info.value.issues[0].campo == "projeto.ambientes"
+    assert len(environments) == MAX_JSON_ENVIRONMENTS
+
+
+def test_add_streamlit_environment_accepts_exact_limit() -> None:
+    environment = _sample_input().ambientes[0]
+    environments = (environment,) * (MAX_JSON_ENVIRONMENTS - 1)
+
+    updated = add_streamlit_environment(
+        environments,
+        replace(environment, nome="Ambiente final"),
+    )
+
+    assert len(updated) == MAX_JSON_ENVIRONMENTS
+
+
 def test_add_streamlit_load_appends_one_specific_load_to_existing_environment() -> None:
     environments = _sample_input().ambientes[:1]
     load = StreamlitLoadInput(
@@ -688,6 +717,79 @@ def test_add_streamlit_load_appends_one_specific_load_to_existing_environment() 
     assert len(updated) == 1
     assert len(updated[0].cargas) == 1
     assert updated[0].cargas[0].nome == "Chuveiro"
+
+
+def test_add_streamlit_load_rejects_per_environment_limit_plus_one() -> None:
+    environment = _sample_input().ambientes[0]
+    load = StreamlitLoadInput(
+        nome="Carga",
+        tipo=TipoCarga.TUE,
+        potencia_va=Decimal("100"),
+    )
+    environments = (
+        replace(
+            environment,
+            cargas=(load,) * MAX_JSON_LOADS_PER_ENVIRONMENT,
+        ),
+    )
+
+    with pytest.raises(StreamlitInputValidationError) as exc_info:
+        add_streamlit_load(environments, 0, load)
+
+    assert exc_info.value.issues[0].campo == "ambientes[0].cargas"
+    assert len(environments[0].cargas) == MAX_JSON_LOADS_PER_ENVIRONMENT
+
+
+def test_add_streamlit_load_rejects_total_limit_plus_one() -> None:
+    environment = _sample_input().ambientes[0]
+    load = StreamlitLoadInput(
+        nome="Carga",
+        tipo=TipoCarga.TUE,
+        potencia_va=Decimal("100"),
+    )
+    full_environments = tuple(
+        replace(
+            environment,
+            nome=f"Ambiente {index}",
+            cargas=(load,) * MAX_JSON_LOADS_PER_ENVIRONMENT,
+        )
+        for index in range(MAX_JSON_TOTAL_LOADS // MAX_JSON_LOADS_PER_ENVIRONMENT)
+    )
+    environments = (*full_environments, replace(environment, nome="Vazio"))
+
+    with pytest.raises(StreamlitInputValidationError) as exc_info:
+        add_streamlit_load(environments, len(environments) - 1, load)
+
+    assert exc_info.value.issues[0].campo == "projeto.cargas"
+    assert sum(len(item.cargas) for item in environments) == MAX_JSON_TOTAL_LOADS
+
+
+def test_add_streamlit_load_accepts_exact_per_environment_and_total_limits() -> None:
+    environment = _sample_input().ambientes[0]
+    load = StreamlitLoadInput(
+        nome="Carga",
+        tipo=TipoCarga.TUE,
+        potencia_va=Decimal("100"),
+    )
+    full_environments = tuple(
+        replace(
+            environment,
+            nome=f"Ambiente {index}",
+            cargas=(load,) * MAX_JSON_LOADS_PER_ENVIRONMENT,
+        )
+        for index in range((MAX_JSON_TOTAL_LOADS // MAX_JSON_LOADS_PER_ENVIRONMENT) - 1)
+    )
+    last_environment = replace(
+        environment,
+        nome="Final",
+        cargas=(load,) * (MAX_JSON_LOADS_PER_ENVIRONMENT - 1),
+    )
+    environments = (*full_environments, last_environment)
+
+    updated = add_streamlit_load(environments, len(environments) - 1, load)
+
+    assert len(updated[-1].cargas) == MAX_JSON_LOADS_PER_ENVIRONMENT
+    assert sum(len(item.cargas) for item in updated) == MAX_JSON_TOTAL_LOADS
 
 
 def test_add_streamlit_load_appends_multiple_loads_without_new_environment() -> None:

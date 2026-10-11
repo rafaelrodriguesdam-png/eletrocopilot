@@ -733,6 +733,17 @@ normativa.
 
 Validação local: 1.343 testes aprovados em 08/09/2026.
 
+## Gate G6 / Fase 24I — Integridade do JSON local
+
+A importação preserva a precisão lexical de tokens decimais JSON e rejeita
+chaves duplicadas em qualquer objeto. O export continua serializando grandezas
+como texto fixo, e o schema público permanece na versão 1.2. Os limites de
+100 ambientes, 100 cargas por ambiente e 500 cargas por projeto também são
+aplicados às alterações mantidas em sessão, antes de retornar o estado atualizado.
+Os testes de regressão cobrem precisão decimal, duplicatas, limites exatos e
+excesso de cada coleção. A CI #140 passou em 07/10/2026: Black, Ruff, MyPy,
+1.350 testes e MkDocs estrito. O G6 está validado tecnicamente neste commit. O gate normativo G7 ainda
+exige revisão e aprovação de responsável qualificado.
 ## Fases posteriores
 
 Permanecem posteriores: coleta de feedback da beta, checklist visual do GitHub

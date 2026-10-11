@@ -118,6 +118,11 @@ from eletrocopilot.presentation.streamlit.governance_presenter import (
     StreamlitGovernanceGateView,
     build_streamlit_governance_gate_view,
 )
+from eletrocopilot.presentation.streamlit.project_limits import (
+    MAX_JSON_ENVIRONMENTS,
+    MAX_JSON_LOADS_PER_ENVIRONMENT,
+    MAX_JSON_TOTAL_LOADS,
+)
 from eletrocopilot.presentation.streamlit.review_presenter import (
     StreamlitReviewView,
     build_streamlit_review_view,
@@ -383,7 +388,9 @@ def add_streamlit_environment(
     issues = validate_streamlit_environment_input(environment)
     if issues:
         raise StreamlitInputValidationError(issues)
-    return (*environments, environment)
+    updated = (*environments, environment)
+    _ensure_environment_collection_limits(updated)
+    return updated
 
 
 def add_streamlit_load(
@@ -402,11 +409,12 @@ def add_streamlit_load(
         environment,
         (*environment.cargas, load),
     )
-    return replace_streamlit_environment(
+    updated = replace_streamlit_environment(
         environments,
         environment_index,
         updated_environment,
     )
+    return updated
 
 
 def replace_streamlit_environment(
@@ -428,7 +436,9 @@ def replace_streamlit_environment(
 
     updated = list(environments)
     updated[index] = environment
-    return tuple(updated)
+    result = tuple(updated)
+    _ensure_environment_collection_limits(result)
+    return result
 
 
 def remove_streamlit_environment(
@@ -507,6 +517,7 @@ def validate_streamlit_project_input(
     """Return structured validation issues for project input."""
 
     issues: list[StreamlitValidationIssue] = []
+    issues.extend(_environment_collection_limit_issues(data.ambientes))
     if not _has_text(data.nome):
         issues.append(_issue("projeto.nome", "Informe o nome do projeto."))
     voltage_issue = _positive_decimal_issue(
@@ -556,6 +567,52 @@ def validate_streamlit_project_input(
         )
 
     return tuple(issues)
+
+
+def _environment_collection_limit_issues(
+    environments: Sequence[StreamlitEnvironmentInput],
+) -> tuple[StreamlitValidationIssue, ...]:
+    """Return operational issues for collection sizes held in session state."""
+
+    issues: list[StreamlitValidationIssue] = []
+    if len(environments) > MAX_JSON_ENVIRONMENTS:
+        issues.append(
+            _issue(
+                "projeto.ambientes",
+                f"O projeto permite no maximo {MAX_JSON_ENVIRONMENTS} ambientes.",
+            )
+        )
+
+    total_loads = 0
+    for index, environment in enumerate(environments):
+        load_count = len(environment.cargas)
+        total_loads += load_count
+        if load_count > MAX_JSON_LOADS_PER_ENVIRONMENT:
+            issues.append(
+                _issue(
+                    f"ambientes[{index}].cargas",
+                    "Um ambiente permite no maximo "
+                    f"{MAX_JSON_LOADS_PER_ENVIRONMENT} cargas especificas/TUEs.",
+                )
+            )
+
+    if total_loads > MAX_JSON_TOTAL_LOADS:
+        issues.append(
+            _issue(
+                "projeto.cargas",
+                "O projeto permite no maximo "
+                f"{MAX_JSON_TOTAL_LOADS} cargas especificas/TUEs.",
+            )
+        )
+    return tuple(issues)
+
+
+def _ensure_environment_collection_limits(
+    environments: Sequence[StreamlitEnvironmentInput],
+) -> None:
+    issues = _environment_collection_limit_issues(environments)
+    if issues:
+        raise StreamlitInputValidationError(issues)
 
 
 def validate_streamlit_supply_system_input(

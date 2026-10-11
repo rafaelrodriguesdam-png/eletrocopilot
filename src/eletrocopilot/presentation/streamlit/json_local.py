@@ -46,6 +46,7 @@ from eletrocopilot.domain.numeric_safety import (
     validate_safe_decimal_range,
 )
 from eletrocopilot.engineering.circuits import PlanoLigacoesCircuitos
+from eletrocopilot.presentation.streamlit import project_limits as _project_limits
 from eletrocopilot.presentation.streamlit.flow import (
     StreamlitConductorCriteriaInput,
     StreamlitEnvironmentInput,
@@ -75,9 +76,9 @@ STREAMLIT_PROJECT_JSON_SCHEMA_VERSION = CURRENT_PROJECT_JSON_SCHEMA_VERSION
 STREAMLIT_PROJECT_JSON_FILE_NAME = "eletrocopilot-projeto.json"
 STREAMLIT_PROJECT_JSON_MIME_TYPE = "application/json"
 MAX_JSON_UPLOAD_BYTES = 1_048_576
-MAX_JSON_ENVIRONMENTS = 100
-MAX_JSON_LOADS_PER_ENVIRONMENT = 100
-MAX_JSON_TOTAL_LOADS = 500
+MAX_JSON_ENVIRONMENTS = _project_limits.MAX_JSON_ENVIRONMENTS
+MAX_JSON_LOADS_PER_ENVIRONMENT = _project_limits.MAX_JSON_LOADS_PER_ENVIRONMENT
+MAX_JSON_TOTAL_LOADS = _project_limits.MAX_JSON_TOTAL_LOADS
 MAX_JSON_TEXT_LENGTH = 120
 MAX_JSON_NESTING_DEPTH = 20
 MAX_JSON_REPORTED_ISSUES = 20
@@ -704,6 +705,21 @@ def _load_to_json(load: StreamlitLoadInput) -> dict[str, object]:
     }
 
 
+class _DuplicateJsonKeyError(ValueError):
+    """Raised when an object repeats a member name."""
+
+
+def _reject_duplicate_json_keys(
+    pairs: list[tuple[str, object]],
+) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise _DuplicateJsonKeyError(key)
+        result[key] = value
+    return result
+
+
 def _loads_json_payload(payload: str | bytes) -> object:
     payload_bytes = _payload_to_bytes(payload)
     validate_json_payload_size(payload_bytes)
@@ -714,9 +730,15 @@ def _loads_json_payload(payload: str | bytes) -> object:
         _raise_issue("json.arquivo", "Arquivo JSON precisa estar em UTF-8.")
 
     try:
-        data = json.loads(text)
+        data = json.loads(
+            text,
+            parse_float=Decimal,
+            object_pairs_hook=_reject_duplicate_json_keys,
+        )
     except json.JSONDecodeError:
         _raise_issue("json.arquivo", "Arquivo JSON malformado.")
+    except _DuplicateJsonKeyError:
+        _raise_issue("json.arquivo", "Arquivo JSON contem chaves duplicadas.")
     except RecursionError:
         _raise_recursion_issue()
     except ValueError:
