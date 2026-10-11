@@ -742,9 +742,8 @@ como texto fixo, e o schema público permanece na versão 1.2. Os limites de
 aplicados às alterações mantidas em sessão, antes de retornar o estado atualizado.
 Os testes de regressão cobrem precisão decimal, duplicatas, limites exatos e
 excesso de cada coleção. A CI #140 passou em 07/10/2026: Black, Ruff, MyPy,
-1.350 testes e MkDocs estrito. O G6 está validado tecnicamente neste commit; a
-PR #50 permanece aberta como rascunho. O gate normativo G7 ainda exige revisão e
-aprovação de responsável qualificado.
+1.350 testes e MkDocs estrito. O G6 está validado tecnicamente neste commit.
+O gate normativo G7 ainda exige revisão e aprovação de responsável qualificado.
 ## Preparação normativa — classificação cozinha/serviço
 
 A implementação local acrescenta as categorias `cozinha_area_servico` e
