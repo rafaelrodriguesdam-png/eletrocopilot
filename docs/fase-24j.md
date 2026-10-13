@@ -32,4 +32,4 @@ do escopo. Esta fase não declara conformidade integral com a NBR 5410.
 
 Foram adicionados testes para o limiar de seis pontos, o critério acima do
 limiar, o Ledger e a previsão usada pela divisão de circuitos. A CI e a suíte
-completa ainda precisam ser executadas na branch da fase.
+completa devem passar no head final da branch antes da revisão e do merge.
