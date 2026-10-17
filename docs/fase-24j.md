@@ -30,6 +30,14 @@ do escopo. Esta fase não declara conformidade integral com a NBR 5410.
 
 ## Validação
 
+Os testes de regressão incluem cozinha com três pontos e três ou quatro
+banheiros de um ponto cada: o total abrangido passa de seis para sete.
+Uma sala com três pontos acompanha ambos os casos para verificar sua exclusão
+desse total. São conferidos a potência da cozinha, os valores dos banheiros,
+o critério registrado no Ledger e a potência efetivamente usada nos circuitos.
+Esses testes verificam a política implementada; não substituem o parecer
+normativo qualificado ainda pendente no PR #51.
+
 Foram adicionados testes para o limiar de seis pontos, o critério acima do
 limiar, o Ledger e a previsão usada pela divisão de circuitos. A CI e a suíte
 completa devem passar no head final da branch antes da revisão e do merge.

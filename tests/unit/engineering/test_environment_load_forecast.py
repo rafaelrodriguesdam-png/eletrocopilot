@@ -193,6 +193,62 @@ def test_criterio_alternativo_de_potencia_nao_aplica_com_seis_tug() -> None:
     ]
 
 
+@pytest.mark.parametrize(
+    ("bathroom_count", "expected_kitchen_power", "alternative_applied"),
+    [(3, "1800", "nao"), (4, "1300", "sim")],
+)
+def test_banheiros_decidem_limiar_e_sala_nao_entra_no_total_abrangido(
+    bathroom_count: int,
+    expected_kitchen_power: str,
+    alternative_applied: str,
+) -> None:
+    cozinha = Ambiente(
+        nome="Cozinha",
+        tipo=TipoAmbiente.COZINHA,
+        area_m2=AreaM2(Decimal("8")),
+        perimetro_m=PerimetroM(Decimal("7.01")),
+    )
+    banheiros = [
+        Ambiente(
+            nome=f"Banheiro {index}",
+            tipo=TipoAmbiente.BANHEIRO,
+            area_m2=AreaM2(Decimal("4")),
+        )
+        for index in range(bathroom_count)
+    ]
+    sala = Ambiente(
+        nome="Sala",
+        tipo=TipoAmbiente.SALA,
+        area_m2=AreaM2(Decimal("12")),
+        perimetro_m=PerimetroM(Decimal("14")),
+    )
+
+    result = calcular_previsao_carga_projeto(
+        Projeto(nome="Casa ficticia", ambientes=[cozinha, *banheiros, sala])
+    )
+
+    assert result.ambientes[0].quantidade_tug == 3
+    assert result.ambientes[0].potencia_tug == PotenciaVA(
+        Decimal(expected_kitchen_power)
+    )
+    for forecast in result.ambientes[1:-1]:
+        assert forecast.quantidade_tug == 1
+        assert forecast.potencia_tug == PotenciaVA(Decimal("600"))
+    assert result.ambientes[-1].quantidade_tug == 3
+    assert result.ambientes[-1].potencia_tug == PotenciaVA(Decimal("300"))
+    for forecast in result.ambientes[:-1]:
+        inputs = {item.nome: item.valor for item in forecast.ledger.passos[2].entradas}
+        assert inputs["total de pontos nos ambientes abrangidos"] == Decimal(
+            3 + bathroom_count
+        )
+        assert (
+            inputs["criterio alternativo de potencia aplicado"] == alternative_applied
+        )
+        assert inputs["limite de primeiros pontos de maior potencia"] == Decimal(
+            3 if bathroom_count == 3 else 2
+        )
+
+
 def test_previsao_carga_projeto_rejeita_projeto_sem_ambientes() -> None:
     projeto = Projeto(nome="Casa vazia")
 

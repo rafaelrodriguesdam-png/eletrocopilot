@@ -175,6 +175,52 @@ def test_tug_de_cozinha_e_servico_nao_compartilha_circuito_com_areas_gerais() ->
         )
 
 
+@pytest.mark.parametrize(
+    ("bathroom_count", "expected_kitchen_power"),
+    [(3, "1800"), (4, "1300")],
+)
+def test_circuitos_preservam_limiar_decidido_pelos_banheiros(
+    bathroom_count: int, expected_kitchen_power: str
+) -> None:
+    cozinha = Ambiente(
+        nome="Cozinha",
+        tipo=TipoAmbiente.COZINHA,
+        area_m2=AreaM2(Decimal("8")),
+        perimetro_m=PerimetroM(Decimal("7.01")),
+    )
+    banheiros = [
+        Ambiente(
+            nome=f"Banheiro {index}",
+            tipo=TipoAmbiente.BANHEIRO,
+            area_m2=AreaM2(Decimal("4")),
+        )
+        for index in range(bathroom_count)
+    ]
+
+    result = dividir_circuitos_residenciais(
+        Projeto(nome="Casa ficticia", ambientes=[cozinha, *banheiros, _sala()])
+    )
+
+    kitchen_power = PotenciaVA(Decimal(expected_kitchen_power))
+    assert result.previsoes_ambientes[0].potencia_tug == kitchen_power
+    tug_circuits = [
+        circuit
+        for circuit in result.circuitos
+        if circuit.tipo == TipoCircuito.TOMADAS_USO_GERAL
+    ]
+    kitchen_circuits = [
+        circuit for circuit in tug_circuits if cozinha in circuit.ambientes
+    ]
+    assert len(kitchen_circuits) == 1
+    assert tuple(kitchen_circuits[0].ambientes) == (cozinha,)
+    assert kitchen_circuits[0].potencia_total == kitchen_power
+    assert sum(circuit.potencia_total.valor for circuit in tug_circuits) == (
+        Decimal(expected_kitchen_power)
+        + Decimal("600") * bathroom_count
+        + Decimal("300")
+    )
+
+
 def test_circuitos_usam_criterio_alternativo_de_potencia_do_projeto() -> None:
     cozinhas = [
         Ambiente(
