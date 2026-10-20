@@ -762,6 +762,14 @@ as duas tomadas de corrente sobre a bancada da pia, que podem estar no mesmo
 ponto ou em pontos distintos; não há geometria física no modelo. Esta fase não
 declara conformidade integral com a NBR 5410.
 
+### Correção dos pontos previstos da G7
+
+Contrato aprovado em 20/10/2026: total explícito de pontos TUG por ambiente,
+justificativa de analogia, JSON 1.4 e política v0.13. As origens declarada e
+mínima estimada são distintas; cargas TUG legadas não são convertidas em
+pontos físicos. A correção permanece sujeita à revisão do diff e reavaliação
+da G7 antes da integração.
+
 ## Fases posteriores
 
 Permanecem posteriores: coleta de feedback da beta, checklist visual do GitHub

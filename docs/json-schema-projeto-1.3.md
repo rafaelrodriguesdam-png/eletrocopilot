@@ -22,3 +22,6 @@ modelo ainda não representa as duas tomadas de corrente sobre a bancada da pia:
 a norma permite que estejam no mesmo ponto ou em pontos distintos, e o projeto
 não registra pontos nem geometria física. A conferência segue com o projetista.
 O projeto continua sem declarar conformidade integral com a NBR 5410.
+
+Este contrato é histórico. A versão corrente é [1.4](json-schema-projeto-1.4.md),
+que persiste totais explícitos de pontos e justificativa de analogia.

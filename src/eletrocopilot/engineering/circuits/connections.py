@@ -259,6 +259,8 @@ def _circuit_load_payload(
         "environment": {
             "name": load.ambiente.nome,
             "type": load.ambiente.tipo.value,
+            "declared_outlet_points": load.ambiente.quantidade_pontos_tug_prevista,
+            "analogy_justification": load.ambiente.justificativa_analogia,
         },
         "origin": load.origem,
     }

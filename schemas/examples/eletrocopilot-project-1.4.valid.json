@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.4",
+  "project": {
+    "nome": "Demonstração residencial EletroCopilot",
+    "tensao_padrao_v": "127",
+    "criterios_condutor": {
+      "material": "cobre",
+      "tipo_isolacao": "pvc",
+      "metodo_instalacao": "eletroduto_embutido",
+      "numero_condutores_carregados": "dois",
+      "tipo_instalacao": "interna",
+      "temperatura_ambiente_c": "30"
+    },
+    "ambientes": [
+      {
+        "nome": "Sala de estar",
+        "tipo": "analogo_cozinha_servico",
+        "area_m2": "14",
+        "perimetro_m": "16",
+        "quantidade_pontos_tug_prevista": 8,
+        "justificativa_analogia": "Local ficticio com bancada de preparo de alimentos",
+        "cargas": []
+      },
+      {
+        "nome": "Quarto",
+        "tipo": "dormitorio",
+        "area_m2": "10.5",
+        "perimetro_m": "13",
+        "quantidade_pontos_tug_prevista": null,
+        "justificativa_analogia": null,
+        "cargas": []
+      },
+      {
+        "nome": "Cozinha",
+        "tipo": "cozinha",
+        "area_m2": "9",
+        "perimetro_m": "12",
+        "quantidade_pontos_tug_prevista": null,
+        "justificativa_analogia": null,
+        "cargas": [
+          {
+            "nome": "Forno elétrico",
+            "tipo": "tue",
+            "potencia_va": "2200",
+            "quantidade": 1,
+            "tensao_v": "220"
+          }
+        ]
+      },
+      {
+        "nome": "Banheiro",
+        "tipo": "banheiro",
+        "area_m2": "4",
+        "perimetro_m": "8",
+        "quantidade_pontos_tug_prevista": null,
+        "justificativa_analogia": null,
+        "cargas": [
+          {
+            "nome": "Chuveiro elétrico",
+            "tipo": "tue",
+            "potencia_va": "5500",
+            "quantidade": 1,
+            "tensao_v": "220"
+          }
+        ]
+      },
+      {
+        "nome": "Lavanderia",
+        "tipo": "lavanderia",
+        "area_m2": "5",
+        "perimetro_m": "9",
+        "quantidade_pontos_tug_prevista": null,
+        "justificativa_analogia": null,
+        "cargas": [
+          {
+            "nome": "Máquina de lavar",
+            "tipo": "equipamento_especifico",
+            "potencia_va": "1200",
+            "quantidade": 1,
+            "tensao_v": "127"
+          }
+        ]
+      }
+    ],
+    "sistema_alimentacao": {
+      "fases_disponiveis": [
+        "fase_1",
+        "fase_2"
+      ],
+      "neutro_disponivel": true,
+      "tensao_fase_neutro_v": "127",
+      "tensao_fase_fase_v": "220",
+      "origem_dados": "exemplo_academico"
+    }
+  }
+}

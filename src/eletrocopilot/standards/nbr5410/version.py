@@ -15,7 +15,7 @@ STANDARD_METADATA_CHECKED_AT = date(2026, 7, 9)
 STANDARD_REFERENCE_USE = "referencia tecnica do MVP"
 STANDARD_SCOPE_LIMITATION = "nao representa implementacao completa da NBR 5410"
 
-POLICY_VERSION = "EletroCopilot NBR5410 residencial MVP v0.12"
+POLICY_VERSION = "EletroCopilot NBR5410 residencial MVP v0.13"
 LOAD_FORECAST_IMPLEMENTED = True
 FULL_STANDARD_IMPLEMENTED = False
 

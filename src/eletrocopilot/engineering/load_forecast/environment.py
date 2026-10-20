@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from eletrocopilot.domain.entities import Ambiente, Projeto
+from eletrocopilot.domain.enums import TipoAmbiente, TipoCarga
 from eletrocopilot.domain.value_objects import PotenciaVA
 from eletrocopilot.engineering._ledger import applied_rule_from_reference
-from eletrocopilot.engineering.exceptions import EngineeringCalculationError
+from eletrocopilot.engineering.exceptions import (
+    EngineeringCalculationError,
+    OutletPointReviewRequiredError,
+)
 from eletrocopilot.engineering.lighting import calcular_potencia_minima_iluminacao
 from eletrocopilot.engineering.memorial import (
     CalculationLedger,
@@ -16,6 +20,7 @@ from eletrocopilot.engineering.memorial import (
     LedgerValue,
 )
 from eletrocopilot.engineering.outlets import (
+    TugQuantityResult,
     calcular_potencia_minima_tug,
     calcular_quantidade_minima_tug,
 )
@@ -41,6 +46,9 @@ class EnvironmentLoadForecastResult:
     potencia_cargas_especificas: PotenciaVA | None
     potencia_total: PotenciaVA
     ledger: CalculationLedger
+    quantidade_minima_tug: int
+    origem_quantidade_tug: str
+    total_abrangido_contem_estimativa: bool | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -60,33 +68,123 @@ def calcular_previsao_carga_ambiente(
 ) -> EnvironmentLoadForecastResult:
     """Calculate lighting, TUG, and declared specific loads for an environment."""
 
-    ledger = CalculationLedger(contexto=f"Previsao de carga - {ambiente.nome}")
-
-    lighting_result = calcular_potencia_minima_iluminacao(
-        ambiente.area_m2,
-        ledger=ledger,
+    resolved = _resolve_tug_points(ambiente)
+    return _forecast_environment(
+        ambiente,
+        resolved,
+        covered_environment_points_total=covered_environment_points_total,
+        covered_total_has_estimate=None,
     )
-    tug_quantity_result = calcular_quantidade_minima_tug(
+
+
+@dataclass(frozen=True, slots=True)
+class _ResolvedTugPoints:
+    minimum: TugQuantityResult
+    effective: int
+    source: str
+
+
+def _resolve_tug_points(ambiente: Ambiente) -> _ResolvedTugPoints:
+    if ambiente.tipo == TipoAmbiente.ANALOGO_COZINHA_SERVICO and (
+        not ambiente.justificativa_analogia
+        or not ambiente.justificativa_analogia.strip()
+    ):
+        raise OutletPointReviewRequiredError(
+            f"{ambiente.nome}: informe a justificativa de analogia antes de calcular."
+        )
+    minimum = calcular_quantidade_minima_tug(
         tipo_ambiente=ambiente.tipo,
         area=ambiente.area_m2,
         perimetro=ambiente.perimetro_m,
-        ledger=lighting_result.ledger,
+    )
+    declared = ambiente.quantidade_pontos_tug_prevista
+    if declared is not None:
+        if any(carga.tipo == TipoCarga.TUG for carga in ambiente.cargas):
+            raise OutletPointReviewRequiredError(
+                f"{ambiente.nome}: reconcilie as cargas TUG declaradas com o total "
+                "de pontos previsto; unidades de carga nao sao pontos fisicos."
+            )
+        if declared < minimum.quantidade:
+            raise OutletPointReviewRequiredError(
+                f"{ambiente.nome}: total previsto de {declared} pontos TUG inferior "
+                f"ao minimo de {minimum.quantidade}."
+            )
+    return _ResolvedTugPoints(
+        minimum,
+        declared if declared is not None else minimum.quantidade,
+        "declarada" if declared is not None else "minima_estimada",
+    )
+
+
+def _forecast_environment(
+    ambiente: Ambiente,
+    resolved: _ResolvedTugPoints,
+    *,
+    covered_environment_points_total: int | None,
+    covered_total_has_estimate: bool | None,
+) -> EnvironmentLoadForecastResult:
+    ledger = CalculationLedger(contexto=f"Previsao de carga - {ambiente.nome}")
+    lighting_result = calcular_potencia_minima_iluminacao(
+        ambiente.area_m2, ledger=ledger
+    )
+    quantity_ledger = lighting_result.ledger.with_step(
+        resolved.minimum.ledger.passos[0]
     )
     tug_power_result = calcular_potencia_minima_tug(
         tipo_ambiente=ambiente.tipo,
-        quantidade_tug=tug_quantity_result.quantidade,
-        ledger=tug_quantity_result.ledger,
+        quantidade_tug=resolved.effective,
+        ledger=quantity_ledger,
         covered_environment_points_total=covered_environment_points_total,
+    )
+    point_inputs: tuple[LedgerValue, ...] = (
+        LedgerValue.from_integer(
+            "quantidade minima de pontos TUG", resolved.minimum.quantidade
+        ),
+        LedgerValue.from_integer(
+            "quantidade efetiva de pontos TUG", resolved.effective
+        ),
+        LedgerValue(nome="origem da quantidade de pontos TUG", valor=resolved.source),
+    )
+    if covered_total_has_estimate is not None:
+        point_inputs += (
+            LedgerValue(
+                nome="total abrangido contem estimativa",
+                valor="sim" if covered_total_has_estimate else "nao",
+            ),
+        )
+    if ambiente.justificativa_analogia:
+        point_inputs += (
+            LedgerValue(
+                nome="justificativa de analogia",
+                valor=ambiente.justificativa_analogia,
+            ),
+        )
+    if any(carga.tipo == TipoCarga.TUG for carga in ambiente.cargas):
+        point_inputs += (
+            LedgerValue(
+                nome="TUG legada declarada",
+                valor="unidades de carga preservadas; total fisico nao informado",
+            ),
+        )
+    power_ledger = replace(
+        tug_power_result.ledger,
+        passos=(
+            *tug_power_result.ledger.passos[:-1],
+            replace(
+                tug_power_result.ledger.passos[-1],
+                entradas=(*tug_power_result.ledger.passos[-1].entradas, *point_inputs),
+            ),
+        ),
     )
     specific_loads = tuple(
         carga for carga in ambiente.cargas if carga.tipo in SPECIFIC_LOAD_TYPES
     )
     specific_power: PotenciaVA | None = None
-    ledger_before_total = tug_power_result.ledger
+    ledger_before_total = power_ledger
     if specific_loads:
         specific_result = calcular_potencia_total_cargas_especificas(
             specific_loads,
-            ledger=tug_power_result.ledger,
+            ledger=power_ledger,
         )
         specific_power = specific_result.potencia_total
         ledger_before_total = specific_result.ledger
@@ -120,11 +218,14 @@ def calcular_previsao_carga_ambiente(
     return EnvironmentLoadForecastResult(
         ambiente=ambiente,
         potencia_iluminacao=lighting_result.potencia,
-        quantidade_tug=tug_quantity_result.quantidade,
+        quantidade_tug=resolved.effective,
         potencia_tug=tug_power_result.potencia,
         potencia_cargas_especificas=specific_power,
         potencia_total=potencia_total,
         ledger=ledger_final,
+        quantidade_minima_tug=resolved.minimum.quantidade,
+        origem_quantidade_tug=resolved.source,
+        total_abrangido_contem_estimativa=covered_total_has_estimate,
     )
 
 
@@ -139,25 +240,32 @@ def calcular_previsao_carga_projeto(projeto: Projeto) -> ProjectLoadForecastResu
         msg = "projeto deve possuir ao menos um ambiente para previsao de carga."
         raise EngineeringCalculationError(msg)
 
-    higher_power_point_total = sum(
-        calcular_quantidade_minima_tug(
-            tipo_ambiente=ambiente.tipo,
-            area=ambiente.area_m2,
-            perimetro=ambiente.perimetro_m,
-        ).quantidade
-        for ambiente in projeto.ambientes
+    resolved_points = tuple(
+        _resolve_tug_points(ambiente) for ambiente in projeto.ambientes
+    )
+    covered = tuple(
+        resolved
+        for ambiente, resolved in zip(projeto.ambientes, resolved_points, strict=True)
         if ambiente.tipo in TUG_POWER_POLICY.higher_power_types
     )
+    higher_power_point_total = sum(item.effective for item in covered)
+    has_estimate = any(item.source == "minima_estimada" for item in covered)
     environment_results = tuple(
-        calcular_previsao_carga_ambiente(
+        _forecast_environment(
             ambiente,
+            resolved,
             covered_environment_points_total=(
                 higher_power_point_total
                 if ambiente.tipo in TUG_POWER_POLICY.higher_power_types
                 else None
             ),
+            covered_total_has_estimate=(
+                has_estimate
+                if ambiente.tipo in TUG_POWER_POLICY.higher_power_types
+                else None
+            ),
         )
-        for ambiente in projeto.ambientes
+        for ambiente, resolved in zip(projeto.ambientes, resolved_points, strict=True)
     )
     potencia_total = _sum_environment_powers(environment_results)
     ledger = CalculationLedger(contexto=f"Previsao de carga - {projeto.nome}")

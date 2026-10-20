@@ -57,7 +57,7 @@ from eletrocopilot.standards.nbr5410.ruleset_manifest import (
 )
 
 EXPECTED_RESIDENTIAL_RULESET_CONTENT_HASH = (
-    "9f3d16db5ba5ebb334b9f388c3ef3c7041999f37eefd99141916866b99ad6300"
+    "d33aa76046a838dc8adfd36583302b44a30473afa64433f1887b6c3aa2da1e1c"
 )
 
 
@@ -329,8 +329,8 @@ def test_current_json_export_contract_has_no_provenance_fields() -> None:
 
     exported = export_streamlit_project_to_json(project)
 
-    assert STREAMLIT_PROJECT_JSON_SCHEMA_VERSION == "1.3"
-    assert '"schema_version": "1.3"' in exported
+    assert STREAMLIT_PROJECT_JSON_SCHEMA_VERSION == "1.4"
+    assert '"schema_version": "1.4"' in exported
     assert "fingerprint" not in exported
     assert "ruleset" not in exported
     assert "engine_build" not in exported

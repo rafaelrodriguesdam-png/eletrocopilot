@@ -38,6 +38,17 @@
 | Sala | 160 VA | 3 pontos | 300 VA | Não declarada | 460 VA |
 | Cozinha | 100 VA | 4 pontos | 1.900 VA | 2.200 VA | 4.200 VA |
 
+### Origem dos pontos de tomada
+
+| Ambiente | Mínimo estimado | Origem da quantidade usada | Justificativa de analogia |
+| --- | --- | --- | --- |
+| Sala | 3 | Mínima estimada | Não informada |
+| Cozinha | 4 | Mínima estimada | Não informada |
+
+O total do grupo abrangido contém quantidades mínimas estimadas; não corresponde a uma declaração completa dos pontos físicos previstos.
+
+A política do MVP adota automaticamente o critério alternativo de potência quando o total abrangido excede seis pontos. O cálculo isolado de um ambiente não conhece esse total. Unidades de cargas TUG legadas não são convertidas em pontos físicos.
+
 - Potência aparente total prevista: 4.660 VA.
 
 ## 5. Circuitos preliminares
@@ -89,7 +100,7 @@ Seleção bloqueada até que os critérios e dados normativos necessários estej
 
 ### Hipóteses adotadas
 
-- O MVP calcula apenas previsão mínima de carga residencial por ambiente.
+- O MVP calcula previsão de carga residencial com pontos TUG declarados ou mínimos estimados.
 - O posicionamento físico de tomadas não é modelado nesta fase; a equipe de projeto deve verificar as duas tomadas de corrente sobre a bancada da pia.
 - Restricoes de zonas de banheiro, bancadas e uniformidade de distribuição devem ser verificadas pelo projetista fora do algoritmo desta fase.
 - Varandas sempre recebem uma tomada mínima no MVP; exceções construtivas não são modeladas.
@@ -97,6 +108,9 @@ Seleção bloqueada até que os critérios e dados normativos necessários estej
 - Cozinha, copa, copa-cozinha, área de serviço e lavanderia formam um grupo funcional de política; isso não os classifica genericamente como molhados.
 - A categoria cozinha-área de serviço é explícita. O uso de 'Análogo ao grupo cozinha/serviço' depende de classificação manual do projetista e adota o grupo funcional de cozinha e serviço.
 - OUTRO permanece uma categoria de compatibilidade e exige revisão manual do projetista para confirmar que a regra geral é adequada.
+- O total de pontos TUG previsto inclui os mínimos e representa pontos físicos, não modulos nem unidades de carga. Sem declaração, a origem permanece estimada.
+- A política interna aplica automáticamente a alternativa de potência acima de seis pontos abrangidos; não oferece seleção entre os critérios nesta fase.
+- Ambientes analogos exigem justificativa manual rastreavel. Total de pontos explicito e cargas TUG legadas no mesmo ambiente exigem reconciliacao manual.
 - Cargas de uso especifico são declaradas pelo projetista em VA no MVP.
 - O MVP não converte W para VA automáticamente, pois isso exigiria fator de potência explícitamente informado e validado.
 - A divisão de circuitos da Fase 4 usa agrupamento lógico inicial: iluminação separada de TUG e cada carga específica declarada em circuito próprio.
@@ -129,15 +143,15 @@ O memorial organiza os resultados determinísticos disponíveis para revisão t�
 
 ## Apêndice A - Referências internas
 
-- ECOP-SPECIFIC-LOAD-TOTAL: Agregação de potência aparente de cargas específicas declaradas (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.12).
-- ECOP-LOAD-FORECAST-AGGREGATION: Agregação das parcelas da previsão de carga do ambiente (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.12).
-- ECOP-PROJECT-LOAD-FORECAST-AGGREGATION: Agregação das previsões de carga dos ambientes do projeto (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.12).
-- ECOP-CIRCUIT-DIVISION-LOGICAL-GROUPING: Agrupamento lógico inicial de circuitos residenciais (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.12).
-- ECOP-CIRCUIT-APPARENT-CURRENT: Cálculo determinístico de corrente aparente por circuito (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.12).
-- ECOP-CONDUCTOR-SIZING-PREPARATION: Preparação de critérios de instalação para dimensionamento futuro (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.12).
-- ECOP-CONDUCTOR-PRELIMINARY-SIZING: Seleção preliminar parametrizada de seção de condutor (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.12).
-- ECOP-CONDUCTOR-PARAMETERIZATION-GOVERNANCE: Governança de parametrização oficial para condutores (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.12).
-- ECOP-NORMATIVE-SOURCE-REGISTRATION: Registro da fonte normativa de referência do MVP (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.12).
+- ECOP-SPECIFIC-LOAD-TOTAL: Agregação de potência aparente de cargas específicas declaradas (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.13).
+- ECOP-LOAD-FORECAST-AGGREGATION: Agregação das parcelas da previsão de carga do ambiente (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.13).
+- ECOP-PROJECT-LOAD-FORECAST-AGGREGATION: Agregação das previsões de carga dos ambientes do projeto (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.13).
+- ECOP-CIRCUIT-DIVISION-LOGICAL-GROUPING: Agrupamento lógico inicial de circuitos residenciais (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.13).
+- ECOP-CIRCUIT-APPARENT-CURRENT: Cálculo determinístico de corrente aparente por circuito (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.13).
+- ECOP-CONDUCTOR-SIZING-PREPARATION: Preparação de critérios de instalação para dimensionamento futuro (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.13).
+- ECOP-CONDUCTOR-PRELIMINARY-SIZING: Seleção preliminar parametrizada de seção de condutor (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.13).
+- ECOP-CONDUCTOR-PARAMETERIZATION-GOVERNANCE: Governança de parametrização oficial para condutores (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.13).
+- ECOP-NORMATIVE-SOURCE-REGISTRATION: Registro da fonte normativa de referência do MVP (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.13).
 
 ## Apêndice B - Calculation Ledger
 

@@ -85,6 +85,8 @@ class CriarProjetoResidencial:
             ),
             cargas=cargas,
             descricao=dto.descricao,
+            quantidade_pontos_tug_prevista=dto.quantidade_pontos_tug_prevista,
+            justificativa_analogia=dto.justificativa_analogia,
         )
 
     @staticmethod

@@ -268,13 +268,24 @@ def _build_tug_items(
     return tuple(
         PreliminaryMaterialItem(
             tipo=MaterialListItemType.PONTO_TUG,
-            descricao=f"Pontos minimos de TUG - {result.ambiente.nome}",
+            descricao=(
+                f"Pontos declarados de TUG - {result.ambiente.nome}"
+                if result.origem_quantidade_tug == "declarada"
+                else f"Pontos minimos de TUG - {result.ambiente.nome}"
+            ),
             quantidade=result.quantidade_tug,
             unidade="ponto",
-            origem="previsao_minima_tug",
+            origem=(
+                "pontos_tug_declarados"
+                if result.origem_quantidade_tug == "declarada"
+                else "previsao_minima_tug"
+            ),
             ambiente=result.ambiente.nome,
             observacao=(
-                "Quantidade minima prevista; posicionamento fisico e "
+                "Quantidade declarada; posicionamento fisico e "
+                "especificacao final dos mecanismos permanecem pendentes."
+                if result.origem_quantidade_tug == "declarada"
+                else "Quantidade minima prevista; posicionamento fisico e "
                 "especificacao final dos mecanismos permanecem pendentes."
             ),
         )

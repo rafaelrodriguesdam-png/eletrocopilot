@@ -39,15 +39,16 @@ def _migration_to(target_version: str) -> JsonMigration:
     return migrate
 
 
-def test_public_compatibility_contract_supports_1_0_through_1_3() -> None:
-    assert CURRENT_PROJECT_JSON_SCHEMA_VERSION == "1.3"
-    assert frozenset({"1.0", "1.1", "1.2", "1.3"}) == (
+def test_public_compatibility_contract_supports_1_0_through_1_4() -> None:
+    assert CURRENT_PROJECT_JSON_SCHEMA_VERSION == "1.4"
+    assert frozenset({"1.0", "1.1", "1.2", "1.3", "1.4"}) == (
         SUPPORTED_PROJECT_JSON_SCHEMA_VERSIONS
     )
     assert set(PROJECT_JSON_MIGRATIONS) == {
         ("1.0", "1.1"),
         ("1.1", "1.2"),
         ("1.2", "1.3"),
+        ("1.3", "1.4"),
     }
 
 
@@ -87,7 +88,7 @@ def test_detect_project_json_schema_version_rejects_wrong_type(
 
 
 def test_current_version_is_a_deep_copy_no_op() -> None:
-    original = _document("1.3")
+    original = _document("1.4")
     migrated = migrate_project_json_document(original)
 
     assert migrated == original
@@ -113,7 +114,7 @@ def test_production_migration_1_0_to_1_1_only_bumps_version() -> None:
     assert "sistema_alimentacao" not in project
 
 
-@pytest.mark.parametrize("source_version", ["0.9", "1.4", "2.0"])
+@pytest.mark.parametrize("source_version", ["0.9", "1.5", "2.0"])
 def test_unregistered_version_is_rejected(source_version: str) -> None:
     with pytest.raises(JsonCompatibilityError) as exc_info:
         migrate_project_json_document(_document(source_version))
@@ -274,9 +275,9 @@ def test_negative_step_limit_is_rejected_as_programming_error() -> None:
 
 def test_production_migration_1_0_to_1_2_does_not_invent_new_fields() -> None:
     original = _document("1.0")
-    migrated = migrate_project_json_document(original)
+    migrated = migrate_project_json_document(original, target_version="1.2")
 
-    assert migrated["schema_version"] == "1.3"
+    assert migrated["schema_version"] == "1.2"
     assert migrated["project"] == original["project"]
     assert "plano_ligacoes_circuitos" not in migrated
     assert original["schema_version"] == "1.0"
@@ -284,16 +285,16 @@ def test_production_migration_1_0_to_1_2_does_not_invent_new_fields() -> None:
 
 def test_production_migration_1_1_to_1_2_does_not_invent_plan() -> None:
     original = _document("1.1")
-    migrated = migrate_project_json_document(original)
+    migrated = migrate_project_json_document(original, target_version="1.2")
 
-    assert migrated["schema_version"] == "1.3"
+    assert migrated["schema_version"] == "1.2"
     assert migrated["project"] == original["project"]
     assert "plano_ligacoes_circuitos" not in migrated
 
 
 def test_production_migration_1_2_to_1_3_preserves_all_existing_inputs() -> None:
     original = _document("1.2")
-    migrated = migrate_project_json_document(original)
+    migrated = migrate_project_json_document(original, target_version="1.3")
 
     assert migrated["schema_version"] == "1.3"
     assert migrated["project"] == original["project"]

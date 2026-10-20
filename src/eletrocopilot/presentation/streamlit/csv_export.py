@@ -43,6 +43,9 @@ def export_load_forecast_csv(result: StreamlitFlowResult) -> bytes:
             "TUG (VA)",
             "TUE/equipamentos (VA)",
             "Total (VA)",
+            "TUG minima (pontos)",
+            "Origem dos pontos TUG",
+            "Justificativa de analogia",
         )
     ]
     rows.extend(
@@ -60,6 +63,9 @@ def export_load_forecast_csv(result: StreamlitFlowResult) -> bytes:
                 else "Nao declarada"
             ),
             format_streamlit_power_va(item.potencia_total),
+            str(item.quantidade_minima_tug),
+            item.origem_quantidade_tug,
+            item.ambiente.justificativa_analogia or "Nao informada",
         )
         for item in result.previsao_carga.ambientes
     )
@@ -74,6 +80,9 @@ def export_load_forecast_csv(result: StreamlitFlowResult) -> bytes:
             "",
             "",
             format_streamlit_power_va(result.previsao_carga.potencia_total),
+            "",
+            "",
+            "",
         )
     )
     return _write_csv(rows)

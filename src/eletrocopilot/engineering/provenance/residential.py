@@ -35,6 +35,8 @@ def build_residential_project_technical_inputs(
                 "type": ambiente.tipo.value,
                 "area_m2": ambiente.area_m2.valor,
                 "perimeter_m": _decimal_or_none(ambiente.perimetro_m),
+                "declared_outlet_points": ambiente.quantidade_pontos_tug_prevista,
+                "analogy_justification": ambiente.justificativa_analogia,
                 "loads": [
                     {
                         "name": carga.nome,

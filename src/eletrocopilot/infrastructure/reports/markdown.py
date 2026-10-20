@@ -24,6 +24,9 @@ from eletrocopilot.infrastructure.reports.formatting import (
     format_temperature_c,
     markdown_table,
 )
+from eletrocopilot.infrastructure.reports.outlet_points import (
+    render_outlet_point_evidence,
+)
 
 
 def renderizar_memorial_markdown(memorial: InitialCalculationMemorial) -> str:
@@ -181,6 +184,7 @@ def _append_load_forecast(
             ),
         )
     )
+    lines.extend(render_outlet_point_evidence(memorial.previsao_carga))
     total_project = format_quantity_by_unit(memorial.previsao_carga.potencia_total)
     lines.append(f"- Potência aparente total prevista: {total_project}.")
     lines.append("")

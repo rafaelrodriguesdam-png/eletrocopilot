@@ -203,6 +203,8 @@ class StreamlitEnvironmentInput:
     area_m2: Decimal
     perimetro_m: Decimal
     cargas: tuple[StreamlitLoadInput, ...] = ()
+    quantidade_pontos_tug_prevista: int | None = None
+    justificativa_analogia: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -283,6 +285,8 @@ class StreamlitEnvironmentInputSignature:
     area_m2: str
     perimetro_m: str
     cargas: tuple[StreamlitLoadInputSignature, ...]
+    quantidade_pontos_tug_prevista: int | None
+    justificativa_analogia: str | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -363,6 +367,8 @@ def build_project_dto(data: StreamlitProjectInput) -> ProjetoDTO:
                 tipo=ambiente.tipo,
                 area_m2=ambiente.area_m2,
                 perimetro_m=ambiente.perimetro_m,
+                quantidade_pontos_tug_prevista=ambiente.quantidade_pontos_tug_prevista,
+                justificativa_analogia=ambiente.justificativa_analogia,
                 cargas=[
                     CargaDTO(
                         nome=carga.nome,
@@ -752,6 +758,28 @@ def validate_streamlit_environment_input(
     if perimeter_issue is not None:
         issues.append(perimeter_issue)
 
+    if data.quantidade_pontos_tug_prevista is not None:
+        try:
+            validate_load_quantity(data.quantidade_pontos_tug_prevista)
+        except LoadQuantitySafetyError:
+            issues.append(
+                _issue(
+                    f"{field_prefix}.quantidade_pontos_tug_prevista",
+                    "Informe total de pontos TUG como inteiro positivo "
+                    "dentro do limite operacional.",
+                )
+            )
+    if data.justificativa_analogia is not None and (
+        not isinstance(data.justificativa_analogia, str)
+        or len(data.justificativa_analogia) > 500
+    ):
+        issues.append(
+            _issue(
+                f"{field_prefix}.justificativa_analogia",
+                "A justificativa de analogia deve ser texto com ate 500 caracteres.",
+            )
+        )
+
     for index, carga in enumerate(data.cargas):
         issues.extend(
             validate_streamlit_load_input(
@@ -902,6 +930,12 @@ def build_streamlit_input_signature(
                 tipo=environment.tipo.value,
                 area_m2=_decimal_signature(environment.area_m2),
                 perimetro_m=_decimal_signature(environment.perimetro_m),
+                quantidade_pontos_tug_prevista=environment.quantidade_pontos_tug_prevista,
+                justificativa_analogia=(
+                    environment.justificativa_analogia.strip() or None
+                    if environment.justificativa_analogia is not None
+                    else None
+                ),
                 cargas=tuple(
                     StreamlitLoadInputSignature(
                         nome=load.nome,
@@ -1267,6 +1301,8 @@ def _copy_environment_with_loads(
         area_m2=environment.area_m2,
         perimetro_m=environment.perimetro_m,
         cargas=loads,
+        quantidade_pontos_tug_prevista=environment.quantidade_pontos_tug_prevista,
+        justificativa_analogia=environment.justificativa_analogia,
     )
 
 

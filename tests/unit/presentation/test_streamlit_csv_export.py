@@ -154,6 +154,9 @@ def test_load_forecast_csv_has_header_and_demo_rows() -> None:
         "TUG (VA)",
         "TUE/equipamentos (VA)",
         "Total (VA)",
+        "TUG minima (pontos)",
+        "Origem dos pontos TUG",
+        "Justificativa de analogia",
     ]
     assert any(row[0] == "Sala de estar" for row in rows)
     assert any(row[0] == "Cozinha" and row[7] != "Nao declarada" for row in rows)

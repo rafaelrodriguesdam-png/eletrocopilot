@@ -198,6 +198,11 @@ def test_import_without_plan_clears_previous_session_plan() -> None:
         None,
     )
     data["schema_version"] = "1.1"
+    for room in cast(
+        list[dict[str, object]], cast(dict[str, object], data["project"])["ambientes"]
+    ):
+        room.pop("quantidade_pontos_tug_prevista")
+        room.pop("justificativa_analogia")
 
     app = _upload_json(
         app,

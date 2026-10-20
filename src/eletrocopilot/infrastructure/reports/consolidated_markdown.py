@@ -30,6 +30,9 @@ from eletrocopilot.infrastructure.reports.formatting import (
     format_report_sentence,
     markdown_table,
 )
+from eletrocopilot.infrastructure.reports.outlet_points import (
+    render_outlet_point_evidence,
+)
 
 
 def renderizar_pacote_relatorios_markdown(pacote: InitialReportPackage) -> str:
@@ -217,6 +220,8 @@ def _append_environment_forecast(
             ),
         )
     )
+
+    lines.extend(render_outlet_point_evidence(memorial.previsao_carga))
 
 
 def _append_specific_loads(

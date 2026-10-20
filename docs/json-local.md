@@ -1,7 +1,7 @@
 # JSON local do projeto
 
 O JSON local salva e carrega os dados persistíveis do MVP Streamlit sem banco
-de dados. A versão pública atual é `1.3`.
+de dados. A versão pública atual é `1.4`.
 
 ## Compatibilidade
 
@@ -10,12 +10,13 @@ O importador reconhece:
 - `1.0`;
 - `1.1`;
 - `1.2`;
-- `1.3`.
+- `1.3`;
+- `1.4`.
 
 A migração é dirigida:
 
 ```text
-1.0 -> 1.1 -> 1.2 -> 1.3
+1.0 -> 1.1 -> 1.2 -> 1.3 -> 1.4
 ```
 
 Cada arquivo é validado primeiro pelo contrato da versão que declarou.
@@ -27,6 +28,9 @@ As migrações históricas não inventam dados:
 - `1.1 -> 1.2` não inventa plano de ligações;
 - `1.2 -> 1.3` mantém os dados de entrada e apenas amplia as classificações
   de ambiente disponíveis.
+
+A migração `1.3 -> 1.4` adiciona totais de pontos e justificativas como nulos;
+não inventa pontos físicos nem converte cargas legadas.
 
 Não existe downgrade automático.
 
@@ -65,6 +69,12 @@ associações com a divisão e a alimentação atuais.
 Adiciona `cozinha_area_servico` e `analogo_cozinha_servico`. A classificação
 de um local como análogo é manual; o sistema não decide essa equivalência.
 As versões 1.0, 1.1 e 1.2 permanecem históricas e congeladas.
+
+### 1.4
+
+Adiciona o total previsto de pontos TUG e a justificativa de analogia por
+ambiente. Consulte [o contrato 1.4](json-schema-projeto-1.4.md) para os bloqueios
+de cálculo, preservação do legado e distinção entre quantidade estimada e declarada.
 
 ## O que não é persistido
 
@@ -106,10 +116,11 @@ A importação permanece tudo-ou-nada.
 - `schemas/eletrocopilot-project-1.0.schema.json`;
 - `schemas/eletrocopilot-project-1.1.schema.json`;
 - `schemas/eletrocopilot-project-1.2.schema.json`;
-- `schemas/eletrocopilot-project-1.3.schema.json`.
+- `schemas/eletrocopilot-project-1.3.schema.json`;
+- `schemas/eletrocopilot-project-1.4.schema.json`.
 
-Os contratos `1.0`, `1.1` e `1.2` são históricos e congelados.
-O contrato `1.3` é o corrente.
+Os contratos `1.0`, `1.1`, `1.2` e `1.3` são históricos e congelados.
+O contrato `1.4` é o corrente.
 
 JSON local não substitui banco de dados, backup externo nem validação
 profissional do projeto elétrico.

@@ -1,7 +1,8 @@
 """Assumptions adopted by the residential MVP policies."""
 
 ASSUMPTIONS: tuple[str, ...] = (
-    "O MVP calcula apenas previsao minima de carga residencial por ambiente.",
+    "O MVP calcula previsao de carga residencial com pontos TUG "
+    "declarados ou minimos estimados.",
     "O posicionamento fisico de tomadas nao e modelado nesta fase; a equipe de "
     "projeto deve verificar as duas tomadas de corrente sobre a bancada da pia.",
     "Restricoes de zonas de banheiro, bancadas e uniformidade de distribuicao "
@@ -17,6 +18,12 @@ ASSUMPTIONS: tuple[str, ...] = (
     "o grupo funcional de cozinha e serviço.",
     "OUTRO permanece uma categoria de compatibilidade e exige revisao manual "
     "do projetista para confirmar que a regra geral e adequada.",
+    "O total de pontos TUG previsto inclui os minimos e representa pontos fisicos, "
+    "nao modulos nem unidades de carga. Sem declaracao, a origem permanece estimada.",
+    "A politica interna aplica automaticamente a alternativa de potencia acima "
+    "de seis pontos abrangidos; nao oferece selecao entre os criterios nesta fase.",
+    "Ambientes analogos exigem justificativa manual rastreavel. Total de pontos "
+    "explicito e cargas TUG legadas no mesmo ambiente exigem reconciliacao manual.",
     "Cargas de uso especifico sao declaradas pelo projetista em VA no MVP.",
     "O MVP nao converte W para VA automaticamente, pois isso exigiria fator "
     "de potencia explicitamente informado e validado.",

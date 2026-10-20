@@ -236,6 +236,29 @@ class JsonAmbienteModel(BaseModel):
         )
 
 
+class JsonAmbienteModelV14(JsonAmbienteModel):
+    """Physical point totals and analogy evidence added only in JSON 1.4."""
+
+    quantidade_pontos_tug_prevista: JsonPositiveInt | None = None
+    justificativa_analogia: (
+        Annotated[
+            str, StringConstraints(strict=True, strip_whitespace=True, max_length=500)
+        ]
+        | None
+    ) = None
+
+    def to_streamlit_input(self) -> StreamlitEnvironmentInput:
+        return StreamlitEnvironmentInput(
+            nome=self.nome,
+            tipo=self.tipo,
+            area_m2=self.area_m2,
+            perimetro_m=self.perimetro_m,
+            cargas=tuple(load.to_streamlit_input() for load in self.cargas),
+            quantidade_pontos_tug_prevista=self.quantidade_pontos_tug_prevista,
+            justificativa_analogia=self.justificativa_analogia or None,
+        )
+
+
 class JsonConductorCriteriaModel(BaseModel):
     """Pydantic contract for conductor criteria stored only for traceability."""
 
@@ -420,7 +443,7 @@ class _JsonProjectFileModelV12Plus(BaseModel):
 
     model_config = _JSON_MODEL_CONFIG
 
-    schema_version: Literal["1.2", "1.3"]
+    schema_version: Literal["1.2", "1.3", "1.4"]
     project: JsonProjectModelV11
     plano_ligacoes_circuitos: JsonCircuitConnectionPlanModel | None = None
 
@@ -442,6 +465,21 @@ class _JsonProjectFileModelV12Plus(BaseModel):
         return self.project.to_streamlit_input()
 
 
+class JsonProjectModelV14(JsonProjectModelV11):
+    """Versioned environment fields, preserving historical schema contracts."""
+
+    ambientes: Annotated[  # type: ignore[assignment]
+        list[JsonAmbienteModelV14], Field(max_length=MAX_JSON_ENVIRONMENTS)
+    ]
+
+
+class JsonProjectFileModelV14(_JsonProjectFileModelV12Plus):
+    """Current local project file contract, JSON 1.4."""
+
+    schema_version: Literal["1.4"]
+    project: JsonProjectModelV14
+
+
 class JsonProjectFileModelV12(_JsonProjectFileModelV12Plus):
     """Pydantic contract for historical local JSON project file 1.2."""
 
@@ -459,6 +497,7 @@ type JsonProjectFileContract = (
     | JsonProjectFileModelV11
     | JsonProjectFileModelV12
     | JsonProjectFileModelV13
+    | JsonProjectFileModelV14
 )
 
 
@@ -538,7 +577,10 @@ def import_streamlit_project_bundle_from_json(
     plan: PlanoLigacoesCircuitos | None = None
 
     if (
-        isinstance(json_file, (JsonProjectFileModelV12, JsonProjectFileModelV13))
+        isinstance(
+            json_file,
+            (JsonProjectFileModelV12, JsonProjectFileModelV13, JsonProjectFileModelV14),
+        )
         and json_file.plano_ligacoes_circuitos is not None
     ):
         try:
@@ -632,6 +674,8 @@ def _validate_json_data_with_pydantic(
             return JsonProjectFileModelV12.model_validate(data)
         if schema_version == "1.3":
             return JsonProjectFileModelV13.model_validate(data)
+        if schema_version == "1.4":
+            return JsonProjectFileModelV14.model_validate(data)
     except PydanticValidationError as exc:
         raise StreamlitInputValidationError(_pydantic_errors_to_issues(exc)) from exc
 
@@ -755,6 +799,12 @@ def _environment_to_json(environment: StreamlitEnvironmentInput) -> dict[str, ob
         "tipo": environment.tipo.value,
         "area_m2": _decimal_to_json(environment.area_m2),
         "perimetro_m": _decimal_to_json(environment.perimetro_m),
+        "quantidade_pontos_tug_prevista": environment.quantidade_pontos_tug_prevista,
+        "justificativa_analogia": (
+            environment.justificativa_analogia.strip() or None
+            if environment.justificativa_analogia is not None
+            else None
+        ),
         "cargas": [_load_to_json(load) for load in environment.cargas],
     }
 

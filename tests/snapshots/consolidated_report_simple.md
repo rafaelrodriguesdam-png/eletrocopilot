@@ -24,7 +24,7 @@ Este documento reúne os resultados preliminares já calculados pelo EletroCopil
 - O EletroCopilot é um copiloto técnico e não substitui validação profissional.
 - O relatório é preliminar e não representa projeto executivo pronto.
 - Referência normativa: ABNT NBR 5410:2004, versão corrigida 2008.
-- Versão da política interna: EletroCopilot NBR5410 residencial MVP v0.12.
+- Versão da política interna: EletroCopilot NBR5410 residencial MVP v0.13.
 - A NBR 5410 completa não está implementada.
 - Dados normativos protegidos não são copiados no código.
 - Condutores seguem bloqueados sem dados oficiais/licenciados completos e validados.
@@ -37,6 +37,17 @@ Este documento reúne os resultados preliminares já calculados pelo EletroCopil
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Sala | 12,00 m² | 14,00 m | 160 VA | 3 pontos | 300 VA | Não declarada | 460 VA |
 | Cozinha | 9,00 m² | 12,00 m | 100 VA | 4 pontos | 1.900 VA | 2.200 VA | 4.200 VA |
+
+### Origem dos pontos de tomada
+
+| Ambiente | Mínimo estimado | Origem da quantidade usada | Justificativa de analogia |
+| --- | --- | --- | --- |
+| Sala | 3 | Mínima estimada | Não informada |
+| Cozinha | 4 | Mínima estimada | Não informada |
+
+O total do grupo abrangido contém quantidades mínimas estimadas; não corresponde a uma declaração completa dos pontos físicos previstos.
+
+A política do MVP adota automaticamente o critério alternativo de potência quando o total abrangido excede seis pontos. O cálculo isolado de um ambiente não conhece esse total. Unidades de cargas TUG legadas não são convertidas em pontos físicos.
 
 ## 5. Cargas específicas cadastradas
 
@@ -124,15 +135,15 @@ Esta seção concentra identificadores internos, referências ECOP-* e Calculati
 
 ### Referências internas
 
-- ECOP-SPECIFIC-LOAD-TOTAL: Agregação de potência aparente de cargas específicas declaradas (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.12).
-- ECOP-LOAD-FORECAST-AGGREGATION: Agregação das parcelas da previsão de carga do ambiente (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.12).
-- ECOP-PROJECT-LOAD-FORECAST-AGGREGATION: Agregação das previsões de carga dos ambientes do projeto (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.12).
-- ECOP-CIRCUIT-DIVISION-LOGICAL-GROUPING: Agrupamento lógico inicial de circuitos residenciais (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.12).
-- ECOP-CIRCUIT-APPARENT-CURRENT: Cálculo determinístico de corrente aparente por circuito (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.12).
-- ECOP-CONDUCTOR-SIZING-PREPARATION: Preparação de critérios de instalação para dimensionamento futuro (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.12).
-- ECOP-CONDUCTOR-PRELIMINARY-SIZING: Seleção preliminar parametrizada de seção de condutor (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.12).
-- ECOP-CONDUCTOR-PARAMETERIZATION-GOVERNANCE: Governança de parametrização oficial para condutores (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.12).
-- ECOP-NORMATIVE-SOURCE-REGISTRATION: Registro da fonte normativa de referência do MVP (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.12).
+- ECOP-SPECIFIC-LOAD-TOTAL: Agregação de potência aparente de cargas específicas declaradas (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.13).
+- ECOP-LOAD-FORECAST-AGGREGATION: Agregação das parcelas da previsão de carga do ambiente (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.13).
+- ECOP-PROJECT-LOAD-FORECAST-AGGREGATION: Agregação das previsões de carga dos ambientes do projeto (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.13).
+- ECOP-CIRCUIT-DIVISION-LOGICAL-GROUPING: Agrupamento lógico inicial de circuitos residenciais (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.13).
+- ECOP-CIRCUIT-APPARENT-CURRENT: Cálculo determinístico de corrente aparente por circuito (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.13).
+- ECOP-CONDUCTOR-SIZING-PREPARATION: Preparação de critérios de instalação para dimensionamento futuro (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.13).
+- ECOP-CONDUCTOR-PRELIMINARY-SIZING: Seleção preliminar parametrizada de seção de condutor (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.13).
+- ECOP-CONDUCTOR-PARAMETERIZATION-GOVERNANCE: Governança de parametrização oficial para condutores (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.13).
+- ECOP-NORMATIVE-SOURCE-REGISTRATION: Registro da fonte normativa de referência do MVP (EletroCopilot; EletroCopilot NBR5410 residencial MVP v0.13).
 
 ### Calculation Ledger
 

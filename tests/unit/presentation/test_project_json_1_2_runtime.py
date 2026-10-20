@@ -45,13 +45,13 @@ def _plan() -> PlanoLigacoesCircuitos:
 
 
 def test_current_runtime_contract_is_1_3() -> None:
-    assert STREAMLIT_PROJECT_JSON_SCHEMA_VERSION == "1.3"
+    assert STREAMLIT_PROJECT_JSON_SCHEMA_VERSION == "1.4"
 
 
 def test_export_1_3_without_plan_omits_optional_root_field() -> None:
     data = build_streamlit_project_json_data(build_residential_demo_input())
 
-    assert data["schema_version"] == "1.3"
+    assert data["schema_version"] == "1.4"
     assert "plano_ligacoes_circuitos" not in data
 
 
@@ -142,6 +142,11 @@ def test_legacy_project_only_import_api_ignores_plan_in_return_type() -> None:
 def test_legacy_1_1_migrates_without_inventing_plan() -> None:
     data = build_streamlit_project_json_data(build_residential_demo_input())
     data["schema_version"] = "1.1"
+    for room in cast(
+        list[dict[str, object]], cast(dict[str, object], data["project"])["ambientes"]
+    ):
+        room.pop("quantidade_pontos_tug_prevista")
+        room.pop("justificativa_analogia")
 
     imported = import_streamlit_project_bundle_from_json(json.dumps(data))
 

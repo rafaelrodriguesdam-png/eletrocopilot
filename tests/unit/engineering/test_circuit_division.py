@@ -256,6 +256,7 @@ def test_novos_tipos_tug_ficam_no_circuito_cozinha_servico(
     general_environment = _sala()
     analogous_environment = Ambiente(
         nome="Ambiente classificado manualmente",
+        justificativa_analogia="Uso de preparo de alimentos",
         tipo=environment_type,
         area_m2=AreaM2(Decimal("8")),
         perimetro_m=PerimetroM(Decimal("7")),

@@ -228,12 +228,20 @@ def _build_tug_circuit_for_group(
 ) -> SuggestedCircuit:
     cargas = [
         CircuitLoad(
-            nome=f"TUG minima - {previsao.ambiente.nome}",
+            nome=(
+                f"TUG prevista - {previsao.ambiente.nome}"
+                if previsao.origem_quantidade_tug == "declarada"
+                else f"TUG minima - {previsao.ambiente.nome}"
+            ),
             tipo=TipoCarga.TUG,
             ambiente=previsao.ambiente,
             potencia_total=previsao.potencia_tug,
             quantidade=previsao.quantidade_tug,
-            origem="previsao_minima",
+            origem=(
+                "pontos_declarados"
+                if previsao.origem_quantidade_tug == "declarada"
+                else "previsao_minima"
+            ),
         )
         for previsao in previsoes
     ]

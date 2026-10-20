@@ -92,7 +92,7 @@ def test_current_public_schema_is_valid_draft_2020_12() -> None:
 
 def test_historical_public_schema_keeps_version_1_1() -> None:
     version = _mapping(_mapping(_schema()["properties"])["schema_version"])
-    assert STREAMLIT_PROJECT_JSON_SCHEMA_VERSION == "1.3"
+    assert STREAMLIT_PROJECT_JSON_SCHEMA_VERSION == "1.4"
     assert version["const"] == "1.1"
 
 
@@ -137,6 +137,11 @@ def test_current_export_matches_public_1_1_schema(with_supply: bool) -> None:
     exported: object = json.loads(export_streamlit_project_to_json(project))
     assert isinstance(exported, dict)
     exported["schema_version"] = "1.1"
+    for room in cast(
+        list[JsonObject], cast(JsonObject, exported["project"])["ambientes"]
+    ):
+        room.pop("quantidade_pontos_tug_prevista")
+        room.pop("justificativa_analogia")
     _validator().validate(exported)
     project_data = cast(JsonObject, exported["project"])
     if with_supply:

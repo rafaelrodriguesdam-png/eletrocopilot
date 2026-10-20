@@ -38,7 +38,11 @@ from eletrocopilot.engineering.circuits import (
 from eletrocopilot.engineering.currents import (
     ResidentialConnectionPlanCurrentReproducibleResult,
 )
-from eletrocopilot.engineering.exceptions import EngineeringCalculationError
+from eletrocopilot.engineering.exceptions import (
+    EngineeringCalculationError,
+    OutletPointReviewRequiredError,
+)
+from eletrocopilot.infrastructure.reports.formatting import escape_markdown_user_text
 from eletrocopilot.presentation.error_handling import (
     PresentationOperation,
     log_unexpected_presentation_error,
@@ -1765,6 +1769,39 @@ def _render_environment_input(
                 )
             )
 
+        declared_points = st.number_input(
+            "Total de pontos TUG previstos",
+            min_value=1,
+            max_value=MAX_LOAD_QUANTITY,
+            step=1,
+            value=(
+                current_environment.quantidade_pontos_tug_prevista
+                if current_environment
+                else None
+            ),
+            placeholder="Não informado: usar estimativa mínima",
+            key=f"environment_tug_points_{form_suffix}",
+            help=(
+                "Informe o total de pontos físicos, incluindo os mínimos. "
+                "Não são módulos nem unidades de carga. "
+                "Deixe vazio para manter a estimativa."
+            ),
+        )
+        analogy_justification = st.text_area(
+            "Justificativa de analogia",
+            value=(
+                current_environment.justificativa_analogia or ""
+                if current_environment
+                else ""
+            ),
+            max_chars=500,
+            key=f"environment_analogy_{form_suffix}",
+            help=(
+                "Obrigatória antes de calcular um ambiente análogo ao grupo "
+                "cozinha/serviço. Será preservada no projeto e nos relatórios."
+            ),
+        )
+
         loads = current_environment.cargas if current_environment else ()
 
         submitted = st.form_submit_button(
@@ -1790,6 +1827,8 @@ def _render_environment_input(
         area_m2=area,
         perimetro_m=perimeter,
         cargas=loads,
+        quantidade_pontos_tug_prevista=declared_points,
+        justificativa_analogia=analogy_justification.strip() or None,
     )
     try:
         updated_environments = (
@@ -1831,7 +1870,13 @@ def _render_load_fields(
             max_chars=MAX_JSON_TEXT_LENGTH,
         )
     with col_type:
-        load_type_options = (TipoCarga.TUE, TipoCarga.EQUIPAMENTO_ESPECIFICO)
+        load_type_options: tuple[TipoCarga, ...] = (
+            TipoCarga.TUE,
+            TipoCarga.EQUIPAMENTO_ESPECIFICO,
+        )
+        if initial_load is not None and initial_load.tipo not in load_type_options:
+            # Keep legacy input editable without silently reclassifying its units.
+            load_type_options = (initial_load.tipo,)
         load_type = st.selectbox(
             "Tipo da carga",
             options=load_type_options,
@@ -1840,6 +1885,11 @@ def _render_load_fields(
             key=f"{key_prefix}_type_{index}",
         )
 
+    if initial_load is not None and initial_load.tipo == TipoCarga.TUG:
+        st.caption(
+            "Esta TUG legada registra unidades de carga, não pontos físicos. "
+            "Reconcilie seu conteúdo antes de informar um total de pontos no ambiente."
+        )
     col_power, col_quantity, col_voltage = st.columns(3)
     with col_power:
         power = _decimal_from_number(
@@ -1913,10 +1963,27 @@ def _render_environment_table(
                 "Tipo": format_streamlit_label(ambiente.tipo),
                 "Área (m²)": format_streamlit_area_m2(ambiente.area_m2),
                 "Perímetro (m)": format_streamlit_length_m(ambiente.perimetro_m),
+                "Pontos TUG previstos": ambiente.quantidade_pontos_tug_prevista,
+                "Origem dos pontos": (
+                    "Declarada"
+                    if ambiente.quantidade_pontos_tug_prevista is not None
+                    else "Mínima estimada"
+                ),
+                "Justificativa de analogia": ambiente.justificativa_analogia
+                or "Não informada",
                 "Cargas específicas": summarize_streamlit_loads(ambiente.cargas),
             }
         )
     st.dataframe(rows, width="stretch", hide_index=True)
+    if any(
+        item.tipo == TipoAmbiente.ANALOGO_COZINHA_SERVICO
+        and not item.justificativa_analogia
+        for item in environments
+    ):
+        st.warning(
+            "Há ambiente análogo sem justificativa. Edite o cadastro "
+            "antes de gerar resultados."
+        )
     _render_environment_actions(environments)
     _render_add_load_to_environment(environments)
     _render_load_actions(environments)
@@ -2208,6 +2275,9 @@ def _render_execution(
                 )
             except StreamlitInputValidationError as exc:
                 _show_validation_issues(exc.issues)
+                return
+            except OutletPointReviewRequiredError as exc:
+                st.error(escape_markdown_user_text(str(exc)))
                 return
             except Exception as exc:
                 _show_unexpected_error(
@@ -2785,7 +2855,22 @@ def _render_forecast(result: StreamlitFlowResult) -> None:
         {
             "Ambiente": item.ambiente.nome,
             "Iluminação (VA)": format_streamlit_power_va(item.potencia_iluminacao),
+            "TUG mínima (pontos)": item.quantidade_minima_tug,
             "TUG (pontos)": item.quantidade_tug,
+            "Origem dos pontos": (
+                "Declarada"
+                if item.origem_quantidade_tug == "declarada"
+                else "Mínima estimada"
+            ),
+            "Total abrangido contém estimativa": (
+                "Sim"
+                if item.total_abrangido_contem_estimativa
+                else (
+                    "Não"
+                    if item.total_abrangido_contem_estimativa is not None
+                    else "Não se aplica"
+                )
+            ),
             "TUG (VA)": format_streamlit_power_va(item.potencia_tug),
             "TUE/equipamentos (VA)": (
                 format_streamlit_power_va(item.potencia_cargas_especificas)

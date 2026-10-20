@@ -9,9 +9,9 @@ de raiz `plano_ligacoes_circuitos`.
 
 A compatibilidade suportada é:
 
-`1.0 -> 1.1 -> 1.2 -> 1.3`
+`1.0 -> 1.1 -> 1.2 -> 1.3 -> 1.4`
 
-A versão corrente é `1.3`. O contrato 1.2 permanece congelado; consulte
+A versão corrente é `1.4`. O contrato 1.2 permanece congelado; consulte
 `docs/json-schema-projeto-1.3.md` para as classificações adicionadas.
 
 As migrações não inventam sistema de alimentação nem plano de ligações.
@@ -39,3 +39,6 @@ compatibilidade com a divisão e a alimentação e classificação de frescor.
 O JSON `1.2` não implementa nem persiste corrente calculada pela ligação,
 balanceamento automático, seleção automática de fases, polos de proteção,
 queda de tensão ou dimensionamento final de condutores.
+
+A migração final para 1.4 adiciona campos nulos de pontos previstos e justificativa.
+Consulte [o contrato corrente](json-schema-projeto-1.4.md).

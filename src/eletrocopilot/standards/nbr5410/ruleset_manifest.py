@@ -102,6 +102,17 @@ def build_residential_ruleset_payload() -> dict[str, object]:
             },
         },
         "tug": {
+            "declared_points": {
+                "quantity_input": "optional_total_physical_points_including_minimum",
+                "effective_quantity": "declared_if_present_else_minimum_estimate",
+                "reject_below_minimum": True,
+                "reject_declared_total_with_legacy_tug_loads": True,
+                "legacy_load_units_are_physical_points": False,
+                "analogy_justification_required": True,
+                "analogy_justification_max_characters": 500,
+                "alternative_applied_automatically_by_policy": True,
+                "covered_total_uses_effective_quantities": True,
+            },
             "quantity": {
                 "formulas": {
                     "fixed_minimum": "Q_tug = Q_min",

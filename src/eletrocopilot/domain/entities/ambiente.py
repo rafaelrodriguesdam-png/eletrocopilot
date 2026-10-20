@@ -8,6 +8,10 @@ from uuid import UUID, uuid4
 from eletrocopilot.domain.entities.carga import Carga
 from eletrocopilot.domain.enums import TipoAmbiente
 from eletrocopilot.domain.exceptions import DomainValidationError
+from eletrocopilot.domain.numeric_safety import (
+    LoadQuantitySafetyError,
+    validate_load_quantity,
+)
 from eletrocopilot.domain.validation import (
     ensure_unique_ids,
     validate_entity_list,
@@ -33,6 +37,8 @@ class Ambiente:
     perimetro_m: PerimetroM | None = None
     cargas: list[Carga] = field(default_factory=list)
     descricao: str | None = None
+    quantidade_pontos_tug_prevista: int | None = None
+    justificativa_analogia: str | None = None
     id: UUID = field(default_factory=uuid4)
 
     def __post_init__(self) -> None:
@@ -50,6 +56,21 @@ class Ambiente:
         self.cargas = validate_entity_list(self.cargas, Carga, "cargas do ambiente")
         ensure_unique_ids(self.cargas, "cargas do ambiente")
         self.descricao = validate_optional_text(self.descricao, "descricao do ambiente")
+        if self.quantidade_pontos_tug_prevista is not None:
+            try:
+                self.quantidade_pontos_tug_prevista = validate_load_quantity(
+                    self.quantidade_pontos_tug_prevista
+                )
+            except LoadQuantitySafetyError as exc:
+                raise DomainValidationError(
+                    "quantidade de pontos TUG prevista deve ser um inteiro positivo "
+                    "dentro do limite operacional."
+                ) from exc
+        if isinstance(self.justificativa_analogia, str):
+            self.justificativa_analogia = self.justificativa_analogia.strip() or None
+        self.justificativa_analogia = validate_optional_text(
+            self.justificativa_analogia, "justificativa de analogia"
+        )
 
     def adicionar_carga(self, carga: Carga) -> None:
         """Add a declared load to the environment."""

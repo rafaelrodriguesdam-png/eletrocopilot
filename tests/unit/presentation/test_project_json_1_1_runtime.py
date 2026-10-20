@@ -60,8 +60,8 @@ def _click_button(app: AppTest, label: str) -> AppTest:
 
 def test_export_1_1_includes_canonical_supply_system() -> None:
     data = build_streamlit_project_json_data(_project())
-    assert STREAMLIT_PROJECT_JSON_SCHEMA_VERSION == "1.3"
-    assert data["schema_version"] == "1.3"
+    assert STREAMLIT_PROJECT_JSON_SCHEMA_VERSION == "1.4"
+    assert data["schema_version"] == "1.4"
     project = cast(dict[str, object], data["project"])
     supply = cast(dict[str, object], project["sistema_alimentacao"])
     assert supply["fases_disponiveis"] == ["fase_1", "fase_2"]
@@ -97,6 +97,11 @@ def test_round_trip_1_1_preserves_supply_system() -> None:
 def test_legacy_1_0_migrates_without_inventing_supply_system() -> None:
     data = build_streamlit_project_json_data(_project(with_supply=False))
     data["schema_version"] = "1.0"
+    for room in cast(
+        list[dict[str, object]], cast(dict[str, object], data["project"])["ambientes"]
+    ):
+        room.pop("quantidade_pontos_tug_prevista")
+        room.pop("justificativa_analogia")
     imported = import_streamlit_project_from_json(json.dumps(data))
     assert imported.sistema_alimentacao is None
 
