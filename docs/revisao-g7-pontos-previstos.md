@@ -5,8 +5,11 @@
 Contrato aprovado pelo usuário em 20/10/2026, em
 `openspec/changes/g7-declared-outlet-points/`. Base remota conferida:
 `e7bb2926320f295f4b2786ed2a84db9d89ac2bd7` da PR #51.
-Branch de destino criada: `feat/g7-declared-outlet-points`.
-A implementação local ainda depende da revisão do diff antes de commit/push.
+Branch de correção: `feat/g7-declared-outlet-points`. A implementação foi
+publicada após a autorização do usuário, no commit
+`a713727931bc44a2f9b9bda46730584300756076`, pela
+[PR #52](https://github.com/rafaelrodriguesdam-png/eletrocopilot/pull/52),
+em rascunho e baseada na branch da PR #51.
 
 ## Comportamento entregue
 
@@ -79,6 +82,14 @@ Black, Ruff, MyPy e build estrito do MkDocs aprovados. O patch foi conferido
 contra a base remota sem erros de whitespace. A suíte inclui 55 casos novos
 em relação aos 1.353 testes aprovados da base.
 
-A CI do novo head somente poderá ser registrada depois de revisar e autorizar
-commit/push. A branch remota criada ainda aponta para a base e7bb292; o patch
-contém a implementação local completa para essa revisão.
+## Validação remota e pendências
+
+A [CI #166](https://github.com/rafaelrodriguesdam-png/eletrocopilot/actions/runs/39442045413)
+foi aprovada no commit `a713727`: **1.432 testes aprovados**, sem testes
+ignorados. Importação da interface, Black, Ruff, MyPy e MkDocs estrito também
+passaram. A contagem local acima é mantida como evidência daquela execução.
+Os hashes dos blobs dos 55 arquivos publicados correspondem ao pacote revisado.
+
+A PR #52 permanece em rascunho, sem merge. A reavaliação humana do item 5
+e o parecer normativo final da G7 continuam pendentes. Esta atualização de
+registro documental não altera as regras implementadas.

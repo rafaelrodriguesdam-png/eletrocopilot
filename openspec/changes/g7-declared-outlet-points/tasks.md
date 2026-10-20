@@ -33,14 +33,15 @@
 - [x] Black, Ruff e MyPy.
 - [x] Suíte completa em Python 3.13.
 - [x] MkDocs estrito e diff sem erros de whitespace.
-- [ ] Revisão do diff e autorização para commit/push.
-- [ ] CI no novo head.
+- [x] Revisão do diff e autorização para commit/push pelo usuário em 20/10/2026.
+- [x] CI #166 aprovada no head a713727.
 - [ ] Reavaliação humana do item 5 após as correções.
 
 ## Parada
 
-A implementação local atende ao contrato aprovado e está em validação final.
-Não fecha a G7 nem representa publicação ou integração do código.
+A implementação foi publicada na PR #52 e a CI foi aprovada.
+A PR permanece em rascunho. A entrega não fecha a G7 nem representa integração
+na branch de base ou em main.
 Parar para decisão humana se o significado de ponto declarado ou o tratamento
 das cargas antigas divergir deste contrato, conforme AGENTS.md e o fluxo OpenSpec.
 
@@ -52,5 +53,14 @@ verificado contra a base e não possui erros de whitespace. Os schemas
 históricos 1.0 a 1.3 permanecem inalterados. Os 55 novos casos de regressão
 incluem cozinha integrada, legado, interface, persistência e identidades.
 
-Commit/push, CI do novo head e reavaliação profissional da G7 permanecem
-pendentes. Nenhuma mudança produtiva foi publicada por esta execução.
+## Publicação e validação remota
+
+- Commit publicado: `a713727931bc44a2f9b9bda46730584300756076`.
+- [PR #52](https://github.com/rafaelrodriguesdam-png/eletrocopilot/pull/52),
+  em rascunho, baseada na branch da PR #51.
+- [CI #166](https://github.com/rafaelrodriguesdam-png/eletrocopilot/actions/runs/39442045413):
+  **1.432 testes aprovados**, sem testes ignorados; importação da interface,
+  Black, Ruff, MyPy e MkDocs estrito aprovados.
+- Os 55 arquivos publicados foram conferidos pelos hashes dos blobs Git.
+- Reavaliação humana do item 5 e parecer normativo final continuam pendentes.
+  Nenhum merge foi realizado.

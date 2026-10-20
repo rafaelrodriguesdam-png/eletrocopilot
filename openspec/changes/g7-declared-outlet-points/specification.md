@@ -1,6 +1,8 @@
 # Especificação proposta
 
-Estado: contrato aprovado pelo usuário em 20/10/2026; implementação local em validação final.
+Estado: contrato aprovado pelo usuário em 20/10/2026; implementação publicada
+na PR #52, em rascunho, com CI #166 aprovada. Reavaliação humana do item 5
+e parecer normativo final permanecem pendentes.
 
 ## Entradas e compatibilidade
 
