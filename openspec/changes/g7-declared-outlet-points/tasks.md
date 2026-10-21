@@ -35,13 +35,18 @@
 - [x] MkDocs estrito e diff sem erros de whitespace.
 - [x] Revisão do diff e autorização para commit/push pelo usuário em 20/10/2026.
 - [x] CI #166 aprovada no head a713727.
-- [ ] Reavaliação humana do item 5 após as correções.
+- [x] Reavaliação funcional do item 5: cenários manuais acompanhados e aceite
+  acadêmico informado pelo usuário; evidências nas PRs #51 e #52.
+- [x] Incorporação autorizada da PR #52 à branch da PR #51; CI #168 aprovada.
+- [ ] Revisão normativa profissional para eventual uso profissional; permanece
+  pendente, sem bloquear a continuidade do protótipo acadêmico.
 
 ## Parada
 
-A implementação foi publicada na PR #52 e a CI foi aprovada.
-A PR permanece em rascunho. A entrega não fecha a G7 nem representa integração
-na branch de base ou em main.
+A correção da PR #52 foi incorporada à branch da PR #51 com autorização
+explícita. A CI #168 passou no head `6310ba52` com 1.432 testes, sem ignorados.
+A G7 tem aceite acadêmico para continuidade do protótipo; o parecer profissional
+permanece pendente. A PR #51 continua em rascunho, sem integração em `main`.
 Parar para decisão humana se o significado de ponto declarado ou o tratamento
 das cargas antigas divergir deste contrato, conforme AGENTS.md e o fluxo OpenSpec.
 
@@ -57,10 +62,20 @@ incluem cozinha integrada, legado, interface, persistência e identidades.
 
 - Commit publicado: `a713727931bc44a2f9b9bda46730584300756076`.
 - [PR #52](https://github.com/rafaelrodriguesdam-png/eletrocopilot/pull/52),
-  em rascunho, baseada na branch da PR #51.
+  incorporada à branch da PR #51 por fast-forward autorizado.
 - [CI #166](https://github.com/rafaelrodriguesdam-png/eletrocopilot/actions/runs/39442045413):
   **1.432 testes aprovados**, sem testes ignorados; importação da interface,
   Black, Ruff, MyPy e MkDocs estrito aprovados.
 - Os 55 arquivos publicados foram conferidos pelos hashes dos blobs Git.
-- Reavaliação humana do item 5 e parecer normativo final continuam pendentes.
-  Nenhum merge foi realizado.
+- Reavaliação funcional e aceite acadêmico registrados nas PRs #51 e #52.
+- CI #168 aprovada no head consolidado `6310ba52`, com 1.432 testes e
+  verificações de qualidade e documentação aprovadas.
+- Parecer profissional pendente para eventual uso profissional; `main` não alterada.
+
+## Decisão de continuidade acadêmica — 20/10/2026
+
+Por decisão expressa do usuário, o parecer profissional permanece pendente para
+eventual uso profissional, sem bloquear o desenvolvimento do protótipo acadêmico.
+O aceite acadêmico não aprova a revisão normativa nem declara conformidade integral.
+Os bloqueios do motor, as fontes pendentes e as limitações permanecem vigentes.
+Publicação e integração em `main` exigem autorização específica.

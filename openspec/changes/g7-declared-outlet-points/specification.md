@@ -1,8 +1,10 @@
 # Especificação proposta
 
-Estado: contrato aprovado pelo usuário em 20/10/2026; implementação publicada
-na PR #52, em rascunho, com CI #166 aprovada. Reavaliação humana do item 5
-e parecer normativo final permanecem pendentes.
+Estado: contrato aprovado pelo usuário em 20/10/2026; correção da PR #52
+incorporada à branch da PR #51 por fast-forward autorizado, no head `6310ba52`.
+CI #168 aprovada com 1.432 testes. Aceite acadêmico funcional registrado pelo
+usuário; parecer profissional pendente, sem bloquear a continuidade acadêmica.
+A decisão de fluxo não altera R1–R10 ou os critérios de aceitação.
 
 ## Entradas e compatibilidade
 
@@ -73,3 +75,11 @@ Não reutilizar Ledger ou relatórios produzidos antes da alteração.
 
 Os valores esperados acima testam a política proposta para implementação; não
 substituem a conferência e aceitação do contrato pelo responsável pela revisão.
+
+## Decisão de continuidade acadêmica — 20/10/2026
+
+Por decisão expressa do usuário, o parecer profissional permanece pendente para
+eventual uso profissional, sem bloquear o desenvolvimento do protótipo acadêmico.
+O aceite acadêmico não aprova a revisão normativa nem declara conformidade integral.
+Os bloqueios do motor, as fontes pendentes e as limitações permanecem vigentes.
+Publicação e integração em `main` exigem autorização específica.

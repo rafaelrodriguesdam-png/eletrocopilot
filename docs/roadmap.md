@@ -743,7 +743,8 @@ aplicados às alterações mantidas em sessão, antes de retornar o estado atual
 Os testes de regressão cobrem precisão decimal, duplicatas, limites exatos e
 excesso de cada coleção. A CI #140 passou em 07/10/2026: Black, Ruff, MyPy,
 1.350 testes e MkDocs estrito. O G6 está validado tecnicamente neste commit.
-O gate normativo G7 ainda exige revisão e aprovação de responsável qualificado.
+A revisão normativa profissional da G7 permanece pendente; sua exigência para
+continuidade acadêmica foi revista pelo usuário conforme decisão abaixo.
 ## Preparação normativa — classificação cozinha/serviço
 
 A implementação local acrescenta as categorias `cozinha_area_servico` e
@@ -767,8 +768,9 @@ declara conformidade integral com a NBR 5410.
 Contrato aprovado em 20/10/2026: total explícito de pontos TUG por ambiente,
 justificativa de analogia, JSON 1.4 e política v0.13. As origens declarada e
 mínima estimada são distintas; cargas TUG legadas não são convertidas em
-pontos físicos. A correção permanece sujeita à revisão do diff e reavaliação
-da G7 antes da integração.
+pontos físicos. A correção da PR #52 foi incorporada por fast-forward à branch
+da PR #51, com autorização explícita. CI #168 aprovada com 1.432 testes;
+cenários manuais e aceite acadêmico registrados nas PRs. `main` não foi alterada.
 
 ## Fases posteriores
 
@@ -777,3 +779,11 @@ e Streamlit Cloud, revisao de dependencias aparentemente nao utilizadas, dados
 oficiais/licenciados de condutores, protecoes, queda de tensao, lista de
 materiais mais forte, orcamento, planta visual, pontos editaveis, banco de
 dados, PDF, IA, login e demais verificacoes.
+
+## Decisão de continuidade acadêmica — 20/10/2026
+
+Por decisão expressa do usuário, o parecer profissional permanece pendente para
+eventual uso profissional, sem bloquear o desenvolvimento do protótipo acadêmico.
+O aceite acadêmico não aprova a revisão normativa nem declara conformidade integral.
+Os bloqueios do motor, as fontes pendentes e as limitações permanecem vigentes.
+Publicação e integração em `main` exigem autorização específica.

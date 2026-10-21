@@ -9,7 +9,9 @@ Branch de correção: `feat/g7-declared-outlet-points`. A implementação foi
 publicada após a autorização do usuário, no commit
 `a713727931bc44a2f9b9bda46730584300756076`, pela
 [PR #52](https://github.com/rafaelrodriguesdam-png/eletrocopilot/pull/52),
-em rascunho e baseada na branch da PR #51.
+originalmente em rascunho e baseada na branch da PR #51. A correção foi depois
+incorporada por fast-forward à branch da PR #51, após autorização explícita,
+no head `6310ba52e471996dcbde0f0aba98a069a2ef7d5d`.
 
 ## Comportamento entregue
 
@@ -71,7 +73,8 @@ cabos ou proteções. O cálculo isolado de um ambiente continua sem conhecer o
 total do projeto. A aplicação automática da alternativa é escolha explícita da
 política do MVP. Sem total declarado, a saída permanece estimativa.
 
-Esta implementação não conclui o parecer profissional nem integra a G7.
+Esta implementação não conclui o parecer profissional. O aceite acadêmico
+posterior e a decisão de continuidade estão registrados ao final deste documento.
 A validação automatizada e a autorização de implementação são evidências
 distintas da aprovação normativa final e da autorização de publicação.
 
@@ -90,6 +93,23 @@ ignorados. Importação da interface, Black, Ruff, MyPy e MkDocs estrito também
 passaram. A contagem local acima é mantida como evidência daquela execução.
 Os hashes dos blobs dos 55 arquivos publicados correspondem ao pacote revisado.
 
-A PR #52 permanece em rascunho, sem merge. A reavaliação humana do item 5
-e o parecer normativo final da G7 continuam pendentes. Esta atualização de
-registro documental não altera as regras implementadas.
+A PR #52 foi incorporada à branch da PR #51 por fast-forward. A CI #168
+foi aprovada no head consolidado `6310ba52`: 1.432 testes aprovados, sem
+ignorados; importação da interface, Black, Ruff, MyPy e MkDocs estrito aprovados.
+Os cenários manuais acompanhados e a aprovação acadêmica foram registrados nas
+PRs #51 e #52. `main` não foi alterada.
+
+O usuário declarou **Aprovado** para o grupo: Lyandra Pereira Costa, Micaele de
+Almeida Lope, Pedro Henrique de Souza Oliveira e Rafael Rodrigues Damião,
+estudantes do curso técnico em Eletrotécnica. O registro transcreve a declaração
+do usuário; não coleta assinaturas individuais nem atribui registro profissional.
+A avaliação cobre os cenários funcionais acompanhados; o SHA exato do aplicativo
+implantado não foi conferido na interface. A revisão profissional segue pendente.
+
+## Decisão de continuidade acadêmica — 20/10/2026
+
+Por decisão expressa do usuário, o parecer profissional permanece pendente para
+eventual uso profissional, sem bloquear o desenvolvimento do protótipo acadêmico.
+O aceite acadêmico não aprova a revisão normativa nem declara conformidade integral.
+Os bloqueios do motor, as fontes pendentes e as limitações permanecem vigentes.
+Publicação e integração em `main` exigem autorização específica.
