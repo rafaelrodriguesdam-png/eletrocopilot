@@ -3433,6 +3433,19 @@ def _render_phase_balance_suggestion(
         "instrução de execução e não declara conformidade normativa."
     )
     st.info(view.optimality_notice)
+    if view.current_comparison:
+        st.caption(
+            "Antes/depois: soma das magnitudes estimadas dos circuitos por fase; "
+            "não representa soma fasorial nem corrente resultante."
+        )
+        st.dataframe(
+            [
+                {"Fase": item.fase, "Antes (A)": item.antes, "Depois (A)": item.depois}
+                for item in view.current_comparison
+            ],
+            width="stretch",
+            hide_index=True,
+        )
     if view.status == "no_improvement":
         st.info("Não foi encontrada melhoria em relação ao plano manual atual.")
         return

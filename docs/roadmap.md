@@ -774,6 +774,13 @@ cenários manuais e aceite acadêmico registrados nas PRs. `main` não foi alter
 
 ## Fases posteriores
 
+A reconciliação da Fase 24G foi implementada localmente sobre a main pós-G7:
+o objetivo do balanceamento inclui contribuições fixas, inclusive 2F, e a
+interface apresenta os totais técnicos antes/depois. AppTests cobrem o ciclo
+de confirmação, cancelamento, stale, invalidação e regeneração. A publicação
+e a integração seguem pendentes de revisão do diff. Detalhes em
+[Fase 24G](fase-24g.md).
+
 Permanecem posteriores: coleta de feedback da beta, checklist visual do GitHub
 e Streamlit Cloud, revisao de dependencias aparentemente nao utilizadas, dados
 oficiais/licenciados de condutores, protecoes, queda de tensao, lista de

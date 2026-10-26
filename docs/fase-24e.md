@@ -12,8 +12,10 @@ JSON e não executa cálculos elétricos na interface.
 
 A sugestão consome somente o resultado reproduzível atual, incluindo correntes
 já calculadas, plano manual de ligações e fases disponíveis. Ela considera
-apenas circuitos monofásicos calculados; circuitos trifásicos continuam fora do
-escopo.
+para redistribuição os circuitos monofásicos calculados; os demais circuitos
+calculados contribuem como base fixa nas fases já declaradas. Uma ligação 2F
+fixa contribui às duas fases, conforme o agregador descritivo existente.
+Circuitos trifásicos continuam fora do escopo.
 
 O plano manual é a referência comparada. A proposta é apresentada somente para
 revisão: não há aplicação automática, gravação no plano ou mudança de
@@ -29,6 +31,10 @@ distribuição é comparada, nesta ordem:
 3. menor soma das diferenças absolutas entre pares de fases;
 4. desempate canônico pelas fases atribuídas.
 
+O score do plano manual e o da proposta incluem a mesma base fixa. A soma
+Decimal preserva a precisão necessária às contribuições calculadas, sem
+depender da precisão do contexto externo.
+
 Com até 12 circuitos elegíveis, a busca é exata e a solução é marcada como
 ótima para esse objetivo. Acima desse limite, a fase usa uma heurística
 determinística: ordenação decrescente por corrente, alocação gulosa com os
@@ -43,6 +49,10 @@ Quando o plano manual completo já é tão bom quanto a proposta, o resultado é
 A interface Streamlit recebe a sugestão pronta por um presenter somente leitura.
 Ela mostra o método usado, o aviso de otimalidade aplicável e as mudanças
 propostas, sempre com a indicação de que é necessária revisão manual.
+Quando existe referência manual, mostra os totais prontos de antes/depois por
+fase, identificados como soma das magnitudes estimadas dos circuitos. Não se
+trata de soma fasorial ou de corrente resultante. A interface não recalcula
+esses valores.
 
 ## Limites
 

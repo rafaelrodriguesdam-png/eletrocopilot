@@ -60,7 +60,7 @@ Fontes oficiais de status e acompanhamento:
 | `CAP-CONDUCTOR-SIZING` | Seção final de condutor | Política padrão bloqueada | estrutura existente | bloqueios explícitos | `BLOCKED` |
 | `CAP-SUPPLY` | Sistema de alimentação | Contrato estrutural completo no escopo da Fase 24A: domínio, aplicação, assinatura, fingerprint, JSON `1.1` e interface visual; sem ligação de circuitos ou balanceamento | domínio, aplicação, flow, proveniência, JSON e Streamlit | testes das Fases 24A-1, 24A-2A, 24A-2B e 24A-3 | `SUPPORTED` |
 | `CAP-CIRCUIT-CONNECTION` | Ligacao e polos | Contrato estrutural, plano deterministico, estado reproduzivel/frescor, interface manual e persistencia JSON `1.2` implementados nas Fases 24B; Fases 24C-1 a 24C-5 integram resolução de tensão, corrente, plano, estado reproduzível e apresentação nas topologias suportadas | `domain/entities/ligacao_circuito.py`, `engineering/circuits/connections.py`, `engineering/provenance/residential_connections.py`, `engineering/currents/connection_voltage.py`, `engineering/currents/connection_current.py`, `engineering/currents/connection_plan.py`, `engineering/currents/connection_reproducible.py` e camada Streamlit | testes de ligação, plano, proveniência/frescor, persistência JSON, corrente conforme plano, integração reproduzível e regressões de apresentação | `PARTIAL`; corrente conforme ligação cobre 1F+N e 2F suportados e possui apresentação explícita; corrente trifásica e polos de proteção permanecem pendentes; seleção manual e sugestão de balanceamento são descritas em `CAP-PHASES` |
-| `CAP-PHASES` | Seleção e balanceamento de fases | Agregação e métricas descritivas por fase; sugestão determinística para circuitos monofásicos elegíveis, com aplicação sob confirmação humana | Fases 24D–24F; `engineering/balancing/phase_currents.py`, `phase_imbalance.py`, `phase_suggestion.py`, `phase_application.py` e apresentação Streamlit | testes de agregação, métricas, sugestão, aplicação e presenter; detalhes abaixo | `PARTIAL`; implementado no escopo monofásico declarado, sem corrente trifásica, limite normativo de desequilíbrio ou seleção de proteções |
+| `CAP-PHASES` | Seleção e balanceamento de fases | Agregação e métricas descritivas por fase; sugestão determinística para circuitos monofásicos elegíveis, incluindo base fixa no score e nos totais antes/depois, com aplicação sob confirmação humana | Fases 24D–24F e reconciliação 24G; `engineering/balancing/phase_currents.py`, `phase_imbalance.py`, `phase_suggestion.py`, `phase_application.py` e apresentação Streamlit | testes de agregação, métricas, sugestão, aplicação e presenter; detalhes abaixo | `PARTIAL`; implementado no escopo monofásico declarado, sem corrente trifásica, limite normativo de desequilíbrio ou seleção de proteções |
 | `CAP-BREAKER` | Disjuntor | Ainda não definido | futuro | — | `PLANNED` |
 | `CAP-DR-RCBO` | DR e RCBO | Ainda não definido | futuro | — | `PLANNED` |
 | `CAP-DPS` | DPS | Ainda não definido | futuro | — | `PLANNED` |
@@ -97,6 +97,12 @@ Evidências executáveis: `test_phase_current_aggregation.py`,
 `tests/unit/presentation/test_streamlit_phase_balance_presenter.py`.
 Os contratos e limites estão detalhados em [Fase 24D](fase-24d-5.md),
 [Fase 24E](fase-24e.md) e [Fase 24F](fase-24f.md).
+
+A reconciliação 24G inclui contribuições fixas de circuitos calculados no
+score do plano completo. Ligações 2F fixas contribuem a ambas as fases, de
+acordo com o agregador descritivo. A comparação antes/depois vem da camada
+técnica e representa soma de magnitudes estimadas. Os estados normativos desta
+matriz permanecem iguais; detalhes em [Fase 24G](fase-24g.md).
 
 ## Cadeia exigida para futuras regras
 

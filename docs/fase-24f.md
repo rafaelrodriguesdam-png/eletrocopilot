@@ -19,6 +19,11 @@ plano manual de ligações continua sendo a entrada editável do projeto.
 
 Cancelar não altera o plano, os resultados ou o arquivo JSON.
 
+A prévia antes/depois vem da camada técnica e inclui os circuitos fixos.
+Ela representa soma de magnitudes estimadas por fase; não substitui o recálculo
+normal após aplicar a proposta. A comparação também é apresentada na página
+atual de Circuitos e fases, preservando o caminho de compatibilidade da Visão geral.
+
 ## Gates obrigatórios
 
 A aplicação depende de duas identidades capturadas na origem da sugestão:

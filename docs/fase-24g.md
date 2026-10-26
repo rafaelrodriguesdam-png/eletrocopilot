@@ -1,0 +1,57 @@
+# Fase 24G — Reconciliação do balanceamento com a G7
+
+## Problema e comportamento
+
+O balanceador da main anterior a esta entrega pontuava apenas os circuitos
+monofásicos móveis. Os totais descritivos do projeto também incluem os
+circuitos fixos, como ligações 2F. Ignorá-los podia produzir uma proposta ótima
+para o subconjunto móvel, mas inadequada ao objetivo do plano completo.
+
+A sugestão agora inclui a base fixa no score de referência, no score proposto
+e nos totais por fase. Somente os circuitos monofásicos elegíveis são movidos.
+Uma ligação 2F fixa contribui às duas fases, como no agregador existente.
+
+A interface recebe uma comparação antes/depois pronta do motor. Quando a
+referência manual não existe, não apresenta valores anteriores inventados.
+Os valores são soma das magnitudes estimadas dos circuitos, sem interpretação
+fasorial ou alegação normativa. Até 12 circuitos elegíveis, a busca permanece
+exata; acima desse limite, a heurística é determinística e não garante ótimo global.
+
+## Compatibilidade
+
+A reconciliação parte da main `16139c647baab57523c33324cde694a386f55a9a`,
+preservando a G7. A PR #49 foi usada como referência de implementação;
+seus documentos antigos não substituíram as decisões atuais do produto.
+
+- JSON 1.4 e schemas históricos permanecem iguais à base.
+- Pontos TUG declarados, justificativa de analogia e reconciliação legada
+  preservam seus contratos e bloqueios.
+- Aplicar depende de confirmação humana e valida os digests do estado/plano.
+- Cancelar ou rejeitar estado desatualizado preserva as entradas.
+- A aplicação válida invalida os resultados; gerar novamente continua sendo
+  necessário. Não há gravação automática de resultados derivados no JSON.
+- As associações fixas, inclusive 2F, permanecem no plano aplicado.
+
+## Evidências
+
+O teste integrado com base fixa 2F foi executado antes da alteração e falhou
+no score da referência: o agregador indicava 32/15/0 A, enquanto o balanceador
+pontuava somente o subconjunto móvel. A correção faz o score coincidir com
+o plano completo. Um oracle independente verifica o resultado da busca exata;
+o agregador técnico confere os totais após aplicação e recálculo.
+
+AppTests cobrem confirmação, cancelamento, rejeição de stale, invalidação e
+regeneração na página Circuitos e fases e no caminho de compatibilidade da
+Visão geral. Um caso adicional cobre circuito fixo 2F e preservação dos pontos
+de TUG e da justificativa de analogia após aplicação e regeneração.
+
+O contrato, o mapa requisito/teste e os resultados da validação estão em
+`openspec/changes/reconcile-phase-balance-main/`. O estado da publicação e da
+integração deve ser consultado no registro de revisão dessa entrega.
+
+## Limites
+
+Não introduz corrente trifásica, cabos finais, proteção, queda de tensão ou
+novas fontes normativas. O aceite acadêmico da G7 continua válido para o
+desenvolvimento; a revisão profissional permanece pendente para eventual
+uso profissional. Nenhuma alegação de conformidade integral é adicionada.
