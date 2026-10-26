@@ -213,12 +213,13 @@ def test_manual_phase_change_updates_descriptive_extremes() -> None:
     assert app.exception == []
 
 
-def test_manual_phase_metrics_do_not_present_automatic_recommendation() -> None:
+def test_manual_metrics_distinguish_description_from_suggestion() -> None:
     app = _generated_demo()
     app = _save_first_circuit_on_f2(app)
 
     assert text_contains(app, "a tela nao recomenda fase")
-    assert text_contains(app, "nenhuma alteracao e sugerida automaticamente")
+    assert text_contains(app, "esta secao descreve o plano atual")
+    assert text_contains(app, "aplicar a sugestao exige confirmacao")
     assert not text_contains(app, "fase recomendada")
     assert app.exception == []
 

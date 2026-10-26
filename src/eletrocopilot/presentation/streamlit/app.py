@@ -568,9 +568,9 @@ def render_circuits_page() -> None:
         return
 
     st.info(
-        "As ligacoes de fases sao declaradas manualmente. "
-        "Esta tela nao escolhe, recomenda ou balanceia fases "
-        "automaticamente."
+        "As ligações podem ser definidas manualmente. Quando houver uma "
+        "sugestão de balanceamento disponível, revise a comparação "
+        "antes/depois. O plano só muda após sua confirmação."
     )
 
     _render_circuits(result)
@@ -3402,9 +3402,9 @@ def _render_manual_phase_balance_metrics(
         st.info("Todos os circuitos considerados possuem ligação manual explícita.")
 
     st.caption(
-        "Para comparar outro arranjo, altere manualmente as ligações acima "
-        "e salve novamente o plano. Nenhuma alteração é sugerida "
-        "automaticamente."
+        "Esta seção descreve o plano atual. Para comparar outro arranjo, "
+        "edite e salve as ligações ou revise a sugestão de balanceamento "
+        "abaixo, quando disponível. Aplicar a sugestão exige confirmação."
     )
 
     with st.expander(
