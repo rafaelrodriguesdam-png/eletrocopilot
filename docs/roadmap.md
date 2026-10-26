@@ -747,7 +747,7 @@ A revisão normativa profissional da G7 permanece pendente; sua exigência para
 continuidade acadêmica foi revista pelo usuário conforme decisão abaixo.
 ## Preparação normativa — classificação cozinha/serviço
 
-A implementação local acrescenta as categorias `cozinha_area_servico` e
+A implementação integrada acrescenta as categorias `cozinha_area_servico` e
 `analogo_cozinha_servico`. A categoria análoga é selecionada manualmente pelo
 projetista. As duas reutilizam as políticas funcionais existentes; não criam
 novos valores numéricos. A cobertura de quantidade e potência de TUG continua
@@ -770,16 +770,23 @@ justificativa de analogia, JSON 1.4 e política v0.13. As origens declarada e
 mínima estimada são distintas; cargas TUG legadas não são convertidas em
 pontos físicos. A correção da PR #52 foi incorporada por fast-forward à branch
 da PR #51, com autorização explícita. CI #168 aprovada com 1.432 testes;
-cenários manuais e aceite acadêmico registrados nas PRs. `main` não foi alterada.
+cenários manuais e aceite acadêmico registrados nas PRs. A PR #51 foi integrada
+na `main` em 21/10/2026, no commit `16139c647baab57523c33324cde694a386f55a9a`.
 
 ## Fases posteriores
 
-A reconciliação da Fase 24G foi implementada localmente sobre a main pós-G7:
-o objetivo do balanceamento inclui contribuições fixas, inclusive 2F, e a
-interface apresenta os totais técnicos antes/depois. AppTests cobrem o ciclo
-de confirmação, cancelamento, stale, invalidação e regeneração. A publicação
-e a integração seguem pendentes de revisão do diff. Detalhes em
+A reconciliação da Fase 24G foi integrada à `main` pela PR #53 em 26/10/2026,
+no commit `7e12b01aed05097bafdcf33f0fdb5453ce2390ea`. O objetivo inclui
+contribuições fixas, inclusive 2F, e a interface apresenta os totais técnicos
+antes/depois. AppTests cobrem confirmação, cancelamento, stale, invalidação e
+regeneração. A PR #54 corrigiu os avisos da interface no commit
+`5700d8e56513574dc2e50d1e057c934b2d195131`; a CI pós-integração #174 aprovou
+1.450 testes e as verificações de qualidade. Detalhes e limites do QA em
 [Fase 24G](fase-24g.md).
+
+O próximo acompanhamento é a coleta de feedback da beta e o checklist visual.
+A revisão de dependências aparentemente não utilizadas deve ter escopo próprio
+antes de qualquer remoção.
 
 Permanecem posteriores: coleta de feedback da beta, checklist visual do GitHub
 e Streamlit Cloud, revisao de dependencias aparentemente nao utilizadas, dados

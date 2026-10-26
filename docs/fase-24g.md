@@ -46,8 +46,38 @@ Visão geral. Um caso adicional cobre circuito fixo 2F e preservação dos ponto
 de TUG e da justificativa de analogia após aplicação e regeneração.
 
 O contrato, o mapa requisito/teste e os resultados da validação estão em
-`openspec/changes/reconcile-phase-balance-main/`. O estado da publicação e da
-integração deve ser consultado no registro de revisão dessa entrega.
+`openspec/changes/reconcile-phase-balance-main/`.
+
+## Integração e QA — 26/10/2026
+
+- [PR #53](https://github.com/rafaelrodriguesdam-png/eletrocopilot/pull/53)
+  integrada por fast-forward no commit
+  `7e12b01aed05097bafdcf33f0fdb5453ce2390ea`; CI pós-integração #172 aprovada.
+- [PR #54](https://github.com/rafaelrodriguesdam-png/eletrocopilot/pull/54)
+  integrada no commit `5700d8e56513574dc2e50d1e057c934b2d195131`, esclarecendo
+  nos avisos que a sugestão exige confirmação. A
+  [CI #174](https://github.com/rafaelrodriguesdam-png/eletrocopilot/actions/runs/40421711521)
+  aprovou 1.450 testes, sem testes ignorados, além de importação, Black, Ruff,
+  MyPy e MkDocs estrito.
+- PR #49 encerrada sem merge, substituída pela reconciliação da PR #53.
+
+No teste manual acompanhado na beta principal, o plano inicial apresentava
+33,57 / 15,00 / 0,00 A. Após confirmação da sugestão e nova geração,
+apresentou 15,79 / 15,79 / 17,00 A, com amplitude de 1,21 A. A ligação fixa
+F1 + F2 foi preservada. A próxima comparação não encontrou melhoria, como
+esperado para aquele cenário. Essas observações não identificam por si só
+o SHA exato implantado.
+
+Uma sessão adicional confirmou o novo aviso principal e a geração de
+resultados com uma sala fictícia. A mensagem junto às métricas por fase não
+foi conferida nessa sessão: os controles de alimentação não responderam no
+navegador de teste. Isso não comprova defeito do aplicativo. A mensagem tem
+cobertura automatizada.
+
+Cancelamento, rejeição de proposta desatualizada e reimportação do plano
+aplicado não foram demonstrados nas capturas do teste manual acompanhado;
+não são registrados aqui como aceite visual. As evidências automatizadas
+permanecem distintas do QA manual.
 
 ## Limites
 
