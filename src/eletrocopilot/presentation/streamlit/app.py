@@ -1197,8 +1197,8 @@ def _render_json_import() -> None:
     with st.expander("Carregar projeto JSON local", expanded=False):
         st.subheader("Arquivo JSON local")
         st.caption(
-            "Importe arquivos JSON do EletroCopilot com dados de entrada e, "
-            "na versão 1.3, o plano manual de ligações quando persistido. "
+            "Importe arquivos JSON compatíveis do EletroCopilot com dados de "
+            "entrada e o plano manual de ligações, quando persistido. "
             "O arquivo não deve conter PDF, norma, senha, token ou resultado "
             "calculado."
         )
@@ -1209,7 +1209,7 @@ def _render_json_import() -> None:
             help=(
                 "Carrega nome do projeto, tensão, sistema de alimentação quando "
                 "declarado, ambientes, cargas específicas, critérios de "
-                "condutores e, no JSON 1.3, o plano manual persistido."
+                "condutores e o plano manual de ligações, quando persistido."
             ),
             width="stretch",
         )
