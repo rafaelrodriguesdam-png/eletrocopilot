@@ -459,6 +459,13 @@ A fase nao altera dependencias Python, codigo de produto ou engenharia eletrica.
 Runner hospedado, versao patch do Python e modernizacao futura das Actions
 permanecem fora do escopo; nao ha afirmacao de reproducibilidade total do CI.
 
+## Fase 22C.4
+
+Remoção controlada de matplotlib, reportlab e sqlalchemy, sem uso identificado
+no produto atual. O lockfile preserva os registros dos pacotes mantidos e remove
+somente dependências que deixaram de ser necessárias. A validação exige ambiente
+Python 3.13 novo e os checks do projeto. Detalhes em [Fase 22C.4](fase-22c4.md).
+
 ## Fase 23C
 
 Endurecimento das fronteiras numericas externas com politica operacional
@@ -785,11 +792,10 @@ regeneração. A PR #54 corrigiu os avisos da interface no commit
 [Fase 24G](fase-24g.md).
 
 O próximo acompanhamento é a coleta de feedback da beta e o checklist visual.
-A revisão de dependências aparentemente não utilizadas deve ter escopo próprio
-antes de qualquer remoção.
+A revisão de dependências sem uso atual tem contrato próprio na Fase 22C.4.
 
 Permanecem posteriores: coleta de feedback da beta, checklist visual do GitHub
-e Streamlit Cloud, revisao de dependencias aparentemente nao utilizadas, dados
+e Streamlit Cloud, dados
 oficiais/licenciados de condutores, protecoes, queda de tensao, lista de
 materiais mais forte, orcamento, planta visual, pontos editaveis, banco de
 dados, PDF, IA, login e demais verificacoes.
