@@ -15,19 +15,39 @@
 uv run --frozen streamlit run streamlit_app.py
 ```
 
-## Configuração atual
+## Estado conferido e configuração esperada
 
-- repositório: público;
-- branch: `main`;
-- arquivo principal: `streamlit_app.py`;
-- Python: `3.13`;
-- URL: `https://eletrocopilot-beta.streamlit.app`;
-- privacidade: pública;
-- secrets: vazio, salvo necessidade futura formalmente aprovada.
+A visibilidade do código no GitHub e o compartilhamento do aplicativo no
+Streamlit são configurações independentes.
+
+Conferência operacional em 26/10/2026 (America/Sao_Paulo):
+
+- a API do GitHub informa repositório privado e branch padrão `main`;
+- a branch `main` foi informada como não protegida; a consulta de rulesets
+  retornou restrição do plano atual. Não houve alteração de permissões;
+- a beta abriu em `https://eletrocopilot-beta.streamlit.app` sem apresentar
+  tela de login na sessão de teste e exibiu os avisos acadêmicos. Essa
+  observação não confirma a configuração de compartilhamento no painel;
+- a CI #178 passou na `main` no commit
+  `146d6cbb96c7951c70581639e815ede42af1570d`. O commit implantado no Streamlit
+  ainda não foi confirmado.
+
+Conferir no painel administrativo antes de registrar o deploy como validado:
+
+- repositório associado: `rafaelrodriguesdam-png/eletrocopilot`;
+- branch esperada: `main`;
+- arquivo principal esperado: `streamlit_app.py`;
+- versão esperada do Python: `3.13`;
+- commit efetivamente implantado e horário da implantação;
+- configuração de compartilhamento e eventuais usuários autorizados;
+- ausência de secrets desnecessários, sem copiar valores para registros ou capturas.
+
+Os itens acima são verificações pendentes do painel, não configurações remotas
+já confirmadas. O acesso ao código privado não determina quem pode abrir a beta.
 
 ## Pós-deploy
 
-1. abrir a URL pública;
+1. abrir a URL da beta;
 2. confirmar aviso de beta acadêmica;
 3. confirmar orientação para dados fictícios;
 4. carregar exemplo residencial;
