@@ -1963,7 +1963,11 @@ def _render_environment_table(
                 "Tipo": format_streamlit_label(ambiente.tipo),
                 "Área (m²)": format_streamlit_area_m2(ambiente.area_m2),
                 "Perímetro (m)": format_streamlit_length_m(ambiente.perimetro_m),
-                "Pontos TUG previstos": ambiente.quantidade_pontos_tug_prevista,
+                "Pontos TUG previstos": (
+                    str(ambiente.quantidade_pontos_tug_prevista)
+                    if ambiente.quantidade_pontos_tug_prevista is not None
+                    else "Não informado"
+                ),
                 "Origem dos pontos": (
                     "Declarada"
                     if ambiente.quantidade_pontos_tug_prevista is not None
