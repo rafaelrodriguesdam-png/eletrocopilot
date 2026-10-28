@@ -119,7 +119,9 @@ def set_text_input(app: AppTest, label_key: str, value: str) -> AppTest:
 
     def action(current_app: AppTest) -> AppTest:
         text_input = last_element_by_label(current_app.text_input, label_key)
-        return text_input.set_value(value).run(timeout=20)
+        # Form values are submitted together, as in the browser.
+        text_input.set_value(value)
+        return current_app if text_input.form_id else text_input.run(timeout=20)
 
     return _run_interaction(app, action)
 
@@ -129,7 +131,9 @@ def set_number_input(app: AppTest, label_key: str, value: int | float) -> AppTes
 
     def action(current_app: AppTest) -> AppTest:
         number_input = last_element_by_label(current_app.number_input, label_key)
-        return number_input.set_value(value).run(timeout=20)
+        # Form values are submitted together, as in the browser.
+        number_input.set_value(value)
+        return current_app if number_input.form_id else number_input.run(timeout=20)
 
     return _run_interaction(app, action)
 
@@ -139,7 +143,9 @@ def set_checkbox(app: AppTest, label_key: str, value: bool) -> AppTest:
 
     def action(current_app: AppTest) -> AppTest:
         checkbox = last_element_by_label(current_app.checkbox, label_key)
-        return checkbox.set_value(value).run(timeout=20)
+        # Form values are submitted together, as in the browser.
+        checkbox.set_value(value)
+        return current_app if checkbox.form_id else checkbox.run(timeout=20)
 
     return _run_interaction(app, action)
 
@@ -149,7 +155,9 @@ def set_selectbox(app: AppTest, label_key: str, value: int) -> AppTest:
 
     def action(current_app: AppTest) -> AppTest:
         selectbox = last_element_by_label(current_app.selectbox, label_key)
-        return selectbox.set_value(value).run(timeout=20)
+        # Form values are submitted together, as in the browser.
+        selectbox.set_value(value)
+        return current_app if selectbox.form_id else selectbox.run(timeout=20)
 
     return _run_interaction(app, action)
 
