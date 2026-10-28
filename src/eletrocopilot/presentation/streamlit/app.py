@@ -3322,15 +3322,38 @@ def _render_connection_plan_currents(
     )
     supply = result.projeto.sistema_alimentacao
     assert supply is not None
-    suggestion = suggest_reproducible_monophase_balance(phase_calculation)
-    _render_phase_balance_suggestion(
-        suggestion=suggestion,
-        view=build_streamlit_phase_balance_suggestion_view(suggestion),
-        calculation=phase_calculation,
-        plan=plan,
-        division=result.divisao_circuitos,
-        supply=supply,
+    calculated_ids = {
+        current.identificacao for current in calculation.correntes.circuitos
+    }
+    has_calculated_monophase = any(
+        association.identificacao_circuito in calculated_ids
+        and len(association.ligacao.fases_utilizadas) == 1
+        for association in plan.associacoes
     )
+    if not has_calculated_monophase:
+        st.info(
+            "Não há circuitos monofásicos elegíveis para sugestão de balanceamento. "
+            "As correntes calculadas e o editor manual continuam disponíveis."
+        )
+        return calculation
+
+    try:
+        suggestion = suggest_reproducible_monophase_balance(phase_calculation)
+        _render_phase_balance_suggestion(
+            suggestion=suggestion,
+            view=build_streamlit_phase_balance_suggestion_view(suggestion),
+            calculation=phase_calculation,
+            plan=plan,
+            division=result.divisao_circuitos,
+            supply=supply,
+        )
+    except EngineeringCalculationError:
+        st.info(
+            "Sugestão de balanceamento indisponível para o plano atual. "
+            "As correntes calculadas e o editor manual continuam disponíveis."
+        )
+    except Exception as exc:
+        _show_unexpected_error(PresentationOperation.SUGGEST_PHASE_BALANCE, exc)
     return calculation
 
 

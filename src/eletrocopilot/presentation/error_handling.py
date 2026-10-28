@@ -17,6 +17,7 @@ class PresentationOperation(StrEnum):
     """Stable identifiers for user-triggered presentation operations."""
 
     GENERATE_RESULTS = "generate_results"
+    SUGGEST_PHASE_BALANCE = "suggest_phase_balance"
     IMPORT_PROJECT_JSON = "import_project_json"
     EXPORT_PROJECT_JSON = "export_project_json"
     EXPORT_CSV = "export_csv"
@@ -31,6 +32,10 @@ _SAFE_UNEXPECTED_ERROR_MESSAGES: dict[PresentationOperation, str] = {
     PresentationOperation.GENERATE_RESULTS: (
         "Não foi possível gerar os resultados por um erro inesperado. "
         "Os dados cadastrados foram preservados. Tente novamente."
+    ),
+    PresentationOperation.SUGGEST_PHASE_BALANCE: (
+        "Não foi possível exibir a sugestão de balanceamento por um erro "
+        "inesperado. As correntes calculadas e o editor manual continuam disponíveis."
     ),
     PresentationOperation.IMPORT_PROJECT_JSON: (
         "Não foi possível importar o arquivo JSON por um erro inesperado. "
