@@ -113,7 +113,7 @@ def _append_points(lines: list[str], lista: InitialMaterialList) -> None:
                     item.ambiente or "-",
                     _format_quantity(item),
                     format_code_label(item.origem),
-                    _format_observation(item.observacao),
+                    _format_observation(item),
                 )
                 for item in (*lighting_items, *tug_items)
             ),
@@ -135,11 +135,11 @@ def _append_specific_loads(lines: list[str], lista: InitialMaterialList) -> None
             ("Equipamento", "Ambiente", "Quantidade", "Origem", "Observação"),
             tuple(
                 (
-                    _strip_specific_load_prefix(_format_description(item.descricao)),
+                    _strip_specific_load_prefix(item.descricao),
                     item.ambiente or "-",
                     _format_quantity(item),
                     format_code_label(item.origem),
-                    _format_observation(item.observacao),
+                    _format_observation(item),
                 )
                 for item in items
             ),
@@ -167,7 +167,7 @@ def _append_preliminary_circuits(
                     item.circuito or "-",
                     _format_description(item.descricao),
                     _format_quantity(item),
-                    _format_observation(item.observacao),
+                    _format_observation(item),
                 )
                 for item in circuit_items
             ),
@@ -272,35 +272,47 @@ def _format_description(value: str) -> str:
 
 
 def _strip_specific_load_prefix(value: str) -> str:
-    return value.removeprefix("Carga específica/TUE - ")
+    for prefix in ("Carga especifica/TUE - ", "Carga específica/TUE - "):
+        if value.startswith(prefix):
+            return value[len(prefix) :]
+    return value
 
 
-def _format_observation(value: str | None) -> str:
+def _format_observation(item: PreliminaryMaterialItem) -> str:
+    """Format only numeric observations with an explicit engine origin.
+
+    Unknown or mixed observations remain literal, including any user text.
+    Full matches prevent interpreting a name or URL as part of a template.
+    """
+
+    value = item.observacao
     if value is None:
         return "-"
-
-    result = value
-    result = format_report_sentence(result)
-    result = result.replace("Potencia aparente", "Potência aparente")
-    result = result.replace("Potencia total", "Potência total")
-    result = result.replace("corrente aparente", "corrente aparente")
-    result = result.replace("Nao define", "Não define")
-    result = result.replace(
-        "previsao minima de iluminacao", "previsão mínima de iluminação"
-    )
-    result = result.replace("minima prevista", "mínima prevista")
-    result = result.replace("posicionamento fisico", "posicionamento físico")
-    result = result.replace("especificacao final", "especificação final")
-    result = result.replace("cabo ou eletroduto", "condutor, cabo ou eletroduto")
-
-    result = re.sub(
-        r"(\d+(?:\.\d+)?) VA",
-        lambda match: format_power_va(Decimal(match.group(1))),
-        result,
-    )
-    result = re.sub(
-        r"(\d+(?:\.\d+)?) A",
-        lambda match: format_current_a(Decimal(match.group(1))),
-        result,
-    )
-    return result
+    if (
+        item.tipo == MaterialListItemType.CARGA_ESPECIFICA
+        and item.origem == "carga_declarada"
+    ):
+        match = re.fullmatch(
+            r"Potencia aparente total declarada: (\d+(?:\.\d+)?) VA\.", value
+        )
+        if match is not None:
+            return (
+                "Potência aparente total declarada: "
+                f"{format_power_va(Decimal(match[1]))}."
+            )
+    if (
+        item.tipo == MaterialListItemType.CIRCUITO_SUGERIDO
+        and item.origem == "divisao_logica_circuitos"
+    ):
+        match = re.fullmatch(
+            r"Potencia total: (\d+(?:\.\d+)?) VA; corrente aparente: "
+            r"(\d+(?:\.\d+)?) A\. Nao define disjuntor, cabo ou eletroduto\.",
+            value,
+        )
+        if match is not None:
+            return (
+                f"Potência total: {format_power_va(Decimal(match[1]))}; "
+                f"corrente aparente: {format_current_a(Decimal(match[2]))}. "
+                "Não define disjuntor, condutor, cabo ou eletroduto."
+            )
+    return value

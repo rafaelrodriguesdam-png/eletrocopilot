@@ -105,12 +105,12 @@ def test_markdown_reports_escape_user_text_and_preserve_internal_structure() -> 
         scenario.relatorio_consolidado_markdown
     )
     assert (
-        r"Passo: Potencia total da carga específica - \# Aquecedor - item "
+        r"Passo: Potencia total da carga especifica - \# Aquecedor - item "
         r"`http://exemplo.invalid` `usuario@exemplo.invalid`"
         in scenario.memorial_markdown
     )
     assert (
-        r"#### Previsão de carga - \!\[imagem\]"
+        r"#### Previsao de carga - \!\[imagem\]"
         "(`https://exemplo.invalid/imagem.png`)"
         in scenario.relatorio_consolidado_markdown
     )

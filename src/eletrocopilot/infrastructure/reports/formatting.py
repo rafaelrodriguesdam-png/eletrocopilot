@@ -112,109 +112,6 @@ _AUTOLINK_TOKEN_PATTERN = re.compile(
 _CODE_SPAN_BACKTICK_RUN_PATTERN = re.compile(r"`+")
 _TRAILING_AUTOLINK_PUNCTUATION = ".,;:!?"
 
-_SENTENCE_REPLACEMENTS = (
-    ("Agregacao", "Agregação"),
-    ("Calculo", "Cálculo"),
-    ("Preparacao", "Preparação"),
-    ("Selecao", "Seleção"),
-    ("Secao", "Seção"),
-    ("Numero", "Número"),
-    ("Metodo", "Método"),
-    ("Logico", "Lógico"),
-    ("Logica", "Lógica"),
-    ("Previsao", "Previsão"),
-    ("Politica", "Política"),
-    ("Parametrizacao", "Parametrização"),
-    ("Governanca", "Governança"),
-    ("Referencia", "Referência"),
-    ("Deterministico", "Determinístico"),
-    ("Deterministica", "Determinística"),
-    ("Condutores carregados", "Condutores carregados"),
-    ("calculo", "cálculo"),
-    ("calculos", "cálculos"),
-    ("tecnico", "técnico"),
-    ("tecnica", "técnica"),
-    ("organizacao", "organização"),
-    ("validacao", "validação"),
-    ("seguranca", "segurança"),
-    ("nao", "não"),
-    ("Nao", "Não"),
-    ("tensao", "tensão"),
-    ("potencia", "potência"),
-    ("unitaria", "unitária"),
-    ("iluminacao", "iluminação"),
-    ("previsao", "previsão"),
-    ("minima", "mínima"),
-    ("minimo", "mínimo"),
-    ("minimos", "mínimos"),
-    ("especifica", "específica"),
-    ("protecoes", "proteções"),
-    ("protecao", "proteção"),
-    ("eletrica", "elétrica"),
-    ("fisico", "físico"),
-    ("codigo", "código"),
-    ("sao", "são"),
-    ("implementacao", "implementação"),
-    ("referencia", "referência"),
-    ("restricoes", "restrições"),
-    ("excecoes", "exceções"),
-    ("area", "área"),
-    ("perimetro", "perímetro"),
-    ("servico", "serviço"),
-    ("revisao", "revisão"),
-    ("proprio", "próprio"),
-    ("padrao", "padrão"),
-    ("automatico", "automático"),
-    ("isolacao", "isolação"),
-    ("instalacao", "instalação"),
-    ("conducao", "condução"),
-    ("correcao", "correção"),
-    ("secao", "seção"),
-    ("habilitacao", "habilitação"),
-    ("rastreaveis", "rastreáveis"),
-    ("governanca", "governança"),
-    ("copia", "cópia"),
-    ("declaracao", "declaração"),
-    ("Versao", "Versão"),
-    ("luminarias", "luminárias"),
-    ("especificacao", "especificação"),
-    ("logico", "lógico"),
-    ("logica", "lógica"),
-    ("criterios", "critérios"),
-    ("criterio", "critério"),
-    ("parametrizacao", "parametrização"),
-    ("politica", "política"),
-    ("relatorio", "relatório"),
-    ("selecao", "seleção"),
-    ("ocupacao", "ocupação"),
-    ("coordenacao", "coordenação"),
-    ("distribuicao", "distribuição"),
-    ("deterministicos", "determinísticos"),
-    ("deterministico", "determinístico"),
-    ("deterministica", "determinística"),
-    ("previsoes", "previsões"),
-    ("especificas", "específicas"),
-    ("tecnicos", "técnicos"),
-    ("tecnicas", "técnicas"),
-    ("numero", "número"),
-    ("metodo", "método"),
-    ("explicita", "explícita"),
-    ("automatica", "automática"),
-    ("ja", "já"),
-    ("esta", "está"),
-    (" e obrigatoria", " é obrigatória"),
-    (" e um ", " é um "),
-    ("MVP e a ABNT", "MVP é a ABNT"),
-    (" nao e ", " não é "),
-    (" não e ", " não é "),
-    (" e adequada", " é adequada"),
-    ("nestá", "nesta"),
-    ("destá", "desta"),
-    ("específicacao", "especificação"),
-    ("específicação", "especificação"),
-    ("cópiados", "copiados"),
-)
-
 
 def format_friendly_label(item: StrEnum) -> str:
     """Return a readable label for enum values displayed to users."""
@@ -235,14 +132,13 @@ def format_reason_label(reason: str) -> str:
 
 
 def format_report_sentence(value: str) -> str:
-    """Improve common ASCII-only Portuguese sentences for display."""
+    """Preserve sentence content; spelling changes require a known text origin.
 
-    result = value
-    for old, new in _SENTENCE_REPLACEMENTS:
-        result = result.replace(old, new)
-    while ".." in result:
-        result = result.replace("..", ".")
-    return result
+    Sentences may include user names, addresses and meaningful punctuation.
+    Markdown escaping is handled separately at the rendering boundary.
+    """
+
+    return value
 
 
 def escape_markdown_user_text(value: str) -> str:

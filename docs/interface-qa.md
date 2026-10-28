@@ -266,3 +266,21 @@ projeto elétrico.
 - Revisar o diff antes de aceitar alterações de texto.
 - Não aceitar alterações visuais que removam avisos de responsabilidade ou
   limitações do MVP.
+
+
+## Preservação de nomes nos relatórios (EC-04)
+
+- Usar somente dados fictícios. Cadastrar um ambiente `Sala de estar` e uma
+  carga `Circuito sugerido (iluminacao)`, com reticências em outro nome de teste.
+- Gerar os resultados e abrir os três relatórios na tela de relatórios/exportação.
+- Conferir o nome também no contexto e nos passos do Ledger, não apenas na tabela.
+- Confirmar que `Sala de estar` não vira `Sala de estár` e que a carga não recebe
+  tradução de trechos que pertencem ao nome.
+- Usar um nome com link Markdown, URL, pipe e acentos; confirmar texto literal,
+  sem link ativo, imagem, coluna extra ou barras extras no texto visível.
+- Baixar JSON e CSV: conferir nomes cadastrados e os mesmos valores calculados.
+- Os textos livres/mistos são preservados na origem; algumas mensagens antigas
+  do Ledger permanecem sem acentos quando o próprio motor fornece texto ASCII.
+  Não aplicar corretor genérico para compensar isso. Rótulos de enum e avisos
+  internos explicitamente identificados mantêm sua apresentação própria.
+- Esta correção não altera cálculos, schema, dependências ou proteção Markdown/CSV.

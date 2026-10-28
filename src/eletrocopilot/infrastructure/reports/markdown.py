@@ -8,6 +8,8 @@ from eletrocopilot.engineering.memorial.calculation_ledger import (
     LedgerValue,
 )
 from eletrocopilot.engineering.memorial.initial import (
+    COPILOT_NOTICE,
+    PROTECTED_DATA_NOTICE,
     ConductorSizingMemorialStatus,
     ConductorSizingMemorialStatusType,
     InitialCalculationMemorial,
@@ -77,14 +79,30 @@ def _append_scope(
     lines: list[str],
     memorial: InitialCalculationMemorial,
 ) -> None:
+    # These two fields are internal notices, never interpolated project names.
+    # Translate only the exact built-in notice; preserve custom text verbatim.
+    notices = {
+        COPILOT_NOTICE: (
+            "O EletroCopilot é um copiloto técnico para organização e rastreabilidade "
+            "de cálculos determinísticos. Ele não substitui validação profissional."
+        ),
+        PROTECTED_DATA_NOTICE: (
+            "Dados normativos protegidos não são copiados no código; condutores "
+            "permanecem bloqueados sem parametrização oficial/licenciada."
+        ),
+    }
+    copilot_notice = notices.get(memorial.aviso_copiloto, memorial.aviso_copiloto)
+    protected_notice = notices.get(
+        memorial.aviso_dados_protegidos, memorial.aviso_dados_protegidos
+    )
     lines.extend(
         [
             "## 2. Escopo, premissas e responsabilidade",
             "",
-            f"- {format_report_sentence(memorial.aviso_copiloto)}",
+            f"- {copilot_notice}",
             "- Validação profissional é obrigatória.",
             "- Este memorial não afirma conformidade completa com a NBR 5410.",
-            f"- {format_report_sentence(memorial.aviso_dados_protegidos)}",
+            f"- {protected_notice}",
             (
                 "- PDF, IA, banco de dados e interface não são executados por "
                 "esta renderização."

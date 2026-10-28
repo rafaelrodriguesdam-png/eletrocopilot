@@ -100,3 +100,15 @@ def test_reports_page_hides_derived_outputs_when_results_are_stale() -> None:
     )
 
     assert app.exception == []
+
+
+def test_reports_page_preserves_environment_name_in_ledger() -> None:
+    app = start_app()
+    app = add_environment(app, "Sala de estar... | teste")
+    app = generate_results(app)
+    app = _open_reports_page(app)
+
+    markdown = "\n".join(element.value for element in app.markdown)
+    assert r"Previsao de carga - Sala de estar... \| teste" in markdown
+    assert "Sala de estár" not in markdown
+    assert app.exception == []

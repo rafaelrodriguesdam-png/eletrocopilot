@@ -563,9 +563,10 @@ def _sum_quantity(items: tuple[PreliminaryMaterialItem, ...]) -> int:
 
 
 def _strip_specific_load_prefix(value: str) -> str:
-    return value.removeprefix("Carga especifica/TUE - ").removeprefix(
-        "Carga específica/TUE - "
-    )
+    for prefix in ("Carga especifica/TUE - ", "Carga específica/TUE - "):
+        if value.startswith(prefix):
+            return value[len(prefix) :]
+    return value
 
 
 def _format_circuit_description(item: PreliminaryMaterialItem) -> str:
