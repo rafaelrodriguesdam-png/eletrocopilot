@@ -1709,6 +1709,16 @@ def _render_environment_input(
                 "As cargas específicas deste ambiente são editadas na seção "
                 "Cargas específicas cadastradas."
             )
+            if any(
+                measurement != _decimal_from_number(float(measurement))
+                for measurement in (
+                    current_environment.area_m2,
+                    current_environment.perimetro_m,
+                )
+            ):
+                st.caption(
+                    "Medidas não alteradas preservam a precisão original do projeto."
+                )
 
         col_name, col_type = st.columns(2)
         with col_name:
@@ -1752,7 +1762,8 @@ def _render_environment_input(
                     ),
                     step=0.5,
                     key=f"environment_area_{form_suffix}",
-                )
+                ),
+                original=(current_environment.area_m2 if current_environment else None),
             )
         with col_perimeter:
             perimeter = _decimal_from_number(
@@ -1766,7 +1777,10 @@ def _render_environment_input(
                     ),
                     step=0.5,
                     key=f"environment_perimeter_{form_suffix}",
-                )
+                ),
+                original=(
+                    current_environment.perimetro_m if current_environment else None
+                ),
             )
 
         declared_points = st.number_input(
@@ -3725,7 +3739,13 @@ def _show_unexpected_error(
     st.error(safe_unexpected_error_message(operation))
 
 
-def _decimal_from_number(value: int | float) -> Decimal:
+def _decimal_from_number(
+    value: int | float, *, original: Decimal | None = None
+) -> Decimal:
+    """Preserve an unchanged Decimal input across its float widget projection."""
+
+    if original is not None and value == float(original):
+        return original
     return Decimal(str(value))
 
 
