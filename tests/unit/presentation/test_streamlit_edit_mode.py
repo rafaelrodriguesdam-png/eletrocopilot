@@ -227,17 +227,23 @@ def _click_button(app: AppTest, label_key: str) -> AppTest:
 
 def _set_text_input(app: AppTest, label_key: str, value: str) -> AppTest:
     text_input = _last_element_by_label(app.text_input, label_key)
-    return text_input.set_value(value).run(timeout=20)
+    # Form values are submitted together, as in the browser.
+    text_input.set_value(value)
+    return app if text_input.form_id else text_input.run(timeout=20)
 
 
 def _set_number_input(app: AppTest, label_key: str, value: int | float) -> AppTest:
     number_input = _last_element_by_label(app.number_input, label_key)
-    return number_input.set_value(value).run(timeout=20)
+    # Form values are submitted together, as in the browser.
+    number_input.set_value(value)
+    return app if number_input.form_id else number_input.run(timeout=20)
 
 
 def _set_selectbox(app: AppTest, label_key: str, value: int) -> AppTest:
     selectbox = _last_element_by_label(app.selectbox, label_key)
-    return selectbox.set_value(value).run(timeout=20)
+    # Form values are submitted together, as in the browser.
+    selectbox.set_value(value)
+    return app if selectbox.form_id else selectbox.run(timeout=20)
 
 
 def _text_input_value(app: AppTest, label_key: str) -> str:
