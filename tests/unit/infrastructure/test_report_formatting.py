@@ -1,6 +1,6 @@
 """Tests for user-facing report formatting helpers."""
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta, timezone, tzinfo
 from decimal import Decimal
 from html import unescape
 
@@ -24,7 +24,7 @@ from eletrocopilot.infrastructure.reports.formatting import (
 def test_format_datetime_br_uses_deterministic_brazilian_pattern() -> None:
     generated_at = datetime(2026, 7, 12, 21, 45, tzinfo=UTC)
 
-    assert format_datetime_br(generated_at) == "12/07/2026 às 21:45"
+    assert format_datetime_br(generated_at) == "12/07/2026 às 21:45 UTC"
     assert format_datetime_br(None) == "Não informado"
 
 
@@ -284,3 +284,69 @@ def _count_unescaped_pipes(value: str) -> int:
             count += 1
         escaped = False
     return count
+
+
+class _UnknownOffset(tzinfo):
+    """A timezone object that intentionally provides no offset."""
+
+    def utcoffset(self, dt: datetime | None) -> None:
+        return None
+
+    def dst(self, dt: datetime | None) -> None:
+        return None
+
+    def tzname(self, dt: datetime | None) -> None:
+        return None
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    (
+        (datetime(2026, 10, 28, 1, 48, tzinfo=UTC), "28/10/2026 às 01:48 UTC"),
+        (
+            datetime(2026, 10, 27, 22, 48, tzinfo=timezone(timedelta(hours=-3))),
+            "28/10/2026 às 01:48 UTC",
+        ),
+        (
+            datetime(
+                2026, 1, 1, 1, 15, tzinfo=timezone(timedelta(hours=5, minutes=30))
+            ),
+            "31/12/2025 às 19:45 UTC",
+        ),
+        (
+            datetime(2025, 12, 31, 23, 30, tzinfo=timezone(timedelta(hours=-3))),
+            "01/01/2026 às 02:30 UTC",
+        ),
+        (
+            datetime(2026, 3, 1, 0, 15, tzinfo=timezone(timedelta(hours=1))),
+            "28/02/2026 às 23:15 UTC",
+        ),
+        (
+            datetime(2024, 3, 1, 0, 15, tzinfo=timezone(timedelta(hours=1))),
+            "29/02/2024 às 23:15 UTC",
+        ),
+        (
+            datetime(2026, 10, 28, 1, 48, 59, 999999, tzinfo=UTC),
+            "28/10/2026 às 01:48 UTC",
+        ),
+        (datetime(2026, 10, 28, 1, 48), "28/10/2026 às 01:48 (fuso não informado)"),
+        (
+            datetime(2026, 10, 28, 1, 48, tzinfo=_UnknownOffset()),
+            "28/10/2026 às 01:48 (fuso não informado)",
+        ),
+        (None, "Não informado"),
+    ),
+)
+def test_report_datetime_has_explicit_timezone(
+    value: datetime | None,
+    expected: str,
+) -> None:
+    assert format_datetime_br(value) == expected
+
+
+def test_report_datetime_is_identical_for_same_instant_with_different_offsets() -> None:
+    utc = datetime(2026, 10, 28, 1, 48, tzinfo=UTC)
+    minus_three = datetime(2026, 10, 27, 22, 48, tzinfo=timezone(timedelta(hours=-3)))
+    assert utc == minus_three
+    assert format_datetime_br(utc) == format_datetime_br(minus_three)
+    assert format_datetime_br(utc) == "28/10/2026 às 01:48 UTC"

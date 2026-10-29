@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Sequence
-from datetime import datetime
+from datetime import UTC, datetime
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from enum import StrEnum
 
@@ -185,11 +185,13 @@ def format_integer_br(value: Decimal | int | str) -> str:
 
 
 def format_datetime_br(value: datetime | None) -> str:
-    """Format a deterministic datetime for user-facing Brazilian reports."""
+    """Display known instants in UTC without assuming a zone for naive values."""
 
     if value is None:
         return "Não informado"
-    return value.strftime("%d/%m/%Y às %H:%M")
+    if value.utcoffset() is None:
+        return value.strftime("%d/%m/%Y às %H:%M (fuso não informado)")
+    return value.astimezone(UTC).strftime("%d/%m/%Y às %H:%M UTC")
 
 
 def pluralize_pt(quantity: int, singular: str, plural: str | None = None) -> str:

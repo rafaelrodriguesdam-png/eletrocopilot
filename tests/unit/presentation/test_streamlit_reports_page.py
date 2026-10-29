@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from streamlit.testing.v1 import AppTest
 from streamlit_app_test_helpers import (
     add_environment,
@@ -111,4 +113,15 @@ def test_reports_page_preserves_environment_name_in_ledger() -> None:
     markdown = "\n".join(element.value for element in app.markdown)
     assert r"Previsao de carga - Sala de estar... \| teste" in markdown
     assert "Sala de estár" not in markdown
+    assert app.exception == []
+
+
+def test_reports_page_identifies_generation_time_as_utc() -> None:
+    app = start_app()
+    app = add_environment(app, "Sala fictícia EC-05")
+    app = generate_results(app)
+    app = _open_reports_page(app)
+
+    markdown = "\n".join(element.value for element in app.markdown)
+    assert re.search(r"Gerado em: \d{2}/\d{2}/\d{4} às \d{2}:\d{2} UTC\.", markdown)
     assert app.exception == []

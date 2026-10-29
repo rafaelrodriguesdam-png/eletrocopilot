@@ -284,3 +284,18 @@ projeto elétrico.
   Não aplicar corretor genérico para compensar isso. Rótulos de enum e avisos
   internos explicitamente identificados mantêm sua apresentação própria.
 - Esta correção não altera cálculos, schema, dependências ou proteção Markdown/CSV.
+
+
+## Fuso da data de geração (EC-05)
+
+- Gerar um projeto fictício e abrir o relatório consolidado em relatórios/exportação.
+- Conferir `Gerado em: DD/MM/AAAA às HH:MM UTC`.
+- UTC é o horário de referência da apresentação. O dia pode diferir do calendário
+  local brasileiro; o rótulo deve estar sempre visível para evitar ambiguidade.
+- Datas técnicas com outro offset conhecido representam o mesmo instante em UTC.
+- Se a origem fornecer datetime sem offset conhecido, mostrar
+  `(fuso não informado)`, preservando data/hora recebidas sem presumir um fuso.
+- Ausência de data permanece `Não informado`. A apresentação exibe minutos sem
+  arredondar os segundos.
+- Não alterar JSON, assinatura estrutural ou instantes técnicos para mudar a
+  apresentação da data. A escolha de fuso local não faz parte desta fase.

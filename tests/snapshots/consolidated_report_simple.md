@@ -3,7 +3,7 @@
 ## 1. Identificação do projeto
 
 - Nome do projeto: Casa Relatorios.
-- Gerado em: 10/07/2026 às 12:00.
+- Gerado em: 10/07/2026 às 12:00 UTC.
 - Tensão padrão: 127 V.
 - Ambientes cadastrados: 2 ambientes.
 - Cargas específicas/TUE cadastradas: 1 carga específica.

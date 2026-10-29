@@ -1,7 +1,7 @@
 """Integration tests for consolidated report packages."""
 
-from dataclasses import dataclass
-from datetime import UTC, datetime
+from dataclasses import dataclass, replace
+from datetime import UTC, datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 
@@ -179,7 +179,7 @@ def test_markdown_consolidado_corresponde_ao_snapshot_esperado(
             "por este relatório."
         ),
         "Seção do condutor: não dimensionada.",
-        "Gerado em: 10/07/2026 às 12:00.",
+        "Gerado em: 10/07/2026 às 12:00 UTC.",
     ),
 )
 def test_snapshot_consolidado_contem_contrato_essencial(
@@ -439,7 +439,7 @@ def test_markdown_consolidado_contem_memorial_e_lista(
     assert "### Calculation Ledger" in markdown
     assert "### 9.1 Pontos previstos" in markdown
     assert "Forno eletrico" in markdown
-    assert "10/07/2026 às 12:00" in markdown
+    assert "10/07/2026 às 12:00 UTC" in markdown
     assert FIXED_GENERATED_AT.isoformat() not in markdown
     assert "Lista de Materiais Inicial" not in markdown
 
@@ -488,3 +488,31 @@ def _section_between(markdown: str, start: str, end: str) -> str:
     end_index = _section_index(markdown, end)
     assert start_index < end_index
     return markdown[start_index:end_index]
+
+
+@pytest.mark.parametrize(
+    ("timestamp", "expected"),
+    (
+        (datetime(2026, 10, 28, 1, 48, tzinfo=UTC), "28/10/2026 às 01:48 UTC"),
+        (
+            datetime(2026, 10, 27, 22, 48, tzinfo=timezone(timedelta(hours=-3))),
+            "28/10/2026 às 01:48 UTC",
+        ),
+        (datetime(2026, 10, 28, 1, 48), "28/10/2026 às 01:48 (fuso não informado)"),
+        (None, "Não informado"),
+    ),
+)
+def test_report_renders_timezone_without_mutating_source_timestamp(
+    report_package_scenario: ReportPackageScenario,
+    timestamp: datetime | None,
+    expected: str,
+) -> None:
+    original = report_package_scenario.pacote
+    package = replace(original, gerado_em=timestamp)
+    rendered = renderizar_pacote_relatorios_markdown(package)
+    assert f"- Gerado em: {expected}." in rendered
+    assert package.gerado_em is timestamp
+    assert original.gerado_em is FIXED_GENERATED_AT
+    assert package.projeto is original.projeto
+    assert package.memorial_calculo is original.memorial_calculo
+    assert package.lista_materiais is original.lista_materiais
