@@ -299,3 +299,17 @@ projeto elétrico.
   arredondar os segundos.
 - Não alterar JSON, assinatura estrutural ou instantes técnicos para mudar a
   apresentação da data. A escolha de fuso local não faz parte desta fase.
+
+
+## Limite de importação JSON (EC-06)
+
+- Abrir `Carregar projeto JSON local` na visão geral e na página Projeto.
+- Conferir o aviso `Limite: 1 MiB (1.048.576 bytes) por arquivo JSON.` antes do envio.
+- O componente pode usar o rótulo nativo `1MB`; o aviso em português informa os bytes.
+- Importar um JSON fictício pequeno e conferir os dados, sem alterar resultados
+  ou plano existentes quando a entrada for rejeitada.
+- O teto do arquivo continua 1 MiB. O servidor usa configuração 2 como margem para
+  o formulário multipart; isso não autoriza arquivos de 2 MiB na aplicação.
+- Verificar teto exato, teto+1, rejeição pré-leitura e pré-parse somente em testes
+  locais controlados. Não medir consumo de memória nem realizar upload ofensivo
+  no beta. Não presumir proteção completa apenas pelo controle do componente.

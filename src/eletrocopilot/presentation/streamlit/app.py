@@ -1202,9 +1202,11 @@ def _render_json_import() -> None:
             "O arquivo não deve conter PDF, norma, senha, token ou resultado "
             "calculado."
         )
+        st.caption("Limite: 1 MiB (1.048.576 bytes) por arquivo JSON.")
         uploaded_file = st.file_uploader(
             "Importar projeto JSON",
             type=("json",),
+            max_upload_size=1,
             key=_PROJECT_JSON_UPLOAD_STATE_KEY,
             help=(
                 "Carrega nome do projeto, tensão, sistema de alimentação quando "

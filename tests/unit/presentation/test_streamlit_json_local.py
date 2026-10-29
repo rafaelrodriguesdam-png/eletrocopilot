@@ -4,14 +4,19 @@ from __future__ import annotations
 
 import json
 import sys
+import tomllib
+from contextlib import nullcontext
 from dataclasses import replace
 from decimal import Decimal
+from importlib import import_module
 from pathlib import Path
 from typing import Any, cast
+from unittest.mock import MagicMock
 
 import pytest
 from streamlit.testing.v1 import AppTest
 from streamlit_app_test_helpers import (
+    CIRCUIT_CONNECTION_PLAN_STATE_KEY,
     RESULT_STATE_KEY,
     generate_results,
     generated_signature,
@@ -21,7 +26,8 @@ from streamlit_app_test_helpers import (
 )
 
 import eletrocopilot.presentation.streamlit.json_local as json_local_module
-from eletrocopilot.domain.enums import TipoAmbiente, TipoCarga
+from eletrocopilot.domain.entities import LigacaoCircuito
+from eletrocopilot.domain.enums import FaseAlimentacao, TipoAmbiente, TipoCarga
 from eletrocopilot.domain.numeric_safety import (
     MAX_AMBIENT_TEMPERATURE_C,
     MAX_LOAD_QUANTITY,
@@ -42,6 +48,10 @@ from eletrocopilot.presentation.streamlit import (
     remove_streamlit_environment,
     remove_streamlit_load,
     replace_streamlit_environment,
+)
+from eletrocopilot.presentation.streamlit.circuit_connections import (
+    StreamlitCircuitConnectionSelection,
+    build_streamlit_circuit_connection_plan,
 )
 from eletrocopilot.presentation.streamlit.json_compatibility import (
     JsonCompatibilityError,
@@ -1314,6 +1324,26 @@ def test_streamlit_oversized_json_import_preserves_session_state() -> None:
     ).run(timeout=10)
     app = _click_button(app, "Carregar JSON importado")
     app = generate_results(app)
+    flow = result(app)
+    supply = flow.projeto.sistema_alimentacao
+    assert supply is not None
+    before_plan = build_streamlit_circuit_connection_plan(
+        divisao=flow.divisao_circuitos,
+        sistema=supply,
+        selecoes=(
+            StreamlitCircuitConnectionSelection(
+                identificacao_circuito=flow.divisao_circuitos.circuitos[
+                    0
+                ].identificacao,
+                ligacao=LigacaoCircuito(
+                    fases_utilizadas=(FaseAlimentacao.FASE_1,),
+                    neutro_utilizado=True,
+                ),
+            ),
+        ),
+    )
+    app.session_state[CIRCUIT_CONNECTION_PLAN_STATE_KEY] = before_plan
+    app.run(timeout=10)
     before_name = app.session_state["eletrocopilot_streamlit_project_name"]
     before_environments = tuple(
         environment.nome
@@ -1338,6 +1368,7 @@ def test_streamlit_oversized_json_import_preserves_session_state() -> None:
         for environment in app.session_state["eletrocopilot_streamlit_environments"]
     )
 
+    assert app.session_state[CIRCUIT_CONNECTION_PLAN_STATE_KEY] == before_plan
     assert after_name == before_name
     assert after_environments == before_environments
     assert app.session_state[PENDING_PROJECT_INPUT_LOAD_STATE_KEY] is None
@@ -1460,3 +1491,55 @@ def _click_button(app: AppTest, label: str) -> AppTest:
     labels = [button.label for button in app.button]
     msg = f"Botao nao encontrado: {label}. Disponiveis: {labels}"
     raise AssertionError(msg)
+
+
+@pytest.mark.parametrize("page", ("overview.py", "project.py"))
+def test_json_uploader_advertises_exact_one_mib_limit(page: str) -> None:
+    app = AppTest.from_file(str(PROJECT_ROOT / "streamlit_app.py")).run(timeout=10)
+    app = app.switch_page(f"src/eletrocopilot/presentation/streamlit/pages/{page}").run(
+        timeout=10
+    )
+    assert (
+        app.file_uploader[0].proto.max_upload_size_mb * 1024**2 == MAX_JSON_UPLOAD_BYTES
+    )
+    text = "\n".join(element.value for element in app.caption)
+    assert "Limite: 1 MiB (1.048.576 bytes) por arquivo JSON." in text
+    assert app.exception == []
+
+
+def test_json_upload_server_config_reserves_multipart_margin() -> None:
+    config = tomllib.loads((PROJECT_ROOT / ".streamlit/config.toml").read_text())
+    assert config["server"]["maxUploadSize"] == 2
+    assert config["client"]["toolbarMode"] == "minimal"
+
+
+def test_valid_utf8_json_import_at_exact_byte_limit() -> None:
+    project = replace(_sample_project(), nome="Projeto fictício — São José")
+    payload = export_streamlit_project_to_json(project).encode("utf-8")
+    assert len(payload) > len(payload.decode("utf-8"))
+    padded = payload + b" " * (MAX_JSON_UPLOAD_BYTES - len(payload))
+    assert len(padded) == MAX_JSON_UPLOAD_BYTES
+    assert import_streamlit_project_from_json(padded) == project
+    _assert_rejected(padded + b" ", "json.arquivo", "1 MiB")
+
+
+def test_oversized_json_is_rejected_before_decoding() -> None:
+    _assert_rejected(b"\xff" * (MAX_JSON_UPLOAD_BYTES + 1), "json.arquivo", "1 MiB")
+
+
+def test_json_import_rejects_metadata_before_reading_body(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    module = import_module("eletrocopilot.presentation.streamlit.app")
+    uploaded = MagicMock(size=MAX_JSON_UPLOAD_BYTES + 1)
+    uploaded.getvalue.side_effect = AssertionError("body must not be read")
+    warning = MagicMock()
+    monkeypatch.setattr(module.st, "expander", lambda *_a, **_k: nullcontext())
+    for name in ("subheader", "caption"):
+        monkeypatch.setattr(module.st, name, MagicMock())
+    monkeypatch.setattr(module.st, "file_uploader", MagicMock(return_value=uploaded))
+    monkeypatch.setattr(module.st, "button", MagicMock(return_value=True))
+    monkeypatch.setattr(module.st, "warning", warning)
+    module._render_json_import()
+    uploaded.getvalue.assert_not_called()
+    assert any("1 MiB" in str(call) for call in warning.call_args_list)
