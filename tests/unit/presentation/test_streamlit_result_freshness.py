@@ -225,6 +225,10 @@ def test_valid_json_import_after_generation_clears_result_and_signature() -> Non
     app = upload_json(app, payload, name="valido-pos-geracao.json")
     app = import_uploaded_json(app)
 
+    assert environment_names(app) == ("Sala",)
+    assert RESULT_STATE_KEY in app.session_state
+    app = click_button(app, "confirmar substituicao")
+
     assert environment_names(app) == ("Quarto importado",)
     assert specific_load_names(app) == ("Ar-condicionado",)
     assert RESULT_STATE_KEY not in app.session_state

@@ -87,6 +87,9 @@ def test_json_import_clears_pending_demo_confirmation_and_preserves_imported_dat
     app = upload_json(app, payload, name="manual.json")
     app = import_uploaded_json(app)
 
+    assert demo_confirmation_pending(app)
+    app = click_button(app, "confirmar substituicao")
+
     assert not demo_confirmation_pending(app)
     assert environment_names(app) == ("Sala",)
     assert specific_load_names(app) == ("Forno",)

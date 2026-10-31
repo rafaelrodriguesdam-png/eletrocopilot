@@ -7,6 +7,7 @@ import json
 from streamlit_app_test_helpers import (
     add_environment,
     add_specific_load,
+    click_button,
     environment_names,
     export_current_project_json,
     generate_results,
@@ -94,6 +95,9 @@ def test_malformed_json_import_keeps_previous_project_and_can_recover() -> None:
 
     app = upload_json(app, valid_payload, name="valido.json")
     app = import_uploaded_json(app)
+
+    assert not text_contains(app, "projeto json importado com sucesso")
+    app = click_button(app, "confirmar substituicao")
 
     assert environment_names(app) == ("Sala preservada",)
     assert text_contains(app, "projeto json importado com sucesso")

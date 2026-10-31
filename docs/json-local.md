@@ -124,3 +124,25 @@ O contrato `1.4` é o corrente.
 
 JSON local não substitui banco de dados, backup externo nem validação
 profissional do projeto elétrico.
+
+
+## Confirmação de substituição (EC-08)
+
+Em Visão geral e Projeto, `Carregar JSON importado` valida primeiro o arquivo.
+Em uma sessão inicial sem trabalho, o carregamento continua direto. Quando há
+ambientes, alimentação, plano, resultados ou dados gerais/critérios diferentes
+dos padrões, é preciso clicar em `Confirmar substituição`.
+
+Antes de confirmar, é possível `Baixar backup do projeto atual` ou
+`Cancelar importação`. Aguardar, cancelar ou baixar o backup preserva os dados
+atuais. O backup usa o exportador existente: contém entradas e o plano manual
+suportado, sem resultados calculados nem edições ainda não salvas. Se os dados
+não forem exportáveis, o aplicativo informa a indisponibilidade; a pessoa pode
+cancelar ou confirmar sem backup.
+
+Trocar/remover o arquivo ou alterar o projeto/plano invalida a confirmação
+apresentada. Solicite o carregamento novamente para revisar o estado atual.
+Uma edição de ambiente ou carga em andamento precisa ser salva ou cancelada
+pelos controles existentes antes da substituição. A confirmação agenda uma
+única carga e limpa resultados derivados; gere-os novamente para revisar o
+projeto importado. O limite permanece 1 MiB e o schema permanece 1.4.

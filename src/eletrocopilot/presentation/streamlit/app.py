@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from decimal import Decimal
+from hashlib import sha256
 from typing import cast
+from uuid import uuid4
 
 import streamlit as st
 
@@ -145,6 +147,11 @@ from eletrocopilot.presentation.streamlit.state import (
     environments as environments_state,
 )
 from eletrocopilot.presentation.streamlit.state import flash as flash_state
+from eletrocopilot.presentation.streamlit.state.json_replacement import (
+    CANDIDATE_STATE_KEY,
+    JsonReplacementCandidate,
+    ReplacementContext,
+)
 from eletrocopilot.presentation.streamlit.technical_state_presenter import (
     StreamlitPost24CTechnicalStateView,
     build_streamlit_post_24c_technical_state_view,
@@ -282,6 +289,7 @@ def main() -> None:
     _initialize_session_state()
     _apply_pending_project_input_load()
     _render_sidebar(_environment_state())
+    _invalidate_json_replacement_if_changed()
     run_navigation()
 
 
@@ -1153,11 +1161,13 @@ def _apply_pending_project_input_load() -> None:
 
 
 def _load_demo_project(project: StreamlitProjectInput) -> None:
+    st.session_state.pop(CANDIDATE_STATE_KEY, None)
     st.session_state[_PENDING_PROJECT_INPUT_LOAD_STATE_KEY] = project
     st.session_state[_PENDING_CIRCUIT_CONNECTION_PLAN_LOAD_STATE_KEY] = None
 
 
 def _load_project_input(project: StreamlitProjectInput) -> None:
+    st.session_state.pop(CANDIDATE_STATE_KEY, None)
     st.session_state[_PROJECT_NAME_STATE_KEY] = project.nome
     st.session_state[_PROJECT_VOLTAGE_STATE_KEY] = float(project.tensao_padrao_v)
     environments_state.set_environment_state(
@@ -1216,48 +1226,165 @@ def _render_json_import() -> None:
             width="stretch",
         )
         if uploaded_file is None:
+            st.session_state.pop(CANDIDATE_STATE_KEY, None)
             return
 
-        if st.button("Carregar JSON importado", icon=":material/upload_file:"):
-            try:
-                validate_json_uploaded_file_size(uploaded_file.size)
-                imported_bundle = import_streamlit_project_bundle_from_json(
-                    uploaded_file.getvalue()
-                )
-            except StreamlitInputValidationError as exc:
-                _show_validation_issues(exc.issues)
+        requested = st.button("Carregar JSON importado", icon=":material/upload_file:")
+        candidate = cast(
+            JsonReplacementCandidate | None,
+            st.session_state.get(CANDIDATE_STATE_KEY),
+        )
+        if not requested and candidate is None:
+            return
+
+        try:
+            validate_json_uploaded_file_size(uploaded_file.size)
+            payload = uploaded_file.getvalue()
+            upload_identity = (uploaded_file.file_id, sha256(payload).hexdigest())
+            if requested:
+                # A new request never reuses an earlier confirmation control.
+                st.session_state.pop(CANDIDATE_STATE_KEY, None)
+                candidate = None
+                imported_bundle = import_streamlit_project_bundle_from_json(payload)
+        except StreamlitInputValidationError as exc:
+            st.session_state.pop(CANDIDATE_STATE_KEY, None)
+            _show_validation_issues(exc.issues)
+            return
+        except Exception as exc:
+            st.session_state.pop(CANDIDATE_STATE_KEY, None)
+            _show_unexpected_error(PresentationOperation.IMPORT_PROJECT_JSON, exc)
+            return
+
+        context = _json_replacement_context()
+        if candidate is not None and (
+            candidate.upload_identity != upload_identity or candidate.context != context
+        ):
+            st.session_state.pop(CANDIDATE_STATE_KEY, None)
+            candidate = None
+            st.info(
+                "Arquivo ou projeto alterado. Clique em Carregar JSON importado "
+                "novamente."
+            )
+
+        if _has_active_edit(_environment_state()):
+            st.session_state.pop(CANDIDATE_STATE_KEY, None)
+            st.warning(
+                "Salve ou cancele a edição em andamento antes de importar o JSON."
+            )
+            return
+
+        if requested and context.has_work:
+            candidate = JsonReplacementCandidate(
+                bundle=imported_bundle,
+                upload_identity=upload_identity,
+                context=context,
+                token=uuid4().hex,
+            )
+            st.session_state[CANDIDATE_STATE_KEY] = candidate
+
+        if candidate is not None:
+            st.warning(
+                "O carregamento substituirá as entradas e o plano do projeto atual "
+                "e descartará os resultados calculados. Confirme para continuar."
+            )
+            _render_json_replacement_backup(context)
+            if st.button("Cancelar importação", key=f"json_cancel_{candidate.token}"):
+                st.session_state.pop(CANDIDATE_STATE_KEY, None)
+                st.rerun()
+            if not st.button(
+                "Confirmar substituição",
+                key=f"json_confirm_{candidate.token}",
+                type="primary",
+            ):
                 return
-            except Exception as exc:
-                _show_unexpected_error(
-                    PresentationOperation.IMPORT_PROJECT_JSON,
-                    exc,
-                )
+            # Recheck immediately before scheduling; reruns alone never confirm.
+            if candidate.context != _json_replacement_context():
+                st.session_state.pop(CANDIDATE_STATE_KEY, None)
                 return
+            imported_bundle = candidate.bundle
+        elif not requested:
+            return
 
-            st.session_state[_PENDING_PROJECT_INPUT_LOAD_STATE_KEY] = (
-                imported_bundle.project
+        st.session_state.pop(CANDIDATE_STATE_KEY, None)
+        st.session_state[_PENDING_PROJECT_INPUT_LOAD_STATE_KEY] = (
+            imported_bundle.project
+        )
+        st.session_state[_PENDING_CIRCUIT_CONNECTION_PLAN_LOAD_STATE_KEY] = (
+            imported_bundle.plano_ligacoes_circuitos
+        )
+        if imported_bundle.plano_ligacoes_circuitos is None:
+            message = (
+                "Projeto JSON importado com sucesso. Revise os dados "
+                "antes de gerar resultados."
             )
-            st.session_state[_PENDING_CIRCUIT_CONNECTION_PLAN_LOAD_STATE_KEY] = (
-                imported_bundle.plano_ligacoes_circuitos
+        else:
+            message = (
+                "Projeto JSON e plano manual de ligações importados. "
+                "Gere os resultados para verificar se o plano continua "
+                "atualizado para a divisão e alimentação carregadas."
             )
+        _set_flash_message("success", message)
+        st.rerun()
 
-            if imported_bundle.plano_ligacoes_circuitos is None:
-                message = (
-                    "Projeto JSON importado com sucesso. Revise os dados "
-                    "antes de gerar resultados."
-                )
-            else:
-                message = (
-                    "Projeto JSON e plano manual de ligações importados. "
-                    "Gere os resultados para verificar se o plano continua "
-                    "atualizado para a divisão e alimentação carregadas."
-                )
 
-            _set_flash_message(
-                "success",
-                message,
-            )
-            st.rerun()
+def _json_replacement_context() -> ReplacementContext:
+    project_name, voltage, criteria = _current_project_controls()
+    return ReplacementContext(
+        project=_build_current_project_input(
+            project_name, voltage, criteria, _environment_state()
+        ),
+        plan=_current_circuit_connection_plan(),
+        result=cast(
+            StreamlitFlowResult | None, st.session_state.get(_RESULT_STATE_KEY)
+        ),
+        signature=cast(
+            StreamlitProjectInputSignature | None,
+            st.session_state.get(_RESULT_INPUT_SIGNATURE_STATE_KEY),
+        ),
+    )
+
+
+def _invalidate_json_replacement_if_changed() -> None:
+    candidate = cast(
+        JsonReplacementCandidate | None, st.session_state.get(CANDIDATE_STATE_KEY)
+    )
+    if candidate is not None and (
+        candidate.context != _json_replacement_context()
+        or _has_active_edit(_environment_state())
+    ):
+        st.session_state.pop(CANDIDATE_STATE_KEY, None)
+
+
+def _render_json_replacement_backup(context: ReplacementContext) -> None:
+    st.caption(
+        "O backup salva as entradas e o plano manual suportado pelo exportador. "
+        "Não inclui resultados calculados nem edições ainda não salvas. "
+        "Baixar o backup não confirma a substituição."
+    )
+    try:
+        payload = export_streamlit_project_to_json(
+            context.project, plano_ligacoes_circuitos=context.plan
+        ).encode("utf-8")
+    except StreamlitInputValidationError as exc:
+        st.warning(
+            "Backup indisponível: os dados atuais não atendem aos requisitos "
+            "da exportação JSON. Você pode cancelar ou confirmar sem backup."
+        )
+        _show_validation_issues(exc.issues)
+        return
+    except Exception as exc:
+        st.warning("Backup indisponível. Você pode cancelar ou confirmar sem backup.")
+        _show_unexpected_error(PresentationOperation.EXPORT_PROJECT_JSON, exc)
+        return
+    st.download_button(
+        "Baixar backup do projeto atual",
+        data=payload,
+        file_name=STREAMLIT_PROJECT_JSON_FILE_NAME,
+        mime=STREAMLIT_PROJECT_JSON_MIME_TYPE,
+        icon=":material/download:",
+        on_click="ignore",
+        key="json_replacement_backup",
+    )
 
 
 def _render_json_export(

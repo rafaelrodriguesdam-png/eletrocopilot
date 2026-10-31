@@ -313,3 +313,29 @@ projeto elétrico.
 - Verificar teto exato, teto+1, rejeição pré-leitura e pré-parse somente em testes
   locais controlados. Não medir consumo de memória nem realizar upload ofensivo
   no beta. Não presumir proteção completa apenas pelo controle do componente.
+
+
+## Confirmação de importação JSON (EC-08)
+
+Roteiro para a versão com EC-08; o beta ainda exige integração e implantação
+autorizadas. Executar com dados fictícios pequenos nas páginas Visão geral e
+Projeto:
+
+1. Em sessão inicial, carregar JSON válido e conferir importação direta.
+2. Personalizar somente o nome (sem ambientes), solicitar outro JSON e conferir
+   confirmação e orientação sobre backup indisponível quando não exportável.
+3. Com ambientes, resultados e plano manual, solicitar outro JSON. Conferir que
+   nada mudou; baixar backup e reimportá-lo em outra sessão para conferir entradas
+   e plano. O download não deve confirmar. O backup não contém resultados.
+4. Cancelar e conferir entradas, plano, resultados e estado de edição.
+5. Solicitar novamente; trocar/remover o arquivo e verificar que a confirmação
+   antiga desaparece. Alterar nome, critérios ou plano e repetir a checagem.
+6. Em edição de ambiente/carga, digitar um rascunho sem salvar e tentar importar:
+   exigir salvar/cancelar a edição, preservando o texto. Esta checagem no navegador
+   complementa AppTest, que não reproduz os buffers de formulário no cliente.
+7. Confirmar explicitamente: conferir novo projeto/plano e ausência de resultados
+   anteriores. Alterar um dado e provocar rerun: o JSON antigo não deve reaplicar.
+8. Enviar JSON inválido: conferir mensagem segura e preservação do estado.
+
+AppTest cobre transições de estado, identidade de upload e cliques obsoletos,
+mas não prova o download no navegador nem substitui QA visual do beta.

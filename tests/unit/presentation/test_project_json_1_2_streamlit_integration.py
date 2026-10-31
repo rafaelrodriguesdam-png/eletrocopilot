@@ -209,5 +209,8 @@ def test_import_without_plan_clears_previous_session_plan() -> None:
         json.dumps(data).encode("utf-8"),
     )
 
+    assert circuit_connection_plan(app) is not None
+    app = click_button(app, "confirmar substituicao")
+
     assert circuit_connection_plan(app) is None
     assert app.exception == []
