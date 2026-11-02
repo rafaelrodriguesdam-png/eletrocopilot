@@ -96,6 +96,7 @@ nav:
   - Governanca de Agentes: governanca-agentes.md
   - Portao de Aprovacao IA: portao-aprovacao-ia.md
   - Beta Remota: beta-remota.md
+  - Encerramento EC-08: encerramento-ec08.md
   - Roteiro para Testadores Beta: roteiro-testadores-beta.md
   - Modelo de Feedback Beta: modelo-feedback-beta.md
   - Checklist Deploy Streamlit: checklist-deploy-streamlit.md

@@ -1,5 +1,10 @@
 # Revisão para publicação — EC-08
 
+> **Estado atualizado em 01/11/2026:** EC-08 integrada pelo PR #66 no commit
+> `f6c8a8b00ad92a1874d40a79d62ff74e8607e076`; CI da main nº 198 aprovada e
+> QA dirigido no beta realizado. Consulte o [encerramento](../../../docs/encerramento-ec08.md).
+> O texto abaixo preserva o checkpoint histórico anterior à publicação.
+
 Data: 31/10/2026. Estado: implementação local; revisão e autorização humanas pendentes.
 Base: `c0d6811f840dca66bbb70e81ca6bf7969225bc2f`.
 Branch remota existente: `feat/confirm-json-project-replacement`.

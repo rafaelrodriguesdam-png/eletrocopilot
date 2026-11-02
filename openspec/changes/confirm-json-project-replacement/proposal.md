@@ -1,5 +1,10 @@
 # EC-08 — Confirmar substituição de projeto por JSON
 
+> **Estado atualizado em 01/11/2026:** EC-08 integrada pelo PR #66 no commit
+> `f6c8a8b00ad92a1874d40a79d62ff74e8607e076`; CI da main nº 198 aprovada e
+> QA dirigido no beta realizado. Consulte o [encerramento](../../../docs/encerramento-ec08.md).
+> O texto abaixo preserva o checkpoint histórico anterior à publicação.
+
 Estado: contrato e criação da branch aprovados. Branch criada na base indicada.
 Implementação local concluída; validações e revisão registradas em review.md.
 Sem commit, PR, integração ou implantação desta fase.

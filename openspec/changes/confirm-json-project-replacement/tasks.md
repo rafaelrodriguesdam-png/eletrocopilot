@@ -9,10 +9,19 @@
 - [x] T3: oferecer backup e mensagens; proteger edição e erros.
 - [x] T4: verificar mudanças de arquivo/projeto/plano e regressões nas duas páginas.
 - [x] Executar verificações, suíte, documentação e whitespace; revisar diff real.
-- [ ] Solicitar autorização específica para commit e PR.
-- [ ] Integrar e testar beta somente após autorização específica.
+- [x] Obter autorização específica e publicar commit/PR #66.
+- [x] Integrar por fast-forward e executar QA dirigido no beta após autorização específica.
 
-## Checkpoint de implementação local — 31/10/2026
+## Encerramento confirmado em 01/11/2026
+
+PR #66 integrado em `f6c8a8b00ad92a1874d40a79d62ff74e8607e076`;
+CI nº 197 e nº 198 aprovadas, com 1.585 testes em cada execução.
+QA dirigido e seus limites em [encerramento](../../../docs/encerramento-ec08.md).
+EC-07 continua pendente. Não houve confirmação direta do SHA do processo no painel.
+
+## Checkpoint histórico de implementação local — 31/10/2026
+
+O registro abaixo descreve o estado anterior à publicação:
 
 Main e branch remota conferidas no SHA base; nenhuma divergência remota.
 Cópia de trabalho extraída do pacote (sem .git); 607 hashes conferidos.

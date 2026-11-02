@@ -38,8 +38,12 @@
 - [x] Backup é exportável e reimportável; download não confirma; falha é segura.
 - [x] Confirmar aplica uma vez e preserva o contrato de resultados/plano.
 - [ ] Rascunhos de edição não são perdidos no navegador: estado retido no
-      servidor testado; buffer de formulário ainda requer QA manual.
+      servidor testado e rascunho de ambiente conferido no beta; QA manual
+      de rascunho de carga não realizado (cobertura automatizada existente).
 - [x] Regressões nas duas páginas, ferramentas, suíte e documentação passam.
-- [ ] Revisão humana do diff antes de commit; beta somente após integração autorizada.
+- [x] Revisão e autorizações humanas recebidas; PR #66 integrado e QA dirigido no beta realizado.
 
 Ver resultados automatizados, evidências e limites em review.md.
+
+Estado de 01/11/2026: integração concluída. O item de rascunhos conserva a
+limitação manual indicada acima; ver [encerramento](../../../docs/encerramento-ec08.md).

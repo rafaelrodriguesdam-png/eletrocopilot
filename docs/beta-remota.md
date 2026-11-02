@@ -1,29 +1,48 @@
-# Beta remota pública
+# Beta remota
 
 ## Estado atual
 
-O EletroCopilot possui uma beta pública no Streamlit Community Cloud:
+O EletroCopilot possui uma beta no Streamlit Community Cloud:
 
 ```text
 https://eletrocopilot-beta.streamlit.app
 ```
 
-O repositório público armazena código e documentação. O Streamlit Community
-Cloud hospeda a interface.
+O repositório privado armazena código e documentação. O Streamlit Community
+Cloud hospeda a interface. A visibilidade do código e o compartilhamento do
+aplicativo são configurações independentes; manter o código privado não comprova
+que o acesso à beta também seja privado.
 
 A beta continua sendo acadêmica, preliminar e não comercial.
 
 ## Configuração registrada
 
-- repositório: público;
+- repositório: privado, reconferido via GitHub em 01/11/2026;
 - branch: `main`;
 - entrypoint: `streamlit_app.py`;
 - Python: `3.13`;
 - dependências: `pyproject.toml` e `uv.lock`;
-- acesso: público;
+- acesso: a beta abriu sem login na sessão de QA de 31/10/2026; a política de
+  compartilhamento e os usuários autorizados não foram confirmados no painel;
 - persistência: somente sessão do Streamlit;
 - banco de dados: inexistente;
 - autenticação própria: inexistente.
+
+## Estado integrado em 01/11/2026
+
+- EC-01 a EC-06 integradas; EC-08 integrada pelo [PR #66](https://github.com/rafaelrodriguesdam-png/eletrocopilot/pull/66).
+- Main em `f6c8a8b00ad92a1874d40a79d62ff74e8607e076`, reconferida em 01/11/2026.
+- [CI da main nº 198](https://github.com/rafaelrodriguesdam-png/eletrocopilot/actions/runs/41262155936) aprovada: 1.585 testes.
+- A EC-08 foi observada no beta em testes dirigidos de importação, cancelamento,
+  backup, substituição e preservação de rascunho de ambiente.
+- EC-07 permanece pendente: os controles operacionais não constituem proteção
+  técnica da main. Manter o repositório privado e sem novos custos.
+
+Ver [encerramento da EC-08](encerramento-ec08.md) para cenários e limites. O painel
+não mostrou o SHA exato do processo implantado; sua correspondência com a main
+é inferida dos registros de inicialização e do comportamento observado. O QA
+registrado não significa execução integral do roteiro abaixo nem garante o
+estado atual de uma sessão do beta.
 
 ## Uso responsável
 

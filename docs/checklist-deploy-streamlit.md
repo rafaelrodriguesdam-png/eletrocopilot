@@ -20,7 +20,9 @@ uv run --frozen streamlit run streamlit_app.py
 A visibilidade do código no GitHub e o compartilhamento do aplicativo no
 Streamlit são configurações independentes.
 
-Conferência operacional em 26/10/2026 (America/Sao_Paulo):
+### Registro histórico — 26/10/2026 (America/Sao_Paulo)
+
+As observações abaixo descrevem a conferência daquela data:
 
 - a API do GitHub informa repositório privado e branch padrão `main`;
 - a branch `main` foi informada como não protegida; a consulta de rulesets
@@ -32,6 +34,23 @@ Conferência operacional em 26/10/2026 (America/Sao_Paulo):
   `146d6cbb96c7951c70581639e815ede42af1570d`. O commit implantado no Streamlit
   ainda não foi confirmado.
 
+### Encerramento da EC-08 — 31/10/2026; reconferência GitHub em 01/11/2026
+
+- [PR #66](https://github.com/rafaelrodriguesdam-png/eletrocopilot/pull/66) integrado por fast-forward.
+- Main em `f6c8a8b00ad92a1874d40a79d62ff74e8607e076`; repositório privado.
+- [CI nº 198](https://github.com/rafaelrodriguesdam-png/eletrocopilot/actions/runs/41262155936): sucesso, 1.585 testes aprovados.
+- Beta reativada após suspensão por inatividade. Painel mostrou inicialização pela
+  main, clonagem e instalação pelo uv.lock; controles da EC-08 foram observados.
+- Testes reais: importação inicial, confirmação nas duas páginas, cancelamento,
+  download e restauração do backup, invalidação por mudança de nome e rascunho
+  de ambiente preservado durante bloqueio de importação.
+- O SHA exato do processo remoto e a política de compartilhamento permanecem sem
+  confirmação direta no painel. Não transferir ao beta a visibilidade do código.
+
+O [encerramento da EC-08](encerramento-ec08.md) distingue o QA dirigido da lista
+completa de pós-deploy. Celular, leitor de tela e repetição remota de todos os
+cenários continuam fora da evidência obtida; não marcar o roteiro inteiro como executado.
+
 Conferir no painel administrativo antes de registrar o deploy como validado:
 
 - repositório associado: `rafaelrodriguesdam-png/eletrocopilot`;
@@ -42,8 +61,9 @@ Conferir no painel administrativo antes de registrar o deploy como validado:
 - configuração de compartilhamento e eventuais usuários autorizados;
 - ausência de secrets desnecessários, sem copiar valores para registros ou capturas.
 
-Os itens acima são verificações pendentes do painel, não configurações remotas
-já confirmadas. O acesso ao código privado não determina quem pode abrir a beta.
+A lista acima é um roteiro de conferência do painel. O encerramento registra
+o que foi observado nesta etapa e as verificações que permanecem pendentes.
+O acesso ao código privado não determina quem pode abrir a beta.
 
 ## Pós-deploy
 
