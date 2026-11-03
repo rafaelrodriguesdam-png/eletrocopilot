@@ -115,6 +115,12 @@ Também é possível exportar os dados de entrada em `eletrocopilot-projeto.json
 e importar esse arquivo depois. O JSON local não é banco de dados e não salva
 resultados calculados, PDFs, normas, senhas ou tabelas normativas.
 
+Depois de gerar resultados válidos, use os botões `Baixar quadro de cargas CSV`,
+`Baixar circuitos CSV`, `Baixar correntes CSV` e `Baixar materiais CSV` para
+exportar as tabelas. A configuração do projeto desativa o download e a cópia
+nativos das tabelas, inclusive nas visualizações tabulares dos gráficos.
+Essa opção não restringe o acesso aos dados exibidos.
+
 ## Documentação
 
 Documentos úteis:

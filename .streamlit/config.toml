@@ -1,5 +1,7 @@
 [client]
 toolbarMode = "minimal"
+# As exportações de tabelas usam os botões CSV oficiais do aplicativo.
+disableDataExport = true
 
 [server]
 # Transporte inclui o envelope multipart. O arquivo JSON continua limitado
