@@ -42,7 +42,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 CSV_BUTTON_LABELS = {
     "Baixar quadro de cargas CSV",
     "Baixar circuitos CSV",
-    "Baixar correntes CSV",
+    "Baixar correntes de referência CSV",
     "Baixar materiais CSV",
 }
 

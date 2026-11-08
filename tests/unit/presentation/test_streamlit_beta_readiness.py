@@ -28,7 +28,7 @@ PRODUCTION_PATHS = (
 CSV_BUTTONS = {
     "baixar quadro de cargas csv",
     "baixar circuitos csv",
-    "baixar correntes csv",
+    "baixar correntes de referencia csv",
     "baixar materiais csv",
 }
 

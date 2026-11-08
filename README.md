@@ -116,8 +116,12 @@ e importar esse arquivo depois. O JSON local não é banco de dados e não salva
 resultados calculados, PDFs, normas, senhas ou tabelas normativas.
 
 Depois de gerar resultados válidos, use os botões `Baixar quadro de cargas CSV`,
-`Baixar circuitos CSV`, `Baixar correntes CSV` e `Baixar materiais CSV` para
-exportar as tabelas. A configuração do projeto desativa o download e a cópia
+`Baixar circuitos CSV`, `Baixar correntes de referência CSV` e `Baixar materiais CSV` para
+exportar as tabelas. O CSV de correntes contém os valores de referência da
+geração dos resultados e não inclui as correntes calculadas pelo plano manual
+de ligações, exibidas em Circuitos e fases.
+
+A configuração do projeto desativa o download e a cópia
 nativos das tabelas, inclusive nas visualizações tabulares dos gráficos.
 Essa opção não restringe o acesso aos dados exibidos.
 

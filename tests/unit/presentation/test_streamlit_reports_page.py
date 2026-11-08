@@ -18,7 +18,7 @@ _PAGE_ROOT = "src/eletrocopilot/presentation/streamlit/pages"
 CSV_BUTTONS = {
     "baixar quadro de cargas csv",
     "baixar circuitos csv",
-    "baixar correntes csv",
+    "baixar correntes de referencia csv",
     "baixar materiais csv",
 }
 

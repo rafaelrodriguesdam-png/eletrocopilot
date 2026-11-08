@@ -2901,6 +2901,11 @@ def _render_csv_exports(result: StreamlitFlowResult) -> None:
             _show_unexpected_error(PresentationOperation.EXPORT_CSV, exc)
             return
 
+        st.caption(
+            "O CSV de correntes contém os valores de referência da geração dos "
+            "resultados. Ele não inclui as correntes calculadas pelo plano manual "
+            "de ligações, exibidas em Circuitos e fases."
+        )
         load_forecast_csv, circuits_csv, currents_csv, materials_csv = csv_payloads
         col_forecast, col_circuits, col_currents, col_materials = st.columns(4)
         col_forecast.download_button(
@@ -2924,7 +2929,7 @@ def _render_csv_exports(result: StreamlitFlowResult) -> None:
             on_click="ignore",
         )
         col_currents.download_button(
-            "Baixar correntes CSV",
+            "Baixar correntes de referência CSV",
             data=currents_csv,
             file_name=CURRENTS_CSV_FILE_NAME,
             mime=STREAMLIT_CSV_MIME_TYPE,
