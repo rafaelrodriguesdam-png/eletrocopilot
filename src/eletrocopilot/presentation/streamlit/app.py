@@ -2907,7 +2907,7 @@ def _render_csv_exports(result: StreamlitFlowResult) -> None:
             "de ligações, exibidas em Circuitos e fases."
         )
         load_forecast_csv, circuits_csv, currents_csv, materials_csv = csv_payloads
-        col_forecast, col_circuits, col_currents, col_materials = st.columns(4)
+        col_forecast, col_circuits = st.columns(2)
         col_forecast.download_button(
             "Baixar quadro de cargas CSV",
             data=load_forecast_csv,
@@ -2928,6 +2928,7 @@ def _render_csv_exports(result: StreamlitFlowResult) -> None:
             key="eletrocopilot_download_circuits_csv",
             on_click="ignore",
         )
+        col_currents, col_materials = st.columns(2)
         col_currents.download_button(
             "Baixar correntes de referência CSV",
             data=currents_csv,

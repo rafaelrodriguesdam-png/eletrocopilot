@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 from streamlit.testing.v1 import AppTest
+from streamlit.testing.v1.element_tree import DownloadButton
 
 from eletrocopilot.domain.enums import TipoAmbiente, TipoCarga
 from eletrocopilot.engineering.materials import (
@@ -346,3 +347,34 @@ def _click_button(app: AppTest, label: str) -> AppTest:
     labels = [button.label for button in app.button]
     msg = f"Botao nao encontrado: {label}. Disponiveis: {labels}"
     raise AssertionError(msg)
+
+
+@pytest.mark.parametrize("page", ["overview", "reports"])
+def test_csv_exports_give_long_labels_half_of_each_row(page: str) -> None:
+    app = AppTest.from_file(str(PROJECT_ROOT / "streamlit_app.py")).run(timeout=20)
+    app = _click_button(app, "Carregar exemplo residencial")
+    app = _click_button(app, "Gerar resultados do projeto")
+    app = app.switch_page(
+        f"src/eletrocopilot/presentation/streamlit/pages/{page}.py"
+    ).run(timeout=20)
+
+    exports = next(
+        expander
+        for expander in app.expander
+        if expander.label == "Exportar tabelas CSV"
+    )
+    rows = [
+        child for child in exports.children.values() if child.type == "flex_container"
+    ]
+    assert [
+        [
+            button.label
+            for button in row.get("download_button")
+            if isinstance(button, DownloadButton)
+        ]
+        for row in rows
+    ] == [
+        ["Baixar quadro de cargas CSV", "Baixar circuitos CSV"],
+        ["Baixar correntes de referência CSV", "Baixar materiais CSV"],
+    ]
+    assert app.exception == []
