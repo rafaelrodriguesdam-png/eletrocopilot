@@ -5,9 +5,10 @@ Assistente técnico para apoiar a organização de projetos elétricos residenci
 O EletroCopilot é um MVP acadêmico. Ele não substitui validação profissional e
 não declara conformidade completa com a ABNT NBR 5410.
 
-Este repositório público no GitHub armazena o código e a documentação.
-A interface roda localmente e também está publicada como beta pública no
-Streamlit Community Cloud:
+Este repositório privado no GitHub armazena o código e a documentação.
+A interface roda localmente e também está publicada como beta acadêmica no
+Streamlit Community Cloud. O compartilhamento da beta é administrado
+separadamente do acesso ao repositório.
 
 ```text
 https://eletrocopilot-beta.streamlit.app
@@ -18,14 +19,15 @@ executivo nem em declaração de conformidade normativa.
 
 ## Status atual
 
-O projeto já possui uma interface Streamlit que roda localmente e também está
-publicada como beta pública com:
+O projeto possui uma interface Streamlit multipágina, disponível localmente
+e na beta acadêmica, com as seguintes funções.
 
 - cadastro de projeto, ambientes e cargas específicas;
 - edição e remoção de ambientes e cargas específicas;
 - botão `Carregar exemplo residencial`;
 - seção de modo apresentação para demonstração acadêmica local;
-- exportação e importação local de dados de entrada em JSON;
+- exportação e importação local de dados de entrada em JSON, com confirmação
+  e backup ao substituir um projeto existente;
 - exportação CSV simples para quadro de cargas, circuitos, correntes e materiais
   preliminares;
 - gráficos simples no Streamlit para potência e corrente;
@@ -33,11 +35,14 @@ publicada como beta pública com:
 - previsão de tomadas de uso geral;
 - soma de TUE/cargas específicas;
 - divisão lógica inicial de circuitos;
-- corrente por circuito;
+- correntes de referência e correntes conforme as ligações manuais 1F+N e 2F
+  suportadas;
+- sistema de alimentação, plano manual de ligações e sugestão de balanceamento
+  para circuitos elegíveis, com aplicação mediante confirmação;
 - memorial de cálculo inicial;
 - levantamento preliminar de pontos, cargas e circuitos;
 - relatório preliminar do projeto elétrico em Markdown;
-- identificacao visual de beta para testadores;
+- identificação visual de beta para testadores;
 - bloqueio de condutores sem dados oficiais/licenciados parametrizados.
 
 Ainda não há:
@@ -51,6 +56,13 @@ Ainda não há:
 - DR, DPS ou eletrodutos;
 - diagrama unifilar ou planta elétrica;
 - seleção final de cabos.
+
+A revisão da exportação CSV foi encerrada no escopo acadêmico. Os quatro
+downloads foram conferidos por teclado no computador e o usuário confirmou
+que os arquivos baixaram e abriram no celular.
+[Registro da revisão CSV-03](https://github.com/rafaelrodriguesdam-png/eletrocopilot/pull/70)
+
+As próximas etapas do projeto estão no [roadmap](docs/roadmap.md).
 
 ## Filosofia técnica
 

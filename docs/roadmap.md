@@ -1,5 +1,40 @@
 # Roadmap
 
+## Estado atual em 11/11/2026
+
+- **Importação JSON (EC-08).** A beta oferece confirmação, cancelamento e
+  backup ao substituir um projeto existente.
+  [Registro de encerramento](encerramento-ec08.md)
+- **Exportação CSV.** O painel exibe quatro downloads em duas linhas no
+  computador. Os arquivos das duas páginas foram comparados byte a byte.
+  No celular testado, o usuário confirmou que todos baixaram e abriram.
+  [PR #70](https://github.com/rafaelrodriguesdam-png/eletrocopilot/pull/70)
+- **Validação automatizada.** A CI da `main` no commit `e72dd8f` aprovou
+  1.590 testes e as verificações de qualidade.
+  [CI #206](https://github.com/rafaelrodriguesdam-png/eletrocopilot/actions/runs/42728262338)
+- **Proteção da branch principal (EC-07).** O repositório está privado e
+  a proteção técnica da `main` permanece pendente. O GitHub retornou
+  restrição do plano atual na consulta de rulesets em 11/11/2026.
+- **Revisão normativa (G7).** O aceite acadêmico permite continuar o MVP.
+  O parecer profissional permanece pendente para eventual uso profissional.
+  [Matriz normativa](matriz-normativa.md)
+
+## Próximas etapas propostas
+
+| Ordem | Etapa | Entrega |
+| --- | --- | --- |
+| 1 | Consolidar o estado atual | Atualizar a documentação e registrar a situação da proteção da `main`. |
+| 2 | Revisar a beta | Conferir os fluxos além do CSV em celular, avaliar acessibilidade e coletar feedback com dados fictícios. |
+| 3 | Gerar PDF preliminar | Exportar o memorial e os resultados existentes com seus avisos e limitações. |
+| 4 | Completar as entradas técnicas | Definir dados para evoluir a divisão de circuitos, comprimentos, ligações e pontos de tomada. |
+| 5 | Parametrizar condutores | Registrar fontes oficiais ou licenciadas e validar a parametrização antes de selecionar cabos finais. |
+| 6 | Implementar verificações e proteções | Tratar queda de tensão, curto-circuito, disjuntores, DR, DPS e coordenação em fases próprias. |
+| 7 | Evoluir os entregáveis | Ampliar materiais, quadro de cargas, diagrama unifilar e planta elétrica conforme os dados disponíveis. |
+| 8 | Evoluir a plataforma | Avaliar persistência, login, colaboração, orçamento e IA para entrada e explicação. |
+
+As etapas de engenharia dependem dos dados e da revisão técnica de cada fase.
+A migração dos testes da Visão geral legada antecede a retirada dessa página.
+
 ## Fase 0
 
 Fundacao arquitetural, tooling, dominio inicial, DTOs e primeiro caso de uso.
@@ -791,14 +826,8 @@ regeneração. A PR #54 corrigiu os avisos da interface no commit
 1.450 testes e as verificações de qualidade. Detalhes e limites do QA em
 [Fase 24G](fase-24g.md).
 
-O próximo acompanhamento é a coleta de feedback da beta e o checklist visual.
-A revisão de dependências sem uso atual tem contrato próprio na Fase 22C.4.
-
-Permanecem posteriores: coleta de feedback da beta, checklist visual do GitHub
-e Streamlit Cloud, dados
-oficiais/licenciados de condutores, protecoes, queda de tensao, lista de
-materiais mais forte, orcamento, planta visual, pontos editaveis, banco de
-dados, PDF, IA, login e demais verificacoes.
+As próximas etapas estão no início deste documento. A revisão de dependências
+sem uso no produto tem contrato próprio na Fase 22C.4.
 
 ## Decisão de continuidade acadêmica — 20/10/2026
 
