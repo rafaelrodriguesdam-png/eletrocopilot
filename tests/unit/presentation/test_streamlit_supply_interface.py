@@ -6,6 +6,7 @@ from decimal import Decimal
 
 from streamlit.testing.v1 import AppTest
 from streamlit_app_test_helpers import (
+    PROJECT_VOLTAGE_STATE_KEY,
     add_environment,
     button_disabled,
     click_button,
@@ -204,4 +205,62 @@ def test_demo_requires_confirmation_before_replacing_supply_only_project() -> No
     assert demo_confirmation_pending(app)
     assert supply_system(app) is not None
     assert text_contains(app, "confirme para substituir")
+    assert app.exception == []
+
+
+def test_saved_supply_limits_default_voltage_and_selection_stales_results() -> None:
+    app = click_button(start_app(), "carregar exemplo residencial")
+    app = generate_results(app)
+
+    voltage = next(
+        item for item in app.selectbox if label_key(item.label) == "tensao padrao (v)"
+    )
+    assert voltage.options == ["127 V", "220 V"]
+    assert not any(
+        label_key(item.label) == "tensao padrao (v)" for item in app.number_input
+    )
+
+    app = voltage.select(Decimal("220")).run()
+    assert app.session_state[PROJECT_VOLTAGE_STATE_KEY] == Decimal("220")
+    assert label_key(metric_value(app, "resultados")) == "desatualizados"
+    app = generate_results(app)
+    assert label_key(metric_value(app, "resultados")) == "atualizados"
+    assert app.exception == []
+
+
+def test_supply_voltage_replacement_is_explicit_and_saved_with_supply() -> None:
+    app = _save_biphasic_supply(start_app())
+    original = supply_system(app)
+    app = set_number_input(app, "tensao fase-neutro (v)", 110.0)
+    app = set_number_input(app, "tensao fase-fase (v)", 230.0)
+
+    app = click_button(app, "salvar")
+    assert supply_system(app) == original
+    assert app.session_state[PROJECT_VOLTAGE_STATE_KEY] == Decimal("127")
+
+    replacement = next(
+        item
+        for item in app.selectbox
+        if label_key(item.label) == "tensao padrao para esta alimentacao (v)"
+    )
+    assert replacement.value is None
+    assert replacement.options == ["110 V", "230 V"]
+    app = replacement.select(Decimal("230")).run()
+    assert supply_system(app) == original
+    assert app.session_state[PROJECT_VOLTAGE_STATE_KEY] == Decimal("127")
+
+    app = click_button(app, "salvar")
+    updated = supply_system(app)
+    assert updated is not None
+    assert updated.tensao_fase_neutro_v == Decimal("110")
+    assert updated.tensao_fase_fase_v == Decimal("230")
+    assert app.session_state[PROJECT_VOLTAGE_STATE_KEY] == Decimal("230")
+
+    app = click_button(app, "remover")
+    free_voltage = next(
+        item
+        for item in app.number_input
+        if label_key(item.label) == "tensao padrao (v)"
+    )
+    assert free_voltage.value == 230.0
     assert app.exception == []

@@ -113,6 +113,7 @@ from eletrocopilot.presentation.streamlit.flow import (
     summarize_streamlit_loads,
     validate_streamlit_load_input,
     validate_streamlit_project_input,
+    validate_streamlit_supply_system_input,
 )
 from eletrocopilot.presentation.streamlit.governance_presenter import (
     StreamlitGovernanceGateView,
@@ -182,6 +183,8 @@ _CIRCUIT_CONNECTION_EDITOR_STATE_PREFIX = (
 )
 _PROJECT_NAME_STATE_KEY = "eletrocopilot_streamlit_project_name"
 _PROJECT_VOLTAGE_STATE_KEY = "eletrocopilot_streamlit_project_voltage"
+_PROJECT_VOLTAGE_NUMBER_KEY = "eletrocopilot_streamlit_project_voltage_number"
+_PROJECT_VOLTAGE_SELECT_KEY = "eletrocopilot_streamlit_project_voltage_select"
 _CONDUCTOR_MATERIAL_STATE_KEY = "eletrocopilot_streamlit_conductor_material"
 _CONDUCTOR_INSULATION_STATE_KEY = "eletrocopilot_streamlit_conductor_insulation"
 _CONDUCTOR_METHOD_STATE_KEY = "eletrocopilot_streamlit_conductor_method"
@@ -300,12 +303,7 @@ def _current_project_controls() -> tuple[str, Decimal, StreamlitConductorCriteri
         str,
         st.session_state[_PROJECT_NAME_STATE_KEY],
     )
-    voltage = _decimal_from_number(
-        cast(
-            float,
-            st.session_state[_PROJECT_VOLTAGE_STATE_KEY],
-        )
-    )
+    voltage = _current_project_voltage()
 
     conductor_criteria = StreamlitConductorCriteriaInput(
         material=cast(
@@ -1169,7 +1167,7 @@ def _load_demo_project(project: StreamlitProjectInput) -> None:
 def _load_project_input(project: StreamlitProjectInput) -> None:
     st.session_state.pop(CANDIDATE_STATE_KEY, None)
     st.session_state[_PROJECT_NAME_STATE_KEY] = project.nome
-    st.session_state[_PROJECT_VOLTAGE_STATE_KEY] = float(project.tensao_padrao_v)
+    st.session_state[_PROJECT_VOLTAGE_STATE_KEY] = project.tensao_padrao_v
     environments_state.set_environment_state(
         _session_state(),
         project.ambientes,
@@ -1460,6 +1458,67 @@ def _build_current_project_input(
     )
 
 
+def _current_project_voltage() -> Decimal:
+    return Decimal(str(st.session_state[_PROJECT_VOLTAGE_STATE_KEY]))
+
+
+def _save_project_voltage(widget_key: str) -> None:
+    selected = st.session_state[widget_key]
+    if selected is not None:
+        st.session_state[_PROJECT_VOLTAGE_STATE_KEY] = selected
+
+
+def _supply_voltage_options(supply: StreamlitSupplySystemInput) -> tuple[Decimal, ...]:
+    return tuple(
+        dict.fromkeys(
+            voltage
+            for voltage in (supply.tensao_fase_neutro_v, supply.tensao_fase_fase_v)
+            if voltage is not None
+        )
+    )
+
+
+def _format_voltage_option(voltage: Decimal) -> str:
+    label = format(voltage, "f")
+    if "." in label:
+        label = label.rstrip("0").rstrip(".")
+    return label.replace(".", ",") + " V"
+
+
+def _render_project_voltage() -> Decimal:
+    voltage = _current_project_voltage()
+    supply = _current_supply_system()
+    help_text = "Usada quando o circuito ou a carga não declara tensão."
+    if supply is None:
+        st.session_state[_PROJECT_VOLTAGE_NUMBER_KEY] = float(voltage)
+        st.sidebar.number_input(
+            "Tensão padrão (V)",
+            min_value=0.0,
+            step=1.0,
+            key=_PROJECT_VOLTAGE_NUMBER_KEY,
+            help=help_text,
+            on_change=_save_project_voltage,
+            args=(_PROJECT_VOLTAGE_NUMBER_KEY,),
+        )
+    else:
+        options = _supply_voltage_options(supply)
+        st.session_state[_PROJECT_VOLTAGE_SELECT_KEY] = (
+            voltage if voltage in options else None
+        )
+        st.sidebar.selectbox(
+            "Tensão padrão (V)",
+            options=options,
+            index=None,
+            format_func=_format_voltage_option,
+            key=_PROJECT_VOLTAGE_SELECT_KEY,
+            help=help_text + " As opções vêm da alimentação salva.",
+            placeholder="Selecione uma tensão da alimentação",
+            on_change=_save_project_voltage,
+            args=(_PROJECT_VOLTAGE_SELECT_KEY,),
+        )
+    return voltage
+
+
 def _render_sidebar(
     environments: list[StreamlitEnvironmentInput],
 ) -> tuple[str, Decimal, StreamlitConductorCriteriaInput]:
@@ -1470,19 +1529,7 @@ def _render_sidebar(
         help="Campo obrigatório usado no memorial e no relatório consolidado.",
         max_chars=MAX_JSON_TEXT_LENGTH,
     )
-    voltage = _decimal_from_number(
-        st.sidebar.number_input(
-            "Tensão padrão (V)",
-            min_value=0.0,
-            step=1.0,
-            key=_PROJECT_VOLTAGE_STATE_KEY,
-            help=(
-                "Valor transitório usado quando o circuito ou a carga não "
-                "declara tensão. Quando houver sistema de alimentação, precisa "
-                "corresponder a uma das tensões declaradas."
-            ),
-        )
-    )
+    voltage = _render_project_voltage()
 
     with st.sidebar.expander("Critérios de condutores", expanded=False):
         st.caption(
@@ -1667,6 +1714,30 @@ def _render_supply_system_editor(
             )
         )
 
+        candidate = StreamlitSupplySystemInput(
+            fases_disponiveis=phases,
+            neutro_disponivel=neutral_available,
+            tensao_fase_neutro_v=(phase_neutral_voltage if neutral_available else None),
+            tensao_fase_fase_v=(phase_phase_voltage if len(phases) >= 2 else None),
+            origem_dados=OrigemDadosAlimentacao.DECLARADA_USUARIO,
+        )
+        candidate_options = _supply_voltage_options(candidate)
+        candidate_voltage = voltage
+        if (
+            voltage not in candidate_options
+            and not validate_streamlit_supply_system_input(candidate)
+        ):
+            replacement_voltage = st.selectbox(
+                "Tensão padrão para esta alimentação (V)",
+                options=candidate_options,
+                index=None,
+                format_func=_format_voltage_option,
+                placeholder="Selecione uma tensão",
+                help="Ao salvar, a tensão padrão muda junto com a alimentação.",
+            )
+            if replacement_voltage is not None:
+                candidate_voltage = replacement_voltage
+
         st.caption(
             "Dados salvos manualmente recebem origem 'Informado pelo usuário'. "
             "O MVP não escolhe fases nem padrão de concessionária."
@@ -1696,17 +1767,9 @@ def _render_supply_system_editor(
     if not save_clicked:
         return
 
-    candidate = StreamlitSupplySystemInput(
-        fases_disponiveis=phases,
-        neutro_disponivel=neutral_available,
-        tensao_fase_neutro_v=(phase_neutral_voltage if neutral_available else None),
-        tensao_fase_fase_v=(phase_phase_voltage if len(phases) >= 2 else None),
-        origem_dados=OrigemDadosAlimentacao.DECLARADA_USUARIO,
-    )
-
     candidate_project = StreamlitProjectInput(
         nome=project_name,
-        tensao_padrao_v=voltage,
+        tensao_padrao_v=candidate_voltage,
         ambientes=tuple(environments),
         sistema_alimentacao=candidate,
         criterios_condutor=conductor_criteria,
@@ -1722,8 +1785,8 @@ def _render_supply_system_editor(
         _show_validation_issues(issues)
         return
 
-    # Os widgets já contêm os valores do candidato. Atualizamos somente
-    # o estado oficial da alimentação, sem reescrever suas próprias chaves.
+    # A alimentação e a tensão padrão são gravadas juntas após a validação.
+    st.session_state[_PROJECT_VOLTAGE_STATE_KEY] = candidate_voltage
     st.session_state[_SUPPLY_SYSTEM_STATE_KEY] = candidate
     st.session_state[_SUPPLY_EDITOR_RESET_PENDING_STATE_KEY] = True
     _set_flash_message(
