@@ -15,7 +15,6 @@
 - Validação profissional é obrigatória.
 - Este memorial não afirma conformidade completa com a NBR 5410.
 - Dados normativos protegidos não são copiados no código; condutores permanecem bloqueados sem parametrização oficial/licenciada.
-- PDF, IA, banco de dados e interface não são executados por esta renderização.
 - Disjuntores, queda de tensão, DR, DPS e eletrodutos não foram dimensionados.
 
 ## 3. Ambientes e cargas cadastradas

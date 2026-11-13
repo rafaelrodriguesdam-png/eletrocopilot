@@ -39,7 +39,7 @@ e na beta acadêmica, com as seguintes funções.
   suportadas;
 - sistema de alimentação, plano manual de ligações e sugestão de balanceamento
   para circuitos elegíveis, com aplicação mediante confirmação;
-- memorial de cálculo inicial;
+- memorial de cálculo preliminar, com download em PDF em Relatórios e exportação;
 - levantamento preliminar de pontos, cargas e circuitos;
 - relatório preliminar do projeto elétrico em Markdown;
 - identificação visual de beta para testadores;
@@ -47,7 +47,6 @@ e na beta acadêmica, com as seguintes funções.
 
 Ainda não há:
 
-- PDF;
 - IA;
 - banco de dados;
 - login;
