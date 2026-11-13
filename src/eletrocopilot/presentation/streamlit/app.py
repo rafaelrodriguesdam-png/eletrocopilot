@@ -45,6 +45,7 @@ from eletrocopilot.engineering.exceptions import (
     OutletPointReviewRequiredError,
 )
 from eletrocopilot.infrastructure.reports.formatting import escape_markdown_user_text
+from eletrocopilot.infrastructure.reports.memorial_pdf import build_memorial_pdf
 from eletrocopilot.presentation.error_handling import (
     PresentationOperation,
     log_unexpected_presentation_error,
@@ -834,6 +835,7 @@ def render_reports_page() -> None:
     )
 
     with tabs[0]:
+        _render_memorial_download(result.memorial_markdown)
         _render_markdown_output(
             result.memorial_markdown,
             PresentationOperation.RENDER_MEMORIAL,
@@ -3023,6 +3025,33 @@ def _build_csv_export_payloads(
         export_currents_csv(result),
         export_preliminary_materials_csv(result),
     )
+
+
+def _render_memorial_download(markdown: str) -> None:
+    panel = st.expander(
+        "Exportar memorial em PDF",
+        key="eletrocopilot_memorial_pdf_panel",
+        on_change="rerun",
+    )
+    if not panel.open:
+        return
+
+    with panel:
+        try:
+            data = build_memorial_pdf(markdown)
+        except Exception as exc:
+            _show_unexpected_error(PresentationOperation.EXPORT_MEMORIAL_PDF, exc)
+            return
+
+        st.download_button(
+            "Baixar memorial PDF",
+            data=data,
+            file_name="eletrocopilot-memorial-preliminar.pdf",
+            mime="application/pdf",
+            icon=":material/download:",
+            width="stretch",
+            on_click="ignore",
+        )
 
 
 def _render_markdown_output(

@@ -182,12 +182,11 @@ def test_snapshot_nao_contem_afirmacao_de_conformidade_completa(
     assert all(claim not in snapshot for claim in forbidden_claims)
 
 
-def test_snapshot_nao_declara_pdf_como_funcionalidade_implementada(
+def test_snapshot_nao_afirma_que_gerou_um_arquivo_pdf(
     initial_memorial_snapshot: str,
 ) -> None:
     snapshot = initial_memorial_snapshot.lower()
 
-    assert "pdf, ia, banco de dados e interface não são executados" in snapshot
     forbidden_claims = (
         "pdf implementado",
         "gera pdf",
@@ -227,7 +226,6 @@ def test_markdown_contem_avisos_e_limitacoes_essenciais(
     assert "copiloto técnico" in markdown
     assert "validação profissional é obrigatória" in markdown
     assert "não afirma conformidade completa com a nbr 5410" in markdown
-    assert "pdf, ia, banco de dados e interface não são executados" in markdown
     assert "condutores permanecem bloqueados" in markdown
 
 
@@ -355,7 +353,6 @@ def test_memorial_nao_implementa_pdf_ia_interface_banco_ou_novos_calculos(
     markdown = memorial_scenario.markdown
 
     assert isinstance(markdown, str)
-    assert "PDF, IA, banco de dados e interface não são executados" in markdown
     assert "Disjuntores, queda de tensão, DR, DPS e eletrodutos" in markdown
     assert not hasattr(memorial, "pdf")
     assert not hasattr(memorial, "ia")

@@ -25,7 +25,7 @@
 | --- | --- | --- |
 | 1 | Consolidar o estado atual | Atualizar a documentação e registrar a situação da proteção da `main`. |
 | 2 | Revisar a beta | Conferir os fluxos além do CSV em celular, avaliar acessibilidade e coletar feedback com dados fictícios. |
-| 3 | Gerar PDF preliminar | Exportar o memorial e os resultados existentes com seus avisos e limitações. |
+| 3 | Gerar PDF preliminar | Baixar o memorial com resultados atualizados, avisos e memória de cálculo em Relatórios e exportação. |
 | 4 | Completar as entradas técnicas | Definir dados para evoluir a divisão de circuitos, comprimentos, ligações e pontos de tomada. |
 | 5 | Parametrizar condutores | Registrar fontes oficiais ou licenciadas e validar a parametrização antes de selecionar cabos finais. |
 | 6 | Implementar verificações e proteções | Tratar queda de tensão, curto-circuito, disjuntores, DR, DPS e coordenação em fases próprias. |

@@ -104,10 +104,6 @@ def _append_scope(
             "- Este memorial não afirma conformidade completa com a NBR 5410.",
             f"- {protected_notice}",
             (
-                "- PDF, IA, banco de dados e interface não são executados por "
-                "esta renderização."
-            ),
-            (
                 "- Disjuntores, queda de tensão, DR, DPS e eletrodutos não "
                 "foram dimensionados."
             ),

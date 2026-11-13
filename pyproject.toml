@@ -26,7 +26,9 @@ classifiers = [
   "Typing :: Typed",
 ]
 dependencies = [
+  "markdown>=3.10.2,<4.0",
   "pydantic>=2.8,<3.0",
+  "reportlab>=4.5.1,<5.0",
   "streamlit>=1.66.1,<2.0",
 ]
 
@@ -96,6 +98,10 @@ exclude = [
 plugins = [
   "pydantic.mypy",
 ]
+
+[[tool.mypy.overrides]]
+module = ["markdown", "reportlab", "reportlab.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 addopts = "-q --strict-config --strict-markers"
