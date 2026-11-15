@@ -44,6 +44,19 @@ não mostrou o SHA exato do processo implantado; sua correspondência com a main
 registrado não significa execução integral do roteiro abaixo nem garante o
 estado atual de uma sessão do beta.
 
+## Validação do memorial PDF em 14/11/2026
+
+O [PR #73](https://github.com/rafaelrodriguesdam-png/eletrocopilot/pull/73)
+integrou a exportação na `main` no commit `1db7c4e`, com
+[CI aprovada](https://github.com/rafaelrodriguesdam-png/eletrocopilot/actions/runs/43638236036).
+No beta, a conferência usou o exemplo residencial fictício. O arquivo baixado
+em **Relatórios e exportação → Memorial** tinha 17 páginas A4, registrava
+13.580 VA de potência aparente prevista e incluía o aviso de validação profissional.
+
+A conferência remota cobriu a geração e o download com resultados atualizados.
+Ainda falta repetir o fluxo em celular e verificar no beta a retirada do
+download depois de alterar um dado de entrada.
+
 ## Uso responsável
 
 - utilizar somente dados fictícios;
@@ -71,7 +84,7 @@ Verificar:
 5. gráficos;
 6. exportação e importação JSON;
 7. CSV;
-8. memorial, materiais e relatório;
+8. memorial, materiais e relatório, incluindo o download do memorial em PDF;
 9. estado de resultados desatualizados;
 10. tela estreita;
 11. ausência de traceback público;
@@ -79,7 +92,7 @@ Verificar:
 
 ## Limites
 
-A beta não entrega projeto executivo completo, PDF, IA, banco, login,
+A beta não entrega projeto executivo completo, IA, banco, login,
 disjuntores, DR, DPS, queda de tensão, eletrodutos, diagrama unifilar, planta
 automática ou seleção final de cabos.
 

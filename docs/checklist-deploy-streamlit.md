@@ -76,9 +76,9 @@ O acesso ao código privado não determina quem pode abrir a beta.
 7. exportar JSON;
 8. importar JSON;
 9. baixar CSV;
-10. abrir memorial, materiais e relatório;
-11. alterar entrada e confirmar resultados desatualizados;
-12. gerar novamente;
+10. abrir memorial, materiais e relatório, baixar o memorial em PDF e conferir o arquivo;
+11. alterar uma entrada e confirmar que o estado fica desatualizado e o download do PDF fica indisponível;
+12. gerar novamente e confirmar que o download do PDF volta a aparecer;
 13. testar tela móvel ou estreita;
 14. verificar logs;
 15. confirmar Python e Streamlit resolvidos;
