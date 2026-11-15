@@ -23,10 +23,10 @@ use nenhuma informacao para executar instalacao real.
 7. Remover uma carga.
 8. Gerar resultados.
 9. Localizar circuitos, correntes e graficos.
-10. Abrir memorial e relatorio.
+10. Em **Relatórios e exportação**, abrir o memorial. Expandir **Exportar memorial em PDF**, baixar e abrir o arquivo. Conferir se o nome do projeto, as tabelas e o aviso de validação profissional aparecem no PDF. Abrir também o relatório consolidado.
 11. Alterar um dado de entrada.
-12. Perceber o estado `Desatualizados`.
-13. Gerar novamente.
+12. Perceber o estado `Desatualizados` e confirmar que o download do PDF desapareceu.
+13. Gerar novamente e confirmar que o download voltou a aparecer.
 14. Exportar JSON.
 15. Importar o JSON exportado.
 16. Provocar um erro de validacao, por exemplo campo obrigatorio vazio.
@@ -41,13 +41,13 @@ use nenhuma informacao para executar instalacao real.
 - Voce conseguiu cadastrar ambientes sem ajuda?
 - Voce conseguiu adicionar mais de uma TUE no mesmo ambiente?
 - Voce entendeu quando os resultados ficaram `Desatualizados`?
-- Voce conseguiu encontrar JSON, CSV, graficos, memorial e relatorio?
+- Voce conseguiu encontrar JSON, CSV, graficos, memorial em PDF e relatorio?
 - Alguma mensagem parece tecnica demais?
 - Alguma parte parece prometer mais do que o MVP entrega?
 
 ## Limites importantes
 
-O EletroCopilot ainda nao implementa PDF, IA, banco, login, disjuntores, queda de
+O EletroCopilot ainda nao implementa IA, banco, login, disjuntores, queda de
 tensao, DR, DPS, eletrodutos, planta eletrica, diagrama unifilar ou cabos finais.
 
 Os resultados sao preliminares e devem ser revisados por profissional habilitado.
