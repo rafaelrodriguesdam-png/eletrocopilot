@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from typing import Annotated, Literal, NoReturn, Self, cast
 
@@ -45,9 +45,11 @@ from eletrocopilot.domain.numeric_safety import (
     validate_positive_safe_decimal,
     validate_safe_decimal_range,
 )
+from eletrocopilot.domain.value_objects import ComprimentoM
 from eletrocopilot.engineering.circuits import PlanoLigacoesCircuitos
 from eletrocopilot.presentation.streamlit import project_limits as _project_limits
 from eletrocopilot.presentation.streamlit.flow import (
+    StreamlitCircuitLengthInput,
     StreamlitConductorCriteriaInput,
     StreamlitEnvironmentInput,
     StreamlitInputValidationError,
@@ -68,6 +70,8 @@ from eletrocopilot.presentation.streamlit.json_compatibility import (
 from eletrocopilot.presentation.streamlit.json_connections import (
     CircuitConnectionPlanJsonError,
     JsonCircuitConnectionPlanModel,
+    JsonCircuitIdentifier,
+    JsonSha256,
     build_circuit_connection_plan_json_data,
     parse_circuit_connection_plan_json_data,
 )
@@ -443,7 +447,7 @@ class _JsonProjectFileModelV12Plus(BaseModel):
 
     model_config = _JSON_MODEL_CONFIG
 
-    schema_version: Literal["1.2", "1.3", "1.4"]
+    schema_version: Literal["1.2", "1.3", "1.4", "1.5"]
     project: JsonProjectModelV11
     plano_ligacoes_circuitos: JsonCircuitConnectionPlanModel | None = None
 
@@ -474,10 +478,53 @@ class JsonProjectModelV14(JsonProjectModelV11):
 
 
 class JsonProjectFileModelV14(_JsonProjectFileModelV12Plus):
-    """Current local project file contract, JSON 1.4."""
+    """Historical local project file contract, JSON 1.4."""
 
     schema_version: Literal["1.4"]
     project: JsonProjectModelV14
+
+
+class JsonCircuitLengthModel(BaseModel):
+    """One circuit length associated with the composition reviewed by the user."""
+
+    model_config = _JSON_MODEL_CONFIG
+
+    identificacao_circuito: JsonCircuitIdentifier
+    assinatura_composicao: JsonSha256
+    comprimento_m: JsonPositiveDecimal
+
+
+class JsonProjectFileModelV15(_JsonProjectFileModelV12Plus):
+    """Versioned project file supporting optional circuit lengths."""
+
+    schema_version: Literal["1.5"]
+    project: JsonProjectModelV14
+    comprimentos_circuitos: Annotated[
+        list[JsonCircuitLengthModel],
+        Field(max_length=_project_limits.MAX_CIRCUIT_LENGTHS),
+    ] = Field(default_factory=list)
+
+    @field_validator("comprimentos_circuitos")
+    @classmethod
+    def validate_distinct_circuits(
+        cls, lengths: list[JsonCircuitLengthModel]
+    ) -> list[JsonCircuitLengthModel]:
+        if len({item.identificacao_circuito for item in lengths}) != len(lengths):
+            raise ValueError("Informe apenas um comprimento por circuito.")
+        return lengths
+
+    def to_streamlit_input(self) -> StreamlitProjectInput:
+        return replace(
+            self.project.to_streamlit_input(),
+            comprimentos_circuitos=tuple(
+                StreamlitCircuitLengthInput(
+                    item.identificacao_circuito,
+                    item.assinatura_composicao,
+                    ComprimentoM(item.comprimento_m),
+                )
+                for item in self.comprimentos_circuitos
+            ),
+        )
 
 
 class JsonProjectFileModelV12(_JsonProjectFileModelV12Plus):
@@ -498,6 +545,7 @@ type JsonProjectFileContract = (
     | JsonProjectFileModelV12
     | JsonProjectFileModelV13
     | JsonProjectFileModelV14
+    | JsonProjectFileModelV15
 )
 
 
@@ -551,6 +599,16 @@ def build_streamlit_project_json_data(
         "project": project_data,
     }
 
+    if project.comprimentos_circuitos:
+        data["comprimentos_circuitos"] = [
+            {
+                "identificacao_circuito": item.identificacao_circuito,
+                "assinatura_composicao": item.assinatura_composicao,
+                "comprimento_m": _decimal_to_json(item.comprimento_m.valor),
+            }
+            for item in project.comprimentos_circuitos
+        ]
+
     if plano_ligacoes_circuitos is not None:
         data["plano_ligacoes_circuitos"] = build_circuit_connection_plan_json_data(
             plano_ligacoes_circuitos
@@ -579,7 +637,12 @@ def import_streamlit_project_bundle_from_json(
     if (
         isinstance(
             json_file,
-            (JsonProjectFileModelV12, JsonProjectFileModelV13, JsonProjectFileModelV14),
+            (
+                JsonProjectFileModelV12,
+                JsonProjectFileModelV13,
+                JsonProjectFileModelV14,
+                JsonProjectFileModelV15,
+            ),
         )
         and json_file.plano_ligacoes_circuitos is not None
     ):
@@ -676,6 +739,8 @@ def _validate_json_data_with_pydantic(
             return JsonProjectFileModelV13.model_validate(data)
         if schema_version == "1.4":
             return JsonProjectFileModelV14.model_validate(data)
+        if schema_version == "1.5":
+            return JsonProjectFileModelV15.model_validate(data)
     except PydanticValidationError as exc:
         raise StreamlitInputValidationError(_pydantic_errors_to_issues(exc)) from exc
 
@@ -888,6 +953,8 @@ def _field_from_loc(loc: tuple[object, ...]) -> str:
         return "json.schema_version"
     if loc[0] == "plano_ligacoes_circuitos":
         return "json.plano_ligacoes_circuitos"
+    if loc[0] == "comprimentos_circuitos":
+        return "json.comprimentos_circuitos"
     if loc[0] != "project":
         return "json"
     if len(loc) == 1:

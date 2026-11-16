@@ -1,7 +1,7 @@
 # JSON local do projeto
 
 O JSON local salva e carrega os dados persistíveis do MVP Streamlit sem banco
-de dados. A versão pública atual é `1.4`.
+de dados. A versão pública atual é `1.5`.
 
 ## Compatibilidade
 
@@ -11,12 +11,13 @@ O importador reconhece:
 - `1.1`;
 - `1.2`;
 - `1.3`;
-- `1.4`.
+- `1.4`;
+- `1.5`.
 
 A migração é dirigida:
 
 ```text
-1.0 -> 1.1 -> 1.2 -> 1.3 -> 1.4
+1.0 -> 1.1 -> 1.2 -> 1.3 -> 1.4 -> 1.5
 ```
 
 Cada arquivo é validado primeiro pelo contrato da versão que declarou.
@@ -76,6 +77,18 @@ Adiciona o total previsto de pontos TUG e a justificativa de analogia por
 ambiente. Consulte [o contrato 1.4](json-schema-projeto-1.4.md) para os bloqueios
 de cálculo, preservação do legado e distinção entre quantidade estimada e declarada.
 
+### 1.5
+
+Em **Circuitos e fases → Comprimentos dos circuitos**, informe o percurso de ida
+do quadro até o ponto mais distante do circuito. O valor é opcional, positivo,
+em metros, e aceita vírgula ou ponto decimal. A partir do JSON 1.5,
+`comprimentos_circuitos` guarda as declarações e a assinatura da composição de
+cada circuito. Projetos antigos abrem com os comprimentos em branco.
+
+Quando a composição de um circuito muda, o valor anterior fica disponível
+para revisão até que o usuário informe o comprimento revisado ou o remova.
+Os comprimentos são dados de entrada para uma etapa futura de queda de tensão.
+
 ## O que não é persistido
 
 O arquivo não contém:
@@ -117,10 +130,11 @@ A importação permanece tudo-ou-nada.
 - `schemas/eletrocopilot-project-1.1.schema.json`;
 - `schemas/eletrocopilot-project-1.2.schema.json`;
 - `schemas/eletrocopilot-project-1.3.schema.json`;
-- `schemas/eletrocopilot-project-1.4.schema.json`.
+- `schemas/eletrocopilot-project-1.4.schema.json`;
+- `schemas/eletrocopilot-project-1.5.schema.json`.
 
 Os contratos `1.0`, `1.1`, `1.2` e `1.3` são históricos e congelados.
-O contrato `1.4` é o corrente.
+O contrato `1.5` é o corrente.
 
 JSON local não substitui banco de dados, backup externo nem validação
 profissional do projeto elétrico.
@@ -145,4 +159,4 @@ apresentada. Solicite o carregamento novamente para revisar o estado atual.
 Uma edição de ambiente ou carga em andamento precisa ser salva ou cancelada
 pelos controles existentes antes da substituição. A confirmação agenda uma
 única carga e limpa resultados derivados; gere-os novamente para revisar o
-projeto importado. O limite permanece 1 MiB e o schema permanece 1.4.
+projeto importado. O limite permanece 1 MiB.

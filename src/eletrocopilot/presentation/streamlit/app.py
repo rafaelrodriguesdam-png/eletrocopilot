@@ -22,11 +22,16 @@ from eletrocopilot.domain.enums import (
     TipoInstalacao,
     TipoIsolacao,
 )
+from eletrocopilot.domain.exceptions import DomainValidationError
 from eletrocopilot.domain.numeric_safety import (
     MAX_AMBIENT_TEMPERATURE_C,
     MAX_LOAD_QUANTITY,
     MIN_AMBIENT_TEMPERATURE_C,
+    DecimalSafetyError,
+    coerce_safe_decimal,
+    safe_decimal_to_fixed_string,
 )
+from eletrocopilot.domain.value_objects import ComprimentoM
 from eletrocopilot.engineering.balancing import (
     PhaseBalanceSuggestion,
     ResidentialPhaseMetricsReproducibleResult,
@@ -36,6 +41,9 @@ from eletrocopilot.engineering.balancing import (
 from eletrocopilot.engineering.circuits import (
     CircuitDivisionResult,
     PlanoLigacoesCircuitos,
+)
+from eletrocopilot.engineering.circuits.connections import (
+    criar_assinatura_composicao_circuito,
 )
 from eletrocopilot.engineering.currents import (
     ResidentialConnectionPlanCurrentReproducibleResult,
@@ -80,6 +88,7 @@ from eletrocopilot.presentation.streamlit.csv_export import (
 )
 from eletrocopilot.presentation.streamlit.demo import build_residential_demo_scenario
 from eletrocopilot.presentation.streamlit.flow import (
+    StreamlitCircuitLengthInput,
     StreamlitConductorCriteriaInput,
     StreamlitEnvironmentInput,
     StreamlitFlowResult,
@@ -135,6 +144,7 @@ from eletrocopilot.presentation.streamlit.phase_balance_presenter import (
     build_streamlit_manual_phase_balance_view,
     build_streamlit_phase_balance_suggestion_view,
 )
+from eletrocopilot.presentation.streamlit.project_limits import MAX_CIRCUIT_LENGTHS
 from eletrocopilot.presentation.streamlit.review_presenter import (
     REVIEW_SEVERITY_FILTER_OPTIONS,
     REVIEW_STATUS_FILTER_OPTIONS,
@@ -182,6 +192,7 @@ _PHASE_SUGGESTION_CONFIRMATION_PENDING_STATE_KEY = (
 _CIRCUIT_CONNECTION_EDITOR_STATE_PREFIX = (
     "eletrocopilot_streamlit_circuit_connection_editor_"
 )
+_CIRCUIT_LENGTHS_STATE_KEY = "eletrocopilot_circuit_lengths"
 _PROJECT_NAME_STATE_KEY = "eletrocopilot_streamlit_project_name"
 _PROJECT_VOLTAGE_STATE_KEY = "eletrocopilot_streamlit_project_voltage"
 _PROJECT_VOLTAGE_NUMBER_KEY = "eletrocopilot_streamlit_project_voltage_number"
@@ -580,6 +591,7 @@ def render_circuits_page() -> None:
         "antes/depois. O plano só muda após sua confirmação."
     )
 
+    _render_circuit_lengths(result.divisao_circuitos)
     _render_circuits(result)
 
 
@@ -1132,7 +1144,7 @@ def _project_has_demo_replacement_risk(
         StreamlitSupplySystemInput | None,
         st.session_state.get(_SUPPLY_SYSTEM_STATE_KEY),
     )
-    return bool(environments) or supply is not None
+    return bool(environments) or supply is not None or bool(_current_circuit_lengths())
 
 
 def _clear_demo_load_confirmation() -> None:
@@ -1168,6 +1180,7 @@ def _load_demo_project(project: StreamlitProjectInput) -> None:
 
 def _load_project_input(project: StreamlitProjectInput) -> None:
     st.session_state.pop(CANDIDATE_STATE_KEY, None)
+    st.session_state[_CIRCUIT_LENGTHS_STATE_KEY] = project.comprimentos_circuitos
     st.session_state[_PROJECT_NAME_STATE_KEY] = project.nome
     st.session_state[_PROJECT_VOLTAGE_STATE_KEY] = project.tensao_padrao_v
     environments_state.set_environment_state(
@@ -1397,8 +1410,8 @@ def _render_json_export(
         st.subheader("Exportar projeto JSON")
         st.caption(
             "O arquivo exportado contém os dados de entrada e, quando "
-            "presente, o plano manual de ligações com suas assinaturas "
-            "estruturais. Resultados calculados, memorial renderizado, "
+            "presentes, os comprimentos dos circuitos e o plano manual de ligações. "
+            "Resultados calculados, memorial renderizado, "
             "relatório, cache e demais dados de sessão não são salvos."
         )
         project_input = _build_current_project_input(
@@ -1457,6 +1470,7 @@ def _build_current_project_input(
             st.session_state.get(_SUPPLY_SYSTEM_STATE_KEY),
         ),
         criterios_condutor=conductor_criteria,
+        comprimentos_circuitos=_current_circuit_lengths(),
     )
 
 
@@ -3294,6 +3308,106 @@ def _render_circuits(
     )
 
     return _render_circuit_connection_editor(result)
+
+
+def _current_circuit_lengths() -> tuple[StreamlitCircuitLengthInput, ...]:
+    return cast(
+        tuple[StreamlitCircuitLengthInput, ...],
+        st.session_state.get(_CIRCUIT_LENGTHS_STATE_KEY, ()),
+    )
+
+
+def _render_circuit_lengths(division: CircuitDivisionResult) -> None:
+    if not division.circuitos:
+        return
+
+    signatures = {
+        circuit.identificacao: criar_assinatura_composicao_circuito(circuit)
+        for circuit in division.circuitos
+    }
+    stored = {item.identificacao_circuito: item for item in _current_circuit_lengths()}
+    statuses = {
+        identification: (
+            "Informado"
+            if signatures.get(identification) == item.assinatura_composicao
+            else "Revisar"
+        )
+        for identification, item in stored.items()
+    }
+    with st.expander("Comprimentos dos circuitos"):
+        st.caption(
+            "Informe em metros o percurso de ida do quadro até o ponto mais "
+            "distante do circuito. Campo opcional para uso em verificações futuras."
+        )
+        stale_count = sum(status == "Revisar" for status in statuses.values())
+        if stale_count:
+            st.warning(
+                f"Revise {stale_count} comprimento(s) cuja composição mudou "
+                "ou cujo circuito saiu da divisão atual."
+            )
+
+        orphaned = stored.keys() - signatures.keys()
+        if orphaned:
+            st.caption(
+                "Circuitos fora da divisão atual: "
+                + ", ".join(escape_markdown_user_text(key) for key in sorted(orphaned))
+            )
+            if st.button("Remover comprimentos de circuitos ausentes"):
+                st.session_state[_CIRCUIT_LENGTHS_STATE_KEY] = tuple(
+                    item
+                    for identification, item in stored.items()
+                    if identification not in orphaned
+                )
+                st.rerun()
+
+        selected = st.selectbox(
+            "Circuito para informar comprimento",
+            options=tuple(signatures),
+            format_func=lambda identification: (
+                f"{identification} · {statuses.get(identification, 'Não informado')}"
+            ),
+        )
+        if selected is None:
+            return
+        signature = signatures[selected]
+        item = stored.get(selected)
+        previous = (
+            safe_decimal_to_fixed_string(item.comprimento_m.valor).replace(".", ",")
+            if item is not None
+            else ""
+        )
+        if statuses.get(selected) == "Revisar":
+            st.info(f"Comprimento anterior: {previous} m. Informe o percurso revisado.")
+            previous = ""
+
+        with st.form("eletrocopilot_circuit_length_" + signature):
+            text = st.text_input("Comprimento (m)", value=previous, max_chars=60)
+            save = st.form_submit_button("Salvar comprimento")
+            remove = st.form_submit_button("Remover comprimento", disabled=item is None)
+
+        if save:
+            if item is None and len(stored) >= MAX_CIRCUIT_LENGTHS:
+                st.error(
+                    "Remova comprimentos de circuitos ausentes para liberar espaço."
+                )
+                return
+            try:
+                length = ComprimentoM(
+                    coerce_safe_decimal(text.strip().replace(",", "."))
+                )
+            except (DecimalSafetyError, DomainValidationError):
+                st.error("Informe um comprimento em metros maior que zero.")
+                return
+            stored[selected] = StreamlitCircuitLengthInput(selected, signature, length)
+        elif remove:
+            stored.pop(selected, None)
+        else:
+            return
+        st.session_state[_CIRCUIT_LENGTHS_STATE_KEY] = tuple(stored.values())
+        _set_flash_message(
+            "success", "Comprimento removido." if remove else "Comprimento salvo."
+        )
+        st.rerun()
 
 
 def _render_circuit_connection_editor(
