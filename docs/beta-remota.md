@@ -53,9 +53,11 @@ No beta, a conferência usou o exemplo residencial fictício. O arquivo baixado
 em **Relatórios e exportação → Memorial** tinha 17 páginas A4, registrava
 13.580 VA de potência aparente prevista e incluía o aviso de validação profissional.
 
-A conferência remota cobriu a geração e o download com resultados atualizados.
-Ainda falta repetir o fluxo em celular e verificar no beta a retirada do
-download depois de alterar um dado de entrada.
+Em 15/11/2026, o teste no navegador de desktop confirmou que alterar o nome
+do projeto deixa os resultados desatualizados e oculta o download do PDF.
+Depois de gerar novamente, o botão reapareceu e o novo PDF trouxe o nome
+atualizado. O mesmo fluxo foi confirmado no celular pelo testador,
+incluindo a abertura do PDF.
 
 ## Uso responsável
 
