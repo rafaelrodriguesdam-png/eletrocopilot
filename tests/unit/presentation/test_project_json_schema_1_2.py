@@ -30,7 +30,7 @@ SCHEMA_11_PATH = PROJECT_ROOT / "schemas" / "eletrocopilot-project-1.1.schema.js
 HISTORICAL_SCHEMA_12_PATH = (
     PROJECT_ROOT / "schemas" / "eletrocopilot-project-1.2.schema.json"
 )
-CURRENT_SCHEMA_PATH = PROJECT_ROOT / "schemas" / "eletrocopilot-project-1.4.schema.json"
+CURRENT_SCHEMA_PATH = PROJECT_ROOT / "schemas" / "eletrocopilot-project-1.5.schema.json"
 
 HISTORICAL_SCHEMA_1_1_SHA256 = (
     "e88f08415b25a9b2e6dde0ea49bcf169b5b2db1244475d746ad3fbd5d6281837"
@@ -76,7 +76,7 @@ def test_current_public_schema_is_valid_draft_2020_12() -> None:
     schema = _schema()
 
     assert schema["$schema"] == ("https://json-schema.org/draft/2020-12/schema")
-    assert schema["$id"] == "urn:eletrocopilot:schema:project:1.4"
+    assert schema["$id"] == "urn:eletrocopilot:schema:project:1.5"
     Draft202012Validator.check_schema(schema)
 
 
@@ -84,8 +84,8 @@ def test_current_public_schema_matches_runtime_version() -> None:
     properties = cast(JsonObject, _schema()["properties"])
     version = cast(JsonObject, properties["schema_version"])
 
-    assert STREAMLIT_PROJECT_JSON_SCHEMA_VERSION == "1.4"
-    assert version["const"] == "1.4"
+    assert STREAMLIT_PROJECT_JSON_SCHEMA_VERSION == "1.5"
+    assert version["const"] == "1.5"
 
 
 def test_historical_schema_1_1_is_frozen() -> None:

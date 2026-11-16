@@ -121,6 +121,16 @@ def criar_assinatura_divisao_circuitos(
     return canonical_sha256(payload)
 
 
+def criar_assinatura_composicao_circuito(circuito: SuggestedCircuit) -> str:
+    """Identify a circuit and its members independently of other circuits."""
+    return canonical_sha256(
+        {
+            "schema_version": 1,
+            "circuit": _circuit_payload(circuito, include_quantity=True),
+        }
+    )
+
+
 def criar_assinatura_sistema_alimentacao(
     sistema: SistemaAlimentacao,
 ) -> str:
@@ -236,8 +246,14 @@ def plano_ligacoes_esta_atualizado(
 
 def _circuit_payload(
     circuito: SuggestedCircuit,
+    *,
+    include_quantity: bool = False,
 ) -> dict[str, object]:
-    loads = [_circuit_load_payload(load) for load in circuito.cargas]
+    loads = [
+        _circuit_load_payload(load)
+        | ({"quantity": load.quantidade} if include_quantity else {})
+        for load in circuito.cargas
+    ]
 
     loads.sort(
         key=canonical_sha256,

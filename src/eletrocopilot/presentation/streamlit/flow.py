@@ -45,6 +45,7 @@ from eletrocopilot.domain.numeric_safety import (
     validate_positive_safe_decimal,
     validate_safe_decimal_range,
 )
+from eletrocopilot.domain.value_objects import ComprimentoM
 from eletrocopilot.engineering.balancing import (
     ResidentialPhaseMetricsReproducibleResult,
     calcular_metricas_desequilibrio_fases_reproduziveis,
@@ -233,6 +234,15 @@ class StreamlitSupplySystemInput:
 
 
 @dataclass(frozen=True, slots=True)
+class StreamlitCircuitLengthInput:
+    """Declared route length and identity of the circuit reviewed by the user."""
+
+    identificacao_circuito: str
+    assinatura_composicao: str
+    comprimento_m: ComprimentoM
+
+
+@dataclass(frozen=True, slots=True)
 class StreamlitProjectInput:
     """Project data collected by the Streamlit MVP."""
 
@@ -243,6 +253,7 @@ class StreamlitProjectInput:
     criterios_condutor: StreamlitConductorCriteriaInput = field(
         default_factory=StreamlitConductorCriteriaInput
     )
+    comprimentos_circuitos: tuple[StreamlitCircuitLengthInput, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -902,7 +913,8 @@ def build_streamlit_input_signature(
 
     The signature preserves the order currently used by the interface for
     environments and loads. It contains only user input and traceability
-    criteria; it does not include rendered reports, calculated results, JSON
+    criteria used by the flow. Declared lengths are stored for later use and
+    do not affect this flow. The signature does not include reports, JSON
     state, toasts, timestamps or transient edit state.
     """
 
