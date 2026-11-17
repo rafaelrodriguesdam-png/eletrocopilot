@@ -59,6 +59,20 @@ Depois de gerar novamente, o botão reapareceu e o novo PDF trouxe o nome
 atualizado. O mesmo fluxo foi confirmado no celular pelo testador,
 incluindo a abertura do PDF.
 
+## Validação do cadastro de comprimentos
+
+O [PR #76](https://github.com/rafaelrodriguesdam-png/eletrocopilot/pull/76)
+integrou o cadastro de comprimentos na `main` no commit `c48c4c4`, com
+[CI pós-merge aprovada](https://github.com/rafaelrodriguesdam-png/eletrocopilot/actions/runs/43969833133).
+
+- No exemplo residencial fictício, foram salvos **18,25 m** em `CIR-ILU-01`.
+- O JSON 1.5 exportado continha o valor salvo. Após reimportar o arquivo e
+  gerar os resultados, o campo voltou preenchido e o circuito constava como
+  **Informado**.
+- Depois de adicionar um ambiente e gerar novamente, o circuito passou
+  para **Revisar**. A interface mostrou o comprimento anterior de **18,25 m**
+  e deixou o campo vazio para informar o percurso revisado.
+
 ## Uso responsável
 
 - utilizar somente dados fictícios;
