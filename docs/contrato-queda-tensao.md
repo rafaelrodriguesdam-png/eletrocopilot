@@ -1,13 +1,15 @@
 # Contrato proposto para queda de tensão
 
-Estado em 17/11/2026 — contrato com primeiro núcleo implementado localmente.
-Base verificada — `main` em `65c11abff92fa9d3af8e01245c54b060735f74ae`.
+Estado em 17/11/2026 — núcleo integrado e vinculação por circuito implementada localmente.
+Base da vinculação por circuito — `main` em
+`72d3de6906bafb6c417280dbd950e9c562a0d4ab`.
 
 ## Objetivo e primeira entrega
 
 Estimar a queda no trecho do quadro até a carga equivalente de um circuito,
 com entradas explícitas, memória de cálculo e identificação das hipóteses.
-O painel de preparação já disponível fornece parte das entradas. O núcleo isolado está implementado localmente, conforme o escopo abaixo.
+O painel de preparação já disponível fornece parte das entradas. O núcleo isolado está integrado no PR #79. A vinculação por circuito está
+implementada localmente, conforme os escopos abaixo.
 A beta permanece com o painel de preparação, sem executar este cálculo.
 
 A primeira versão cobrirá um circuito de dois condutores ativos, em corrente
@@ -204,6 +206,66 @@ iguais ou superiores à tensão nominal, contexto decimal externo com traps,
 imutabilidade, metadados obrigatórios, frequência, justificativa de X zero,
 valores não finitos e limites operacionais. Planos parciais, frescor, migração
 JSON, exportações e interação continuam reservados às entregas de integração.
+
+## Vinculação por circuito implementada localmente
+
+`avaliar_queda_tensao_circuitos` recebe divisão, plano manual opcional,
+fingerprint residencial e declarações completas por circuito. Cada declaração
+vincula comprimento, parâmetros e hipótese à assinatura de composição existente.
+Não depende de tipos do Streamlit. A adaptação dos campos já cadastrados e a
+persistência das novas declarações ficam para a integração com a interface e JSON.
+
+O serviço reconstrói o fingerprint do projeto, preservando sua versão e seus
+parâmetros explícitos. Também confronta os totais e a composição da divisão com
+uma nova divisão produzida pelo motor atual. Isso impede combinar uma divisão
+antiga com um fingerprint novo após mutação do projeto. A verificação reutiliza
+a divisão e a previsão existentes, sem reimplementar suas regras. Nesta versão,
+ela tem o custo de refazer a divisão e a previsão durante a checagem de contexto.
+Divisões manuais ou políticas de divisão futuras exigirão contrato próprio.
+
+Para cada circuito elegível, a corrente e a tensão são derivadas juntas pela
+função existente de corrente conforme ligação. O serviço não aceita correntes
+armazenadas ou históricas como entradas. Não há resultado elétrico quando faltam
+alimentação, ligação ou declaração completa, quando o plano está desatualizado
+ou quando a composição mudou. Ligações não suportadas ficam identificadas como
+fora da aplicabilidade. Conflitos entre tensão da carga e ligação exigem revisão.
+Estimativas que atingem a tensão nominal preservam o resultado bruto e o estado
+de fora da aplicabilidade retornado pelo núcleo.
+
+Uma incompatibilidade esperada gera estado apenas para o circuito afetado.
+Erros internos inesperados continuam propagados para o chamador. Declarações
+duplicadas ou malformadas são rejeitadas, sem escolher um valor silenciosamente.
+Declarações de circuitos removidos são listadas como órfãs e não são aplicadas
+a outros circuitos.
+
+A identidade específica da queda de tensão combina versão do contrato,
+modelo, fonte da fórmula, estado reproduzível residencial, divisão efetiva e
+todas as declarações, inclusive órfãs. Ela inclui as grandezas e os metadados
+que afetam a interpretação, como fonte, revisão, seção, material, temperatura,
+frequência, disposição e justificativas. A ordem das declarações não altera a
+identidade. O nome de exibição do projeto não é uma entrada elétrica.
+O hash identifica o contexto e não certifica a instalação ou a veracidade dos
+parâmetros declarados. O fingerprint residencial e o RulesetManifest existentes
+não são substituídos ou ampliados silenciosamente.
+
+`queda_tensao_circuitos_esta_atualizada` compara essa identidade com o contexto
+atual. Revalida o projeto e a divisão, mas não executa novamente as funções de
+corrente ou queda de tensão. Um resultado pendente pode corresponder ao contexto
+atual e continuar sem dados suficientes para calcular. Portanto, atualidade do
+resultado não equivale a aprovação do circuito nem a prontidão das entradas.
+
+A derivação das correntes, a validação da divisão e o cálculo de queda usam um
+contexto decimal local explícito. Configurações e sinalizadores públicos do
+chamador são preservados. Os resultados e as declarações são imutáveis. Esta
+etapa ainda não muda JSON, formulários, relatórios, exportações ou a execução
+do cálculo na beta.
+
+As regressões cobrem dados ausentes, planos parciais, plano obsoleto, composição
+alterada, origem manual de corrente e tensão, mudanças de alimentação e potência,
+divisão antiga com fingerprint novo, totais adulterados, conflitos isolados,
+órfãos, duplicatas e atualização da identidade para cada entrada relevante.
+Também cobrem reordenação canônica, troca de fase sem alteração da corrente,
+versão do modelo, contexto decimal externo e preservação de falhas inesperadas.
 
 ## Sequência de entregas
 
