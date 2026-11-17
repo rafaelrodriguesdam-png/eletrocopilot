@@ -592,7 +592,8 @@ def render_circuits_page() -> None:
     )
 
     _render_circuit_lengths(result.divisao_circuitos)
-    _render_circuits(result)
+    manual_currents = _render_circuits(result)
+    _render_voltage_drop_preparation(result.divisao_circuitos, manual_currents)
 
 
 def render_review_page() -> None:
@@ -3308,6 +3309,72 @@ def _render_circuits(
     )
 
     return _render_circuit_connection_editor(result)
+
+
+def _render_voltage_drop_preparation(
+    division: CircuitDivisionResult,
+    manual_currents: ResidentialConnectionPlanCurrentReproducibleResult | None,
+) -> None:
+    """Display input availability using the current manual-plan result only."""
+    if not division.circuitos:
+        return
+
+    lengths = {item.identificacao_circuito: item for item in _current_circuit_lengths()}
+    currents = (
+        {item.identificacao: item for item in manual_currents.correntes.circuitos}
+        if manual_currents is not None
+        else {}
+    )
+    rows = []
+    for circuit in division.circuitos:
+        length = lengths.get(circuit.identificacao)
+        current = currents.get(circuit.identificacao)
+        length_status = "Não informado"
+        length_text = "—"
+        actions = []
+        if length is None:
+            actions.append("Informar percurso")
+        elif length.assinatura_composicao != criar_assinatura_composicao_circuito(
+            circuit
+        ):
+            length_status = "Revisar"
+            actions.append("Revisar percurso em Comprimentos dos circuitos")
+        else:
+            length_status = "Informado"
+            length_text = format_streamlit_length_m(length.comprimento_m)
+        if current is None:
+            actions.append("Definir ou revisar ligação e sistema de alimentação")
+        rows.append(
+            {
+                "Circuito": circuit.identificacao,
+                "Comprimento (m)": length_text,
+                "Situação do percurso": length_status,
+                "Tensão da ligação (V)": (
+                    format_streamlit_voltage_v(current.tensao) if current else "—"
+                ),
+                "Corrente da ligação (A)": (
+                    format_streamlit_current_a(current.corrente) if current else "—"
+                ),
+                "Próxima ação": (
+                    " · ".join(actions) if actions else "Aguardar etapa de cálculo"
+                ),
+            }
+        )
+
+    with st.expander("Preparação para queda de tensão"):
+        st.caption(
+            "Confira o percurso e os resultados da ligação manual de cada circuito. "
+            "Percursos que precisam de revisão ficam sem valor nesta tabela. "
+            "A tensão e a corrente aparecem somente quando o plano manual atual "
+            "permite calculá-las."
+        )
+        st.dataframe(rows, width="stretch", hide_index=True)
+        st.info(
+            "O cálculo de queda de tensão ainda está pendente. A próxima etapa "
+            "precisa definir o modelo de cálculo, os parâmetros elétricos dos "
+            "condutores e o limite aplicável. Os dados desta tabela, sozinhos, "
+            "não liberam o dimensionamento de condutores."
+        )
 
 
 def _current_circuit_lengths() -> tuple[StreamlitCircuitLengthInput, ...]:

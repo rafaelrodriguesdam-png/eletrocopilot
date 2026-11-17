@@ -89,6 +89,15 @@ Quando a composição de um circuito muda, o valor anterior fica disponível
 para revisão até que o usuário informe o comprimento revisado ou o remova.
 Os comprimentos são dados de entrada para uma etapa futura de queda de tensão.
 
+Em **Circuitos e fases → Preparação para queda de tensão**, a tabela mostra os
+percursos atuais, a tensão e a corrente disponíveis pelo plano manual e a próxima
+ação por circuito. Percursos com composição alterada ficam marcados para revisão,
+sem reaproveitar seu valor. Planos ausentes, desatualizados ou sem resultado válido
+mantêm a tensão e a corrente em branco. Circuitos sem ligação em um plano parcial
+também permanecem pendentes. Esses indicadores são derivados e não entram no JSON.
+O cálculo de queda de tensão depende de uma etapa futura com modelo, parâmetros
+elétricos dos condutores e limite aplicável definidos.
+
 ## O que não é persistido
 
 O arquivo não contém:
