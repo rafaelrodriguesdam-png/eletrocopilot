@@ -39,9 +39,9 @@ def _migration_to(target_version: str) -> JsonMigration:
     return migrate
 
 
-def test_public_compatibility_contract_supports_1_0_through_1_5() -> None:
-    assert CURRENT_PROJECT_JSON_SCHEMA_VERSION == "1.5"
-    assert frozenset({"1.0", "1.1", "1.2", "1.3", "1.4", "1.5"}) == (
+def test_public_compatibility_contract_supports_1_0_through_1_6() -> None:
+    assert CURRENT_PROJECT_JSON_SCHEMA_VERSION == "1.6"
+    assert frozenset({"1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6"}) == (
         SUPPORTED_PROJECT_JSON_SCHEMA_VERSIONS
     )
     assert set(PROJECT_JSON_MIGRATIONS) == {
@@ -50,6 +50,7 @@ def test_public_compatibility_contract_supports_1_0_through_1_5() -> None:
         ("1.2", "1.3"),
         ("1.3", "1.4"),
         ("1.4", "1.5"),
+        ("1.5", "1.6"),
     }
 
 
@@ -89,7 +90,7 @@ def test_detect_project_json_schema_version_rejects_wrong_type(
 
 
 def test_current_version_is_a_deep_copy_no_op() -> None:
-    original = _document("1.5")
+    original = _document("1.6")
     migrated = migrate_project_json_document(original)
 
     assert migrated == original
@@ -115,7 +116,7 @@ def test_production_migration_1_0_to_1_1_only_bumps_version() -> None:
     assert "sistema_alimentacao" not in project
 
 
-@pytest.mark.parametrize("source_version", ["0.9", "1.6", "2.0"])
+@pytest.mark.parametrize("source_version", ["0.9", "1.7", "2.0"])
 def test_unregistered_version_is_rejected(source_version: str) -> None:
     with pytest.raises(JsonCompatibilityError) as exc_info:
         migrate_project_json_document(_document(source_version))

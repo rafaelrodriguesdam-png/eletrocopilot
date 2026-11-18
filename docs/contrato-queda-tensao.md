@@ -1,6 +1,6 @@
 # Contrato proposto para queda de tensão
 
-Estado em 17/11/2026 — núcleo integrado e vinculação por circuito implementada localmente.
+Estado em 17/11/2026 — núcleo e vinculação integrados; persistência JSON 1.6 local.
 Base da vinculação por circuito — `main` em
 `72d3de6906bafb6c417280dbd950e9c562a0d4ab`.
 
@@ -266,6 +266,22 @@ divisão antiga com fingerprint novo, totais adulterados, conflitos isolados,
 órfãos, duplicatas e atualização da identidade para cada entrada relevante.
 Também cobrem reordenação canônica, troca de fase sem alteração da corrente,
 versão do modelo, contexto decimal externo e preservação de falhas inesperadas.
+
+## Persistência 1.6 implementada localmente
+
+O contrato de [JSON 1.6](json-schema-projeto-1.6.md) separa os parâmetros da queda
+do comprimento já persistido. A coleção `parametros_queda_tensao` mantém uma
+configuração completa por circuito, com a assinatura de composição, parâmetros
+do cabo, fator de deslocamento, hipótese e critério opcional. O percurso continua
+em `comprimentos_circuitos`, sem segunda cópia nos parâmetros.
+
+A importação valida tipos, finitude, faixa operacional, campos obrigatórios e
+restrições do núcleo, inclusive justificativa de reatância zero. Os modelos de
+JSON rejeitam campos extras e dados derivados. A migração não presume entradas.
+A sessão, o backup e a exportação preservam as configurações, inclusive antigas
+ou órfãs. Nesta fase os dados ainda não são usados pelo cálculo na interface.
+A futura adaptação ao avaliador deve verificar as assinaturas dos parâmetros e
+do percurso antes de construir cada declaração de engenharia.
 
 ## Sequência de entregas
 

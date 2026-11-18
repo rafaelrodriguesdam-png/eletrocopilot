@@ -1171,8 +1171,8 @@ def test_streamlit_layer_has_no_ai_database_or_pdf_dependency() -> None:
         "login",
         "auth",
         "dimensionar_disjuntor",
+        # JSON input names are allowed; electrical calculation calls stay forbidden.
         "calcular_queda",
-        "queda_tensao",
         "marketplace",
         "fornecedor",
         "orcamento",

@@ -98,6 +98,37 @@ também permanecem pendentes. Esses indicadores são derivados e não entram no 
 O cálculo de queda de tensão depende de uma etapa futura com modelo, parâmetros
 elétricos dos condutores e limite aplicável definidos.
 
+
+### 1.6
+
+Adiciona `parametros_queda_tensao`, uma coleção opcional de até 503 conjuntos de
+parâmetros, com no máximo um por circuito. Cada conjunto guarda a assinatura de
+composição revisada, os parâmetros elétricos e a identificação do cabo, suas
+condições e fonte, o fator de deslocamento, a hipótese do modelo e um critério
+opcional para o trecho. O contrato público está em
+[JSON Schema 1.6](json-schema-projeto-1.6.md).
+
+O comprimento continua exclusivamente em `comprimentos_circuitos`. Os parâmetros
+podem ser salvos antes de declarar o comprimento. A ausência da coleção significa
+que nada foi declarado, sem criar resistência, reatância, seção, fator ou limite
+padrão. Migrações 1.0 a 1.5 preservam os dados existentes e não preenchem parâmetros.
+O contrato histórico 1.5 permanece inalterado.
+
+A exportação verifica o limite de 1 MiB em bytes UTF-8 para evitar oferecer um
+arquivo que não poderia ser reimportado. Excesso gera erro, sem truncar dados.
+
+Somente entradas são persistidas, em decimais de texto fixo. Correntes calculadas,
+quedas, estados de comparação, Ledger e identidades de resultados não entram no
+JSON. Importar ou exportar o arquivo não executa o cálculo de queda de tensão.
+Conjuntos com assinatura antiga ou circuito removido são preservados para futura
+revisão, sem reaplicação automática a outro circuito.
+
+A sessão, o download normal e o backup de substituição preservam esses campos.
+Cancelar a importação mantém os parâmetros atuais. Confirmar a substituição por
+um projeto sem parâmetros limpa os antigos, assim como carregar um exemplo sem
+esses dados. A integração ao formulário e à avaliação na beta fica para a etapa
+seguinte.
+
 ## O que não é persistido
 
 O arquivo não contém:

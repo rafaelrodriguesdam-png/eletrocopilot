@@ -168,6 +168,9 @@ from eletrocopilot.presentation.streamlit.technical_state_presenter import (
     StreamlitPost24CTechnicalStateView,
     build_streamlit_post_24c_technical_state_view,
 )
+from eletrocopilot.presentation.streamlit.voltage_drop_inputs import (
+    StreamlitVoltageDropParametersInput,
+)
 
 _SUPPLY_SYSTEM_STATE_KEY = "eletrocopilot_streamlit_supply_system"
 _SUPPLY_EDITOR_RESET_PENDING_STATE_KEY = (
@@ -192,6 +195,7 @@ _PHASE_SUGGESTION_CONFIRMATION_PENDING_STATE_KEY = (
 _CIRCUIT_CONNECTION_EDITOR_STATE_PREFIX = (
     "eletrocopilot_streamlit_circuit_connection_editor_"
 )
+_VOLTAGE_DROP_PARAMETERS_STATE_KEY = "eletrocopilot_voltage_drop_parameters"
 _CIRCUIT_LENGTHS_STATE_KEY = "eletrocopilot_circuit_lengths"
 _PROJECT_NAME_STATE_KEY = "eletrocopilot_streamlit_project_name"
 _PROJECT_VOLTAGE_STATE_KEY = "eletrocopilot_streamlit_project_voltage"
@@ -1181,6 +1185,9 @@ def _load_demo_project(project: StreamlitProjectInput) -> None:
 
 def _load_project_input(project: StreamlitProjectInput) -> None:
     st.session_state.pop(CANDIDATE_STATE_KEY, None)
+    st.session_state[_VOLTAGE_DROP_PARAMETERS_STATE_KEY] = (
+        project.parametros_queda_tensao
+    )
     st.session_state[_CIRCUIT_LENGTHS_STATE_KEY] = project.comprimentos_circuitos
     st.session_state[_PROJECT_NAME_STATE_KEY] = project.nome
     st.session_state[_PROJECT_VOLTAGE_STATE_KEY] = project.tensao_padrao_v
@@ -1472,6 +1479,10 @@ def _build_current_project_input(
         ),
         criterios_condutor=conductor_criteria,
         comprimentos_circuitos=_current_circuit_lengths(),
+        parametros_queda_tensao=cast(
+            tuple[StreamlitVoltageDropParametersInput, ...],
+            st.session_state.get(_VOLTAGE_DROP_PARAMETERS_STATE_KEY, ()),
+        ),
     )
 
 
