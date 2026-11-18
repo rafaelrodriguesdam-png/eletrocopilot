@@ -75,6 +75,10 @@ from eletrocopilot.presentation.streamlit.json_connections import (
     build_circuit_connection_plan_json_data,
     parse_circuit_connection_plan_json_data,
 )
+from eletrocopilot.presentation.streamlit.json_voltage_drop import (
+    JsonVoltageDropParametersModel,
+    build_voltage_drop_parameters_json_data,
+)
 
 STREAMLIT_PROJECT_JSON_SCHEMA_VERSION = CURRENT_PROJECT_JSON_SCHEMA_VERSION
 STREAMLIT_PROJECT_JSON_FILE_NAME = "eletrocopilot-projeto.json"
@@ -447,7 +451,7 @@ class _JsonProjectFileModelV12Plus(BaseModel):
 
     model_config = _JSON_MODEL_CONFIG
 
-    schema_version: Literal["1.2", "1.3", "1.4", "1.5"]
+    schema_version: Literal["1.2", "1.3", "1.4", "1.5", "1.6"]
     project: JsonProjectModelV11
     plano_ligacoes_circuitos: JsonCircuitConnectionPlanModel | None = None
 
@@ -494,10 +498,10 @@ class JsonCircuitLengthModel(BaseModel):
     comprimento_m: JsonPositiveDecimal
 
 
-class JsonProjectFileModelV15(_JsonProjectFileModelV12Plus):
+class _JsonProjectFileModelWithLengths(_JsonProjectFileModelV12Plus):
     """Versioned project file supporting optional circuit lengths."""
 
-    schema_version: Literal["1.5"]
+    schema_version: Literal["1.5", "1.6"]
     project: JsonProjectModelV14
     comprimentos_circuitos: Annotated[
         list[JsonCircuitLengthModel],
@@ -527,6 +531,39 @@ class JsonProjectFileModelV15(_JsonProjectFileModelV12Plus):
         )
 
 
+class JsonProjectFileModelV15(_JsonProjectFileModelWithLengths):
+    """Historical JSON 1.5 contract, without voltage-drop settings."""
+
+    schema_version: Literal["1.5"]
+
+
+class JsonProjectFileModelV16(_JsonProjectFileModelWithLengths):
+    """Current contract with optional explicit voltage-drop settings."""
+
+    schema_version: Literal["1.6"]
+    parametros_queda_tensao: Annotated[
+        list[JsonVoltageDropParametersModel],
+        Field(max_length=_project_limits.MAX_CIRCUIT_LENGTHS),
+    ] = Field(default_factory=list)
+
+    @field_validator("parametros_queda_tensao")
+    @classmethod
+    def validate_distinct_voltage_drop_circuits(
+        cls, settings: list[JsonVoltageDropParametersModel]
+    ) -> list[JsonVoltageDropParametersModel]:
+        if len({item.identificacao_circuito for item in settings}) != len(settings):
+            raise ValueError("Informe apenas um conjunto de parametros por circuito.")
+        return settings
+
+    def to_streamlit_input(self) -> StreamlitProjectInput:
+        return replace(
+            super().to_streamlit_input(),
+            parametros_queda_tensao=tuple(
+                item.to_input() for item in self.parametros_queda_tensao
+            ),
+        )
+
+
 class JsonProjectFileModelV12(_JsonProjectFileModelV12Plus):
     """Pydantic contract for historical local JSON project file 1.2."""
 
@@ -546,6 +583,7 @@ type JsonProjectFileContract = (
     | JsonProjectFileModelV13
     | JsonProjectFileModelV14
     | JsonProjectFileModelV15
+    | JsonProjectFileModelV16
 )
 
 
@@ -573,7 +611,9 @@ def export_streamlit_project_to_json(
         data,
         schema_version=STREAMLIT_PROJECT_JSON_SCHEMA_VERSION,
     )
-    return json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True)
+    payload = json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True)
+    validate_json_uploaded_file_size(len(payload.encode("utf-8")))
+    return payload
 
 
 def build_streamlit_project_json_data(
@@ -598,6 +638,12 @@ def build_streamlit_project_json_data(
         "schema_version": STREAMLIT_PROJECT_JSON_SCHEMA_VERSION,
         "project": project_data,
     }
+
+    if project.parametros_queda_tensao:
+        data["parametros_queda_tensao"] = [
+            build_voltage_drop_parameters_json_data(item)
+            for item in project.parametros_queda_tensao
+        ]
 
     if project.comprimentos_circuitos:
         data["comprimentos_circuitos"] = [
@@ -642,6 +688,7 @@ def import_streamlit_project_bundle_from_json(
                 JsonProjectFileModelV13,
                 JsonProjectFileModelV14,
                 JsonProjectFileModelV15,
+                JsonProjectFileModelV16,
             ),
         )
         and json_file.plano_ligacoes_circuitos is not None
@@ -741,6 +788,8 @@ def _validate_json_data_with_pydantic(
             return JsonProjectFileModelV14.model_validate(data)
         if schema_version == "1.5":
             return JsonProjectFileModelV15.model_validate(data)
+        if schema_version == "1.6":
+            return JsonProjectFileModelV16.model_validate(data)
     except PydanticValidationError as exc:
         raise StreamlitInputValidationError(_pydantic_errors_to_issues(exc)) from exc
 
@@ -953,6 +1002,8 @@ def _field_from_loc(loc: tuple[object, ...]) -> str:
         return "json.schema_version"
     if loc[0] == "plano_ligacoes_circuitos":
         return "json.plano_ligacoes_circuitos"
+    if loc[0] == "parametros_queda_tensao":
+        return "json.parametros_queda_tensao"
     if loc[0] == "comprimentos_circuitos":
         return "json.comprimentos_circuitos"
     if loc[0] != "project":

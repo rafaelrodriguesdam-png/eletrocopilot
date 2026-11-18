@@ -45,13 +45,13 @@ def _plan() -> PlanoLigacoesCircuitos:
 
 
 def test_current_runtime_contract_is_1_3() -> None:
-    assert STREAMLIT_PROJECT_JSON_SCHEMA_VERSION == "1.5"
+    assert STREAMLIT_PROJECT_JSON_SCHEMA_VERSION == "1.6"
 
 
 def test_export_1_3_without_plan_omits_optional_root_field() -> None:
     data = build_streamlit_project_json_data(build_residential_demo_input())
 
-    assert data["schema_version"] == "1.5"
+    assert data["schema_version"] == "1.6"
     assert "plano_ligacoes_circuitos" not in data
 
 

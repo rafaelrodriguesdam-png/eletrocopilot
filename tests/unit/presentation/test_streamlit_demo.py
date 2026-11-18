@@ -170,7 +170,7 @@ def test_demo_interface_exposes_button_without_forbidden_layers() -> None:
         "auth",
         "deploy",
         "dimensionar_disjuntor",
+        # JSON input names are allowed; electrical calculation calls stay forbidden.
         "calcular_queda",
-        "queda_tensao",
     )
     assert all(fragment not in source for fragment in forbidden_fragments)

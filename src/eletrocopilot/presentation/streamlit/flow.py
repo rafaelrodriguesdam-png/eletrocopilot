@@ -128,6 +128,9 @@ from eletrocopilot.presentation.streamlit.review_presenter import (
     StreamlitReviewView,
     build_streamlit_review_view,
 )
+from eletrocopilot.presentation.streamlit.voltage_drop_inputs import (
+    StreamlitVoltageDropParametersInput,
+)
 from eletrocopilot.standards.nbr5410.ruleset_manifest import (
     RESIDENTIAL_RULESET_MANIFEST,
 )
@@ -254,6 +257,7 @@ class StreamlitProjectInput:
         default_factory=StreamlitConductorCriteriaInput
     )
     comprimentos_circuitos: tuple[StreamlitCircuitLengthInput, ...] = ()
+    parametros_queda_tensao: tuple[StreamlitVoltageDropParametersInput, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

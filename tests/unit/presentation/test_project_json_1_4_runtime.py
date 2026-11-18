@@ -51,11 +51,11 @@ def test_current_roundtrip_preserves_declared_points_and_justification() -> None
     )
     project = replace(project, ambientes=(room, *project.ambientes[1:]))
     data = build_streamlit_project_json_data(project)
-    assert data["schema_version"] == "1.5"
+    assert data["schema_version"] == "1.6"
     assert import_streamlit_project_from_json(json.dumps(data)) == project
     schema_path = (
         Path(__file__).resolve().parents[3]
-        / "schemas/eletrocopilot-project-1.5.schema.json"
+        / "schemas/eletrocopilot-project-1.6.schema.json"
     )
     schema = json.loads(schema_path.read_text())
     Draft202012Validator.check_schema(schema)
@@ -76,7 +76,7 @@ def test_historical_migration_adds_nulls_without_mutating_original(
     original = deepcopy(data)
     migrated = migrate_project_json_document(data)
     assert data == original
-    assert migrated["schema_version"] == "1.5"
+    assert migrated["schema_version"] == "1.6"
     for room in cast(dict[str, Any], migrated["project"])["ambientes"]:
         assert room["quantidade_pontos_tug_prevista"] is None
         assert room["justificativa_analogia"] is None

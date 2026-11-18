@@ -1,0 +1,728 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:eletrocopilot:schema:project:1.6",
+  "title": "EletroCopilot residential project file 1.6",
+  "description": "Residential project inputs with optional explicit voltage-drop settings, without derived results.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.6",
+      "description": "Exact public project file schema version."
+    },
+    "project": {
+      "$ref": "#/$defs/project"
+    },
+    "plano_ligacoes_circuitos": {
+      "$ref": "#/$defs/circuitConnectionPlan",
+      "description": "Optional explicit structural circuit connection plan. Absence means that no plan was persisted."
+    },
+    "comprimentos_circuitos": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/circuitLength"
+      },
+      "description": "Optional user declarations with the reviewed identity of each circuit. Circuit identifiers must be distinct.",
+      "maxItems": 503
+    },
+    "parametros_queda_tensao": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/voltageDropSettings"
+      },
+      "maxItems": 503,
+      "description": "Optional settings bound to reviewed circuit compositions. Route lengths remain in comprimentos_circuitos. Circuit identifiers must be distinct."
+    }
+  },
+  "$defs": {
+    "requiredText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "\\S",
+      "description": "Required text containing at least one non-whitespace character."
+    },
+    "numericString": {
+      "type": "string",
+      "pattern": "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?$",
+      "description": "Decimal text accepted by the import boundary, including fixed or scientific notation. Computational magnitude and precision limits are enforced by Pydantic at runtime."
+    },
+    "positiveNumericString": {
+      "type": "string",
+      "pattern": "^\\+?(?=[0-9.]*[1-9])(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?$",
+      "description": "Strictly positive Decimal text in fixed or scientific notation. Computational magnitude and precision limits are enforced at runtime."
+    },
+    "positiveDecimal": {
+      "description": "Strictly positive Decimal input. Exported EletroCopilot files use canonical fixed-point strings; imports also accept JSON numbers and safe scientific-notation strings.",
+      "anyOf": [
+        {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        {
+          "$ref": "#/$defs/positiveNumericString"
+        }
+      ]
+    },
+    "optionalPositiveDecimal": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/positiveDecimal"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "temperatureDecimal": {
+      "description": "Ambient temperature. JSON numbers are bounded here; numeric strings are range-checked by the executable Pydantic contract.",
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": -50,
+          "maximum": 100
+        },
+        {
+          "$ref": "#/$defs/numericString"
+        }
+      ]
+    },
+    "load": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nome",
+        "tipo",
+        "potencia_va",
+        "quantidade"
+      ],
+      "properties": {
+        "nome": {
+          "$ref": "#/$defs/requiredText"
+        },
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "iluminacao",
+            "tug",
+            "tue",
+            "equipamento_especifico",
+            "outra"
+          ]
+        },
+        "potencia_va": {
+          "$ref": "#/$defs/positiveDecimal"
+        },
+        "quantidade": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "tensao_v": {
+          "$ref": "#/$defs/optionalPositiveDecimal",
+          "default": null
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nome",
+        "tipo",
+        "area_m2",
+        "perimetro_m",
+        "cargas"
+      ],
+      "properties": {
+        "nome": {
+          "$ref": "#/$defs/requiredText"
+        },
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "area_servico",
+            "banheiro",
+            "copa",
+            "copa_cozinha",
+            "cozinha",
+            "cozinha_area_servico",
+            "analogo_cozinha_servico",
+            "dormitorio",
+            "garagem",
+            "lavanderia",
+            "sala",
+            "varanda",
+            "outro"
+          ]
+        },
+        "area_m2": {
+          "$ref": "#/$defs/positiveDecimal"
+        },
+        "perimetro_m": {
+          "$ref": "#/$defs/positiveDecimal"
+        },
+        "cargas": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/load"
+          }
+        },
+        "quantidade_pontos_tug_prevista": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Total planned physical TUG points including the minimum, not additional load units."
+        },
+        "justificativa_analogia": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 500
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Manual justification; analogous environment calculations require nonblank text."
+        }
+      }
+    },
+    "conductorCriteria": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "material",
+        "tipo_isolacao",
+        "metodo_instalacao",
+        "numero_condutores_carregados",
+        "tipo_instalacao",
+        "temperatura_ambiente_c"
+      ],
+      "properties": {
+        "material": {
+          "type": "string",
+          "enum": [
+            "cobre",
+            "aluminio"
+          ]
+        },
+        "tipo_isolacao": {
+          "type": "string",
+          "enum": [
+            "pvc",
+            "epr",
+            "xlpe"
+          ]
+        },
+        "metodo_instalacao": {
+          "type": "string",
+          "enum": [
+            "eletroduto_embutido",
+            "eletroduto_aparente",
+            "bandeja",
+            "diretamente_enterrado"
+          ]
+        },
+        "numero_condutores_carregados": {
+          "type": "string",
+          "enum": [
+            "dois",
+            "tres"
+          ]
+        },
+        "tipo_instalacao": {
+          "type": "string",
+          "enum": [
+            "interna",
+            "externa",
+            "enterrada"
+          ]
+        },
+        "temperatura_ambiente_c": {
+          "$ref": "#/$defs/temperatureDecimal"
+        }
+      }
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nome",
+        "tensao_padrao_v",
+        "criterios_condutor",
+        "ambientes"
+      ],
+      "properties": {
+        "nome": {
+          "$ref": "#/$defs/requiredText"
+        },
+        "tensao_padrao_v": {
+          "$ref": "#/$defs/positiveDecimal"
+        },
+        "criterios_condutor": {
+          "$ref": "#/$defs/conductorCriteria"
+        },
+        "ambientes": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/environment"
+          },
+          "$comment": "The aggregate limit of 500 loads across all environments is enforced by the executable Pydantic contract."
+        },
+        "sistema_alimentacao": {
+          "$ref": "#/$defs/supplySystem",
+          "description": "Optional explicitly declared residential supply system. Absence means that supply data was not declared."
+        }
+      }
+    },
+    "supplySystem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fases_disponiveis",
+        "neutro_disponivel",
+        "origem_dados"
+      ],
+      "properties": {
+        "fases_disponiveis": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "fase_1",
+              "fase_2",
+              "fase_3"
+            ]
+          }
+        },
+        "neutro_disponivel": {
+          "type": "boolean"
+        },
+        "tensao_fase_neutro_v": {
+          "$ref": "#/$defs/optionalPositiveDecimal",
+          "default": null
+        },
+        "tensao_fase_fase_v": {
+          "$ref": "#/$defs/optionalPositiveDecimal",
+          "default": null
+        },
+        "origem_dados": {
+          "type": "string",
+          "enum": [
+            "declarada_usuario",
+            "exemplo_academico"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "neutro_disponivel": {
+                "const": true
+              }
+            },
+            "required": [
+              "neutro_disponivel"
+            ]
+          },
+          "then": {
+            "required": [
+              "tensao_fase_neutro_v"
+            ],
+            "properties": {
+              "tensao_fase_neutro_v": {
+                "$ref": "#/$defs/positiveDecimal"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "neutro_disponivel": {
+                "const": false
+              }
+            },
+            "required": [
+              "neutro_disponivel"
+            ]
+          },
+          "then": {
+            "properties": {
+              "tensao_fase_neutro_v": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "fases_disponiveis": {
+                "maxItems": 1
+              }
+            },
+            "required": [
+              "fases_disponiveis"
+            ]
+          },
+          "then": {
+            "properties": {
+              "neutro_disponivel": {
+                "const": true
+              },
+              "tensao_fase_fase_v": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "fases_disponiveis": {
+                "minItems": 2
+              }
+            },
+            "required": [
+              "fases_disponiveis"
+            ]
+          },
+          "then": {
+            "required": [
+              "tensao_fase_fase_v"
+            ],
+            "properties": {
+              "tensao_fase_fase_v": {
+                "$ref": "#/$defs/positiveDecimal"
+              }
+            }
+          }
+        }
+      ],
+      "$comment": "The runtime additionally checks that the transitional project default voltage belongs to the voltages declared by this supply system."
+    },
+    "sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "circuitIdentifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^\\S+$"
+    },
+    "circuitConnection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fases_utilizadas",
+        "neutro_utilizado"
+      ],
+      "properties": {
+        "fases_utilizadas": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "fase_1",
+              "fase_2",
+              "fase_3"
+            ]
+          }
+        },
+        "neutro_utilizado": {
+          "type": "boolean"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "fases_utilizadas": {
+                "maxItems": 1
+              }
+            },
+            "required": [
+              "fases_utilizadas"
+            ]
+          },
+          "then": {
+            "properties": {
+              "neutro_utilizado": {
+                "const": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    "circuitConnectionAssociation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "identificacao_circuito",
+        "ligacao"
+      ],
+      "properties": {
+        "identificacao_circuito": {
+          "$ref": "#/$defs/circuitIdentifier"
+        },
+        "ligacao": {
+          "$ref": "#/$defs/circuitConnection"
+        }
+      }
+    },
+    "circuitConnectionPlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assinatura_divisao",
+        "assinatura_alimentacao",
+        "associacoes"
+      ],
+      "properties": {
+        "assinatura_divisao": {
+          "$ref": "#/$defs/sha256"
+        },
+        "assinatura_alimentacao": {
+          "$ref": "#/$defs/sha256"
+        },
+        "associacoes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/circuitConnectionAssociation"
+          }
+        }
+      },
+      "$comment": "Duplicate circuit identifiers and canonical phase ordering are also enforced by the executable domain boundary."
+    },
+    "circuitLength": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "identificacao_circuito",
+        "assinatura_composicao",
+        "comprimento_m"
+      ],
+      "properties": {
+        "identificacao_circuito": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^\\S+$"
+        },
+        "assinatura_composicao": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "comprimento_m": {
+          "$ref": "#/$defs/positiveNumericString"
+        }
+      }
+    },
+    "safeDecimal": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "$ref": "#/$defs/numericString"
+        }
+      ],
+      "description": "Finite safe Decimal. Field ranges and cross-field validation are also enforced at runtime."
+    },
+    "nonNegativeDecimal": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "$ref": "#/$defs/numericString"
+        }
+      ],
+      "description": "Nonnegative safe Decimal, checked at runtime for string inputs."
+    },
+    "voltageDropCable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resistencia_ohm_km",
+        "reatancia_ohm_km",
+        "material",
+        "secao_mm2",
+        "identificacao_cabo",
+        "temperatura_condutor_c",
+        "frequencia_hz",
+        "disposicao",
+        "fonte",
+        "revisao_fonte"
+      ],
+      "properties": {
+        "resistencia_ohm_km": {
+          "$ref": "#/$defs/positiveDecimal"
+        },
+        "reatancia_ohm_km": {
+          "$ref": "#/$defs/nonNegativeDecimal"
+        },
+        "material": {
+          "type": "string",
+          "enum": [
+            "cobre",
+            "aluminio"
+          ]
+        },
+        "secao_mm2": {
+          "$ref": "#/$defs/positiveDecimal"
+        },
+        "identificacao_cabo": {
+          "$ref": "#/$defs/requiredText"
+        },
+        "temperatura_condutor_c": {
+          "$ref": "#/$defs/safeDecimal"
+        },
+        "frequencia_hz": {
+          "$ref": "#/$defs/positiveDecimal"
+        },
+        "disposicao": {
+          "$ref": "#/$defs/requiredText"
+        },
+        "fonte": {
+          "$ref": "#/$defs/requiredText"
+        },
+        "revisao_fonte": {
+          "$ref": "#/$defs/requiredText"
+        },
+        "justificativa_reatancia_zero": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/requiredText"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "description": "Per-conductor parameters at the declared operating conditions. Zero reactance requires justification. Runtime rejects temperatures at or below absolute zero."
+    },
+    "voltageDropLimit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "percentual",
+        "referencia",
+        "justificativa_trecho"
+      ],
+      "properties": {
+        "percentual": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "exclusiveMaximum": 100
+            },
+            {
+              "$ref": "#/$defs/positiveNumericString"
+            }
+          ]
+        },
+        "referencia": {
+          "$ref": "#/$defs/requiredText"
+        },
+        "justificativa_trecho": {
+          "$ref": "#/$defs/requiredText"
+        }
+      },
+      "description": "Optional declared segment criterion. Values must be strictly between 0 and 100, including text inputs at runtime. No normative default."
+    },
+    "voltageDropSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "identificacao_circuito",
+        "assinatura_composicao",
+        "parametros",
+        "cos_phi",
+        "hipotese",
+        "justificativa_modelo"
+      ],
+      "properties": {
+        "identificacao_circuito": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^\\S+$"
+        },
+        "assinatura_composicao": {
+          "$ref": "#/$defs/sha256"
+        },
+        "parametros": {
+          "$ref": "#/$defs/voltageDropCable"
+        },
+        "cos_phi": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            {
+              "$ref": "#/$defs/positiveNumericString"
+            }
+          ],
+          "description": "Displacement factor, not inferred total power factor. Runtime also checks text is greater than zero and at most one."
+        },
+        "hipotese": {
+          "type": "string",
+          "enum": [
+            "dois_condutores_iguais_carga_senoidal_concentrada"
+          ]
+        },
+        "justificativa_modelo": {
+          "$ref": "#/$defs/requiredText"
+        },
+        "limite": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/voltageDropLimit"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

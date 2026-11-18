@@ -329,8 +329,8 @@ def test_current_json_export_contract_has_no_provenance_fields() -> None:
 
     exported = export_streamlit_project_to_json(project)
 
-    assert STREAMLIT_PROJECT_JSON_SCHEMA_VERSION == "1.5"
-    assert '"schema_version": "1.5"' in exported
+    assert STREAMLIT_PROJECT_JSON_SCHEMA_VERSION == "1.6"
+    assert '"schema_version": "1.6"' in exported
     assert "fingerprint" not in exported
     assert "ruleset" not in exported
     assert "engine_build" not in exported

@@ -167,8 +167,8 @@ def test_streamlit_ux_source_keeps_scope_boundaries() -> None:
         "gerar_pdf",
         "render_pdf",
         "dimensionar_disjuntor",
+        # JSON input names are allowed; electrical calculation calls stay forbidden.
         "calcular_queda",
-        "queda_tensao",
         "marketplace",
         "fornecedor",
         "orcamento",
