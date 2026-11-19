@@ -47,7 +47,9 @@ use nenhuma informacao para executar instalacao real.
 
 ## Limites importantes
 
-O EletroCopilot ainda nao implementa IA, banco, login, disjuntores, queda de
-tensao, DR, DPS, eletrodutos, planta eletrica, diagrama unifilar ou cabos finais.
+O EletroCopilot ainda não implementa IA, banco, login, disjuntores, queda
+acumulada da instalação, DR, DPS, eletrodutos, planta elétrica, diagrama
+unifilar ou cabos finais. A estimativa acadêmica de queda por trecho tem
+[roteiro próprio](qa-queda-tensao.md), a executar após a publicação dessa etapa.
 
 Os resultados sao preliminares e devem ser revisados por profissional habilitado.

@@ -1,5 +1,17 @@
 # Roadmap
 
+## Atualização de queda de tensão em 19/11/2026
+
+O núcleo, a vinculação ao plano atual e a persistência JSON 1.6 foram integrados
+nos PRs #79, #80 e #81. A interface por circuito, com formulário, resultados e
+memória de cálculo, está implementada nesta etapa e aguarda revisão/publicação.
+O [contrato](contrato-queda-tensao.md) registra os limites e a separação das entregas.
+
+Após integrar a interface: executar o [QA dirigido](qa-queda-tensao.md) na beta
+e em tela estreita; depois preparar contrato específico para as exportações.
+Queda acumulada, trifásico e seleção automática de seção continuam futuros.
+As seções datadas abaixo preservam o histórico anterior.
+
 ## Estado atual em 11/11/2026
 
 - **Importação JSON (EC-08).** A beta oferece confirmação, cancelamento e

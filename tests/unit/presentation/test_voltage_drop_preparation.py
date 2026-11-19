@@ -61,7 +61,10 @@ def test_partial_plan_exposes_only_calculated_currents_and_saved_lengths() -> No
     assert table[first]["Situação do percurso"] == "Informado"
     assert table[first]["Tensão da ligação (V)"] == "220 V"
     assert table[first]["Corrente da ligação (A)"] != "—"
-    assert table[first]["Próxima ação"] == "Aguardar etapa de cálculo"
+    assert (
+        table[first]["Próxima ação"]
+        == "Conferir parâmetros no painel de queda de tensão"
+    )
     remaining = [row for key, row in table.items() if key != first]
     assert remaining
     assert all(row["Corrente da ligação (A)"] == "—" for row in remaining)

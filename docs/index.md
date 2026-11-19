@@ -20,6 +20,8 @@ O projeto já possui:
 - cargas específicas/TUE;
 - divisão lógica inicial de circuitos;
 - corrente por circuito;
+- estimativa acadêmica de queda de tensão por trecho, com entradas explícitas
+  e memória separada na página Circuitos e fases;
 - memorial descritivo e de cálculo preliminar;
 - levantamento preliminar de pontos, cargas e circuitos;
 - relatório preliminar do projeto elétrico em Markdown;
@@ -39,7 +41,7 @@ O MVP ainda não implementa:
 - banco de dados;
 - login;
 - disjuntores;
-- queda de tensão;
+- queda acumulada da instalação e cálculo trifásico de queda;
 - DR, DPS ou eletrodutos;
 - seleção final de cabos.
 
