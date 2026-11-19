@@ -1,9 +1,56 @@
 # Teste dirigido da queda de tensão por trecho
 
-Etapa implementada localmente em 19/11/2026. Executar este roteiro na beta
-somente após integrar/publicar a interface. Nenhum passo abaixo foi registrado
-como QA remoto concluído. Use somente dados fictícios e guarde o JSON antes
-de substituir um projeto de teste.
+A interface foi integrada no PR #82. A execução remota em computador está
+registrada abaixo; celular real e tela estreita continuam pendentes.
+Use somente dados fictícios e guarde o JSON antes de substituir um projeto de teste.
+
+## Execução remota em 19/11/2026
+
+Beta: `https://eletrocopilot-beta.streamlit.app/`.
+Base integrada: `b074bc8dd26f480a745524d3614bd874cc1ad60c`.
+Navegador de teste: Chrome, área visível de 1363 × 936. A beta estava em
+repouso por inatividade e foi reativada pelo controle normal da página.
+Foi usada uma sessão de teste nova, exclusivamente com dados fictícios.
+
+| Verificação remota | Resultado observado |
+| --- | --- |
+| Formulário novo | Sem valores elétricos presumidos; hipótese inicialmente desmarcada |
+| Salvar sem confirmar hipótese | Bloqueado, sem estimativa para o circuito |
+| Caso sintético abaixo, com ligação F1 + F2 | 220 V; corrente 3,090909… A; queda 0,618181… V e 0,280991…%; demais circuitos pendentes |
+| Limite ausente | Calculado sem comparação |
+| Critério sintético 99% / 0,0001% | Dentro / acima do limite declarado do trecho |
+| R igual a NaN | Rejeitado; entradas salvas e estimativa anterior preservadas |
+| X igual a zero | Rejeitado sem justificativa; aceito após justificar |
+| R igual a 1e12 no caso sintético | Valor bruto fora da aplicabilidade, sem truncar a porcentagem em 100% |
+| Remover / restaurar percurso | Pendente sem número / cálculo restabelecido |
+| Remover / restaurar plano | Pendente sem corrente antiga / cálculo restabelecido |
+| Trocar circuito no editor | Campos vazios e hipótese desmarcada no circuito sem parâmetros |
+| Adicionar ambiente fictício | Resultados desatualizados e painel oculto antes de regenerar |
+| Regenerar após mudar composição | Plano exige revisão; parâmetros antigos visíveis para consulta, formulário vazio e hipótese desmarcada |
+| Exportar, importar e exportar JSON | Objetos completos idênticos; schema 1.6; percurso, parâmetros e plano preservados; sem resultados derivados |
+| Backup antes de substituir | Preservou seis ambientes e parâmetros do projeto modificado |
+| Regenerar após restaurar JSON | Cinco ambientes originais; mesma estimativa do circuito restaurado |
+| Quatro CSVs baixados | Idênticos byte a byte ao exportador local validado com o JSON baixado; cabeçalhos sem novas colunas de queda |
+| Memorial PDF baixado | Arquivo PDF válido e texto legível; identificação e aviso preservados; sem a nova memória ou resultado de queda |
+
+Os CSVs tinham respectivamente 736, 1852, 601 e 6680 bytes; o PDF tinha
+76086 bytes. A memória na tela apresentou hipótese, origem da corrente e
+tensão, parâmetros, condições, fontes e quatro passos do motor.
+
+### Ajuste identificado e limitações do registro
+
+O erro de formulário exibia detalhes internos do Pydantic. Esta revisão local
+substitui esse texto por orientações sobre preenchimento e faixas permitidas,
+mantendo as validações e a preservação dos dados salvos. A correção ainda
+depende de publicação e nova conferência na beta.
+
+O navegador permaneceu em 1363 × 936; a tentativa de zoom não alterou a largura
+efetiva. Portanto, não foi validado o comportamento em celular ou tela estreita.
+Teclado completo, remoção de parâmetros pelo formulário e outros casos da
+matriz automatizada não foram registrados como QA remoto manual nesta execução.
+Esses pontos continuam no roteiro abaixo, sem presumir aprovação.
+
+## Roteiro reproduzível
 
 ## Caminho básico
 
