@@ -171,6 +171,9 @@ from eletrocopilot.presentation.streamlit.technical_state_presenter import (
 from eletrocopilot.presentation.streamlit.voltage_drop_inputs import (
     StreamlitVoltageDropParametersInput,
 )
+from eletrocopilot.presentation.streamlit.voltage_drop_view import (
+    render_voltage_drop_panel,
+)
 
 _SUPPLY_SYSTEM_STATE_KEY = "eletrocopilot_streamlit_supply_system"
 _SUPPLY_EDITOR_RESET_PENDING_STATE_KEY = (
@@ -598,6 +601,16 @@ def render_circuits_page() -> None:
     _render_circuit_lengths(result.divisao_circuitos)
     manual_currents = _render_circuits(result)
     _render_voltage_drop_preparation(result.divisao_circuitos, manual_currents)
+    render_voltage_drop_panel(
+        result,
+        _current_circuit_connection_plan(),
+        _current_circuit_lengths(),
+        cast(
+            tuple[StreamlitVoltageDropParametersInput, ...],
+            st.session_state.get(_VOLTAGE_DROP_PARAMETERS_STATE_KEY, ()),
+        ),
+        state_key=_VOLTAGE_DROP_PARAMETERS_STATE_KEY,
+    )
 
 
 def render_review_page() -> None:
@@ -968,7 +981,7 @@ def _render_intro() -> None:
     st.warning(
         "Resultados preliminares: o sistema não substitui validação profissional, "
         "não implementa a NBR 5410 completa e ainda não calcula disjuntores, "
-        "queda de tensão ou cabos finais."
+        "queda acumulada da instalação ou cabos finais."
     )
     with st.expander("O que este MVP faz", expanded=False):
         col_scope, col_limits = st.columns(2)
@@ -978,13 +991,14 @@ def _render_intro() -> None:
                 "- Cadastro local de projeto, ambientes e cargas específicas.\n"
                 "- Previsão de iluminação, TUG e TUE/equipamentos.\n"
                 "- Divisão lógica de circuitos e corrente aparente por circuito.\n"
+                "- Estimativa acadêmica de queda no trecho com parâmetros declarados.\n"
                 "- Memorial, materiais preliminares, relatório, gráficos, JSON e CSV."
             )
         with col_limits:
             st.markdown("**Limites importantes**")
             st.markdown(
                 "- Sem IA, banco, PDF, autenticação ou acesso público aberto.\n"
-                "- Sem disjuntores, queda de tensão, DR, DPS ou eletrodutos.\n"
+                "- Sem disjuntores, queda acumulada, DR, DPS ou eletrodutos.\n"
                 "- Condutores permanecem bloqueados sem dados oficiais/licenciados.\n"
                 "- A lista de materiais não é lista definitiva de compra."
             )
@@ -1078,7 +1092,7 @@ def _render_examples_and_demo(environments: list[StreamlitEnvironmentInput]) -> 
             "bloqueios.\n"
             "6. Mostre **Memorial**, **Materiais**, **Relatório**, JSON e CSV.\n"
             "7. Mostre que a ligação manual dos circuitos às fases já pode "
-            "ser definida. Proteções e queda de tensão permanecem para fases "
+            "ser definida. Proteções e queda acumulada permanecem para fases "
             "futuras."
         )
 
@@ -3367,7 +3381,9 @@ def _render_voltage_drop_preparation(
                     format_streamlit_current_a(current.corrente) if current else "—"
                 ),
                 "Próxima ação": (
-                    " · ".join(actions) if actions else "Aguardar etapa de cálculo"
+                    " · ".join(actions)
+                    if actions
+                    else "Conferir parâmetros no painel de queda de tensão"
                 ),
             }
         )
@@ -3381,9 +3397,9 @@ def _render_voltage_drop_preparation(
         )
         st.dataframe(rows, width="stretch", hide_index=True)
         st.info(
-            "O cálculo de queda de tensão ainda está pendente. A próxima etapa "
-            "precisa definir o modelo de cálculo, os parâmetros elétricos dos "
-            "condutores e o limite aplicável. Os dados desta tabela, sozinhos, "
+            "O painel de queda de tensão abaixo exige os parâmetros elétricos "
+            "dos condutores e a confirmação das hipóteses. O limite do trecho "
+            "é opcional e deve ser declarado. Os dados desta tabela, sozinhos, "
             "não liberam o dimensionamento de condutores."
         )
 
@@ -3415,7 +3431,8 @@ def _render_circuit_lengths(division: CircuitDivisionResult) -> None:
     with st.expander("Comprimentos dos circuitos"):
         st.caption(
             "Informe em metros o percurso de ida do quadro até o ponto mais "
-            "distante do circuito. Campo opcional para uso em verificações futuras."
+            "distante do circuito. A estimativa de queda usa a carga equivalente "
+            "concentrada nesse ponto; confira essa hipótese antes de calcular."
         )
         stale_count = sum(status == "Revisar" for status in statuses.values())
         if stale_count:

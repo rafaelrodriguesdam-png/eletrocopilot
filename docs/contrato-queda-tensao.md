@@ -1,16 +1,18 @@
 # Contrato proposto para queda de tensão
 
-Estado em 17/11/2026 — núcleo e vinculação integrados; persistência JSON 1.6 local.
-Base da vinculação por circuito — `main` em
-`72d3de6906bafb6c417280dbd950e9c562a0d4ab`.
+Estado em 19/11/2026 — núcleo, vinculação e persistência JSON 1.6 integrados
+nos PRs #79, #80 e #81. Interface desta etapa implementada localmente,
+aguardando revisão e publicação. Base: `main` em
+`ccd5d98cc95ebae3a49bc2bf319aa85a493ba3a4`.
 
 ## Objetivo e primeira entrega
 
 Estimar a queda no trecho do quadro até a carga equivalente de um circuito,
 com entradas explícitas, memória de cálculo e identificação das hipóteses.
-O painel de preparação já disponível fornece parte das entradas. O núcleo isolado está integrado no PR #79. A vinculação por circuito está
-implementada localmente, conforme os escopos abaixo.
-A beta permanece com o painel de preparação, sem executar este cálculo.
+O painel de preparação fornece parte das entradas. A base integrada possui
+o núcleo, a vinculação por circuito e a persistência. Os escopos originais
+de cada entrega estão registrados abaixo. A publicação da interface e o QA
+remoto ainda dependem da integração desta etapa.
 
 A primeira versão cobrirá um circuito de dois condutores ativos, em corrente
 alternada, com ligação 1F+N ou 2F sem neutro. O retorno deve ter o mesmo percurso
@@ -282,6 +284,41 @@ A sessão, o backup e a exportação preservam as configurações, inclusive ant
 ou órfãs. Nesta fase os dados ainda não são usados pelo cálculo na interface.
 A futura adaptação ao avaliador deve verificar as assinaturas dos parâmetros e
 do percurso antes de construir cada declaração de engenharia.
+
+## Interface implementada nesta etapa
+
+Em **Circuitos e fases**, após a verificação de atualidade dos resultados,
+o editor permite declarar todos os parâmetros, confirmar a hipótese, salvar,
+remover e revisar configurações. Não há valores elétricos padrão. Campos
+decimais aceitam vírgula ou ponto, com a mesma validação do JSON 1.6. A seção
+do cabo é uma referência de R e X, sem seleção ou aprovação de condutor final.
+
+O adaptador `voltage_drop_flow` confronta separadamente as assinaturas do
+percurso e dos parâmetros com a composição atual antes de combiná-los.
+Configurações órfãs permanecem no JSON até remoção explícita. Dados com
+composição antiga são mostrados para consulta e precisam ser informados
+novamente, com confirmação da hipótese. Duplicatas são rejeitadas.
+
+O avaliador de engenharia deriva corrente e tensão do plano atual. A tela
+mostra resultados e pendências independentes por circuito, comparação opcional
+somente com o limite declarado do trecho e memória com entradas efetivas,
+condições, fontes, fórmulas e passos retornados pelo motor. Estimativas que
+atingem a tensão nominal são brutas e fora da aplicabilidade; não são truncadas.
+Os valores são mostrados com a precisão do motor, sem ocultar diferenças
+próximas ao critério por arredondamento visual.
+
+Cada renderização reavalia as entradas salvas. Não há cache de queda nem
+armazenamento de seus resultados na sessão. A identidade do resultado interno
+do motor abrange as declarações completas elegíveis; os dados ausentes,
+desatualizados e órfãos são tratados pelo adaptador sem reutilizar essa
+identidade como assinatura de cache da interface. A validade dos resultados
+residenciais continua protegida pelo bloqueio já existente antes do painel.
+
+JSON continua persistindo somente entradas. CSV, PDF, memorial geral e
+gráficos não recebem queda nesta entrega. O núcleo, a fórmula e o modelo
+versionado permanecem os mesmos. O [roteiro dirigido](qa-queda-tensao.md)
+inclui computador e tela estreita; sua execução remota fica pendente até
+a publicação. AppTest cobre os fluxos locais automatizados.
 
 ## Sequência de entregas
 

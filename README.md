@@ -37,6 +37,8 @@ e na beta acadêmica, com as seguintes funções.
 - divisão lógica inicial de circuitos;
 - correntes de referência e correntes conforme as ligações manuais 1F+N e 2F
   suportadas;
+- estimativa acadêmica de queda de tensão no trecho por circuito, com percurso,
+  parâmetros declarados, confirmação das hipóteses e memória separada;
 - sistema de alimentação, plano manual de ligações e sugestão de balanceamento
   para circuitos elegíveis, com aplicação mediante confirmação;
 - memorial de cálculo preliminar, com download em PDF em Relatórios e exportação;
@@ -51,7 +53,7 @@ Ainda não há:
 - banco de dados;
 - login;
 - disjuntores;
-- queda de tensão;
+- queda acumulada da instalação e cálculo trifásico de queda;
 - DR, DPS ou eletrodutos;
 - diagrama unifilar ou planta elétrica;
 - seleção final de cabos.
@@ -62,6 +64,7 @@ que os arquivos baixaram e abriram no celular.
 [Registro da revisão CSV-03](https://github.com/rafaelrodriguesdam-png/eletrocopilot/pull/70)
 
 As próximas etapas do projeto estão no [roadmap](docs/roadmap.md).
+O teste dirigido da estimativa está no [roteiro de queda](docs/qa-queda-tensao.md).
 
 ## Filosofia técnica
 
