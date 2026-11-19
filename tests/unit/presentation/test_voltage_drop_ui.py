@@ -345,6 +345,12 @@ def test_invalid_form_never_changes_saved_inputs(invalid: str) -> None:
     original = app.session_state[_VOLTAGE_DROP_PARAMETERS_STATE_KEY]
     app = _fill(app, resistance=invalid)
     assert any("Parâmetros inválidos" in x.value for x in app.error)
+    assert any("Use números finitos" in x.value for x in app.caption)
+    assert not any(
+        marker in x.value
+        for x in app.text
+        for marker in ("input_value", "input_type", "validation error")
+    )
     assert app.session_state[_VOLTAGE_DROP_PARAMETERS_STATE_KEY] == original
     assert (
         next(row for row in _rows(app) if row["Circuito"] == "CIR-ILU-01")[
@@ -501,6 +507,7 @@ def test_zero_reactance_requires_justification_and_outside_estimate_remains_raw(
     )
     app = click_button(app, "salvar parametros de queda")
     assert app.error
+    assert any("X igual a zero exige justificativa" in x.value for x in app.caption)
     next(
         x for x in app.text_input if x.label.startswith("Justificativa para X")
     ).set_value("Parcela desprezada no exemplo sintético")

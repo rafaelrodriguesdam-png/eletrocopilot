@@ -397,11 +397,19 @@ def _render_editor(
                 ),
             }
         ).to_input()
-    except ValueError as exc:
+    except ValueError:
         st.error(
             "Parâmetros inválidos. Revise os campos e unidades; nenhum dado foi salvo."
         )
-        st.text(str(exc))
+        st.caption(
+            "Use números finitos. R, seção e frequência devem ser positivos; "
+            "X deve ser maior ou igual a zero. X igual a zero exige justificativa. "
+            "Informe cos φ maior que zero e até 1, e temperatura acima de "
+            "-273,15 °C. Preencha material, identificação, disposição, fonte, "
+            "revisão e justificativa da hipótese. Se optar pela comparação, "
+            "informe limite maior que zero e menor que 100%, com referência "
+            "e justificativa do trecho."
+        )
         return
     stored[selected] = item
     _save(state_key, tuple(stored.values()), "Parâmetros de queda salvos.")
