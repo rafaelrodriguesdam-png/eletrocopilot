@@ -1,9 +1,10 @@
 # Contrato proposto para queda de tensão
 
-Estado em 19/11/2026 — núcleo, vinculação e persistência integrados nos PRs
-#79 a #81; interface no #82; mensagens e QA no #83. O CSV próprio de queda
-está implementado localmente nesta etapa, aguardando revisão e publicação.
-Base: `main` em `c7a9bde7371cdcc7359825e3d814d5e22008e2c2`.
+Estado em 20/11/2026 — núcleo, vinculação e persistência integrados nos PRs
+#79 a #81; interface no #82; mensagens e QA no #83; CSV próprio no #84.
+Base integrada: `main` em `226eb7ac0f3b64ce71a31d92ca30fdf207afa57f`.
+O download CSV foi validado em computador na beta; celular real, tela estreita
+e outras verificações remotas permanecem no [registro de QA](qa-queda-tensao.md).
 
 ## Objetivo e primeira entrega
 
@@ -11,8 +12,8 @@ Estimar a queda no trecho do quadro até a carga equivalente de um circuito,
 com entradas explícitas, memória de cálculo e identificação das hipóteses.
 O painel de preparação fornece parte das entradas. A base integrada possui
 o núcleo, a vinculação por circuito e a persistência. Os escopos originais
-de cada entrega estão registrados abaixo. A publicação da interface e o QA
-remoto ainda dependem da integração desta etapa.
+de cada entrega estão registrados abaixo. A interface e o CSV próprio já
+estão publicados; o registro de QA distingue os cenários executados dos pendentes.
 
 A primeira versão cobrirá um circuito de dois condutores ativos, em corrente
 alternada, com ligação 1F+N ou 2F sem neutro. O retorno deve ter o mesmo percurso
@@ -317,10 +318,11 @@ residenciais continua protegida pelo bloqueio já existente antes do painel.
 JSON continua persistindo somente entradas. CSV, PDF, memorial geral e
 gráficos não recebem queda nesta entrega. O núcleo, a fórmula e o modelo
 versionado permanecem os mesmos. O [roteiro dirigido](qa-queda-tensao.md)
-inclui computador e tela estreita; sua execução remota fica pendente até
-a publicação. AppTest cobre os fluxos locais automatizados.
+inclui computador e tela estreita. Os cenários remotos de computador estão
+registrados; tela estreita e celular real permanecem pendentes. AppTest cobre
+os fluxos locais automatizados.
 
-## Exportação CSV implementada nesta etapa
+## Exportação CSV integrada no PR #84
 
 O [contrato CSV de queda](csv-queda-tensao.md) define um download próprio no
 painel, alimentado pela mesma avaliação pronta da tabela. O arquivo inclui
@@ -332,8 +334,9 @@ mesmos rótulos da tela.
 
 O novo arquivo não altera os quatro CSVs históricos. JSON continua somente com
 entradas; PDF, memorial geral, Ledger em arquivo e gráficos de queda ficam para
-integrações específicas. O QA do novo download na beta permanece pendente até
-publicar esta etapa. O teste em celular real também permanece pendente.
+integrações específicas. O novo download foi validado na beta em computador,
+com pendências, cálculo e rascunho não salvo. O teste em celular real, tela
+estreita e os demais casos remotos indicados no registro permanecem pendentes.
 
 ## Sequência de entregas
 

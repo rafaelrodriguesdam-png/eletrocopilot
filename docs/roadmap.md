@@ -1,6 +1,6 @@
 # Roadmap
 
-## Atualização de queda de tensão em 19/11/2026
+## Atualização de queda de tensão em 20/11/2026
 
 O núcleo, a vinculação ao plano atual e a persistência JSON 1.6 foram integrados
 nos PRs #79, #80 e #81. A interface por circuito, com formulário, resultados e
@@ -8,10 +8,22 @@ memória de cálculo, foi integrada no #82. O #83 melhorou as mensagens e
 registrou o QA remoto em computador.
 O [contrato](contrato-queda-tensao.md) registra os limites e a separação das entregas.
 
-O [CSV próprio de queda](csv-queda-tensao.md) está implementado localmente nesta
-etapa, aguardando revisão/publicação. Depois: conferir o download na beta e
-executar o [QA dirigido](qa-queda-tensao.md) em celular real e tela estreita.
-Memorial/PDF de queda e outras exportações terão contrato e entrega próprios.
+O [CSV próprio de queda](csv-queda-tensao.md) foi integrado no PR #84, no commit
+`226eb7ac0f3b64ce71a31d92ca30fdf207afa57f`. A
+[CI após integração](https://github.com/rafaelrodriguesdam-png/eletrocopilot/actions/runs/44665616440)
+passou. O download foi validado na beta em computador após reinicialização
+autorizada em 20/11/2026, com pendências, estimativa calculada e rascunho não salvo.
+O [registro de QA](qa-queda-tensao.md) separa os resultados das verificações restantes.
+
+Próximos passos:
+
+1. Validar o novo download e a leitura em celular real e tela estreita, além do
+   percurso completo pelo teclado.
+2. Definir o contrato do memorial/PDF próprio de queda, com resultados prontos,
+   entradas efetivas, hipóteses, fontes e memória, antes de implementar o arquivo.
+3. Implementar e validar essa saída em entrega própria, preservando os contratos
+   do memorial geral, JSON e CSVs existentes.
+
 Queda acumulada, trifásico e seleção automática de seção continuam futuros.
 As seções datadas abaixo preservam o histórico anterior.
 
