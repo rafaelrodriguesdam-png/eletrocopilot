@@ -39,10 +39,11 @@ tensão, parâmetros, condições, fontes e quatro passos do motor.
 
 ### Ajuste identificado e limitações do registro
 
-O erro de formulário exibia detalhes internos do Pydantic. Esta revisão local
-substitui esse texto por orientações sobre preenchimento e faixas permitidas,
-mantendo as validações e a preservação dos dados salvos. A correção ainda
-depende de publicação e nova conferência na beta.
+O erro de formulário exibia detalhes internos do Pydantic. O PR #83 substituiu
+esse texto por orientações sobre preenchimento e faixas permitidas, mantendo
+as validações e a preservação dos dados salvos. Após reiniciar a beta com
+autorização do usuário, a nova mensagem foi conferida com entrada NaN: a
+orientação apareceu e os detalhes internos deixaram de ser exibidos.
 
 O navegador permaneceu em 1363 × 936; a tentativa de zoom não alterou a largura
 efetiva. Portanto, não foi validado o comportamento em celular ou tela estreita.

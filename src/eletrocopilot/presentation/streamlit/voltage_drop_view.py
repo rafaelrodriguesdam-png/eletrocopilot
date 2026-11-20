@@ -16,8 +16,8 @@ from eletrocopilot.engineering.circuits.connections import (
 )
 from eletrocopilot.engineering.voltage_drop import (
     VoltageDropHypothesis,
-    VoltageDropStatus,
 )
+from eletrocopilot.presentation.streamlit.csv_export import STREAMLIT_CSV_MIME_TYPE
 from eletrocopilot.presentation.streamlit.flow import (
     StreamlitCircuitLengthInput,
     StreamlitFlowResult,
@@ -26,45 +26,23 @@ from eletrocopilot.presentation.streamlit.json_voltage_drop import (
     JsonVoltageDropParametersModel,
     build_voltage_drop_parameters_json_data,
 )
+from eletrocopilot.presentation.streamlit.voltage_drop_csv import (
+    VOLTAGE_DROP_CSV_FILE_NAME,
+    export_voltage_drop_csv,
+)
 from eletrocopilot.presentation.streamlit.voltage_drop_flow import (
     evaluate_streamlit_voltage_drop,
 )
 from eletrocopilot.presentation.streamlit.voltage_drop_inputs import (
     StreamlitVoltageDropParametersInput,
 )
+from eletrocopilot.presentation.streamlit.voltage_drop_labels import (
+    VOLTAGE_DROP_COMPARISON_LABELS,
+    VOLTAGE_DROP_REASON_LABELS,
+    VOLTAGE_DROP_STATE_LABELS,
+)
 
 _MAX_SETTINGS = 503
-_STATES = {
-    "calculado": "Calculado",
-    "pendente_dados": "Pendente de dados",
-    "requer_revisao": "Requer revisão",
-    "fora_da_aplicabilidade": "Fora da aplicabilidade",
-}
-_COMPARISONS = {
-    VoltageDropStatus.SEM_COMPARACAO: "Sem comparação (limite não declarado)",
-    VoltageDropStatus.DENTRO_LIMITE_DECLARADO: "Dentro do limite declarado do trecho",
-    VoltageDropStatus.ACIMA_LIMITE_DECLARADO: "Acima do limite declarado do trecho",
-    VoltageDropStatus.FORA_APLICABILIDADE: (
-        "Fora da aplicabilidade; revisar a estimativa bruta"
-    ),
-}
-_REASONS = {
-    "alimentacao_nao_declarada": (
-        "Declare o sistema de alimentação e gere os resultados."
-    ),
-    "ligacao_nao_declarada": "Defina a ligação manual do circuito.",
-    "plano_desatualizado": "Revise o plano de ligações.",
-    "parametros_nao_declarados": "Informe os parâmetros e confirme as hipóteses.",
-    "percurso_nao_declarado": "Informe o percurso em Comprimentos dos circuitos.",
-    "percurso_ou_parametros_desatualizados": (
-        "Revise percurso e parâmetros: a composição mudou."
-    ),
-    "ligacao_nao_suportada": "O modelo admite somente 1F+N ou 2F sem neutro.",
-    "calculado_do_plano_atual": "Estimativa do trecho conforme o plano atual.",
-    "estimativa_fora_aplicabilidade": (
-        "Estimativa bruta atinge a tensão nominal; revisar."
-    ),
-}
 
 
 def _decimal_text(value: Decimal) -> str:
@@ -102,7 +80,9 @@ def render_voltage_drop_panel(
             rows.append(
                 {
                     "Circuito": outcome.identificacao_circuito,
-                    "Situação da queda": _STATES[outcome.estado.value],
+                    "Situação da queda": VOLTAGE_DROP_STATE_LABELS[
+                        outcome.estado.value
+                    ],
                     "Queda estimada (V)": (
                         _decimal_text(estimate.queda_v) if estimate else "—"
                     ),
@@ -110,18 +90,31 @@ def render_voltage_drop_panel(
                         _decimal_text(estimate.queda_percentual) if estimate else "—"
                     ),
                     "Comparação do trecho": (
-                        _COMPARISONS[estimate.estado] if estimate else "—"
+                        VOLTAGE_DROP_COMPARISON_LABELS[estimate.estado]
+                        if estimate
+                        else "—"
                     ),
-                    "Orientação": _REASONS.get(outcome.motivo, outcome.motivo),
+                    "Orientação": VOLTAGE_DROP_REASON_LABELS.get(
+                        outcome.motivo, outcome.motivo
+                    ),
                 }
             )
         st.dataframe(rows, hide_index=True, width="stretch")
+        st.download_button(
+            "Baixar queda de tensão dos trechos CSV",
+            data=export_voltage_drop_csv(evaluation),
+            file_name=VOLTAGE_DROP_CSV_FILE_NAME,
+            mime=STREAMLIT_CSV_MIME_TYPE,
+            on_click="ignore",
+        )
         st.caption(
             "A comparação usa o valor interno antes do arredondamento. "
             "A tabela usa somente entradas salvas e preserva a precisão do motor. "
             "Dados ausentes "
             "não são substituídos por zero. Resultados são refeitos com as entradas "
-            "atuais e não entram no JSON, CSV ou memorial geral nesta etapa."
+            "atuais. O CSV deste painel inclui a estimativa e suas entradas efetivas. "
+            "O JSON salva somente entradas. Os demais CSVs e o memorial geral "
+            "não incluem esta estimativa."
         )
         available = tuple(
             item.identificacao_circuito

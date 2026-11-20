@@ -39,6 +39,8 @@ e na beta acadêmica, com as seguintes funções.
   suportadas;
 - estimativa acadêmica de queda de tensão no trecho por circuito, com percurso,
   parâmetros declarados, confirmação das hipóteses e memória separada;
+- CSV próprio dessa estimativa no painel de queda, com entradas efetivas,
+  estados de disponibilidade e critério opcional declarado;
 - sistema de alimentação, plano manual de ligações e sugestão de balanceamento
   para circuitos elegíveis, com aplicação mediante confirmação;
 - memorial de cálculo preliminar, com download em PDF em Relatórios e exportação;
@@ -65,6 +67,7 @@ que os arquivos baixaram e abriram no celular.
 
 As próximas etapas do projeto estão no [roadmap](docs/roadmap.md).
 O teste dirigido da estimativa está no [roteiro de queda](docs/qa-queda-tensao.md).
+O download próprio segue o [contrato CSV de queda](docs/csv-queda-tensao.md).
 
 ## Filosofia técnica
 
