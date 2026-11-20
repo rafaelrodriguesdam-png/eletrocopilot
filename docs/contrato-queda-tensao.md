@@ -1,9 +1,9 @@
 # Contrato proposto para queda de tensão
 
-Estado em 19/11/2026 — núcleo, vinculação e persistência JSON 1.6 integrados
-nos PRs #79, #80 e #81. Interface desta etapa implementada localmente,
-aguardando revisão e publicação. Base: `main` em
-`ccd5d98cc95ebae3a49bc2bf319aa85a493ba3a4`.
+Estado em 19/11/2026 — núcleo, vinculação e persistência integrados nos PRs
+#79 a #81; interface no #82; mensagens e QA no #83. O CSV próprio de queda
+está implementado localmente nesta etapa, aguardando revisão e publicação.
+Base: `main` em `c7a9bde7371cdcc7359825e3d814d5e22008e2c2`.
 
 ## Objetivo e primeira entrega
 
@@ -319,6 +319,21 @@ gráficos não recebem queda nesta entrega. O núcleo, a fórmula e o modelo
 versionado permanecem os mesmos. O [roteiro dirigido](qa-queda-tensao.md)
 inclui computador e tela estreita; sua execução remota fica pendente até
 a publicação. AppTest cobre os fluxos locais automatizados.
+
+## Exportação CSV implementada nesta etapa
+
+O [contrato CSV de queda](csv-queda-tensao.md) define um download próprio no
+painel, alimentado pela mesma avaliação pronta da tabela. O arquivo inclui
+resultados, entradas efetivas, hipóteses, fontes e limites declarados, sem
+recalcular nem usar correntes históricas. Circuitos pendentes ou que exigem
+revisão não recebem zero nem valores antigos. Parâmetros de circuitos ausentes
+têm registros próprios sem valores aplicados. Estados e orientações usam os
+mesmos rótulos da tela.
+
+O novo arquivo não altera os quatro CSVs históricos. JSON continua somente com
+entradas; PDF, memorial geral, Ledger em arquivo e gráficos de queda ficam para
+integrações específicas. O QA do novo download na beta permanece pendente até
+publicar esta etapa. O teste em celular real também permanece pendente.
 
 ## Sequência de entregas
 

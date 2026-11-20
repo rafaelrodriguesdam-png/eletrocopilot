@@ -4,11 +4,14 @@
 
 O núcleo, a vinculação ao plano atual e a persistência JSON 1.6 foram integrados
 nos PRs #79, #80 e #81. A interface por circuito, com formulário, resultados e
-memória de cálculo, está implementada nesta etapa e aguarda revisão/publicação.
+memória de cálculo, foi integrada no #82. O #83 melhorou as mensagens e
+registrou o QA remoto em computador.
 O [contrato](contrato-queda-tensao.md) registra os limites e a separação das entregas.
 
-Após integrar a interface: executar o [QA dirigido](qa-queda-tensao.md) na beta
-e em tela estreita; depois preparar contrato específico para as exportações.
+O [CSV próprio de queda](csv-queda-tensao.md) está implementado localmente nesta
+etapa, aguardando revisão/publicação. Depois: conferir o download na beta e
+executar o [QA dirigido](qa-queda-tensao.md) em celular real e tela estreita.
+Memorial/PDF de queda e outras exportações terão contrato e entrega próprios.
 Queda acumulada, trifásico e seleção automática de seção continuam futuros.
 As seções datadas abaixo preservam o histórico anterior.
 
