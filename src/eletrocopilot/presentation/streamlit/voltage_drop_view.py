@@ -17,6 +17,15 @@ from eletrocopilot.engineering.circuits.connections import (
 from eletrocopilot.engineering.voltage_drop import (
     VoltageDropHypothesis,
 )
+from eletrocopilot.infrastructure.reports.voltage_drop_document import (
+    VOLTAGE_DROP_PDF_FILE_NAME,
+)
+from eletrocopilot.infrastructure.reports.voltage_drop_pdf import build_voltage_drop_pdf
+from eletrocopilot.presentation.error_handling import (
+    PresentationOperation,
+    log_unexpected_presentation_error,
+    safe_unexpected_error_message,
+)
 from eletrocopilot.presentation.streamlit.csv_export import STREAMLIT_CSV_MIME_TYPE
 from eletrocopilot.presentation.streamlit.flow import (
     StreamlitCircuitLengthInput,
@@ -29,6 +38,9 @@ from eletrocopilot.presentation.streamlit.json_voltage_drop import (
 from eletrocopilot.presentation.streamlit.voltage_drop_csv import (
     VOLTAGE_DROP_CSV_FILE_NAME,
     export_voltage_drop_csv,
+)
+from eletrocopilot.presentation.streamlit.voltage_drop_document import (
+    build_voltage_drop_document,
 )
 from eletrocopilot.presentation.streamlit.voltage_drop_flow import (
     evaluate_streamlit_voltage_drop,
@@ -107,13 +119,30 @@ def render_voltage_drop_panel(
             mime=STREAMLIT_CSV_MIME_TYPE,
             on_click="ignore",
         )
+        try:
+            pdf_data = build_voltage_drop_pdf(
+                build_voltage_drop_document(result.projeto.nome, evaluation)
+            )
+        except Exception as exc:
+            operation = PresentationOperation.EXPORT_VOLTAGE_DROP_PDF
+            log_unexpected_presentation_error(operation, exc)
+            st.error(safe_unexpected_error_message(operation))
+        else:
+            st.download_button(
+                "Baixar memorial de queda dos trechos PDF",
+                data=pdf_data,
+                file_name=VOLTAGE_DROP_PDF_FILE_NAME,
+                mime="application/pdf",
+                on_click="ignore",
+            )
         st.caption(
             "A comparação usa o valor interno antes do arredondamento. "
             "A tabela usa somente entradas salvas e preserva a precisão do motor. "
             "Dados ausentes "
             "não são substituídos por zero. Resultados são refeitos com as entradas "
             "atuais. O CSV deste painel inclui a estimativa e suas entradas efetivas. "
-            "O JSON salva somente entradas. Os demais CSVs e o memorial geral "
+            "O JSON salva somente entradas. O PDF próprio inclui a memória. "
+            "Os demais CSVs e o memorial geral "
             "não incluem esta estimativa."
         )
         available = tuple(

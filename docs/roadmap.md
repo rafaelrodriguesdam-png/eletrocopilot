@@ -19,11 +19,11 @@ Próximos passos:
 
 1. Validar o novo download e a leitura em celular real e tela estreita, além do
    percurso completo pelo teclado.
-2. Revisar o [contrato proposto do memorial/PDF de queda](contrato-pdf-queda-tensao.md),
-   preparado sobre a base integrada do PR #85, antes de implementar o arquivo.
-   A proposta ainda não representa um recurso disponível ou aprovado.
-3. Implementar e validar essa saída em entrega própria, preservando os contratos
-   do memorial geral, JSON e CSVs existentes.
+2. O [contrato do memorial/PDF de queda](contrato-pdf-queda-tensao.md) foi aprovado
+   e integrado no PR #86. A implementação do arquivo e do botão está preparada
+   localmente para revisão, sem publicação na beta.
+3. Revisar e publicar essa saída, depois executar o QA remoto, preservando os
+   contratos do memorial geral, JSON e CSVs existentes.
 
 Queda acumulada, trifásico e seleção automática de seção continuam futuros.
 As seções datadas abaixo preservam o histórico anterior.

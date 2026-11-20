@@ -22,6 +22,7 @@ class PresentationOperation(StrEnum):
     EXPORT_PROJECT_JSON = "export_project_json"
     EXPORT_CSV = "export_csv"
     EXPORT_MEMORIAL_PDF = "export_memorial_pdf"
+    EXPORT_VOLTAGE_DROP_PDF = "export_voltage_drop_pdf"
     EXPORT_MARKDOWN = "export_markdown"
     RENDER_MEMORIAL = "render_memorial"
     RENDER_MATERIALS = "render_materials"
@@ -52,6 +53,10 @@ _SAFE_UNEXPECTED_ERROR_MESSAGES: dict[PresentationOperation, str] = {
     ),
     PresentationOperation.EXPORT_MARKDOWN: (
         "Não foi possível preparar a saída Markdown por um erro inesperado."
+    ),
+    PresentationOperation.EXPORT_VOLTAGE_DROP_PDF: (
+        "Não foi possível preparar o PDF de queda de tensão. "
+        "Os dados salvos e a tabela continuam disponíveis."
     ),
     PresentationOperation.EXPORT_MEMORIAL_PDF: (
         "Não foi possível preparar o PDF do memorial. "

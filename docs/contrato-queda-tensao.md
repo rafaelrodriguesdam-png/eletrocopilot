@@ -338,8 +338,8 @@ integrações específicas. O novo download foi validado na beta em computador,
 com pendências, cálculo e rascunho não salvo. O teste em celular real, tela
 estreita e os demais casos remotos indicados no registro permanecem pendentes.
 
-A próxima saída tem [contrato próprio proposto para memorial/PDF](contrato-pdf-queda-tensao.md),
-ainda sujeito a revisão e sem implementação.
+A saída de memorial/PDF tem [contrato próprio aprovado](contrato-pdf-queda-tensao.md)
+no PR #86. A implementação está preparada localmente para revisão e publicação.
 
 ## Sequência de entregas
 

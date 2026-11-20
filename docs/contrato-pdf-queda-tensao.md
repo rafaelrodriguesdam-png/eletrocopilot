@@ -1,9 +1,10 @@
-# Contrato proposto — memorial/PDF de queda por trecho
+# Contrato — memorial/PDF de queda por trecho
 
-Proposta de 20/11/2026 para revisão humana, ainda sem implementação.
+Contrato aprovado pelo usuário e integrado no PR #86. A implementação está
+preparada localmente para revisão; publicação e QA remoto continuam pendentes.
 Base: `main` em `36ae22648747f0ccc79e68a0427f418beceb6538`, após o PR #85.
 O cálculo, a interface e o CSV de queda já estão integrados. Este documento
-especifica uma nova saída; não declara que o download PDF está disponível.
+especifica a saída própria. O download ainda não está disponível na beta.
 
 ## Entrega e acesso
 
@@ -171,3 +172,31 @@ resultados e limitações sem marcar cenários não executados como aprovados.
 Alterações no memorial geral e novas regras elétricas exigem outro contrato.
 As pendências de QA do CSV registradas em [QA de queda](qa-queda-tensao.md)
 continuam abertas; este contrato não as encerra nem as toma como aprovação.
+
+## Implementação local para revisão
+
+O modelo imutável está em `infrastructure/reports/voltage_drop_document.py`;
+a projeção da avaliação pronta está em `presentation/streamlit/voltage_drop_document.py`;
+o renderizador está em `infrastructure/reports/voltage_drop_pdf.py`. O botão
+compartilha a avaliação da tabela e do CSV. A geração fica em memória e falhas
+removem o download desta renderização, mantendo a tabela e as entradas salvas.
+
+A matriz automatizada está em `tests/unit/presentation/test_voltage_drop_pdf.py`,
+com extração real por `pypdf`, incluído apenas no grupo de desenvolvimento.
+Não há nova dependência Python de produção. Um subconjunto redistribuível de
+DejaVu Sans (13,6 kB), com a licença, fornece o glifo φ incorporado no PDF;
+o restante usa Vera distribuída com ReportLab. O teste exige que a fonte do
+glifo esteja incorporada para evitar dependência de substituição pelo leitor.
+O teste de rascunho compara o texto dos PDFs
+e o JSON das entradas antes/depois. PDFs sintéticos de cálculo, pendências e
+paginação longa foram gerados para inspeção visual local.
+
+QA remoto do novo botão, abertura em leitor externo, celular real, tela estreita
+e teclado completo ficam pendentes até publicação e execução explícita.
+A verificação local não encerra as pendências remotas do CSV.
+
+Validação local desta entrega: 19 testes específicos aprovados. Foram
+inspecionadas as 14 páginas dos PDFs sintéticos (8 do caso calculado, 2 de
+pendências e 4 de texto longo), com conferência adicional do glifo φ e das
+coordenadas de texto dentro das páginas. O pacote wheel foi construído e usado
+para gerar um PDF com a fonte e a licença presentes, sem depender da árvore fonte.
