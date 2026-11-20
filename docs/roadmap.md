@@ -19,8 +19,9 @@ Próximos passos:
 
 1. Validar o novo download e a leitura em celular real e tela estreita, além do
    percurso completo pelo teclado.
-2. Definir o contrato do memorial/PDF próprio de queda, com resultados prontos,
-   entradas efetivas, hipóteses, fontes e memória, antes de implementar o arquivo.
+2. Revisar o [contrato proposto do memorial/PDF de queda](contrato-pdf-queda-tensao.md),
+   preparado sobre a base integrada do PR #85, antes de implementar o arquivo.
+   A proposta ainda não representa um recurso disponível ou aprovado.
 3. Implementar e validar essa saída em entrega própria, preservando os contratos
    do memorial geral, JSON e CSVs existentes.
 
