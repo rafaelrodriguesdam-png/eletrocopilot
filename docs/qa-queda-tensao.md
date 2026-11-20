@@ -4,6 +4,45 @@ A interface foi integrada no PR #82. A execução remota em computador está
 registrada abaixo; celular real e tela estreita continuam pendentes.
 Use somente dados fictícios e guarde o JSON antes de substituir um projeto de teste.
 
+## CSV próprio — execução remota em 20/11/2026
+
+Base integrada pelo [PR #84](https://github.com/rafaelrodriguesdam-png/eletrocopilot/pull/84):
+`226eb7ac0f3b64ce71a31d92ca30fdf207afa57f`.
+[CI após integração aprovada](https://github.com/rafaelrodriguesdam-png/eletrocopilot/actions/runs/44665616440).
+Beta: `https://eletrocopilot-beta.streamlit.app/circuits`.
+Chrome remoto, área visível de 1363 × 936; dados exclusivamente fictícios.
+
+Antes do reinício, o painel ainda apresentava a versão sem o botão CSV,
+embora os logs indicassem atualização do código. Após autorização específica
+para interromper temporariamente os usuários, a beta foi reiniciada pelo painel
+normal do Streamlit. O botão e a legenda da versão integrada passaram a aparecer.
+Esse registro não determina a causa da versão antiga nem garante atualização
+automática nas próximas publicações.
+
+Foi carregado o exemplo residencial numa sessão de teste. Para `CIR-ILU-01`,
+foram declarados F1 + F2 sem neutro, 50 m de ida e os parâmetros sintéticos do
+roteiro abaixo. Nenhum limite foi declarado. Os demais circuitos ficaram sem ligação.
+
+| Verificação | Resultado observado |
+| --- | --- |
+| Download com todos pendentes | Arquivo de 2247 bytes; BOM UTF-8, 33 colunas e seis circuitos; estado pendente e números vazios |
+| Download com um cálculo | Arquivo de 2712 bytes; mesmo cabeçalho e seis circuitos; um calculado e cinco pendentes |
+| Precisão tela/CSV | `0,6181818181818181818181818182` V e `0,2809917355371900826446280992`%; igualdade textual integral |
+| Entradas efetivas | CSV confere 220 V, 50 m, R = 2 Ω/km e X = 1 Ω/km |
+| Rascunho não salvo | R foi alterado no formulário sem salvar; novo CSV idêntico byte a byte ao calculado, sem aplicar o rascunho |
+| Estado após download | Tabela calculada e dados da sessão preservados; campo R restaurado para 2 no formulário |
+
+Os arquivos foram baixados pelo controle real da página e lidos com parser CSV;
+foram conferidos cabeçalho, número de registros, pendências, entradas e decimais.
+Isso não comprova a abertura ou a precisão numérica em um aplicativo de planilhas.
+
+Não executados nesta rodada do novo CSV: celular real, tela estreita, navegação
+completa pelo teclado, abertura em planilha, download após remover percurso e
+ocultação do novo botão após alterar ambiente sem regenerar. Os testes de
+remoção/invalidação da interface anterior estão no registro de 19/11 e a matriz
+automatizada do CSV está no [contrato do arquivo](csv-queda-tensao.md).
+Nenhum desses registros substitui as verificações remotas ainda pendentes.
+
 ## Execução remota em 19/11/2026
 
 Beta: `https://eletrocopilot-beta.streamlit.app/`.

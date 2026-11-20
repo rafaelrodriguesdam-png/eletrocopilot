@@ -1,8 +1,9 @@
 # CSV de queda de tensão por trecho
 
-Implementação local desta etapa, baseada na `main` em
-`c7a9bde7371cdcc7359825e3d814d5e22008e2c2`, após o PR #83.
-A publicação e o QA do download na beta ainda dependem de revisão e integração.
+Integrado pelo [PR #84](https://github.com/rafaelrodriguesdam-png/eletrocopilot/pull/84)
+na `main`, commit `226eb7ac0f3b64ce71a31d92ca30fdf207afa57f`.
+O download na beta foi validado em computador em 20/11/2026;
+[registro e limitações](qa-queda-tensao.md).
 
 ## Escopo e acesso
 
@@ -88,12 +89,16 @@ escritor CSV, sem remover o conteúdo declarado.
 | CSV seguro e reprodutível | BOM, cabeçalho, células escapadas, prefixos protegidos, ordem canônica e bytes repetíveis |
 | Regressões | Quatro exportadores históricos preservados e download oculto quando os dados residenciais estão desatualizados |
 
-Após publicar, executar o caso sintético do [roteiro da queda](qa-queda-tensao.md),
-baixar este CSV e conferir seus valores com a memória. Remover o percurso e
-baixar novamente: a linha deve ficar pendente e sem números. Alterar um ambiente
-sem regenerar: o download deve desaparecer junto com o painel. Conferir o novo
-botão e a abertura do arquivo em celular real. Esse QA remoto não foi marcado
-como concluído nesta implementação local.
+Na beta, os downloads com seis circuitos pendentes e com um circuito calculado
+foram conferidos: BOM UTF-8, 33 colunas, seis linhas, precisão completa, entradas
+efetivas e números vazios nas pendências. Um rascunho não salvo produziu CSV
+idêntico byte a byte ao arquivo anterior, preservando as entradas salvas.
+
+Permanecem no roteiro remoto: remover o percurso e conferir a linha pendente;
+alterar um ambiente sem regenerar e conferir o desaparecimento do novo botão;
+conferir o download e a abertura em celular real, tela estreita e teclado.
+Esses casos têm cobertura automatizada quando indicada na matriz acima,
+mas não foram registrados como QA remoto do novo download.
 
 PDF de queda, Ledger completo em arquivo, gráficos, queda acumulada e topologias
 adicionais ficam para entregas próprias. Nenhum dado normativo foi acrescentado.
