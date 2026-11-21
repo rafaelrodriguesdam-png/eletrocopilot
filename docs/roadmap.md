@@ -15,15 +15,21 @@ passou. O download foi validado na beta em computador após reinicialização
 autorizada em 20/11/2026, com pendências, estimativa calculada e rascunho não salvo.
 O [registro de QA](qa-queda-tensao.md) separa os resultados das verificações restantes.
 
+O [memorial/PDF próprio](contrato-pdf-queda-tensao.md) foi integrado no PR #87,
+no commit `d75a9e6165d2e0e5c3d2d9604b8da34971e69215`, com CI aprovada após
+integração. Em 21/11/2026, o botão e o download foram validados no beta em
+computador: pendências, trecho calculado, rascunho não salvo e remoção de
+percurso. Os valores completos coincidiram entre tela, PDF e CSV; a paginação
+dos arquivos baixados foi inspecionada. Evidências e limites estão no
+[registro de QA](qa-queda-tensao.md).
+
 Próximos passos:
 
-1. Validar o novo download e a leitura em celular real e tela estreita, além do
-   percurso completo pelo teclado.
-2. O [contrato do memorial/PDF de queda](contrato-pdf-queda-tensao.md) foi aprovado
-   e integrado no PR #86. A implementação do arquivo e do botão está preparada
-   localmente para revisão, sem publicação na beta.
-3. Revisar e publicar essa saída, depois executar o QA remoto, preservando os
-   contratos do memorial geral, JSON e CSVs existentes.
+1. Validar PDF e CSV em celular real, tela estreita e percurso completo pelo teclado.
+2. Conferir abertura em leitor PDF e planilha externos, além da ocultação dos
+   novos downloads após alterar ambiente sem regenerar e do CSV após remover percurso.
+3. Registrar os resultados restantes antes de encerrar a revisão de usabilidade
+   dessas saídas; depois especificar a próxima evolução das entradas técnicas.
 
 Queda acumulada, trifásico e seleção automática de seção continuam futuros.
 As seções datadas abaixo preservam o histórico anterior.

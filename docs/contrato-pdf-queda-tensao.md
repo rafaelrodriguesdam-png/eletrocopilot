@@ -1,10 +1,10 @@
 # Contrato — memorial/PDF de queda por trecho
 
 Contrato aprovado pelo usuário e integrado no PR #86. A implementação está
-preparada localmente para revisão; publicação e QA remoto continuam pendentes.
+integrada no PR #87; QA remoto em computador registrado em 21/11/2026.
 Base: `main` em `36ae22648747f0ccc79e68a0427f418beceb6538`, após o PR #85.
 O cálculo, a interface e o CSV de queda já estão integrados. Este documento
-especifica a saída própria. O download ainda não está disponível na beta.
+especifica a saída própria. O download próprio está disponível na beta e foi testado em computador.
 
 ## Entrega e acesso
 
@@ -173,7 +173,7 @@ Alterações no memorial geral e novas regras elétricas exigem outro contrato.
 As pendências de QA do CSV registradas em [QA de queda](qa-queda-tensao.md)
 continuam abertas; este contrato não as encerra nem as toma como aprovação.
 
-## Implementação local para revisão
+## Implementação integrada e validação
 
 O modelo imutável está em `infrastructure/reports/voltage_drop_document.py`;
 a projeção da avaliação pronta está em `presentation/streamlit/voltage_drop_document.py`;
@@ -191,9 +191,12 @@ O teste de rascunho compara o texto dos PDFs
 e o JSON das entradas antes/depois. PDFs sintéticos de cálculo, pendências e
 paginação longa foram gerados para inspeção visual local.
 
-QA remoto do novo botão, abertura em leitor externo, celular real, tela estreita
-e teclado completo ficam pendentes até publicação e execução explícita.
-A verificação local não encerra as pendências remotas do CSV.
+O [QA remoto em computador](qa-queda-tensao.md) conferiu o novo botão e PDFs
+baixados com pendências, cálculo, rascunho e remoção de percurso. A extração
+confere os valores com tela e CSV; os arquivos foram renderizados e inspecionados.
+Abertura em aplicativo PDF do usuário, celular real, tela estreita, teclado
+completo e demais casos remotos apontados no registro continuam pendentes.
+Esta rodada não encerra as pendências do CSV.
 
 Validação local desta entrega: 19 testes específicos aprovados. Foram
 inspecionadas as 14 páginas dos PDFs sintéticos (8 do caso calculado, 2 de
