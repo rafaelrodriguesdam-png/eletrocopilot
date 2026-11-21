@@ -4,6 +4,45 @@ A interface foi integrada no PR #82. A execução remota em computador está
 registrada abaixo; celular real e tela estreita continuam pendentes.
 Use somente dados fictícios e guarde o JSON antes de substituir um projeto de teste.
 
+## PDF próprio — execução remota em 21/11/2026
+
+Implementação integrada pelo [PR #87](https://github.com/rafaelrodriguesdam-png/eletrocopilot/pull/87),
+na base `d75a9e6165d2e0e5c3d2d9604b8da34971e69215`.
+[CI após integração aprovada](https://github.com/rafaelrodriguesdam-png/eletrocopilot/actions/runs/44848071847).
+Beta: `https://eletrocopilot-beta.streamlit.app/circuits`.
+O botão próprio apareceu numa nova sessão Chrome remota, sem reinício da aplicação.
+Esta rodada não mediu a área visível nem utilizou celular real.
+
+Foi carregado o exemplo residencial e gerados os resultados. Para `CIR-ILU-01`,
+foram salvos F1 + F2 sem neutro, 50 m de ida, cobre, R = 2 Ω/km, X = 1 Ω/km,
+seção de referência 10 mm², 70 °C, 60 Hz, cos φ = 1 e a hipótese confirmada.
+Identificação, disposição, fonte, revisão e justificativa foram exclusivamente
+sintéticas, conforme o roteiro. Nenhum limite foi declarado; os demais circuitos
+ficaram sem ligação.
+
+| Verificação | Resultado observado |
+| --- | --- |
+| Todos os circuitos pendentes | PDF de 45318 bytes, duas páginas, seis pendências e resultados indisponíveis, sem memória inventada |
+| Um trecho calculado | PDF de 63464 bytes, oito páginas, um calculado e cinco pendentes |
+| Precisão PDF/tela/CSV | Mesmos textos completos: `0,6181818181818181818181818182` V e `0,2809917355371900826446280992`% |
+| Entradas efetivas | PDF e CSV conferem 220 V, 50 m, R = 2 Ω/km e X = 1 Ω/km; referências e hipótese aparecem no PDF |
+| Rascunho não salvo | Alterar R para 299 sem salvar manteve tabela e PDF; os dois PDFs foram idênticos byte a byte e no texto extraído; formulário restaurado para 2 |
+| Remoção de percurso | Novo PDF de 45361 bytes e duas páginas: orientação para informar o percurso, sem o valor antigo ou memória calculada |
+| Leitura e paginação | PDFs baixados pelos botões reais, abertos por pypdf e renderizados por Poppler; 12 páginas distintas inspecionadas, A4, rodapés numerados e sem cortes ou sobreposições observados |
+| Símbolos e decimais | Página de entradas conferida em maior resolução; φ, Ω, mm², °C, acentos e decimais completos legíveis |
+
+SHA-256 dos PDFs baixados:
+
+- Pendente: `38886b5fbac26517806b2c86c9864707529a771fab5ad0ab51c1320fbbda4bfa`.
+- Calculado e rascunho: `ed0960a143097c0e56ee72d5fb202fc404af254a60f9609cebc4fc79f4a2ca5f`.
+- Sem percurso: `6253903540c89e8955a394193c3175c1a5612f47ae38880ab863fd38caf94c8d`.
+
+Continuam pendentes celular real, tela estreita, percurso completo por teclado,
+abertura em aplicativo de leitura PDF do usuário e planilha externa, e teste
+remoto dos novos downloads após alterar ambiente sem regenerar. O download CSV
+após remover percurso também não foi executado nesta rodada. Poppler e pypdf
+não substituem esses testes de uso. Não houve mudança no código do produto.
+
 ## CSV próprio — execução remota em 20/11/2026
 
 Base integrada pelo [PR #84](https://github.com/rafaelrodriguesdam-png/eletrocopilot/pull/84):
