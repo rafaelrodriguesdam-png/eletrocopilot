@@ -4,6 +4,57 @@ A interface foi integrada no PR #82. A execução remota em computador está
 registrada abaixo; celular real e tela estreita continuam pendentes.
 Use somente dados fictícios e guarde o JSON antes de substituir um projeto de teste.
 
+## Complemento de uso — execução remota em 21/11/2026
+
+Base documental integrada pelo PR #88: `4603697817d6ce8af2b740c4ddd4bfb9470fb110`.
+Sessão nova no Chrome remoto, área visível de 1363 × 936, somente exemplo
+residencial e parâmetros fictícios da rodada anterior.
+
+### Jornada pelo teclado no painel
+
+Após carregar o exemplo e gerar os resultados com o ponteiro, o foco estava
+no link Circuitos e fases. A partir daí, foram usados Tab, Enter, espaço,
+setas e digitação para alcançar e abrir Comprimentos, salvar 50 m, definir
+F1 + F2 para CIR-ILU-01, salvar o plano, abrir Queda de tensão, preencher e
+salvar os parâmetros sintéticos e alcançar os dois downloads.
+
+A seleção pesquisável foi operada digitando a opção, usando seta e Enter.
+Tab atravessou ajudas, campos, tabelas e botões sem aprisionar o foco nessa
+jornada. A reexecução após salvar parâmetros retornou o foco à área web;
+o próximo Tab alcançou Material do cabo, exigindo passar novamente pelos
+campos para chegar aos downloads. Isso deve permanecer no acompanhamento de
+usabilidade, sem ser confundido com auditoria completa de acessibilidade.
+
+| Verificação | Resultado observado |
+| --- | --- |
+| CSV acionado por Enter | Download real de 2715 bytes; seis registros, 33 colunas, CIR-ILU-01 calculado e demais pendentes |
+| PDF acionado por Enter | Download real de 63464 bytes, oito páginas; texto extraído preserva os decimais completos |
+| CSV após remover percurso | 2258 bytes; CIR-ILU-01 pendente, valores de queda vazios e orientação para informar o percurso |
+| Alteração de ambiente | Área da Sala de estar alterada de 14 para 15 m² e salva; painel passou a Desatualizados e ambos os downloads ficaram ausentes |
+| Regeneração | Downloads reapareceram; CSV idêntico byte a byte ao anterior e texto técnico do PDF idêntico, coerente com o resultado atual |
+
+A entrada de 15 m² manteve a previsão de iluminação do exemplo; o teste de
+invalidação verifica a ocultação antes de regenerar, sem pressupor que toda
+mudança de área altere numericamente a previsão. O percurso foi restaurado
+para 50 m antes de editar o ambiente. A edição de ambiente e a regeneração
+usaram o ponteiro; a jornada de teclado descrita acima termina nos downloads.
+
+Os arquivos foram conferidos com parser CSV e pypdf; a ocultação foi
+conferida na árvore acessível completa e registrada em captura de tela.
+Não houve alteração no código do produto.
+
+SHA-256 dos arquivos desta rodada:
+
+- CSV por teclado e após regeneração: `50cf738f94b0ba739dcdb55bce955d14e051dc566f88eefaf845435a51783a44`.
+- CSV sem percurso: `56127ef0749b7f414f284cb1a000b5bf4c47db7b29a0d4f4e4ee5432c29ce679`.
+- PDF por teclado: `99f71c8107cc4d776cf9fd3e2ba595b3589b7909ece8f7e6372f7f2addf842b7`.
+- PDF após regeneração: `298e8beb907fc53259956c6a442ccd1d1103bffbb7f041f5cab618901fbaffbb`.
+
+Continuam pendentes celular real, tela estreita, aplicativos externos de PDF
+e planilha, e auditoria completa de acessibilidade e das demais jornadas.
+Os registros anteriores preservam as pendências existentes em cada data;
+este complemento encerra somente os casos explicitamente executados aqui.
+
 ## PDF próprio — execução remota em 21/11/2026
 
 Implementação integrada pelo [PR #87](https://github.com/rafaelrodriguesdam-png/eletrocopilot/pull/87),
