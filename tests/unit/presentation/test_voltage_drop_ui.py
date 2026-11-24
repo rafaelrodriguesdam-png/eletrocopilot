@@ -486,11 +486,7 @@ def test_real_form_optional_criterion_and_its_sources(
     app = click_button(app, "salvar parametros de queda")
     row = next(x for x in _rows(app) if x["Circuito"] == "CIR-ILU-01")
     assert str(row["Comparação do trecho"]).startswith(expected)
-    assert any(
-        "Referência do limite" in x.value.get("Parâmetro", []).values
-        for x in app.dataframe
-        if "Parâmetro" in x.value.columns
-    )
+    assert any("Referência do limite: Critério sintético" in x.value for x in app.text)
     (settings,) = app.session_state[_VOLTAGE_DROP_PARAMETERS_STATE_KEY]
     assert (
         settings.limite is not None
