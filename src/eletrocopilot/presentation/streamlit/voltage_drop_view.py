@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from decimal import Decimal
+from decimal import ROUND_HALF_EVEN, Decimal, localcontext
 from typing import cast
 
 import streamlit as st
@@ -61,6 +61,15 @@ def _decimal_text(value: Decimal) -> str:
     return format(value, "f").replace(".", ",")
 
 
+def _summary_decimal_text(value: Decimal) -> str:
+    """Round only display text; keep small nonzero values distinguishable."""
+    if value != 0 and value.copy_abs() < Decimal("0.0001"):
+        return "Entre -0,0001 e 0" if value < 0 else "< 0,0001"
+    with localcontext() as context:
+        context.rounding = ROUND_HALF_EVEN
+        return format(value if value != 0 else Decimal(0), ".4f").replace(".", ",")
+
+
 def render_voltage_drop_panel(
     result: StreamlitFlowResult,
     plan: PlanoLigacoesCircuitos | None,
@@ -96,10 +105,12 @@ def render_voltage_drop_panel(
                         outcome.estado.value
                     ],
                     "Queda estimada (V)": (
-                        _decimal_text(estimate.queda_v) if estimate else "—"
+                        _summary_decimal_text(estimate.queda_v) if estimate else "—"
                     ),
                     "Queda estimada (%)": (
-                        _decimal_text(estimate.queda_percentual) if estimate else "—"
+                        _summary_decimal_text(estimate.queda_percentual)
+                        if estimate
+                        else "—"
                     ),
                     "Comparação do trecho": (
                         VOLTAGE_DROP_COMPARISON_LABELS[estimate.estado]
@@ -137,7 +148,10 @@ def render_voltage_drop_panel(
             )
         st.caption(
             "A comparação usa o valor interno antes do arredondamento. "
-            "A tabela usa somente entradas salvas e preserva a precisão do motor. "
+            "A tabela mostra aproximações com quatro casas decimais. Valores "
+            "completos estão na memória, no CSV e no PDF. Situação e comparação "
+            "usam a precisão integral, mesmo quando os resumos parecem iguais. "
+            "Somente entradas salvas são usadas. "
             "Dados ausentes "
             "não são substituídos por zero. Resultados são refeitos com as entradas "
             "atuais. O CSV deste painel inclui a estimativa e suas entradas efetivas. "
@@ -161,74 +175,89 @@ def render_voltage_drop_panel(
                 continue
             st.markdown("**Memória do trecho**")
             st.text(outcome.identificacao_circuito)
-            st.text("Modelo: " + estimate.modelo)
-            st.text("Hipótese declarada: " + estimate.entrada.justificativa_modelo)
-            current = outcome.corrente
-            if current is not None:
+            st.text("Queda estimada: " + _summary_decimal_text(estimate.queda_v) + " V")
+            st.text(
+                "Queda percentual: "
+                + _summary_decimal_text(estimate.queda_percentual)
+                + " %"
+            )
+            st.text(VOLTAGE_DROP_COMPARISON_LABELS[estimate.estado])
+            if outcome.corrente is not None:
                 st.text(
-                    "Origem da corrente e tensão: plano manual atual; "
-                    + _decimal_text(current.corrente.valor)
-                    + " A; "
-                    + _decimal_text(current.tensao.valor)
-                    + " V."
+                    "Corrente conforme ligação: "
+                    + _summary_decimal_text(outcome.corrente.corrente.valor)
+                    + " A"
                 )
-            declared = next(
-                item
-                for item in settings
-                if item.identificacao_circuito == outcome.identificacao_circuito
+            st.caption(
+                "Valores resumidos para leitura. Consulte a memória completa "
+                "para conferir a precisão integral e as referências."
             )
-            st.dataframe(_parameter_rows(declared), hide_index=True, width="stretch")
-            st.text(
-                "Percurso de ida: "
-                + _decimal_text(estimate.entrada.comprimento.valor)
-                + " m"
-            )
-            st.text(
-                "Fases: "
-                + ", ".join(
-                    phase.value for phase in estimate.entrada.ligacao.fases_utilizadas
-                )
-                + "; neutro: "
-                + ("sim" if estimate.entrada.ligacao.neutro_utilizado else "não")
-            )
-            for step in estimate.ledger.passos:
-                st.text(step.titulo)
-                if step.formula is not None:
-                    st.code(step.formula.expressao, language=None)
-                st.text(step.justificativa_tecnica)
-                st.dataframe(
-                    [
-                        {
-                            "Entrada": item.nome,
-                            "Valor": (
-                                _decimal_text(item.valor)
-                                if isinstance(item.valor, Decimal)
-                                else item.valor
-                            ),
-                            "Unidade": item.unidade or "—",
-                        }
-                        for item in step.entradas
-                    ],
-                    hide_index=True,
-                    width="stretch",
-                )
-                if step.resultado is not None:
-                    value = step.resultado
+            with st.expander("Ver memória e valores completos"):
+                st.text("Modelo: " + estimate.modelo)
+                st.text("Hipótese declarada: " + estimate.entrada.justificativa_modelo)
+                current = outcome.corrente
+                if current is not None:
                     st.text(
-                        value.nome
-                        + ": "
-                        + (
-                            _decimal_text(value.valor)
-                            if isinstance(value.valor, Decimal)
-                            else value.valor
-                        )
-                        + " "
-                        + (value.unidade or "")
+                        "Origem da corrente e tensão: plano manual atual; "
+                        + _decimal_text(current.corrente.valor)
+                        + " A; "
+                        + _decimal_text(current.tensao.valor)
+                        + " V."
                     )
-                for rule in step.regras_aplicadas:
-                    st.text("Referência da memória: " + rule.fonte)
-                if step.observacoes:
-                    st.text(step.observacoes)
+                declared = next(
+                    item
+                    for item in settings
+                    if item.identificacao_circuito == outcome.identificacao_circuito
+                )
+                for row in _parameter_rows(declared):
+                    st.text(row["Parâmetro"] + ": " + row["Valor declarado"])
+                st.text(
+                    "Percurso de ida: "
+                    + _decimal_text(estimate.entrada.comprimento.valor)
+                    + " m"
+                )
+                st.text(
+                    "Fases: "
+                    + ", ".join(
+                        phase.value
+                        for phase in estimate.entrada.ligacao.fases_utilizadas
+                    )
+                    + "; neutro: "
+                    + ("sim" if estimate.entrada.ligacao.neutro_utilizado else "não")
+                )
+                for step in estimate.ledger.passos:
+                    st.text(step.titulo)
+                    if step.formula is not None:
+                        st.code(step.formula.expressao, language=None, wrap_lines=True)
+                    st.text(step.justificativa_tecnica)
+                    for item in step.entradas:
+                        text = (
+                            _decimal_text(item.valor)
+                            if isinstance(item.valor, Decimal)
+                            else item.valor
+                        )
+                        st.text(item.nome + ": " + text + " " + (item.unidade or ""))
+                    if step.resultado is not None:
+                        value = step.resultado
+                        st.text(
+                            value.nome
+                            + ": "
+                            + (
+                                _decimal_text(value.valor)
+                                if isinstance(value.valor, Decimal)
+                                else value.valor
+                            )
+                            + " "
+                            + (value.unidade or "")
+                        )
+                    for rule in step.regras_aplicadas:
+                        st.text("Referência da memória: " + rule.fonte)
+                    if step.observacoes:
+                        st.text(
+                            VOLTAGE_DROP_COMPARISON_LABELS[estimate.estado]
+                            if step.observacoes == estimate.estado.value
+                            else step.observacoes
+                        )
 
 
 def _render_editor(

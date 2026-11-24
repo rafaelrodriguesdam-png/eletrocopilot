@@ -305,8 +305,19 @@ mostra resultados e pendências independentes por circuito, comparação opciona
 somente com o limite declarado do trecho e memória com entradas efetivas,
 condições, fontes, fórmulas e passos retornados pelo motor. Estimativas que
 atingem a tensão nominal são brutas e fora da aplicabilidade; não são truncadas.
-Os valores são mostrados com a precisão do motor, sem ocultar diferenças
-próximas ao critério por arredondamento visual.
+A visão resumida mostra aproximações com quatro casas decimais, identificadas
+como apresentação para leitura. Valores não nulos menores que 0,0001 não são
+apresentados como zero. A comparação e a situação continuam vindas do motor,
+antes do arredondamento: resumos visualmente iguais podem ter classificações
+diferentes. A seção **Ver memória e valores completos** preserva todos os
+valores integrais e as referências. CSV e PDF próprios mantêm o contrato de
+precisão integral; o JSON continua somente com entradas.
+
+Para leitura em tela estreita, as entradas e os resultados dos passos da
+memória são apresentados em linhas de texto, com quebra, em vez de tabelas
+largas. As fórmulas permitem quebra de linha. Estados internos conhecidos são
+exibidos com os rótulos de comparação já existentes. A alteração trata apenas
+a apresentação e precisa de nova conferência visual no Chrome do celular.
 
 Cada renderização reavalia as entradas salvas. Não há cache de queda nem
 armazenamento de seus resultados na sessão. A identidade do resultado interno

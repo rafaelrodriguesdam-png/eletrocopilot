@@ -4,6 +4,40 @@ A interface foi integrada no PR #82. A execução remota em computador está
 registrada abaixo; celular real e tela estreita continuam pendentes.
 Use somente dados fictícios e guarde o JSON antes de substituir um projeto de teste.
 
+## Retorno no Chrome do celular — 24/11/2026
+
+O usuário enviou o CSV e o PDF próprios e informou teste no Chrome de celular.
+O CSV recebido tem 2712 bytes, seis circuitos e 33 colunas. CIR-ILU-01 está
+calculado com `0,6181818181818181818181818182` V e
+`0,2809917355371900826446280992`%; os outros cinco estão pendentes, sem números
+inventados. O PDF recebido tem oito páginas A4 e 63459 bytes; contém os mesmos
+valores, parâmetros e memória. Foi conferida visualmente a página de entradas.
+A abertura dos dois arquivos em aplicativos externos pelo usuário não foi
+confirmada; não confundir o envio com comprovação da leitura externa.
+
+Três capturas do Chrome no celular mostram valores com muitas casas decimais,
+corrente e colunas cortadas, fórmulas longas e o código interno
+`calculado_sem_comparacao`. Isso registra problema de apresentação; os números
+visíveis coincidem com os arquivos verificados. Modelo do aparelho, resolução
+CSS e versão do navegador não foram informados. As imagens pessoais não devem
+ser incorporadas ao repositório.
+
+### Ajuste local preparado, ainda sem publicação
+
+- Resumo com quatro casas decimais, aviso de aproximação e comparação original
+  preservada; números pequenos não nulos não aparecem como zero.
+- Memória integral consultável em seção própria, com entradas e resultados
+  empilhados, fórmulas com quebra e rótulo amigável para o estado conhecido.
+- Precisão integral do motor, CSV e PDF preservada; nenhuma regra de cálculo
+  ou entrada persistida alterada.
+
+Os testes AppTest conferem resumo, valores completos e decisões opostas para
+dois limites que parecem iguais no resumo. Validação local: 86 testes específicos aprovados; suíte completa com 1870
+aprovados e 24 ignorados, além de Black, Ruff, MyPy e MkDocs strict aprovados.
+O retorno de celular documenta o problema original; não valida o ajuste local. Depois de integrar e disponibilizar
+a alteração, repetir a leitura visual no celular. Planilha e leitor PDF externos
+e auditoria completa de acessibilidade continuam pendentes.
+
 ## Complemento de uso — execução remota em 21/11/2026
 
 Base documental integrada pelo PR #88: `4603697817d6ce8af2b740c4ddd4bfb9470fb110`.
