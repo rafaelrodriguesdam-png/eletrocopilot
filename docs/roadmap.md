@@ -1,5 +1,31 @@
 # Roadmap
 
+## Atualização em 29/11/2026
+
+A correção de leitura da queda de tensão no celular foi integrada no
+[PR #90](https://github.com/rafaelrodriguesdam-png/eletrocopilot/pull/90),
+commit `fa66f83e10960f8b4d99b93f31f95262130a59f8`, com CI aprovada após
+integração. O usuário confirmou que funcionou no Chrome do celular.
+O resumo usa quatro casas decimais e a seção **Ver memória e valores completos**
+preserva os dados integrais; os limites continuam comparados antes de arredondar.
+
+A jornada do painel pelo teclado, o CSV após remover percurso e a ocultação
+dos downloads ao alterar um ambiente foram registrados no PR #89.
+O [registro de QA](qa-queda-tensao.md) distingue cada evidência e seus limites.
+
+Próximos passos desta etapa:
+
+1. Confirmar abertura e leitura dos arquivos próprios em aplicativo PDF e planilha
+   externos; o envio dos arquivos não comprova essa leitura.
+2. Manter a auditoria completa de acessibilidade e as demais jornadas/telas como
+   pendentes; o aceite do ajuste visual não encerra essas verificações.
+3. Consolidar os resultados disponíveis e especificar a próxima evolução das
+   entradas técnicas, com dados e critérios de aceite antes de implementar.
+
+A queda por trecho, seu CSV e seu PDF já foram implementados. Queda acumulada,
+trifásico, seleção final de seção e proteções permanecem fases futuras.
+As seções datadas abaixo preservam o histórico e as pendências de cada rodada.
+
 ## Atualização de queda de tensão em 20/11/2026
 
 O núcleo, a vinculação ao plano atual e a persistência JSON 1.6 foram integrados
