@@ -1,8 +1,35 @@
 # Teste dirigido da queda de tensão por trecho
 
-A interface foi integrada no PR #82. A execução remota em computador está
-registrada abaixo; celular real e tela estreita continuam pendentes.
+A interface foi integrada no PR #82. O histórico abaixo separa os testes em
+computador, o retorno no Chrome do celular e as verificações ainda pendentes.
 Use somente dados fictícios e guarde o JSON antes de substituir um projeto de teste.
+
+## Confirmação do ajuste no celular — 29/11/2026
+
+O usuário confirmou que a correção funcionou ao repetir o teste no Chrome do
+celular, depois da orientação para atualizar a página e conferir a seção
+**Ver memória e valores completos** e o resumo com quatro casas decimais.
+Esse é um aceite relatado pelo usuário para o problema visual apresentado
+nas capturas de 24/11; não é uma nova inspeção remota feita pelo agente.
+
+O ajuste foi integrado pelo [PR #90](https://github.com/rafaelrodriguesdam-png/eletrocopilot/pull/90),
+no commit `fa66f83e10960f8b4d99b93f31f95262130a59f8`.
+A [CI após integração](https://github.com/rafaelrodriguesdam-png/eletrocopilot/actions/runs/45323852128)
+foi aprovada. Permanecem preservados o resultado integral do motor, a
+comparação antes de arredondar e os contratos de CSV, PDF e JSON.
+
+O usuário não informou modelo do aparelho, versão do Chrome ou resolução CSS
+nesta confirmação. Não há novo aceite específico sobre o funcionamento de
+todos os controles, a leitura integral da memória ou os arquivos em aplicativos
+externos. Esses pontos não são considerados aprovados por inferência.
+
+| Item | Situação atual |
+| --- | --- |
+| Problema de leitura relatado no Chrome do celular | Correção confirmada pelo usuário |
+| Download de PDF e CSV próprios | Arquivos recebidos e conteúdo conferido em 24/11 |
+| Abertura em leitor PDF e planilha externos | Aguardando confirmação do usuário |
+| Jornada de teclado do painel | Registrada em 21/11; não equivale a auditoria completa |
+| Acessibilidade completa e demais jornadas/telas | Pendentes |
 
 ## Retorno no Chrome do celular — 24/11/2026
 
@@ -22,7 +49,7 @@ visíveis coincidem com os arquivos verificados. Modelo do aparelho, resolução
 CSS e versão do navegador não foram informados. As imagens pessoais não devem
 ser incorporadas ao repositório.
 
-### Ajuste local preparado, ainda sem publicação
+### Ajuste integrado no PR #90
 
 - Resumo com quatro casas decimais, aviso de aproximação e comparação original
   preservada; números pequenos não nulos não aparecem como zero.
@@ -34,8 +61,8 @@ ser incorporadas ao repositório.
 Os testes AppTest conferem resumo, valores completos e decisões opostas para
 dois limites que parecem iguais no resumo. Validação local: 86 testes específicos aprovados; suíte completa com 1870
 aprovados e 24 ignorados, além de Black, Ruff, MyPy e MkDocs strict aprovados.
-O retorno de celular documenta o problema original; não valida o ajuste local. Depois de integrar e disponibilizar
-a alteração, repetir a leitura visual no celular. Planilha e leitor PDF externos
+O retorno de 24/11 documenta o problema original. O ajuste foi integrado e o
+retorno de 29/11 registra a confirmação do usuário sobre a correção. Planilha e leitor PDF externos
 e auditoria completa de acessibilidade continuam pendentes.
 
 ## Complemento de uso — execução remota em 21/11/2026
