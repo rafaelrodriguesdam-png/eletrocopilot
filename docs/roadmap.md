@@ -26,6 +26,18 @@ A queda por trecho, seu CSV e seu PDF já foram implementados. Queda acumulada,
 trifásico, seleção final de seção e proteções permanecem fases futuras.
 As seções datadas abaixo preservam o histórico e as pendências de cada rodada.
 
+## Próxima entrega técnica — contrato aprovado
+
+Preparar a [entrada de queda a montante](contrato-entrada-queda-montante.md):
+um valor externo informado em volts, com fonte, revisão, data e vínculo ao
+contexto atual do circuito. A ausência permanece desconhecida; não é zero.
+
+O contrato foi aprovado pelo usuário para publicação. A primeira implementação futura limita-se
+a cadastro, validação, persistência e consulta. Não soma quedas nem altera o
+cálculo atual. Essa preparação antecede um contrato específico de cálculo
+acumulado, com hipóteses e critérios de aceite próprios. Não há nova função
+correspondente na beta nesta atualização documental.
+
 ## Atualização de queda de tensão em 20/11/2026
 
 O núcleo, a vinculação ao plano atual e a persistência JSON 1.6 foram integrados
