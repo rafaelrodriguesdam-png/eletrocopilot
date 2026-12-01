@@ -19,6 +19,7 @@ from eletrocopilot.infrastructure.reports.formatting import (
     format_code_label,
     format_count_pt,
     format_friendly_label,
+    format_memorial_formula,
     format_optional_quantity,
     format_quantity_by_unit,
     format_reason_label,
@@ -382,7 +383,8 @@ def _append_step(lines: list[str], step: CalculationStep) -> None:
     title = escape_markdown_user_text(format_report_sentence(step.titulo))
     lines.append(f"- Passo: {title}.")
     if step.formula is not None:
-        lines.append(f"  - Fórmula: `{step.formula.expressao}`.")
+        expression = format_memorial_formula(step.formula.expressao)
+        lines.append(f"  - Fórmula: `{expression}`.")
     if step.resultado is not None:
         lines.append(f"  - Resultado: {_format_ledger_value(step.resultado)}.")
     if step.regras_aplicadas:

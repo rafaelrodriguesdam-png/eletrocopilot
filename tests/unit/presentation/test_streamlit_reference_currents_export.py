@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+from decimal import Decimal
 from importlib import import_module
 from io import StringIO
 from typing import cast
@@ -82,4 +83,5 @@ def test_export_explains_reference_currents_with_distinct_manual_plan(
     assert captured == [original_csv]
     rows = list(csv.reader(StringIO(captured[0].decode("utf-8-sig")), delimiter=";"))
     row = next(row for row in rows[1:] if row[0] == circuit_id)
-    assert row[2:5] == ["680 VA", "127 V", "5,35 A"]
+    assert row[2:4] == ["680", "127"]
+    assert Decimal(row[4].replace(",", ".")) == Decimal("680") / Decimal("127")

@@ -79,11 +79,16 @@ def test_complete_pdf_preserves_effective_values_and_every_ledger_field() -> Non
     assert all(
         "/FontFile2" in cast(DictionaryObject, f["/FontDescriptor"]) for f in phi_fonts
     )
+    assert "calculado_sem_comparacao" not in text
+    assert _compact("Sem comparação (limite não declarado)") in _compact(text)
+    assert _compact("F1 + F2") in _compact(text)
     assert "Projeto fictício" in text
     assert _compact(VOLTAGE_DROP_PDF_NOTICE) in _compact(text)
     assert "0,6181818181818181818181818182" in _compact(text)
     assert "0,2809917355371900826446280992" in _compact(text)
-    circuit = next(c for c in document.circuits if c.effective_inputs)
+    circuit = document.circuits[0]
+    assert circuit.identifier == "CIR-ILU-01"
+    assert circuit.effective_inputs
     for label, value in circuit.summary + circuit.effective_inputs:
         assert _compact(label) in _compact(text)
         assert _compact(value) in _compact(text)

@@ -41,6 +41,8 @@ from eletrocopilot.presentation.streamlit.voltage_drop_csv import (
 )
 from eletrocopilot.presentation.streamlit.voltage_drop_document import (
     build_voltage_drop_document,
+    format_voltage_drop_entry,
+    format_voltage_drop_unit,
 )
 from eletrocopilot.presentation.streamlit.voltage_drop_flow import (
     evaluate_streamlit_voltage_drop,
@@ -122,57 +124,21 @@ def render_voltage_drop_panel(
                     ),
                 }
             )
-        st.dataframe(rows, hide_index=True, width="stretch")
-        st.download_button(
-            "Baixar queda de tensão dos trechos CSV",
-            data=export_voltage_drop_csv(evaluation),
-            file_name=VOLTAGE_DROP_CSV_FILE_NAME,
-            mime=STREAMLIT_CSV_MIME_TYPE,
-            on_click="ignore",
+        ordered_outcomes = sorted(
+            evaluation.circuitos, key=lambda item: item.resultado is None
         )
-        try:
-            pdf_data = build_voltage_drop_pdf(
-                build_voltage_drop_document(result.projeto.nome, evaluation)
-            )
-        except Exception as exc:
-            operation = PresentationOperation.EXPORT_VOLTAGE_DROP_PDF
-            log_unexpected_presentation_error(operation, exc)
-            st.error(safe_unexpected_error_message(operation))
-        else:
-            st.download_button(
-                "Baixar memorial de queda dos trechos PDF",
-                data=pdf_data,
-                file_name=VOLTAGE_DROP_PDF_FILE_NAME,
-                mime="application/pdf",
-                on_click="ignore",
-            )
-        st.caption(
-            "A comparação usa o valor interno antes do arredondamento. "
-            "A tabela mostra aproximações com quatro casas decimais. Valores "
-            "completos estão na memória, no CSV e no PDF. Situação e comparação "
-            "usam a precisão integral, mesmo quando os resumos parecem iguais. "
-            "Somente entradas salvas são usadas. "
-            "Dados ausentes "
-            "não são substituídos por zero. Resultados são refeitos com as entradas "
-            "atuais. O CSV deste painel inclui a estimativa e suas entradas efetivas. "
-            "O JSON salva somente entradas. O PDF próprio inclui a memória. "
-            "Os demais CSVs e o memorial geral "
-            "não incluem esta estimativa."
+        selected_memory = st.selectbox(
+            "Circuito para consultar a queda",
+            [item.identificacao_circuito for item in ordered_outcomes],
         )
-        available = tuple(
-            item.identificacao_circuito
-            for item in evaluation.circuitos
-            if item.resultado is not None
-        )
-        if not available:
-            return
-        selected_memory = st.selectbox("Circuito para memória da queda", available)
         for outcome in evaluation.circuitos:
             if outcome.identificacao_circuito != selected_memory:
                 continue
             estimate = outcome.resultado
             if estimate is None:
-                continue
+                st.text(VOLTAGE_DROP_STATE_LABELS[outcome.estado.value])
+                st.text(VOLTAGE_DROP_REASON_LABELS.get(outcome.motivo, outcome.motivo))
+                break
             st.markdown("**Memória do trecho**")
             st.text(outcome.identificacao_circuito)
             st.text("Queda estimada: " + _summary_decimal_text(estimate.queda_v) + " V")
@@ -189,8 +155,8 @@ def render_voltage_drop_panel(
                     + " A"
                 )
             st.caption(
-                "Valores resumidos para leitura. Consulte a memória completa "
-                "para conferir a precisão integral e as referências."
+                "O resumo tem quatro casas decimais. A comparação usa a precisão "
+                "integral, disponível na memória, no CSV e no PDF de queda."
             )
             with st.expander("Ver memória e valores completos"):
                 st.text("Modelo: " + estimate.modelo)
@@ -219,7 +185,7 @@ def render_voltage_drop_panel(
                 st.text(
                     "Fases: "
                     + ", ".join(
-                        phase.value
+                        phase.value.replace("fase_", "F")
                         for phase in estimate.entrada.ligacao.fases_utilizadas
                     )
                     + "; neutro: "
@@ -228,28 +194,30 @@ def render_voltage_drop_panel(
                 for step in estimate.ledger.passos:
                     st.text(step.titulo)
                     if step.formula is not None:
-                        st.code(step.formula.expressao, language=None, wrap_lines=True)
+                        expression = step.formula.expressao
+                        if step.titulo == "Queda no trecho":
+                            expression = expression.replace(" * (", "\n  * (").replace(
+                                " + ", "\n     + "
+                            )
+                        st.text(expression)
                     st.text(step.justificativa_tecnica)
                     for item in step.entradas:
-                        text = (
-                            _decimal_text(item.valor)
-                            if isinstance(item.valor, Decimal)
-                            else item.valor
+                        text = format_voltage_drop_entry(item.nome, item.valor)
+                        unit = (
+                            format_voltage_drop_unit(item.unidade)
+                            if item.unidade
+                            else ""
                         )
-                        st.text(item.nome + ": " + text + " " + (item.unidade or ""))
+                        st.text(f"{item.nome}: {text} {unit}")
                     if step.resultado is not None:
                         value = step.resultado
-                        st.text(
-                            value.nome
-                            + ": "
-                            + (
-                                _decimal_text(value.valor)
-                                if isinstance(value.valor, Decimal)
-                                else value.valor
-                            )
-                            + " "
-                            + (value.unidade or "")
+                        text = format_voltage_drop_entry(value.nome, value.valor)
+                        unit = (
+                            format_voltage_drop_unit(value.unidade)
+                            if value.unidade
+                            else ""
                         )
+                        st.text(f"{value.nome}: {text} {unit}")
                     for rule in step.regras_aplicadas:
                         st.text("Referência da memória: " + rule.fonte)
                     if step.observacoes:
@@ -258,6 +226,32 @@ def render_voltage_drop_panel(
                             if step.observacoes == estimate.estado.value
                             else step.observacoes
                         )
+            break
+        with st.expander("Tabela de queda de todos os circuitos"):
+            st.dataframe(rows, hide_index=True, width="stretch")
+        st.download_button(
+            "Baixar queda de tensão dos trechos CSV",
+            data=export_voltage_drop_csv(evaluation),
+            file_name=VOLTAGE_DROP_CSV_FILE_NAME,
+            mime=STREAMLIT_CSV_MIME_TYPE,
+            on_click="ignore",
+        )
+        try:
+            pdf_data = build_voltage_drop_pdf(
+                build_voltage_drop_document(result.projeto.nome, evaluation)
+            )
+        except Exception as exc:
+            operation = PresentationOperation.EXPORT_VOLTAGE_DROP_PDF
+            log_unexpected_presentation_error(operation, exc)
+            st.error(safe_unexpected_error_message(operation))
+        else:
+            st.download_button(
+                "Baixar memorial de queda dos trechos PDF",
+                data=pdf_data,
+                file_name=VOLTAGE_DROP_PDF_FILE_NAME,
+                mime="application/pdf",
+                on_click="ignore",
+            )
 
 
 def _render_editor(

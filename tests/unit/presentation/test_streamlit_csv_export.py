@@ -148,20 +148,28 @@ def test_load_forecast_csv_has_header_and_demo_rows() -> None:
     assert rows[0] == [
         "Ambiente",
         "Tipo",
-        "Area (m2)",
-        "Perimetro (m)",
-        "Iluminacao (VA)",
+        "Área (m²)",
+        "Perímetro (m)",
+        "Iluminação (VA)",
         "TUG (pontos)",
         "TUG (VA)",
         "TUE/equipamentos (VA)",
         "Total (VA)",
-        "TUG minima (pontos)",
+        "TUG mínima (pontos)",
         "Origem dos pontos TUG",
         "Justificativa de analogia",
     ]
     assert any(row[0] == "Sala de estar" for row in rows)
-    assert any(row[0] == "Cozinha" and row[7] != "Nao declarada" for row in rows)
+    assert any(row[0] == "Cozinha" and bool(row[7]) for row in rows)
     assert rows[-1][0] == "Total do projeto"
+    assert any(row[7] == "" for row in rows[1:-1])
+    for row in rows[1:-1]:
+        for index in range(2, 10):
+            if row[index]:
+                Decimal(row[index].replace(",", "."))
+    assert sum(Decimal(row[8].replace(",", ".")) for row in rows[1:-1]) == Decimal(
+        rows[-1][8].replace(",", ".")
+    )
 
 
 def test_circuits_csv_matches_suggested_circuits() -> None:
@@ -174,8 +182,8 @@ def test_circuits_csv_matches_suggested_circuits() -> None:
         "Tipo",
         "Ambientes",
         "Cargas",
-        "Potencia total (VA)",
-        "Justificativa tecnica",
+        "Potência total (VA)",
+        "Justificativa técnica",
     ]
     exported_ids = {row[0] for row in rows[1:]}
     result_ids = {
@@ -195,17 +203,25 @@ def test_currents_csv_matches_calculated_currents() -> None:
     assert rows[0] == [
         "Circuito",
         "Tipo",
-        "Potencia total (VA)",
-        "Tensao (V)",
-        "Corrente (A)",
-        "Origem da tensao",
+        "Potência total (VA)",
+        "Tensão (V)",
+        "Corrente de referência (A)",
+        "Origem da tensão",
     ]
     exported_ids = {row[0] for row in rows[1:]}
     result_ids = {
         current.identificacao for current in result.correntes_circuitos.circuitos
     }
     assert exported_ids == result_ids
-    assert all(row[4].endswith(" A") for row in rows[1:])
+    currents = {
+        current.identificacao: current
+        for current in result.correntes_circuitos.circuitos
+    }
+    for identifier, _, power, voltage, current, _ in rows[1:]:
+        item = currents[identifier]
+        assert Decimal(power.replace(",", ".")) == item.potencia_total.valor
+        assert Decimal(voltage.replace(",", ".")) == item.tensao.valor
+        assert Decimal(current.replace(",", ".")) == item.corrente.valor
 
 
 def test_preliminary_materials_csv_uses_structured_material_list() -> None:
@@ -214,15 +230,15 @@ def test_preliminary_materials_csv_uses_structured_material_list() -> None:
     rows = _read_csv(export_preliminary_materials_csv(result))
 
     assert rows[0] == [
-        "Secao",
+        "Seção",
         "Tipo",
-        "Descricao",
+        "Descrição",
         "Quantidade",
         "Unidade",
         "Ambiente",
         "Circuito",
         "Origem ou motivo",
-        "Observacao",
+        "Observação",
         "Material final",
     ]
     sections = {row[0] for row in rows[1:]}
@@ -232,7 +248,7 @@ def test_preliminary_materials_csv_uses_structured_material_list() -> None:
         "Item pendente",
     } <= sections
     assert any("Ponto de iluminação" in row for row in rows)
-    assert all(row[-1] == "Nao" for row in rows[1:])
+    assert all(row[-1] == "Não" for row in rows[1:])
 
 
 def test_csv_exports_use_utf8_bom_and_semicolon_separator() -> None:

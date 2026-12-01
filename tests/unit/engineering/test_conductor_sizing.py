@@ -231,7 +231,7 @@ def test_selecao_preliminar_simples_com_politica_demonstrativa() -> None:
 
 
 def test_politica_padrao_sem_tabela_oficial_bloqueia_selecao() -> None:
-    with pytest.raises(EngineeringCalculationError, match="nao possui tabela"):
+    with pytest.raises(EngineeringCalculationError, match="não possui tabela"):
         dimensionar_condutor_preliminar(_preparacao())
 
 

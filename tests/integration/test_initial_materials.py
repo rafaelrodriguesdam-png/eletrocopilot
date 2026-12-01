@@ -192,7 +192,7 @@ def test_lista_registra_bloqueio_de_condutores(
         observacao.motivo == "ausencia_dados_oficiais_licenciados"
         for observacao in observacoes
     )
-    assert all("nao possui tabela" in observacao.mensagem for observacao in observacoes)
+    assert all("não possui tabela" in observacao.mensagem for observacao in observacoes)
 
 
 def test_lista_contem_limitacoes_e_itens_pendentes(
@@ -201,7 +201,7 @@ def test_lista_contem_limitacoes_e_itens_pendentes(
     lista = material_list_scenario.lista
     pending_descriptions = {item.descricao for item in lista.itens_pendentes}
 
-    assert "A NBR 5410 completa nao esta implementada." in lista.limitacoes
+    assert "A NBR 5410 completa não está implementada." in lista.limitacoes
     assert "Cabos com bitola final" in pending_descriptions
     assert "Disjuntores definitivos" in pending_descriptions
     assert "DR e DPS" in pending_descriptions

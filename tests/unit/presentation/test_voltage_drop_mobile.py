@@ -52,9 +52,14 @@ def test_real_panel_has_short_summary_and_exact_stacked_memory() -> None:
     assert not any(x == "calculado_sem_comparacao" for x in texts)
     assert any(x.label == "Ver memória e valores completos" for x in app.expander)
     assert not any("Entrada" in x.value.columns for x in app.dataframe)
-    formulas = [x for x in app.code if x.language == "plaintext"]
-    assert len(formulas) == 4
-    assert all(x.proto.wrap_lines for x in formulas)
+    assert any("delta_U = " in text for text in texts)
+    assert any("percentual = 100 * delta_U / U" in text for text in texts)
+    selector = next(
+        x for x in app.selectbox if x.label == "Circuito para consultar a queda"
+    )
+    assert selector.options[0] == "CIR-ILU-01"
+    app = selector.select(selector.options[-1]).run(timeout=20)
+    assert any("Pendente" in text.value for text in app.text)
 
 
 def test_same_rounded_percentage_keeps_opposite_engine_comparisons() -> None:

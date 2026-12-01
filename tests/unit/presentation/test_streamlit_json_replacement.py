@@ -114,6 +114,8 @@ def test_partial_work_requires_confirmation_and_cancel_preserves_it(
     app = click(app, "Cancelar importação")
     assert snapshot(app) == before
     assert not has_confirm(app)
+    assert app.file_uploader[0].value is None
+    assert any("Importação cancelada" in message.value for message in app.info)
     assert app.exception == []
 
 
@@ -205,7 +207,7 @@ def test_backup_failure_is_safe_and_allows_cancel_or_confirm(
     assert "/private/path" not in visible
     app = click(app, "Cancelar importação")
     assert snapshot(app) == before
-    app = click(app, "Carregar JSON importado")
+    app = click(upload(app, "substituto.json"), "Carregar JSON importado")
     app = click(app, "Confirmar substituição")
     assert app.session_state[PENDING_KEY] is None
     assert app.exception == []

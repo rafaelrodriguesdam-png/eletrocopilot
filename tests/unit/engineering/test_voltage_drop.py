@@ -309,9 +309,9 @@ def test_result_is_immutable_and_ledger_carries_parameters_and_provenance() -> N
             setattr(instance, name, value)
     assert len(result.ledger.passos) == 4
     recorded = {item.nome: item.valor for item in result.ledger.passos[0].entradas}
-    assert recorded["fonte dos parametros"] == data.parametros.fonte
-    assert recorded["revisao da fonte"] == data.parametros.revisao_fonte
-    assert recorded["frequencia"] == D("60")
+    assert recorded["fonte dos parâmetros"] == data.parametros.fonte
+    assert recorded["revisão da fonte"] == data.parametros.revisao_fonte
+    assert recorded["frequência"] == D("60")
     assert recorded["limite declarado do trecho"] == D("1.99")
     assert result.ledger.passos[0].resultado is not None
     assert result.ledger.passos[0].resultado.valor == D("0.05")
@@ -384,4 +384,4 @@ def test_zero_reactance_still_requires_explicit_valid_reference() -> None:
         first_inputs["justificativa de X zero"]
         == parameters.justificativa_reatancia_zero
     )
-    assert first_inputs["fonte dos parametros"] == parameters.fonte
+    assert first_inputs["fonte dos parâmetros"] == parameters.fonte

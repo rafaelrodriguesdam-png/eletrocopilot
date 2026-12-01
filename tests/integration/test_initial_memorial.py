@@ -291,7 +291,7 @@ def test_memorial_indica_bloqueio_de_condutores_sem_dados_oficiais(
         status.status == ConductorSizingMemorialStatusType.BLOQUEADO
         for status in statuses
     )
-    assert all("nao possui tabela" in status.mensagem for status in statuses)
+    assert all("não possui tabela" in status.mensagem for status in statuses)
     assert "Pendente" in memorial_scenario.markdown
     assert "Ausência de dados oficiais/licenciados parametrizados" in (
         memorial_scenario.markdown
@@ -304,7 +304,7 @@ def test_memorial_contem_limitacoes_do_mvp(
     limitations = memorial_scenario.memorial.limitacoes_mvp
 
     assert any(
-        "NBR 5410 completa nao esta implementada" in item for item in limitations
+        "NBR 5410 completa não está implementada" in item for item in limitations
     )
     assert any("disjuntores" in item for item in limitations)
     assert "Limitações do MVP" in memorial_scenario.markdown

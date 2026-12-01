@@ -147,7 +147,7 @@ def test_reports_and_csv_show_resolved_origin_and_escape_analogy_text() -> None:
             delimiter=";",
         )
     )
-    assert rows[1][-2] == "declarada"
+    assert rows[1][-2] == "Declarada"
     assert rows[1][-1].startswith("'=HYPERLINK")
 
 

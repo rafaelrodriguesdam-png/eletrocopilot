@@ -103,5 +103,5 @@ def test_fluxo_residencial_completo_ate_politica_padrao_bloqueada() -> None:
     assert all(item.secao_condutor_selecionada_mm2 is None for item in preparacoes)
     assert all(item.ledger.passos for item in preparacoes)
 
-    with pytest.raises(EngineeringCalculationError, match="nao possui tabela"):
+    with pytest.raises(EngineeringCalculationError, match="não possui tabela"):
         dimensionar_condutor_preliminar(preparacoes[0])

@@ -106,7 +106,7 @@ def _validate_policy(
 
     if not policy.linhas_capacidade:
         msg = (
-            "politica de dimensionamento preliminar nao possui tabela de "
+            "política de dimensionamento preliminar não possui tabela de "
             "capacidade parametrizada."
         )
         raise EngineeringCalculationError(msg)

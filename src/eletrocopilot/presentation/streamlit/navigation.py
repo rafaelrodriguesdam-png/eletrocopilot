@@ -14,7 +14,7 @@ def run_navigation() -> None:
         [
             st.Page(
                 f"{_PAGE_ROOT}/overview.py",
-                title="Visao geral",
+                title="Visão geral",
                 default=True,
             ),
             st.Page(
@@ -35,15 +35,18 @@ def run_navigation() -> None:
             ),
             st.Page(
                 f"{_PAGE_ROOT}/review.py",
-                title="Revisao tecnica",
+                title="Revisão técnica",
+                url_path="review",
             ),
             st.Page(
                 f"{_PAGE_ROOT}/reports.py",
-                title="Relatorios e exportacao",
+                title="Relatórios e exportação",
+                url_path="reports",
             ),
             st.Page(
                 f"{_PAGE_ROOT}/audit.py",
-                title="Avancado / Auditoria",
+                title="Avançado / Auditoria",
+                url_path="audit",
             ),
         ],
         position="top",

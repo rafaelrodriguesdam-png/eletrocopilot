@@ -161,7 +161,7 @@ class VoltageDropInput:
             raise EngineeringCalculationError("cos_phi deve ser menor ou igual a um.")
         if not isinstance(self.hipotese, VoltageDropHypothesis):
             raise EngineeringCalculationError(
-                "hipotese explicita suportada obrigatoria."
+                "hipótese explicita suportada obrigatoria."
             )
         if self.limite is not None and not isinstance(
             self.limite, DeclaredVoltageDropLimit
@@ -254,7 +254,7 @@ def _ledger(
     inputs: tuple[LedgerValue, ...] = (
         LedgerValue("circuito", entrada.identificacao_circuito),
         LedgerValue("modelo", MODEL_VERSION),
-        LedgerValue("hipotese", entrada.hipotese.value),
+        LedgerValue("hipótese", entrada.hipotese.value),
         LedgerValue("justificativa do modelo", entrada.justificativa_modelo),
         LedgerValue(
             "fases", ",".join(f.value for f in entrada.ligacao.fases_utilizadas)
@@ -262,18 +262,18 @@ def _ledger(
         LedgerValue("neutro", "sim" if entrada.ligacao.neutro_utilizado else "nao"),
         LedgerValue.from_quantity("comprimento de ida", entrada.comprimento),
         LedgerValue.from_quantity("corrente", entrada.corrente),
-        LedgerValue.from_quantity("tensao nominal", entrada.tensao),
+        LedgerValue.from_quantity("tensão nominal", entrada.tensao),
         LedgerValue("R", p.resistencia_ohm_km, "ohm/km"),
         LedgerValue("X", p.reatancia_ohm_km, "ohm/km"),
         LedgerValue("cos_phi", entrada.cos_phi),
         LedgerValue("cabo", p.identificacao_cabo),
         LedgerValue("material", p.material.value),
-        LedgerValue.from_quantity("secao declarada", p.secao),
+        LedgerValue.from_quantity("seção declarada", p.secao),
         LedgerValue("temperatura do condutor", p.temperatura_condutor_c, "C"),
-        LedgerValue("frequencia", p.frequencia_hz, "Hz"),
-        LedgerValue("disposicao", p.disposicao),
-        LedgerValue("fonte dos parametros", p.fonte),
-        LedgerValue("revisao da fonte", p.revisao_fonte),
+        LedgerValue("frequência", p.frequencia_hz, "Hz"),
+        LedgerValue("disposição", p.disposicao),
+        LedgerValue("fonte dos parâmetros", p.fonte),
+        LedgerValue("revisão da fonte", p.revisao_fonte),
     )
     if p.justificativa_reatancia_zero is not None:
         inputs += (
@@ -290,22 +290,22 @@ def _ledger(
         codigo=MODEL_VERSION,
         fonte=FORMULA_SOURCE,
         versao="G29",
-        titulo="Aproximacao longitudinal para dois condutores",
-        justificativa="Hipotese declarada, sem certificacao normativa.",
+        titulo="Aproximação longitudinal para dois condutores",
+        justificativa="Hipótese declarada, sem certificação normativa.",
     )
     # Standard ledger execution IDs/timestamps are intentionally not content hashes.
     steps = (
         CalculationStep(
-            titulo="Conversao do percurso de ida",
+            titulo="Conversão do percurso de ida",
             entradas=inputs,
-            justificativa_tecnica="Metros para quilometros, sem duplicar o percurso.",
+            justificativa_tecnica="Metros para quilômetros, sem duplicar o percurso.",
             formula=Formula("L_km = L_m / 1000"),
             resultado=LedgerValue("L_km", length_km, "km"),
         ),
         CalculationStep(
             titulo="Componente senoidal atrasada",
             entradas=(LedgerValue("cos_phi", entrada.cos_phi),),
-            justificativa_tecnica="Regime senoidal declarado, seno nao negativo.",
+            justificativa_tecnica="Regime senoidal declarado, seno não negativo.",
             formula=Formula("sin_phi = sqrt(1 - cos_phi * cos_phi)"),
             resultado=LedgerValue("sin_phi", sine),
         ),
@@ -320,18 +320,18 @@ def _ledger(
                 LedgerValue("sin_phi", sine),
             ),
             justificativa_tecnica=(
-                "Ida e retorno de parametros iguais, sem queda a montante."
+                "Ida e retorno de parâmetros iguais, sem queda a montante."
             ),
             formula=Formula("delta_U = 2 * I * L_km * (R * cos_phi + X * sin_phi)"),
             regras_aplicadas=(rule,),
             resultado=LedgerValue("queda", drop, "V"),
             observacoes=(
-                "Carga concentrada. Nao seleciona cabo nem verifica "
-                "a instalacao completa."
+                "Carga concentrada. Não seleciona cabo nem verifica "
+                "a instalação completa."
             ),
         ),
         CalculationStep(
-            titulo="Percentual e criterio do trecho",
+            titulo="Percentual e critério do trecho",
             entradas=(
                 LedgerValue("queda", drop, "V"),
                 LedgerValue("U", entrada.tensao.valor, "V"),
@@ -341,12 +341,12 @@ def _ledger(
                 if criterion is None
                 else (LedgerValue("limite declarado", criterion.percentual, "%"),)
             ),
-            justificativa_tecnica="Comparacao interna sem arredondamento visual.",
+            justificativa_tecnica="Comparação interna sem arredondamento visual.",
             formula=Formula("percentual = 100 * delta_U / U"),
             resultado=LedgerValue("queda percentual", percentage, "%"),
             observacoes=status.value,
         ),
     )
     return CalculationLedger(
-        contexto=f"Queda de tensao - {entrada.identificacao_circuito}", passos=steps
+        contexto=f"Queda de tensão - {entrada.identificacao_circuito}", passos=steps
     )

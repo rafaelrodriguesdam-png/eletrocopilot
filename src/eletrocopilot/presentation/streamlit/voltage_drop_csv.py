@@ -102,7 +102,8 @@ def _outcome_data(outcome: CircuitVoltageDropOutcome) -> dict[str, str]:
             "Queda estimada (%)": _decimal(estimate.queda_percentual),
             "Comparação do trecho": VOLTAGE_DROP_COMPARISON_LABELS[estimate.estado],
             "Fases utilizadas": " + ".join(
-                phase.value for phase in entry.ligacao.fases_utilizadas
+                phase.value.replace("fase_", "F")
+                for phase in entry.ligacao.fases_utilizadas
             ),
             "Neutro utilizado": "Sim" if entry.ligacao.neutro_utilizado else "Não",
             "Origem da corrente e tensão": "Plano manual atual",

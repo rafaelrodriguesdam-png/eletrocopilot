@@ -81,10 +81,10 @@ Seleção bloqueada até que os critérios e dados normativos necessários estej
 
 | Circuito | Status | Motivo | Mensagem |
 | --- | --- | --- | --- |
-| CIR-ILU-01 | Pendente | Ausência de dados oficiais/licenciados parametrizados | politica de dimensionamento preliminar nao possui tabela de capacidade parametrizada. |
-| CIR-TUG-GER-01 | Pendente | Ausência de dados oficiais/licenciados parametrizados | politica de dimensionamento preliminar nao possui tabela de capacidade parametrizada. |
-| CIR-TUG-CS-01 | Pendente | Ausência de dados oficiais/licenciados parametrizados | politica de dimensionamento preliminar nao possui tabela de capacidade parametrizada. |
-| CIR-ESP-01 | Pendente | Ausência de dados oficiais/licenciados parametrizados | politica de dimensionamento preliminar nao possui tabela de capacidade parametrizada. |
+| CIR-ILU-01 | Pendente | Ausência de dados oficiais/licenciados parametrizados | política de dimensionamento preliminar não possui tabela de capacidade parametrizada. |
+| CIR-TUG-GER-01 | Pendente | Ausência de dados oficiais/licenciados parametrizados | política de dimensionamento preliminar não possui tabela de capacidade parametrizada. |
+| CIR-TUG-CS-01 | Pendente | Ausência de dados oficiais/licenciados parametrizados | política de dimensionamento preliminar não possui tabela de capacidade parametrizada. |
+| CIR-ESP-01 | Pendente | Ausência de dados oficiais/licenciados parametrizados | política de dimensionamento preliminar não possui tabela de capacidade parametrizada. |
 
 ## 9. Levantamento preliminar de pontos, cargas e circuitos
 
@@ -112,22 +112,22 @@ A quantificação de cabos, eletrodutos, caixas, proteções, quadros, conectore
 | Item | Motivo |
 | --- | --- |
 | Cabos com bitola final | dependem de dimensionamento final de condutores. |
-| Disjuntores definitivos | dependem de fase futura de protecao. |
-| DR e DPS | dependem de criterios ainda nao implementados. |
+| Disjuntores definitivos | dependem de fase futura de proteção. |
+| DR e DPS | dependem de critérios ainda não implementados. |
 | Eletrodutos | dependem de roteamento, ocupacao e criterios futuros. |
 | Quadro de distribuicao dimensionado | depende de circuitos, protecoes e reserva tecnica futuros. |
-| Dispositivos de protecao complementares | dependem de fases futuras de coordenacao e seguranca. |
+| Dispositivos de proteção complementares | dependem de fases futuras de coordenação e segurança. |
 
 ## 10. Observações técnicas
 
-- A Fase 7 nao seleciona condutores em modo profissional sem tabela oficial parametrizada; nao seleciona disjuntores e nao calcula queda de tensao.
-- Cargas especificas sao apenas somadas como potencia aparente declarada.
-- Demandas, simultaneidade e criterios de circuito dedicado permanecem fora do escopo desta fase.
-- A quantidade de circuitos de iluminacao e TUG nao e otimizada por corrente ou queda de tensao nesta fase.
+- A Fase 7 não seleciona condutores em modo profissional sem tabela oficial parametrizada; não seleciona disjuntores e não calcula queda de tensão.
+- Cargas específicas são apenas somadas como potência aparente declarada.
+- Demandas, simultaneidade e critérios de circuito dedicado permanecem fora do escopo desta fase.
+- A quantidade de circuitos de iluminação e TUG não é otimizada por corrente ou queda de tensão nesta fase.
 - A previsão mínima de TUG ainda não modela as duas tomadas de corrente sobre a bancada da pia; a alternativa de potência acima de seis pontos é aplicada na previsão do projeto, mas não no cálculo isolado de ambiente.
-- Corrente calculada nao implica escolha automatica de protecao, condutor, DR, DPS ou eletroduto.
-- Material, isolacao, metodo de instalacao, numero de condutores carregados, temperatura e agrupamento sao armazenados sem aplicar tabelas normativas.
-- Selecoes demonstrativas exigem politica marcada como nao profissional e habilitacao explicita no algoritmo.
+- Corrente calculada não implica escolha automática de proteção, condutor, DR, DPS ou eletroduto.
+- Material, isolação, método de instalação, número de condutores carregados, temperatura e agrupamento são armazenados sem aplicar tabelas normativas.
+- Seleções demonstrativas exigem política marcada como não profissional e habilitação explícita no algoritmo.
 
 ## 11. Apêndice de rastreabilidade
 
@@ -153,7 +153,7 @@ Esta seção concentra identificadores internos, referências ECOP-* e Calculati
   - Fórmula: `P_projeto = soma(P_ambiente_i)`.
   - Resultado: 4.660 VA.
   - Regras/referências: ECOP-PROJECT-LOAD-FORECAST-AGGREGATION.
-  - Justificativa: A previsao de carga do projeto soma as previsoes de cada ambiente; nao ha divisao de circuitos nesta fase.
+  - Justificativa: A previsão de carga do projeto soma as previsões de cada ambiente; não há divisão de circuitos nesta fase.
 
 #### Previsao de carga - Sala
 
@@ -176,7 +176,7 @@ Esta seção concentra identificadores internos, referências ECOP-* e Calculati
   - Fórmula: `P_total = P_iluminacao + P_tug`.
   - Resultado: 460 VA.
   - Regras/referências: ECOP-LOAD-FORECAST-AGGREGATION.
-  - Justificativa: A potencia total minima do ambiente soma as parcelas de iluminacao, tomadas de uso geral e cargas especificas declaradas quando existirem.
+  - Justificativa: A potência total mínima do ambiente soma as parcelas de iluminação, tomadas de uso geral e cargas específicas declaradas quando existirem.
 
 #### Previsao de carga - Cozinha
 
@@ -186,7 +186,7 @@ Esta seção concentra identificadores internos, referências ECOP-* e Calculati
   - Regras/referências: NBR5410-9.5.2.1.2.
   - Justificativa: A potencia minima de iluminacao foi calculada a partir da area do ambiente e dos parametros normativos configurados.
 - Passo: Quantidade minima de TUG.
-  - Fórmula: `Q_tug = ceil(perimetro / passo_cozinha_servico)`.
+  - Fórmula: `Pontos de TUG = arredondar para cima (perímetro / intervalo entre pontos)`.
   - Resultado: 4,00 pontos.
   - Regras/referências: NBR5410-9.5.2.2.1.
   - Justificativa: A quantidade minima de TUG foi calculada pelo criterio perimetro_cozinha_servico, selecionado pela classificacao funcional do ambiente.
@@ -199,17 +199,17 @@ Esta seção concentra identificadores internos, referências ECOP-* e Calculati
   - Fórmula: `P_carga_total = P_unitaria * quantidade`.
   - Resultado: 2.200 VA.
   - Regras/referências: ECOP-SPECIFIC-LOAD-TOTAL.
-  - Justificativa: A carga especifica foi tratada como dado declarado pelo projetista; nao houve conversao automatica de W para VA.
+  - Justificativa: A carga específica foi tratada como dado declarado pelo projetista; não houve conversão automática de W para VA.
 - Passo: Potencia total de cargas especificas.
-  - Fórmula: `P_especificas = soma(P_carga_total_i)`.
+  - Fórmula: `Potência das cargas específicas = soma das potências totais de cada carga`.
   - Resultado: 2.200 VA.
   - Regras/referências: ECOP-SPECIFIC-LOAD-TOTAL.
-  - Justificativa: A potencia total de cargas especificas soma as potencias totais de cada carga TUE ou equipamento especifico informado.
+  - Justificativa: A potência total de cargas específicas soma as potências totais de cada carga TUE ou equipamento específico informado.
 - Passo: Potencia minima total do ambiente.
   - Fórmula: `P_total = P_iluminacao + P_tug + P_especificas`.
   - Resultado: 4.200 VA.
   - Regras/referências: ECOP-LOAD-FORECAST-AGGREGATION.
-  - Justificativa: A potencia total minima do ambiente soma as parcelas de iluminacao, tomadas de uso geral e cargas especificas declaradas quando existirem.
+  - Justificativa: A potência total mínima do ambiente soma as parcelas de iluminação, tomadas de uso geral e cargas específicas declaradas quando existirem.
 
 #### Divisao logica de circuitos - Casa Relatorios
 
@@ -217,27 +217,27 @@ Esta seção concentra identificadores internos, referências ECOP-* e Calculati
   - Fórmula: `P_circuito = soma(P_carga_i)`.
   - Resultado: 260 VA.
   - Regras/referências: ECOP-CIRCUIT-DIVISION-LOGICAL-GROUPING.
-  - Justificativa: Circuito logico de iluminacao separado dos circuitos de tomadas. Nesta fase, todos os ambientes ficam agrupados em um circuito inicial sem dimensionamento de corrente, cabo ou protecao.
+  - Justificativa: Circuito lógico de iluminação separado dos circuitos de tomadas. Nesta fase, todos os ambientes ficam agrupados em um circuito inicial sem dimensionamento de corrente, cabo ou proteção.
 - Passo: Circuito sugerido CIR-TUG-GER-01.
   - Fórmula: `P_circuito = soma(P_carga_i)`.
   - Resultado: 300 VA.
   - Regras/referências: ECOP-CIRCUIT-DIVISION-LOGICAL-GROUPING.
-  - Justificativa: Circuito logico preliminar de tomadas dos ambientes gerais, separado do grupo funcional de cozinha e servico. Ainda não há verificação de corrente, protecao, condutor ou queda de tensao.
+  - Justificativa: Circuito lógico preliminar de tomadas dos ambientes gerais, separado do grupo funcional de cozinha e serviço. Ainda não há verificação de corrente, proteção, condutor ou queda de tensão.
 - Passo: Circuito sugerido CIR-TUG-CS-01.
   - Fórmula: `P_circuito = soma(P_carga_i)`.
   - Resultado: 1.900 VA.
   - Regras/referências: ECOP-CIRCUIT-DIVISION-LOGICAL-GROUPING.
-  - Justificativa: Circuito logico preliminar exclusivo para tomadas do grupo funcional de cozinha e servico, sem mistura com ambientes gerais. Ainda não há verificação de corrente, protecao, condutor, DR ou queda de tensao.
+  - Justificativa: Circuito lógico preliminar exclusivo para tomadas do grupo funcional de cozinha e serviço, sem mistura com ambientes gerais. Ainda não há verificação de corrente, proteção, condutor, DR ou queda de tensão.
 - Passo: Circuito sugerido CIR-ESP-01.
   - Fórmula: `P_circuito = soma(P_carga_i)`.
   - Resultado: 2.200 VA.
   - Regras/referências: ECOP-CIRCUIT-DIVISION-LOGICAL-GROUPING.
-  - Justificativa: Circuito logico proprio para carga de uso especifico ou equipamento especifico declarado. A Fase 4 nao verifica corrente, cabo, protecao ou queda de tensao.
+  - Justificativa: Circuito lógico próprio para carga de uso específico ou equipamento específico declarado. A Fase 4 não verifica corrente, cabo, proteção ou queda de tensão.
 - Passo: Resumo da divisao logica de circuitos.
   - Fórmula: `P_circuitos_total = soma(P_circuito_i)`.
   - Resultado: 4.660 VA.
   - Regras/referências: ECOP-CIRCUIT-DIVISION-LOGICAL-GROUPING.
-  - Justificativa: Resumo da organizacao logica dos circuitos sugeridos. Esta etapa nao dimensiona condutores, dispositivos de protecao ou queda de tensao.
+  - Justificativa: Resumo da organização lógica dos circuitos sugeridos. Esta etapa não dimensiona condutores, dispositivos de proteção ou queda de tensão.
 
 #### Circuito sugerido - CIR-ILU-01
 
@@ -245,7 +245,7 @@ Esta seção concentra identificadores internos, referências ECOP-* e Calculati
   - Fórmula: `P_circuito = soma(P_carga_i)`.
   - Resultado: 260 VA.
   - Regras/referências: ECOP-CIRCUIT-DIVISION-LOGICAL-GROUPING.
-  - Justificativa: Circuito logico de iluminacao separado dos circuitos de tomadas. Nesta fase, todos os ambientes ficam agrupados em um circuito inicial sem dimensionamento de corrente, cabo ou protecao.
+  - Justificativa: Circuito lógico de iluminação separado dos circuitos de tomadas. Nesta fase, todos os ambientes ficam agrupados em um circuito inicial sem dimensionamento de corrente, cabo ou proteção.
 
 #### Circuito sugerido - CIR-TUG-GER-01
 
@@ -253,7 +253,7 @@ Esta seção concentra identificadores internos, referências ECOP-* e Calculati
   - Fórmula: `P_circuito = soma(P_carga_i)`.
   - Resultado: 300 VA.
   - Regras/referências: ECOP-CIRCUIT-DIVISION-LOGICAL-GROUPING.
-  - Justificativa: Circuito logico preliminar de tomadas dos ambientes gerais, separado do grupo funcional de cozinha e servico. Ainda não há verificação de corrente, protecao, condutor ou queda de tensao.
+  - Justificativa: Circuito lógico preliminar de tomadas dos ambientes gerais, separado do grupo funcional de cozinha e serviço. Ainda não há verificação de corrente, proteção, condutor ou queda de tensão.
 
 #### Circuito sugerido - CIR-TUG-CS-01
 
@@ -261,7 +261,7 @@ Esta seção concentra identificadores internos, referências ECOP-* e Calculati
   - Fórmula: `P_circuito = soma(P_carga_i)`.
   - Resultado: 1.900 VA.
   - Regras/referências: ECOP-CIRCUIT-DIVISION-LOGICAL-GROUPING.
-  - Justificativa: Circuito logico preliminar exclusivo para tomadas do grupo funcional de cozinha e servico, sem mistura com ambientes gerais. Ainda não há verificação de corrente, protecao, condutor, DR ou queda de tensao.
+  - Justificativa: Circuito lógico preliminar exclusivo para tomadas do grupo funcional de cozinha e serviço, sem mistura com ambientes gerais. Ainda não há verificação de corrente, proteção, condutor, DR ou queda de tensão.
 
 #### Circuito sugerido - CIR-ESP-01
 
@@ -269,7 +269,7 @@ Esta seção concentra identificadores internos, referências ECOP-* e Calculati
   - Fórmula: `P_circuito = soma(P_carga_i)`.
   - Resultado: 2.200 VA.
   - Regras/referências: ECOP-CIRCUIT-DIVISION-LOGICAL-GROUPING.
-  - Justificativa: Circuito logico proprio para carga de uso especifico ou equipamento especifico declarado. A Fase 4 nao verifica corrente, cabo, protecao ou queda de tensao.
+  - Justificativa: Circuito lógico próprio para carga de uso específico ou equipamento específico declarado. A Fase 4 não verifica corrente, cabo, proteção ou queda de tensão.
 
 #### Correntes aparentes dos circuitos - Casa Relatorios
 
@@ -277,22 +277,22 @@ Esta seção concentra identificadores internos, referências ECOP-* e Calculati
   - Fórmula: `I = S / U`.
   - Resultado: 2,05 A.
   - Regras/referências: ECOP-CIRCUIT-APPARENT-CURRENT.
-  - Justificativa: A corrente aparente foi calculada a partir da potencia total do circuito e da tensao nominal disponivel. Esta etapa nao seleciona protecoes ou condutores.
+  - Justificativa: A corrente aparente foi calculada a partir da potência total do circuito e da tensão nominal disponível. Esta etapa não seleciona proteções ou condutores.
 - Passo: Corrente aparente do circuito CIR-TUG-GER-01.
   - Fórmula: `I = S / U`.
   - Resultado: 2,36 A.
   - Regras/referências: ECOP-CIRCUIT-APPARENT-CURRENT.
-  - Justificativa: A corrente aparente foi calculada a partir da potencia total do circuito e da tensao nominal disponivel. Esta etapa nao seleciona protecoes ou condutores.
+  - Justificativa: A corrente aparente foi calculada a partir da potência total do circuito e da tensão nominal disponível. Esta etapa não seleciona proteções ou condutores.
 - Passo: Corrente aparente do circuito CIR-TUG-CS-01.
   - Fórmula: `I = S / U`.
   - Resultado: 14,96 A.
   - Regras/referências: ECOP-CIRCUIT-APPARENT-CURRENT.
-  - Justificativa: A corrente aparente foi calculada a partir da potencia total do circuito e da tensao nominal disponivel. Esta etapa nao seleciona protecoes ou condutores.
+  - Justificativa: A corrente aparente foi calculada a partir da potência total do circuito e da tensão nominal disponível. Esta etapa não seleciona proteções ou condutores.
 - Passo: Corrente aparente do circuito CIR-ESP-01.
   - Fórmula: `I = S / U`.
   - Resultado: 10,00 A.
   - Regras/referências: ECOP-CIRCUIT-APPARENT-CURRENT.
-  - Justificativa: A corrente aparente foi calculada a partir da potencia total do circuito e da tensao nominal disponivel. Esta etapa nao seleciona protecoes ou condutores.
+  - Justificativa: A corrente aparente foi calculada a partir da potência total do circuito e da tensão nominal disponível. Esta etapa não seleciona proteções ou condutores.
 
 #### Corrente aparente - CIR-ILU-01
 
@@ -300,7 +300,7 @@ Esta seção concentra identificadores internos, referências ECOP-* e Calculati
   - Fórmula: `I = S / U`.
   - Resultado: 2,05 A.
   - Regras/referências: ECOP-CIRCUIT-APPARENT-CURRENT.
-  - Justificativa: A corrente aparente foi calculada a partir da potencia total do circuito e da tensao nominal disponivel. Esta etapa nao seleciona protecoes ou condutores.
+  - Justificativa: A corrente aparente foi calculada a partir da potência total do circuito e da tensão nominal disponível. Esta etapa não seleciona proteções ou condutores.
 
 #### Corrente aparente - CIR-TUG-GER-01
 
@@ -308,7 +308,7 @@ Esta seção concentra identificadores internos, referências ECOP-* e Calculati
   - Fórmula: `I = S / U`.
   - Resultado: 2,36 A.
   - Regras/referências: ECOP-CIRCUIT-APPARENT-CURRENT.
-  - Justificativa: A corrente aparente foi calculada a partir da potencia total do circuito e da tensao nominal disponivel. Esta etapa nao seleciona protecoes ou condutores.
+  - Justificativa: A corrente aparente foi calculada a partir da potência total do circuito e da tensão nominal disponível. Esta etapa não seleciona proteções ou condutores.
 
 #### Corrente aparente - CIR-TUG-CS-01
 
@@ -316,7 +316,7 @@ Esta seção concentra identificadores internos, referências ECOP-* e Calculati
   - Fórmula: `I = S / U`.
   - Resultado: 14,96 A.
   - Regras/referências: ECOP-CIRCUIT-APPARENT-CURRENT.
-  - Justificativa: A corrente aparente foi calculada a partir da potencia total do circuito e da tensao nominal disponivel. Esta etapa nao seleciona protecoes ou condutores.
+  - Justificativa: A corrente aparente foi calculada a partir da potência total do circuito e da tensão nominal disponível. Esta etapa não seleciona proteções ou condutores.
 
 #### Corrente aparente - CIR-ESP-01
 
@@ -324,12 +324,12 @@ Esta seção concentra identificadores internos, referências ECOP-* e Calculati
   - Fórmula: `I = S / U`.
   - Resultado: 10,00 A.
   - Regras/referências: ECOP-CIRCUIT-APPARENT-CURRENT.
-  - Justificativa: A corrente aparente foi calculada a partir da potencia total do circuito e da tensao nominal disponivel. Esta etapa nao seleciona protecoes ou condutores.
+  - Justificativa: A corrente aparente foi calculada a partir da potência total do circuito e da tensão nominal disponível. Esta etapa não seleciona proteções ou condutores.
 
 #### Preparacao para dimensionamento de condutor - CIR-ILU-01
 
 - Passo: Preparacao dos dados de instalacao para o circuito CIR-ILU-01.
-  - Fórmula: `sem selecao de secao nesta fase`.
+  - Fórmula: `Sem seleção de seção nesta fase`.
   - Resultado: Não calculada nesta fase.
   - Regras/referências: ECOP-CONDUCTOR-SIZING-PREPARATION.
   - Justificativa: Os criterios de instalacao foram associados ao circuito para permitir dimensionamento futuro. Nenhuma bitola foi selecionada.
@@ -337,7 +337,7 @@ Esta seção concentra identificadores internos, referências ECOP-* e Calculati
 #### Preparacao para dimensionamento de condutor - CIR-TUG-GER-01
 
 - Passo: Preparacao dos dados de instalacao para o circuito CIR-TUG-GER-01.
-  - Fórmula: `sem selecao de secao nesta fase`.
+  - Fórmula: `Sem seleção de seção nesta fase`.
   - Resultado: Não calculada nesta fase.
   - Regras/referências: ECOP-CONDUCTOR-SIZING-PREPARATION.
   - Justificativa: Os criterios de instalacao foram associados ao circuito para permitir dimensionamento futuro. Nenhuma bitola foi selecionada.
@@ -345,7 +345,7 @@ Esta seção concentra identificadores internos, referências ECOP-* e Calculati
 #### Preparacao para dimensionamento de condutor - CIR-TUG-CS-01
 
 - Passo: Preparacao dos dados de instalacao para o circuito CIR-TUG-CS-01.
-  - Fórmula: `sem selecao de secao nesta fase`.
+  - Fórmula: `Sem seleção de seção nesta fase`.
   - Resultado: Não calculada nesta fase.
   - Regras/referências: ECOP-CONDUCTOR-SIZING-PREPARATION.
   - Justificativa: Os criterios de instalacao foram associados ao circuito para permitir dimensionamento futuro. Nenhuma bitola foi selecionada.
@@ -353,7 +353,7 @@ Esta seção concentra identificadores internos, referências ECOP-* e Calculati
 #### Preparacao para dimensionamento de condutor - CIR-ESP-01
 
 - Passo: Preparacao dos dados de instalacao para o circuito CIR-ESP-01.
-  - Fórmula: `sem selecao de secao nesta fase`.
+  - Fórmula: `Sem seleção de seção nesta fase`.
   - Resultado: Não calculada nesta fase.
   - Regras/referências: ECOP-CONDUCTOR-SIZING-PREPARATION.
   - Justificativa: Os criterios de instalacao foram associados ao circuito para permitir dimensionamento futuro. Nenhuma bitola foi selecionada.
@@ -361,7 +361,7 @@ Esta seção concentra identificadores internos, referências ECOP-* e Calculati
 #### Preparacao para dimensionamento de condutor - CIR-ILU-01
 
 - Passo: Preparacao dos dados de instalacao para o circuito CIR-ILU-01.
-  - Fórmula: `sem selecao de secao nesta fase`.
+  - Fórmula: `Sem seleção de seção nesta fase`.
   - Resultado: Não calculada nesta fase.
   - Regras/referências: ECOP-CONDUCTOR-SIZING-PREPARATION.
   - Justificativa: Os criterios de instalacao foram associados ao circuito para permitir dimensionamento futuro. Nenhuma bitola foi selecionada.
@@ -369,7 +369,7 @@ Esta seção concentra identificadores internos, referências ECOP-* e Calculati
 #### Preparacao para dimensionamento de condutor - CIR-TUG-GER-01
 
 - Passo: Preparacao dos dados de instalacao para o circuito CIR-TUG-GER-01.
-  - Fórmula: `sem selecao de secao nesta fase`.
+  - Fórmula: `Sem seleção de seção nesta fase`.
   - Resultado: Não calculada nesta fase.
   - Regras/referências: ECOP-CONDUCTOR-SIZING-PREPARATION.
   - Justificativa: Os criterios de instalacao foram associados ao circuito para permitir dimensionamento futuro. Nenhuma bitola foi selecionada.
@@ -377,7 +377,7 @@ Esta seção concentra identificadores internos, referências ECOP-* e Calculati
 #### Preparacao para dimensionamento de condutor - CIR-TUG-CS-01
 
 - Passo: Preparacao dos dados de instalacao para o circuito CIR-TUG-CS-01.
-  - Fórmula: `sem selecao de secao nesta fase`.
+  - Fórmula: `Sem seleção de seção nesta fase`.
   - Resultado: Não calculada nesta fase.
   - Regras/referências: ECOP-CONDUCTOR-SIZING-PREPARATION.
   - Justificativa: Os criterios de instalacao foram associados ao circuito para permitir dimensionamento futuro. Nenhuma bitola foi selecionada.
@@ -385,7 +385,7 @@ Esta seção concentra identificadores internos, referências ECOP-* e Calculati
 #### Preparacao para dimensionamento de condutor - CIR-ESP-01
 
 - Passo: Preparacao dos dados de instalacao para o circuito CIR-ESP-01.
-  - Fórmula: `sem selecao de secao nesta fase`.
+  - Fórmula: `Sem seleção de seção nesta fase`.
   - Resultado: Não calculada nesta fase.
   - Regras/referências: ECOP-CONDUCTOR-SIZING-PREPARATION.
   - Justificativa: Os criterios de instalacao foram associados ao circuito para permitir dimensionamento futuro. Nenhuma bitola foi selecionada.

@@ -208,8 +208,8 @@ def _forecast_environment(
                 potencia_total,
             ),
             justificativa_tecnica=(
-                "A potencia total minima do ambiente soma as parcelas de "
-                "iluminacao, tomadas de uso geral e cargas especificas "
+                "A potência total mínima do ambiente soma as parcelas de "
+                "iluminação, tomadas de uso geral e cargas específicas "
                 "declaradas quando existirem."
             ),
         )
@@ -291,8 +291,8 @@ def calcular_previsao_carga_projeto(projeto: Projeto) -> ProjectLoadForecastResu
                 potencia_total,
             ),
             justificativa_tecnica=(
-                "A previsao de carga do projeto soma as previsoes de cada "
-                "ambiente; nao ha divisao de circuitos nesta fase."
+                "A previsão de carga do projeto soma as previsões de cada "
+                "ambiente; não há divisão de circuitos nesta fase."
             ),
         )
     )

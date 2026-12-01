@@ -93,7 +93,10 @@ def test_reports_page_hides_derived_outputs_when_results_are_stale() -> None:
 
     assert text_contains(
         app,
-        "os dados do projeto foram alterados apos a ultima geracao",
+        "os dados do projeto foram alterados após a última geração",
+    )
+    assert any(
+        link.proto.label == "Ir para Resultados" for link in app.get("page_link")
     )
 
     assert not text_contains(

@@ -17,6 +17,9 @@ from eletrocopilot.presentation.streamlit.voltage_drop_csv import (
 from eletrocopilot.presentation.streamlit.voltage_drop_flow import (
     StreamlitVoltageDropEvaluation,
 )
+from eletrocopilot.presentation.streamlit.voltage_drop_labels import (
+    VOLTAGE_DROP_COMPARISON_LABELS,
+)
 
 
 def _text(value: Decimal | str | None) -> str:
@@ -30,7 +33,10 @@ def build_voltage_drop_document(
 ) -> VoltageDropDocument:
     """Copy effective values without applying CSV escaping or invoking the engine."""
     circuits = []
-    for outcome in sorted(evaluation.circuitos, key=lambda x: x.identificacao_circuito):
+    for outcome in sorted(
+        evaluation.circuitos,
+        key=lambda item: (item.resultado is None, item.identificacao_circuito),
+    ):
         # The shared ready-record projection supplies the exact same labels and
         # full Decimal strings. It neither writes CSV nor neutralizes PDF text.
         data = _outcome_data(outcome)
@@ -64,6 +70,23 @@ def build_voltage_drop_document(
     )
 
 
+def format_voltage_drop_entry(name: str, value: Decimal | str) -> str:
+    if isinstance(value, str):
+        if name == "fases":
+            return value.replace("fase_", "F").replace(",", " + ")
+        if name == "hipótese":
+            return "Dois condutores iguais, carga concentrada e regime senoidal"
+        if name == "neutro":
+            return "Sim" if value == "sim" else "Não"
+    return _text(value)
+
+
+def format_voltage_drop_unit(unit: str | None) -> str:
+    if unit is None:
+        return "Não se aplica"
+    return {"C": "°C", "ohm/km": "Ω/km", "mm2": "mm²"}.get(unit, unit)
+
+
 def _step(step: CalculationStep) -> VoltageDropReportSection:
     fields = [("Justificativa técnica", step.justificativa_tecnica)]
     if step.formula is not None:
@@ -77,19 +100,24 @@ def _step(step: CalculationStep) -> VoltageDropReportSection:
     else:
         fields.append(("Fórmula", "Não se aplica"))
     for value in step.entradas:
-        fields.extend(
+        fields.append(
             (
-                ("Entrada: " + value.nome, _text(value.valor)),
-                ("Unidade: " + value.nome, value.unidade or "Não se aplica"),
-                ("Descrição: " + value.nome, _text(value.descricao)),
+                "Entrada: " + value.nome,
+                format_voltage_drop_entry(value.nome, value.valor),
             )
         )
+        if value.unidade is not None:
+            fields.append(
+                ("Unidade: " + value.nome, format_voltage_drop_unit(value.unidade))
+            )
+        if value.descricao is not None:
+            fields.append(("Descrição: " + value.nome, value.descricao))
     if step.resultado is not None:
         value = step.resultado
         fields.extend(
             (
                 ("Resultado: " + value.nome, _text(value.valor)),
-                ("Unidade do resultado", value.unidade or "Não se aplica"),
+                ("Unidade do resultado", format_voltage_drop_unit(value.unidade)),
                 ("Descrição do resultado", _text(value.descricao)),
             )
         )
@@ -106,5 +134,10 @@ def _step(step: CalculationStep) -> VoltageDropReportSection:
                 ("Justificativa da referência", _text(rule.justificativa)),
             )
         )
-    fields.append(("Observações", _text(step.observacoes)))
+    if step.observacoes is not None:
+        labels = {
+            status.value: label
+            for status, label in VOLTAGE_DROP_COMPARISON_LABELS.items()
+        }
+        fields.append(("Observações", labels.get(step.observacoes, step.observacoes)))
     return VoltageDropReportSection(step.titulo, tuple(fields))

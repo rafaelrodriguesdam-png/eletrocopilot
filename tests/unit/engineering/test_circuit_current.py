@@ -176,7 +176,7 @@ def test_ledger_registra_formula_substituicao_resultado_e_referencia() -> None:
     assert step.resultado is not None
     assert step.resultado.valor == Decimal("160") / Decimal("127")
     assert step.regras_aplicadas[0].codigo == "ECOP-CIRCUIT-APPARENT-CURRENT"
-    assert "nao seleciona" in step.justificativa_tecnica
+    assert "não seleciona" in step.justificativa_tecnica
 
 
 def test_calculo_da_divisao_agrega_ledgers_dos_circuitos() -> None:

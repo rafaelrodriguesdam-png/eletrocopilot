@@ -75,6 +75,8 @@ _FRIENDLY_LABELS: dict[StrEnum, str] = {
 }
 
 _TEXT_LABELS = {item.value: label for item, label in _FRIENDLY_LABELS.items()} | {
+    "minima_estimada": "Mínima estimada",
+    "declarada": "Declarada",
     "ausencia_dados_oficiais_licenciados": (
         "Ausência de dados oficiais/licenciados parametrizados"
     ),
@@ -129,6 +131,23 @@ def format_reason_label(reason: str) -> str:
     """Return a readable label for technical reason identifiers."""
 
     return format_code_label(reason)
+
+
+_MEMORIAL_FORMULAS = {
+    "Q_tug = ceil(perimetro / passo_cozinha_servico)": (
+        "Pontos de TUG = arredondar para cima (perímetro / intervalo entre pontos)"
+    ),
+    "P_especificas = soma(P_carga_total_i)": (
+        "Potência das cargas específicas = soma das potências totais de cada carga"
+    ),
+    "sem selecao de secao nesta fase": "Sem seleção de seção nesta fase",
+}
+
+
+def format_memorial_formula(expression: str) -> str:
+    """Present known ledger expressions in readable Portuguese."""
+
+    return _MEMORIAL_FORMULAS.get(expression, expression)
 
 
 def format_report_sentence(value: str) -> str:

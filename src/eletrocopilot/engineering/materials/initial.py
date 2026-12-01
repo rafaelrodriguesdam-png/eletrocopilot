@@ -28,7 +28,7 @@ PRELIMINARY_NOTICE = (
 )
 
 MATERIAL_LIST_LIMITATIONS = (
-    "A NBR 5410 completa nao esta implementada.",
+    "A NBR 5410 completa não está implementada.",
     "Cabos com bitola final dependem de dimensionamento futuro de condutores.",
     "Disjuntores e dispositivos de protecao dependem de fase futura especifica.",
     "DR, DPS e eletrodutos nao sao dimensionados nesta fase.",
@@ -371,11 +371,11 @@ def _build_pending_items() -> tuple[PendingMaterialItem, ...]:
         ),
         PendingMaterialItem(
             descricao="Disjuntores definitivos",
-            motivo="dependem de fase futura de protecao.",
+            motivo="dependem de fase futura de proteção.",
         ),
         PendingMaterialItem(
             descricao="DR e DPS",
-            motivo="dependem de criterios ainda nao implementados.",
+            motivo="dependem de critérios ainda não implementados.",
         ),
         PendingMaterialItem(
             descricao="Eletrodutos",
@@ -386,8 +386,8 @@ def _build_pending_items() -> tuple[PendingMaterialItem, ...]:
             motivo="depende de circuitos, protecoes e reserva tecnica futuros.",
         ),
         PendingMaterialItem(
-            descricao="Dispositivos de protecao complementares",
-            motivo="dependem de fases futuras de coordenacao e seguranca.",
+            descricao="Dispositivos de proteção complementares",
+            motivo="dependem de fases futuras de coordenação e segurança.",
         ),
     )
 

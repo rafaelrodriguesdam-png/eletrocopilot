@@ -215,7 +215,7 @@ _LOAD_ACTION_INDEX_STATE_KEY = "eletrocopilot_streamlit_load_action_index"
 _LOAD_CREATE_ENVIRONMENT_INDEX_STATE_KEY = (
     "eletrocopilot_streamlit_load_create_environment_index"
 )
-_PROJECT_JSON_UPLOAD_STATE_KEY = "eletrocopilot_streamlit_project_json_upload"
+_PROJECT_JSON_UPLOAD_GENERATION_KEY = "eletrocopilot_streamlit_json_upload_generation"
 _DEMO_LOAD_CONFIRMATION_PENDING_STATE_KEY = (
     "eletrocopilot_streamlit_demo_load_confirmation_pending"
 )
@@ -586,9 +586,13 @@ def render_circuits_page() -> None:
 
     if not can_display_streamlit_outputs(result_state) or result is None:
         st.warning(
-            "Os dados do projeto foram alterados apos a ultima "
-            "geracao. Gere os resultados novamente antes de "
-            "consultar circuitos ou editar o plano de ligacoes."
+            "Os dados do projeto foram alterados após a última "
+            "geração. Gere os resultados novamente antes de "
+            "consultar circuitos ou editar o plano de ligações."
+        )
+        st.page_link(
+            "src/eletrocopilot/presentation/streamlit/pages/results.py",
+            label="Ir para Resultados",
         )
         return
 
@@ -666,9 +670,13 @@ def render_review_page() -> None:
 
     if not can_display_streamlit_outputs(result_state) or result is None:
         st.warning(
-            "Os dados do projeto foram alterados apos a ultima "
-            "geracao. Gere os resultados novamente antes de "
-            "consultar a revisao tecnica."
+            "Os dados do projeto foram alterados após a última "
+            "geração. Gere os resultados novamente antes de "
+            "consultar a revisão técnica."
+        )
+        st.page_link(
+            "src/eletrocopilot/presentation/streamlit/pages/results.py",
+            label="Ir para Resultados",
         )
         return
 
@@ -847,10 +855,14 @@ def render_reports_page() -> None:
 
     if not can_display_streamlit_outputs(result_state) or result is None:
         st.warning(
-            "Os dados do projeto foram alterados apos a ultima geracao. "
-            "O JSON editavel continua disponivel, mas os entregaveis "
-            "derivados ficam ocultos ate que os resultados sejam gerados "
+            "Os dados do projeto foram alterados após a última geração. "
+            "O JSON editável continua disponivel, mas os entregáveis "
+            "derivados ficam ocultos até que os resultados sejam gerados "
             "novamente."
+        )
+        st.page_link(
+            "src/eletrocopilot/presentation/streamlit/pages/results.py",
+            label="Ir para Resultados",
         )
         return
 
@@ -938,9 +950,13 @@ def render_audit_page() -> None:
 
     if not can_display_streamlit_outputs(result_state) or result is None:
         st.warning(
-            "Os dados do projeto foram alterados apos a ultima "
-            "geracao. Gere os resultados novamente antes de "
-            "consultar fingerprints, digests e o estado tecnico."
+            "Os dados do projeto foram alterados após a última "
+            "geração. Gere os resultados novamente antes de "
+            "consultar fingerprints, digests e o estado técnico."
+        )
+        st.page_link(
+            "src/eletrocopilot/presentation/streamlit/pages/results.py",
+            label="Ir para Resultados",
         )
         return
 
@@ -1248,11 +1264,12 @@ def _render_json_import() -> None:
             "calculado."
         )
         st.caption("Limite: 1 MiB (1.048.576 bytes) por arquivo JSON.")
+        upload_generation = st.session_state.get(_PROJECT_JSON_UPLOAD_GENERATION_KEY, 0)
         uploaded_file = st.file_uploader(
             "Importar projeto JSON",
             type=("json",),
             max_upload_size=1,
-            key=_PROJECT_JSON_UPLOAD_STATE_KEY,
+            key=f"eletrocopilot_streamlit_project_json_upload_{upload_generation}",
             help=(
                 "Carrega nome do projeto, tensão, sistema de alimentação quando "
                 "declarado, ambientes, cargas específicas, critérios de "
@@ -1325,6 +1342,12 @@ def _render_json_import() -> None:
             _render_json_replacement_backup(context)
             if st.button("Cancelar importação", key=f"json_cancel_{candidate.token}"):
                 st.session_state.pop(CANDIDATE_STATE_KEY, None)
+                st.session_state[_PROJECT_JSON_UPLOAD_GENERATION_KEY] = (
+                    upload_generation + 1
+                )
+                _set_flash_message(
+                    "info", "Importação cancelada. O projeto atual foi mantido."
+                )
                 st.rerun()
             if not st.button(
                 "Confirmar substituição",

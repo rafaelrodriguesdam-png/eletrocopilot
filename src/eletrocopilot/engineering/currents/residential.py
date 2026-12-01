@@ -130,7 +130,7 @@ def _resolve_circuit_voltage(
         return CircuitVoltageResolution(
             tensao=circuito.tensao_v,
             origem="circuito",
-            justificativa="Usada tensao informada diretamente no circuito.",
+            justificativa="Usada tensão informada diretamente no circuito.",
         )
 
     load_voltage = _resolve_voltage_from_loads(circuito)
@@ -138,14 +138,14 @@ def _resolve_circuit_voltage(
         return CircuitVoltageResolution(
             tensao=load_voltage,
             origem="cargas_associadas",
-            justificativa=("Usada tensao declarada nas cargas associadas ao circuito."),
+            justificativa=("Usada tensão declarada nas cargas associadas ao circuito."),
         )
 
     if tensao_padrao_projeto is not None:
         return CircuitVoltageResolution(
             tensao=tensao_padrao_projeto,
             origem="projeto",
-            justificativa="Usada tensao padrao declarada no projeto.",
+            justificativa="Usada tensão padrão declarada no projeto.",
         )
 
     msg = (
@@ -216,8 +216,8 @@ def _build_current_step(
         ),
         resultado=LedgerValue.from_quantity("corrente aparente", corrente),
         justificativa_tecnica=(
-            "A corrente aparente foi calculada a partir da potencia total do "
-            "circuito e da tensao nominal disponivel. Esta etapa nao seleciona "
-            "protecoes ou condutores."
+            "A corrente aparente foi calculada a partir da potência total do "
+            "circuito e da tensão nominal disponível. Esta etapa não seleciona "
+            "proteções ou condutores."
         ),
     )

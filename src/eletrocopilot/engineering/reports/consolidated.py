@@ -160,7 +160,7 @@ def _build_notices(
             memorial_calculo.aviso_copiloto,
             memorial_calculo.aviso_dados_protegidos,
             lista_materiais.aviso_preliminar,
-            "A NBR 5410 completa nao esta implementada.",
+            "A NBR 5410 completa não está implementada.",
             "Condutores seguem bloqueados sem dados oficiais/licenciados.",
             (
                 "Disjuntores, queda de tensao, PDF, IA e banco "

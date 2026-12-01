@@ -330,7 +330,7 @@ def test_real_form_no_defaults_confirmation_save_memory_remove_and_resave() -> N
         ]
     ).startswith("Sem comparação")
     assert any("Origem da corrente e tensão" in x.value for x in app.text)
-    assert sum(x.language == "plaintext" for x in app.code) == 4
+    assert any("delta_U = " in text.value for text in app.text)
     (saved,) = app.session_state[_VOLTAGE_DROP_PARAMETERS_STATE_KEY]
     app = click_button(app, "remover parametros de queda")
     assert all(row["Queda estimada (V)"] == "—" for row in _rows(app))

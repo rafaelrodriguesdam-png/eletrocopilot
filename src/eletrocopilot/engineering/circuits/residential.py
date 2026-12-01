@@ -161,9 +161,9 @@ def _build_lighting_circuit(
         tipo=policy.lighting_circuit_type,
         cargas=tuple(cargas),
         justificativa_tecnica=(
-            "Circuito logico de iluminacao separado dos circuitos de tomadas. "
+            "Circuito lógico de iluminação separado dos circuitos de tomadas. "
             "Nesta fase, todos os ambientes ficam agrupados em um circuito "
-            "inicial sem dimensionamento de corrente, cabo ou protecao."
+            "inicial sem dimensionamento de corrente, cabo ou proteção."
         ),
         policy=policy,
     )
@@ -193,10 +193,10 @@ def _build_tug_circuits(
                 policy,
                 identificacao="CIR-TUG-GER-01",
                 justificativa_tecnica=(
-                    "Circuito logico preliminar de tomadas dos ambientes gerais, "
-                    "separado do grupo funcional de cozinha e servico. Ainda não "
+                    "Circuito lógico preliminar de tomadas dos ambientes gerais, "
+                    "separado do grupo funcional de cozinha e serviço. Ainda não "
                     "há verificação de corrente, "
-                    "protecao, condutor ou queda de tensao."
+                    "proteção, condutor ou queda de tensão."
                 ),
             )
         )
@@ -208,10 +208,10 @@ def _build_tug_circuits(
                 policy,
                 identificacao="CIR-TUG-CS-01",
                 justificativa_tecnica=(
-                    "Circuito logico preliminar exclusivo para tomadas do grupo "
-                    "funcional de cozinha e servico, sem mistura com ambientes "
+                    "Circuito lógico preliminar exclusivo para tomadas do grupo "
+                    "funcional de cozinha e serviço, sem mistura com ambientes "
                     "gerais. Ainda não há verificação de corrente, "
-                    "protecao, condutor, DR ou queda de tensao."
+                    "proteção, condutor, DR ou queda de tensão."
                 ),
             )
         )
@@ -308,9 +308,9 @@ def _build_specific_load_circuits(
                     tipo=policy.specific_load_circuit_type,
                     cargas=(circuit_load,),
                     justificativa_tecnica=(
-                        "Circuito logico proprio para carga de uso especifico "
-                        "ou equipamento especifico declarado. A Fase 4 nao "
-                        "verifica corrente, cabo, protecao ou queda de tensao."
+                        "Circuito lógico próprio para carga de uso específico "
+                        "ou equipamento específico declarado. A Fase 4 não "
+                        "verifica corrente, cabo, proteção ou queda de tensão."
                     ),
                     policy=policy,
                 )
@@ -431,9 +431,9 @@ def _build_summary_step(
             _sum_circuit_powers(circuitos),
         ),
         justificativa_tecnica=(
-            "Resumo da organizacao logica dos circuitos sugeridos. Esta etapa "
-            "nao dimensiona condutores, dispositivos de protecao ou queda de "
-            "tensao."
+            "Resumo da organização lógica dos circuitos sugeridos. Esta etapa "
+            "não dimensiona condutores, dispositivos de proteção ou queda de "
+            "tensão."
         ),
     )
 

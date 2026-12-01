@@ -136,7 +136,7 @@ def _build_specific_load_step(
             applied_rule_from_reference(
                 SPECIFIC_LOAD_TOTAL,
                 justificativa=(
-                    "Potencia total calculada a partir da potencia aparente "
+                    "Potência total calculada a partir da potência aparente "
                     "unitaria declarada e da quantidade informada."
                 ),
             ),
@@ -146,8 +146,8 @@ def _build_specific_load_step(
             potencia_carga,
         ),
         justificativa_tecnica=(
-            "A carga especifica foi tratada como dado declarado pelo "
-            "projetista; nao houve conversao automatica de W para VA."
+            "A carga específica foi tratada como dado declarado pelo "
+            "projetista; não houve conversão automática de W para VA."
         ),
     )
 
@@ -175,7 +175,7 @@ def _build_total_specific_load_step(
             applied_rule_from_reference(
                 SPECIFIC_LOAD_TOTAL,
                 justificativa=(
-                    "Agregacao deterministica das cargas especificas "
+                    "Agregação determinística das cargas específicas "
                     "declaradas no ambiente."
                 ),
             ),
@@ -185,8 +185,8 @@ def _build_total_specific_load_step(
             potencia_total,
         ),
         justificativa_tecnica=(
-            "A potencia total de cargas especificas soma as potencias totais "
-            "de cada carga TUE ou equipamento especifico informado."
+            "A potência total de cargas específicas soma as potências totais "
+            "de cada carga TUE ou equipamento específico informado."
         ),
     )
 

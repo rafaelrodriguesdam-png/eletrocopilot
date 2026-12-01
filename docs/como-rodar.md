@@ -79,6 +79,17 @@ Na interface:
    - `Materiais`;
    - `Relatório`.
 
+## Abrir os CSVs em uma planilha
+
+Ao importar os CSVs gerais, selecione UTF-8, ponto e vírgula como separador e
+Português (Brasil) para interpretar a vírgula decimal. As unidades aparecem nos
+cabeçalhos ou, na lista de materiais, em uma coluna própria. Campos de valores
+sem dados ficam em branco.
+
+Os arquivos registram os números completos. A planilha pode limitar a quantidade
+de dígitos que trata como número. Para conferir todos os dígitos, abra o CSV em
+um editor de texto.
+
 ## Parar o servidor
 
 No terminal onde o Streamlit está rodando, pressione:

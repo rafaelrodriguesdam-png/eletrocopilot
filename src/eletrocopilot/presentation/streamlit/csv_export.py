@@ -3,18 +3,14 @@
 from __future__ import annotations
 
 import csv
+from decimal import Decimal
 from io import StringIO
 
 from eletrocopilot.infrastructure.reports.formatting import format_report_sentence
 from eletrocopilot.presentation.streamlit.flow import (
     StreamlitFlowResult,
-    format_streamlit_area_m2,
-    format_streamlit_current_a,
     format_streamlit_label,
-    format_streamlit_length_m,
-    format_streamlit_power_va,
     format_streamlit_reason,
-    format_streamlit_voltage_v,
 )
 
 STREAMLIT_CSV_MIME_TYPE = "text/csv; charset=utf-8"
@@ -36,14 +32,14 @@ def export_load_forecast_csv(result: StreamlitFlowResult) -> bytes:
         (
             "Ambiente",
             "Tipo",
-            "Area (m2)",
-            "Perimetro (m)",
-            "Iluminacao (VA)",
+            "Área (m²)",
+            "Perímetro (m)",
+            "Iluminação (VA)",
             "TUG (pontos)",
             "TUG (VA)",
             "TUE/equipamentos (VA)",
             "Total (VA)",
-            "TUG minima (pontos)",
+            "TUG mínima (pontos)",
             "Origem dos pontos TUG",
             "Justificativa de analogia",
         )
@@ -52,20 +48,24 @@ def export_load_forecast_csv(result: StreamlitFlowResult) -> bytes:
         (
             item.ambiente.nome,
             format_streamlit_label(item.ambiente.tipo),
-            format_streamlit_area_m2(item.ambiente.area_m2),
-            format_streamlit_length_m(item.ambiente.perimetro_m),
-            format_streamlit_power_va(item.potencia_iluminacao),
-            str(item.quantidade_tug),
-            format_streamlit_power_va(item.potencia_tug),
+            item.ambiente.area_m2.valor,
             (
-                format_streamlit_power_va(item.potencia_cargas_especificas)
-                if item.potencia_cargas_especificas is not None
-                else "Nao declarada"
+                item.ambiente.perimetro_m.valor
+                if item.ambiente.perimetro_m is not None
+                else None
             ),
-            format_streamlit_power_va(item.potencia_total),
-            str(item.quantidade_minima_tug),
-            item.origem_quantidade_tug,
-            item.ambiente.justificativa_analogia or "Nao informada",
+            item.potencia_iluminacao.valor,
+            item.quantidade_tug,
+            item.potencia_tug.valor,
+            (
+                item.potencia_cargas_especificas.valor
+                if item.potencia_cargas_especificas is not None
+                else None
+            ),
+            item.potencia_total.valor,
+            item.quantidade_minima_tug,
+            format_streamlit_reason(item.origem_quantidade_tug),
+            item.ambiente.justificativa_analogia or "Não informada",
         )
         for item in result.previsao_carga.ambientes
     )
@@ -79,7 +79,7 @@ def export_load_forecast_csv(result: StreamlitFlowResult) -> bytes:
             "",
             "",
             "",
-            format_streamlit_power_va(result.previsao_carga.potencia_total),
+            result.previsao_carga.potencia_total.valor,
             "",
             "",
             "",
@@ -97,8 +97,8 @@ def export_circuits_csv(result: StreamlitFlowResult) -> bytes:
             "Tipo",
             "Ambientes",
             "Cargas",
-            "Potencia total (VA)",
-            "Justificativa tecnica",
+            "Potência total (VA)",
+            "Justificativa técnica",
         )
     ]
     rows.extend(
@@ -107,7 +107,7 @@ def export_circuits_csv(result: StreamlitFlowResult) -> bytes:
             format_streamlit_label(circuito.tipo),
             ", ".join(ambiente.nome for ambiente in circuito.ambientes),
             ", ".join(carga.nome for carga in circuito.cargas),
-            format_streamlit_power_va(circuito.potencia_total),
+            circuito.potencia_total.valor,
             format_report_sentence(circuito.justificativa_tecnica),
         )
         for circuito in result.divisao_circuitos.circuitos
@@ -122,19 +122,19 @@ def export_currents_csv(result: StreamlitFlowResult) -> bytes:
         (
             "Circuito",
             "Tipo",
-            "Potencia total (VA)",
-            "Tensao (V)",
-            "Corrente (A)",
-            "Origem da tensao",
+            "Potência total (VA)",
+            "Tensão (V)",
+            "Corrente de referência (A)",
+            "Origem da tensão",
         )
     ]
     rows.extend(
         (
             current.identificacao,
             format_streamlit_label(current.tipo),
-            format_streamlit_power_va(current.potencia_total),
-            format_streamlit_voltage_v(current.tensao),
-            format_streamlit_current_a(current.corrente),
+            current.potencia_total.valor,
+            current.tensao.valor,
+            current.corrente.valor,
             format_streamlit_reason(current.origem_tensao),
         )
         for current in result.correntes_circuitos.circuitos
@@ -147,15 +147,15 @@ def export_preliminary_materials_csv(result: StreamlitFlowResult) -> bytes:
 
     rows: list[CsvRow] = [
         (
-            "Secao",
+            "Seção",
             "Tipo",
-            "Descricao",
+            "Descrição",
             "Quantidade",
             "Unidade",
             "Ambiente",
             "Circuito",
             "Origem ou motivo",
-            "Observacao",
+            "Observação",
             "Material final",
         )
     ]
@@ -164,14 +164,14 @@ def export_preliminary_materials_csv(result: StreamlitFlowResult) -> bytes:
         (
             "Item preliminar",
             format_streamlit_label(item.tipo),
-            item.descricao,
-            str(item.quantidade),
+            _material_description(item.descricao, item.circuito),
+            item.quantidade,
             item.unidade,
             item.ambiente or "",
             item.circuito or "",
             format_streamlit_reason(item.origem),
             format_report_sentence(item.observacao or ""),
-            "Nao",
+            "Não",
         )
         for item in material_list.itens_preliminares
     )
@@ -186,7 +186,7 @@ def export_preliminary_materials_csv(result: StreamlitFlowResult) -> bytes:
             item.identificacao_circuito,
             format_streamlit_reason(item.motivo),
             format_report_sentence(item.mensagem),
-            "Nao",
+            "Não",
         )
         for item in material_list.observacoes_condutores
     )
@@ -201,11 +201,20 @@ def export_preliminary_materials_csv(result: StreamlitFlowResult) -> bytes:
             "",
             format_report_sentence(item.motivo),
             "",
-            "Nao",
+            "Não",
         )
         for item in material_list.itens_pendentes
     )
     return _write_csv(rows)
+
+
+def _material_description(description: str, circuit: str | None) -> str:
+    if circuit is not None:
+        prefix = f"Circuito sugerido {circuit} ("
+        if description.startswith(prefix) and description.endswith(")"):
+            kind = description[len(prefix) : -1]
+            return f"{prefix}{format_streamlit_reason(kind)})"
+    return description
 
 
 def _write_csv(rows: list[CsvRow]) -> bytes:
@@ -216,7 +225,14 @@ def _write_csv(rows: list[CsvRow]) -> bytes:
 
 
 def _neutralize_csv_row(row: CsvRow) -> CsvRow:
-    return tuple(_neutralize_csv_cell(cell) for cell in row)
+    return tuple(
+        (
+            format(cell, "f").replace(".", ",")
+            if isinstance(cell, Decimal)
+            else _neutralize_csv_cell(cell)
+        )
+        for cell in row
+    )
 
 
 def _neutralize_csv_cell(value: CsvCell) -> CsvCell:
