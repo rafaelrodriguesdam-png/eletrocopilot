@@ -290,7 +290,7 @@ def test_duplicate_entries_and_immutability() -> None:
     with pytest.raises(ValueError, match="duplicadas"):
         consultar_queda_montante(ID, (entry, entry), division, plano=plan)
     with pytest.raises(FrozenInstanceError):
-        setattr(entry, "queda_v", D("1"))
+        entry.queda_v = D("1")  # type: ignore[misc]
     with pytest.raises(ValueError, match="calendário"):
         replace(entry, data_referencia=datetime(2026, 11, 29))
 

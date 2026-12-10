@@ -932,8 +932,8 @@ def build_streamlit_input_signature(
     environments and loads. It contains only user input and traceability
     criteria used by the flow. Declared lengths are stored for later use and
     do not affect this flow. Upstream declarations are included to invalidate
-    displayed results when saved inputs change. The signature does not include reports, JSON
-    state, toasts, timestamps or transient edit state.
+    displayed results when saved inputs change. The signature does not include
+    reports, JSON state, toasts, timestamps or transient edit state.
     """
 
     criteria = data.criterios_condutor

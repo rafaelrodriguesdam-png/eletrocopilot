@@ -247,7 +247,7 @@ def test_stale_context_and_orphan_survive_import_without_reassociation() -> None
 
 
 def test_all_persisted_fields_change_freshness_without_changing_calculations() -> None:
-    project, result, plan, entry = _fixture()
+    project, result, _plan, entry = _fixture()
     updated = replace(project, quedas_montante=(entry,))
     base = build_streamlit_input_signature(updated)
     variants = [
