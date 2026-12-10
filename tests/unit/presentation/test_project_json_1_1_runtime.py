@@ -60,8 +60,8 @@ def _click_button(app: AppTest, label: str) -> AppTest:
 
 def test_export_1_1_includes_canonical_supply_system() -> None:
     data = build_streamlit_project_json_data(_project())
-    assert STREAMLIT_PROJECT_JSON_SCHEMA_VERSION == "1.6"
-    assert data["schema_version"] == "1.6"
+    assert STREAMLIT_PROJECT_JSON_SCHEMA_VERSION == "1.7"
+    assert data["schema_version"] == "1.7"
     project = cast(dict[str, object], data["project"])
     supply = cast(dict[str, object], project["sistema_alimentacao"])
     assert supply["fases_disponiveis"] == ["fase_1", "fase_2"]

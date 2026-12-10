@@ -97,7 +97,7 @@ def test_exact_round_trip_schema_and_single_authoritative_route_length() -> None
     project = _project()
     payload = export_streamlit_project_to_json(project)
     data = json.loads(payload)
-    assert data["schema_version"] == "1.6"
+    assert data["schema_version"] == "1.7"
     settings = data["parametros_queda_tensao"][0]
     assert "comprimento_m" not in settings
     assert settings["parametros"]["secao_mm2"] == "2.5"
@@ -107,7 +107,7 @@ def test_exact_round_trip_schema_and_single_authoritative_route_length() -> None
     assert settings["cos_phi"] == "0.8123456789012345678901234567"
     assert import_streamlit_project_from_json(payload) == project
     schema = json.loads(
-        (ROOT / "schemas/eletrocopilot-project-1.6.schema.json").read_text()
+        (ROOT / "schemas/eletrocopilot-project-1.7.schema.json").read_text()
     )
     Draft202012Validator.check_schema(schema)
     Draft202012Validator(schema).validate(data)
@@ -142,7 +142,7 @@ def test_legacy_versions_migrate_without_inventing_settings_or_modifying_origina
     assert imported.comprimentos_circuitos == ()
     assert data == original
     migrated = migrate_project_json_document(data)
-    assert migrated["schema_version"] == "1.6"
+    assert migrated["schema_version"] == "1.7"
     assert "parametros_queda_tensao" not in migrated
 
 
