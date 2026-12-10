@@ -92,7 +92,7 @@ def test_current_public_schema_is_valid_draft_2020_12() -> None:
 
 def test_historical_public_schema_keeps_version_1_1() -> None:
     version = _mapping(_mapping(_schema()["properties"])["schema_version"])
-    assert STREAMLIT_PROJECT_JSON_SCHEMA_VERSION == "1.6"
+    assert STREAMLIT_PROJECT_JSON_SCHEMA_VERSION == "1.7"
     assert version["const"] == "1.1"
 
 

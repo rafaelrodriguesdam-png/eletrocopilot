@@ -102,6 +102,7 @@ nav:
   - Checklist Deploy Streamlit: checklist-deploy-streamlit.md
   - JSON Local: json-local.md
   - JSON Schema do Projeto 1.6: json-schema-projeto-1.6.md
+  - JSON Schema do Projeto 1.7: json-schema-projeto-1.7.md
   - Contrato proposto de queda de tensão: contrato-queda-tensao.md
   - Teste dirigido de queda de tensão: qa-queda-tensao.md
   - CSV de queda de tensão: csv-queda-tensao.md

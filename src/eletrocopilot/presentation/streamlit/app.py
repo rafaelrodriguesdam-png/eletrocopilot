@@ -52,6 +52,9 @@ from eletrocopilot.engineering.exceptions import (
     EngineeringCalculationError,
     OutletPointReviewRequiredError,
 )
+from eletrocopilot.engineering.voltage_drop.upstream import (
+    UpstreamVoltageDropDeclaration,
+)
 from eletrocopilot.infrastructure.reports.formatting import escape_markdown_user_text
 from eletrocopilot.infrastructure.reports.memorial_pdf import build_memorial_pdf
 from eletrocopilot.presentation.error_handling import (
@@ -168,6 +171,10 @@ from eletrocopilot.presentation.streamlit.technical_state_presenter import (
     StreamlitPost24CTechnicalStateView,
     build_streamlit_post_24c_technical_state_view,
 )
+from eletrocopilot.presentation.streamlit.upstream_view import (
+    render_upstream_panel,
+    reset_upstream_editor,
+)
 from eletrocopilot.presentation.streamlit.voltage_drop_inputs import (
     StreamlitVoltageDropParametersInput,
 )
@@ -198,6 +205,7 @@ _PHASE_SUGGESTION_CONFIRMATION_PENDING_STATE_KEY = (
 _CIRCUIT_CONNECTION_EDITOR_STATE_PREFIX = (
     "eletrocopilot_streamlit_circuit_connection_editor_"
 )
+_UPSTREAM_VOLTAGE_DROP_STATE_KEY = "eletrocopilot_upstream_voltage_drop"
 _VOLTAGE_DROP_PARAMETERS_STATE_KEY = "eletrocopilot_voltage_drop_parameters"
 _CIRCUIT_LENGTHS_STATE_KEY = "eletrocopilot_circuit_lengths"
 _PROJECT_NAME_STATE_KEY = "eletrocopilot_streamlit_project_name"
@@ -614,6 +622,13 @@ def render_circuits_page() -> None:
             st.session_state.get(_VOLTAGE_DROP_PARAMETERS_STATE_KEY, ()),
         ),
         state_key=_VOLTAGE_DROP_PARAMETERS_STATE_KEY,
+    )
+    render_upstream_panel(
+        result.divisao_circuitos,
+        _current_circuit_connection_plan(),
+        project_input.quedas_montante,
+        state_key=_UPSTREAM_VOLTAGE_DROP_STATE_KEY,
+        notify=_set_flash_message,
     )
 
 
@@ -1179,7 +1194,12 @@ def _project_has_demo_replacement_risk(
         StreamlitSupplySystemInput | None,
         st.session_state.get(_SUPPLY_SYSTEM_STATE_KEY),
     )
-    return bool(environments) or supply is not None or bool(_current_circuit_lengths())
+    return (
+        bool(environments)
+        or supply is not None
+        or bool(_current_circuit_lengths())
+        or bool(st.session_state.get(_UPSTREAM_VOLTAGE_DROP_STATE_KEY, ()))
+    )
 
 
 def _clear_demo_load_confirmation() -> None:
@@ -1215,6 +1235,14 @@ def _load_demo_project(project: StreamlitProjectInput) -> None:
 
 def _load_project_input(project: StreamlitProjectInput) -> None:
     st.session_state.pop(CANDIDATE_STATE_KEY, None)
+    st.session_state[_UPSTREAM_VOLTAGE_DROP_STATE_KEY] = project.quedas_montante
+    reset_upstream_editor(_UPSTREAM_VOLTAGE_DROP_STATE_KEY)
+    upstream_project_generation = (
+        _UPSTREAM_VOLTAGE_DROP_STATE_KEY + "_project_generation"
+    )
+    st.session_state[upstream_project_generation] = (
+        int(st.session_state.get(upstream_project_generation, 0)) + 1
+    )
     st.session_state[_VOLTAGE_DROP_PARAMETERS_STATE_KEY] = (
         project.parametros_queda_tensao
     )
@@ -1516,6 +1544,10 @@ def _build_current_project_input(
         ),
         criterios_condutor=conductor_criteria,
         comprimentos_circuitos=_current_circuit_lengths(),
+        quedas_montante=cast(
+            tuple[UpstreamVoltageDropDeclaration, ...],
+            st.session_state.get(_UPSTREAM_VOLTAGE_DROP_STATE_KEY, ()),
+        ),
         parametros_queda_tensao=cast(
             tuple[StreamlitVoltageDropParametersInput, ...],
             st.session_state.get(_VOLTAGE_DROP_PARAMETERS_STATE_KEY, ()),
@@ -2566,6 +2598,7 @@ def _render_execution(
                 build_streamlit_input_signature(project_input)
             )
             _clear_circuit_connection_editor_state()
+            reset_upstream_editor(_UPSTREAM_VOLTAGE_DROP_STATE_KEY)
             _set_flash_message("success", "Resultados do projeto gerados com sucesso.")
             st.rerun()
 

@@ -48,7 +48,7 @@ def test_lengths_round_trip_and_are_optional_for_older_projects() -> None:
 
     schema_path = (
         Path(__file__).resolve().parents[3]
-        / "schemas/eletrocopilot-project-1.6.schema.json"
+        / "schemas/eletrocopilot-project-1.7.schema.json"
     )
     Draft202012Validator(json.loads(schema_path.read_text())).validate(
         json.loads(payload)

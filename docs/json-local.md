@@ -1,7 +1,7 @@
 # JSON local do projeto
 
 O JSON local salva e carrega os dados persistíveis do MVP Streamlit sem banco
-de dados. A versão pública atual é `1.5`.
+de dados. A versão pública atual é `1.7`.
 
 ## Compatibilidade
 
@@ -12,12 +12,14 @@ O importador reconhece:
 - `1.2`;
 - `1.3`;
 - `1.4`;
-- `1.5`.
+- `1.5`;
+- `1.6`;
+- `1.7`.
 
 A migração é dirigida:
 
 ```text
-1.0 -> 1.1 -> 1.2 -> 1.3 -> 1.4 -> 1.5
+1.0 -> 1.1 -> 1.2 -> 1.3 -> 1.4 -> 1.5 -> 1.6 -> 1.7
 ```
 
 Cada arquivo é validado primeiro pelo contrato da versão que declarou.
@@ -129,6 +131,16 @@ um projeto sem parâmetros limpa os antigos, assim como carregar um exemplo sem
 esses dados. A integração ao formulário e à avaliação na beta fica para a etapa
 seguinte.
 
+### 1.7
+
+Acrescenta a coleção opcional de raiz `quedas_montante`, com declarações externas
+em volts, contexto revisado, fonte, revisão, data e justificativa. A ausência
+continua distinta de zero. A importação não confirma o contexto automaticamente.
+A coleção participa da assinatura de atualidade da interface. Não altera
+resultados elétricos, CSVs ou relatórios. A candidata local da Subfase 3
+acrescenta o editor de declarações; a validação AppTest e remota ainda está
+pendente. Consulte o [JSON Schema 1.7](json-schema-projeto-1.7.md).
+
 ## O que não é persistido
 
 O arquivo não contém:
@@ -171,10 +183,12 @@ A importação permanece tudo-ou-nada.
 - `schemas/eletrocopilot-project-1.2.schema.json`;
 - `schemas/eletrocopilot-project-1.3.schema.json`;
 - `schemas/eletrocopilot-project-1.4.schema.json`;
-- `schemas/eletrocopilot-project-1.5.schema.json`.
+- `schemas/eletrocopilot-project-1.5.schema.json`;
+- `schemas/eletrocopilot-project-1.6.schema.json`;
+- `schemas/eletrocopilot-project-1.7.schema.json`.
 
-Os contratos `1.0`, `1.1`, `1.2` e `1.3` são históricos e congelados.
-O contrato `1.5` é o corrente.
+Os contratos `1.0` a `1.6` são históricos.
+O contrato `1.7` é o corrente.
 
 JSON local não substitui banco de dados, backup externo nem validação
 profissional do projeto elétrico.

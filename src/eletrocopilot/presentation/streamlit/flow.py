@@ -101,6 +101,9 @@ from eletrocopilot.engineering.review.technical_state import (
     ResidentialPost24CTechnicalState,
     construir_estado_tecnico_residencial_pos_24c,
 )
+from eletrocopilot.engineering.voltage_drop.upstream import (
+    UpstreamVoltageDropDeclaration,
+)
 from eletrocopilot.infrastructure.reports import (
     renderizar_lista_materiais_markdown,
     renderizar_memorial_markdown,
@@ -127,6 +130,10 @@ from eletrocopilot.presentation.streamlit.project_limits import (
 from eletrocopilot.presentation.streamlit.review_presenter import (
     StreamlitReviewView,
     build_streamlit_review_view,
+)
+from eletrocopilot.presentation.streamlit.upstream_inputs import (
+    upstream_inputs_signature,
+    validate_upstream_inputs,
 )
 from eletrocopilot.presentation.streamlit.voltage_drop_inputs import (
     StreamlitVoltageDropParametersInput,
@@ -258,6 +265,7 @@ class StreamlitProjectInput:
     )
     comprimentos_circuitos: tuple[StreamlitCircuitLengthInput, ...] = ()
     parametros_queda_tensao: tuple[StreamlitVoltageDropParametersInput, ...] = ()
+    quedas_montante: tuple[UpstreamVoltageDropDeclaration, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -337,6 +345,7 @@ class StreamlitProjectInputSignature:
     sistema_alimentacao: StreamlitSupplySystemInputSignature | None
     criterios_condutor: StreamlitConductorCriteriaInputSignature
     ambientes: tuple[StreamlitEnvironmentInputSignature, ...]
+    quedas_montante_digest: str = ""
 
 
 class StreamlitResultState(StrEnum):
@@ -539,6 +548,10 @@ def validate_streamlit_project_input(
 
     issues: list[StreamlitValidationIssue] = []
     issues.extend(_environment_collection_limit_issues(data.ambientes))
+    try:
+        validate_upstream_inputs(data.quedas_montante)
+    except ValueError as exc:
+        issues.append(_issue("projeto.quedas_montante", str(exc)))
     if not _has_text(data.nome):
         issues.append(_issue("projeto.nome", "Informe o nome do projeto."))
     voltage_issue = _positive_decimal_issue(
@@ -918,14 +931,16 @@ def build_streamlit_input_signature(
     The signature preserves the order currently used by the interface for
     environments and loads. It contains only user input and traceability
     criteria used by the flow. Declared lengths are stored for later use and
-    do not affect this flow. The signature does not include reports, JSON
-    state, toasts, timestamps or transient edit state.
+    do not affect this flow. Upstream declarations are included to invalidate
+    displayed results when saved inputs change. The signature does not include
+    reports, JSON state, toasts, timestamps or transient edit state.
     """
 
     criteria = data.criterios_condutor
     return StreamlitProjectInputSignature(
         nome=data.nome,
         is_valid=not validate_streamlit_project_input(data),
+        quedas_montante_digest=upstream_inputs_signature(data.quedas_montante),
         tensao_padrao_v=_decimal_signature(data.tensao_padrao_v),
         sistema_alimentacao=(
             _build_supply_system_signature(data.sistema_alimentacao)
