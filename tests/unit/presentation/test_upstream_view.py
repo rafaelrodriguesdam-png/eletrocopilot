@@ -28,9 +28,11 @@ def _page() -> AppTest:
 
 
 def _select(app: AppTest, identifier: str = ID) -> AppTest:
-    return next(
-        x for x in app.selectbox if x.label == "Circuito para queda a montante"
-    ).set_value(identifier).run(timeout=20)
+    return (
+        next(x for x in app.selectbox if x.label == "Circuito para queda a montante")
+        .set_value(identifier)
+        .run(timeout=20)
+    )
 
 
 def _fill(app: AppTest, *, confirm: bool = True, drop: str = "0") -> AppTest:
@@ -71,24 +73,48 @@ def _rows(app: AppTest) -> list[dict[str, object]]:
 def test_save_requires_confirmation_and_regeneration_then_remove() -> None:
     app = _select(_page())
     assert not app.exception
-    assert next(x for x in app.text_input if x.label == "Queda a montante (V)").value == ""
-    assert next(x for x in app.selectbox if x.label == "Tipo da informação a montante").value is None
-    assert next(x for x in app.text_input if x.label.startswith("Data de referência (")).value == ""
+    assert (
+        next(x for x in app.text_input if x.label == "Queda a montante (V)").value == ""
+    )
+    assert (
+        next(
+            x for x in app.selectbox if x.label == "Tipo da informação a montante"
+        ).value
+        is None
+    )
+    assert (
+        next(
+            x for x in app.text_input if x.label.startswith("Data de referência (")
+        ).value
+        == ""
+    )
     app = _fill(app, confirm=False)
     assert any("Declaração não salva" in x.value for x in app.error)
-    assert not app.session_state.filtered_state.get(_UPSTREAM_VOLTAGE_DROP_STATE_KEY, ())
+    assert not app.session_state.filtered_state.get(
+        _UPSTREAM_VOLTAGE_DROP_STATE_KEY, ()
+    )
     app = _fill(app)
     assert not app.exception
     (entry,) = app.session_state[_UPSTREAM_VOLTAGE_DROP_STATE_KEY]
     assert entry.queda_v == Decimal(0)
     assert not any("Situação a montante" in x.value.columns for x in app.dataframe)
     app = _select(_regenerate(app))
-    assert any(row["Circuito"] == ID and row["Situação a montante"] == "Entrada atual" for row in _rows(app))
-    assert not next(x for x in app.checkbox if x.label.startswith("Confirmo que revisei")).value
+    assert any(
+        row["Circuito"] == ID and row["Situação a montante"] == "Entrada atual"
+        for row in _rows(app)
+    )
+    assert not next(
+        x for x in app.checkbox if x.label.startswith("Confirmo que revisei")
+    ).value
     app = click_button(app, "remover declaracao a montante")
     assert not app.session_state[_UPSTREAM_VOLTAGE_DROP_STATE_KEY]
     app = _regenerate(app)
-    assert any(row["Circuito"] == ID and row["Situação a montante"] == "Não informado" and row["Queda informada (V)"] == "—" for row in _rows(app))
+    assert any(
+        row["Circuito"] == ID
+        and row["Situação a montante"] == "Não informado"
+        and row["Queda informada (V)"] == "—"
+        for row in _rows(app)
+    )
 
 
 def test_invalid_edit_does_not_replace_saved_entry() -> None:
@@ -102,9 +128,15 @@ def test_invalid_edit_does_not_replace_saved_entry() -> None:
 def test_switching_circuits_drops_unsubmitted_draft() -> None:
     app = _select(_page())
     next(x for x in app.text_input if x.label == "Queda a montante (V)").set_value("5")
-    next(x for x in app.checkbox if x.label.startswith("Confirmo que revisei")).set_value(True)
+    next(
+        x for x in app.checkbox if x.label.startswith("Confirmo que revisei")
+    ).set_value(True)
     other = next(str(row["Circuito"]) for row in _rows(app) if row["Circuito"] != ID)
     app = _select(app, other)
     app = _select(app)
-    assert next(x for x in app.text_input if x.label == "Queda a montante (V)").value == ""
-    assert not next(x for x in app.checkbox if x.label.startswith("Confirmo que revisei")).value
+    assert (
+        next(x for x in app.text_input if x.label == "Queda a montante (V)").value == ""
+    )
+    assert not next(
+        x for x in app.checkbox if x.label.startswith("Confirmo que revisei")
+    ).value

@@ -22,7 +22,9 @@ def validate_upstream_inputs(
         raise ValueError("Informe apenas uma queda a montante por circuito.")
 
 
-def build_upstream_input_data(item: UpstreamVoltageDropDeclaration) -> dict[str, object]:
+def build_upstream_input_data(
+    item: UpstreamVoltageDropDeclaration,
+) -> dict[str, object]:
     """Serialize every declared field, without calculated states or confirmation."""
     context = item.contexto
     return {
@@ -49,7 +51,9 @@ def build_upstream_input_data(item: UpstreamVoltageDropDeclaration) -> dict[str,
     }
 
 
-def upstream_inputs_signature(values: tuple[UpstreamVoltageDropDeclaration, ...]) -> str:
+def upstream_inputs_signature(
+    values: tuple[UpstreamVoltageDropDeclaration, ...],
+) -> str:
     """Hash all fields in canonical circuit order; invalid collections stay stale."""
     try:
         validate_upstream_inputs(values)

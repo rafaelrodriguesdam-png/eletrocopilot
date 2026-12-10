@@ -120,13 +120,16 @@ def test_zero_is_distinct_from_absence_and_no_drop_calculation_is_called() -> No
         assert consultar_queda_montante(ID, (entry,), division, plano=plan) is (
             UpstreamVoltageDropState.ATUAL
         )
-        assert validar_salvamento_queda_montante(
-            entry,
-            division,
-            plano=plan,
-            contexto_revisado=True,
-            assinatura_revisada=entry.contexto.assinatura_contexto,
-        ) == entry
+        assert (
+            validar_salvamento_queda_montante(
+                entry,
+                division,
+                plano=plan,
+                contexto_revisado=True,
+                assinatura_revisada=entry.contexto.assinatura_contexto,
+            )
+            == entry
+        )
 
 
 @pytest.mark.parametrize("value", ["-1", "NaN", "Infinity", "1E+100", "1E-100"])
@@ -253,9 +256,12 @@ def test_changed_composition_and_orphan_preservation() -> None:
     orphan = replace(
         entry, contexto=replace(entry.contexto, identificacao_circuito="CIR-REMOVIDO")
     )
-    assert consultar_queda_montante(
-        "CIR-REMOVIDO", (orphan,), updated, plano=_plan(updated)
-    ) is UpstreamVoltageDropState.CIRCUITO_AUSENTE
+    assert (
+        consultar_queda_montante(
+            "CIR-REMOVIDO", (orphan,), updated, plano=_plan(updated)
+        )
+        is UpstreamVoltageDropState.CIRCUITO_AUSENTE
+    )
     assert orphan.queda_v == D("0")
     assert consultar_queda_montante(ID, (orphan,), updated, plano=_plan(updated)) is (
         UpstreamVoltageDropState.NAO_INFORMADO
@@ -298,9 +304,7 @@ def test_stale_manual_plan_and_unassigned_circuit_require_review() -> None:
     updated = dividir_circuitos_residenciais(
         replace(
             division.projeto,
-            sistema_alimentacao=replace(
-                supply, fases_disponiveis=(F.FASE_1, F.FASE_2)
-            ),
+            sistema_alimentacao=replace(supply, fases_disponiveis=(F.FASE_1, F.FASE_2)),
         )
     )
     assert consultar_queda_montante(ID, (entry,), updated, plano=plan) is (
@@ -331,7 +335,6 @@ def test_context_must_match_reference_fields_not_only_digest() -> None:
             contexto_revisado=True,
             assinatura_revisada=entry.contexto.assinatura_contexto,
         )
-
 
 
 def test_batch_checks_division_and_plan_once_and_retains_orphans() -> None:
@@ -416,7 +419,6 @@ def test_batch_rejects_stale_division_without_moving_saved_context() -> None:
     assert consultar_quedas_montante((entry,), division, plano=plan)[ID] is (
         UpstreamVoltageDropState.REVISAR
     )
-
 
 
 def test_batch_handles_503_saved_entries_without_rebuilding_per_entry() -> None:

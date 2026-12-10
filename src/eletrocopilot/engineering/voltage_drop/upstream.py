@@ -46,9 +46,9 @@ class UpstreamVoltageDropState(StrEnum):
 
 
 def _supported(connection: LigacaoCircuito) -> bool:
-    return (
-        len(connection.fases_utilizadas) == 1 and connection.neutro_utilizado
-    ) or (len(connection.fases_utilizadas) == 2 and not connection.neutro_utilizado)
+    return (len(connection.fases_utilizadas) == 1 and connection.neutro_utilizado) or (
+        len(connection.fases_utilizadas) == 2 and not connection.neutro_utilizado
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -244,9 +244,9 @@ def consultar_queda_montante(
     plano: PlanoLigacoesCircuitos | None,
 ) -> UpstreamVoltageDropState:
     """Classify a single declaration without altering the stored input."""
-    return consultar_quedas_montante(
-        declaracoes, divisao, plano=plano
-    ).get(identificacao_circuito, UpstreamVoltageDropState.NAO_INFORMADO)
+    return consultar_quedas_montante(declaracoes, divisao, plano=plano).get(
+        identificacao_circuito, UpstreamVoltageDropState.NAO_INFORMADO
+    )
 
 
 def consultar_quedas_montante(

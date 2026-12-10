@@ -5,7 +5,13 @@ from __future__ import annotations
 from datetime import date
 from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, StrictBool, StringConstraints, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    StrictBool,
+    StringConstraints,
+    model_validator,
+)
 
 from eletrocopilot.engineering.voltage_drop.upstream import (
     UpstreamVoltageDropContext,

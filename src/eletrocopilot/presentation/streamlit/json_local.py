@@ -590,7 +590,9 @@ class JsonProjectFileModelV17(_JsonProjectFileModelWithVoltageDrop):
     def validate_distinct_upstream_circuits(
         cls, values: list[JsonUpstreamVoltageDropModel]
     ) -> list[JsonUpstreamVoltageDropModel]:
-        if len({item.contexto.identificacao_circuito for item in values}) != len(values):
+        if len({item.contexto.identificacao_circuito for item in values}) != len(
+            values
+        ):
             raise ValueError("Informe apenas uma queda a montante por circuito.")
         return values
 

@@ -1237,7 +1237,9 @@ def _load_project_input(project: StreamlitProjectInput) -> None:
     st.session_state.pop(CANDIDATE_STATE_KEY, None)
     st.session_state[_UPSTREAM_VOLTAGE_DROP_STATE_KEY] = project.quedas_montante
     reset_upstream_editor(_UPSTREAM_VOLTAGE_DROP_STATE_KEY)
-    upstream_project_generation = _UPSTREAM_VOLTAGE_DROP_STATE_KEY + "_project_generation"
+    upstream_project_generation = (
+        _UPSTREAM_VOLTAGE_DROP_STATE_KEY + "_project_generation"
+    )
     st.session_state[upstream_project_generation] = (
         int(st.session_state.get(upstream_project_generation, 0)) + 1
     )
