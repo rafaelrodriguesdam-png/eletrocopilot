@@ -90,9 +90,7 @@ def test_save_requires_confirmation_and_regeneration_then_remove() -> None:
     )
     app = _fill(app, confirm=False)
     assert any("Declaração não salva" in x.value for x in app.error)
-    assert not app.session_state.filtered_state.get(
-        _UPSTREAM_VOLTAGE_DROP_STATE_KEY, ()
-    )
+    assert app.session_state[_UPSTREAM_VOLTAGE_DROP_STATE_KEY] == ()
     app = _fill(app)
     assert not app.exception
     (entry,) = app.session_state[_UPSTREAM_VOLTAGE_DROP_STATE_KEY]
