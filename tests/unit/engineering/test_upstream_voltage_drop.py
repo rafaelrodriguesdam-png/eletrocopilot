@@ -1,5 +1,6 @@
 """Declared upstream entries, explicit review and deterministic context binding."""
 
+from collections.abc import Callable
 from dataclasses import FrozenInstanceError, replace
 from datetime import date, datetime
 from decimal import Decimal
@@ -151,22 +152,38 @@ def test_raw_value_at_or_above_reference_is_retained_for_review(value: str) -> N
 
 
 @pytest.mark.parametrize(
-    "field",
+    "replace_field",
     [
-        "origem_percurso",
-        "destino_percurso",
-        "fonte",
-        "revisao_fonte",
-        "justificativa_uso",
+        pytest.param(
+            lambda entry, value: replace(entry, origem_percurso=value),
+            id="origem_percurso",
+        ),
+        pytest.param(
+            lambda entry, value: replace(entry, destino_percurso=value),
+            id="destino_percurso",
+        ),
+        pytest.param(lambda entry, value: replace(entry, fonte=value), id="fonte"),
+        pytest.param(
+            lambda entry, value: replace(entry, revisao_fonte=value),
+            id="revisao_fonte",
+        ),
+        pytest.param(
+            lambda entry, value: replace(entry, justificativa_uso=value),
+            id="justificativa_uso",
+        ),
     ],
 )
-def test_required_provenance_fields(field: str) -> None:
+def test_required_provenance_fields(
+    replace_field: Callable[
+        [UpstreamVoltageDropDeclaration, str], UpstreamVoltageDropDeclaration
+    ],
+) -> None:
     division = _division()
     entry = _entry(division, _plan(division))
     with pytest.raises(ValueError):
-        replace(entry, **{field: " "})
+        replace_field(entry, " ")
     with pytest.raises(ValueError):
-        replace(entry, **{field: "x" * 121})
+        replace_field(entry, "x" * 121)
 
 
 def test_confirmation_requires_current_context() -> None:

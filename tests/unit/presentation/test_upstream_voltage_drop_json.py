@@ -85,11 +85,13 @@ def _fixture() -> tuple[
 
 def _data() -> dict[str, Any]:
     project, _, plan, entry = _fixture()
-    return json.loads(
+    data = json.loads(
         export_streamlit_project_to_json(
             replace(project, quedas_montante=(entry,)), plano_ligacoes_circuitos=plan
         )
     )
+    assert isinstance(data, dict)
+    return data
 
 
 @pytest.mark.parametrize("value", ["0", "0.1234567890123456789012345678", "127", "200"])
@@ -251,26 +253,26 @@ def test_all_persisted_fields_change_freshness_without_changing_calculations() -
     updated = replace(project, quedas_montante=(entry,))
     base = build_streamlit_input_signature(updated)
     variants = [
-        replace(entry, **{field: value})
-        for field, value in [
-            ("queda_v", D("1")),
-            ("origem_percurso", "Outro"),
-            ("destino_percurso", "Outro"),
-            ("tipo_informacao", UpstreamVoltageDropSource.CALCULO_EXTERNO),
-            ("fonte", "Outra"),
-            ("revisao_fonte", "2"),
-            ("data_referencia", date(2026, 12, 1)),
-            ("justificativa_uso", "Outra"),
-        ]
-    ]
-    variants += [
-        replace(entry, contexto=replace(entry.contexto, **{field: value}))
-        for field, value in [
-            ("identificacao_circuito", "CIR-OUTRO"),
-            ("assinatura_contexto", "a" * 64),
-            ("ligacao", LigacaoCircuito((F.FASE_2,), True)),
-            ("tensao_referencia_v", D("220")),
-        ]
+        replace(entry, queda_v=D("1")),
+        replace(entry, origem_percurso="Outro"),
+        replace(entry, destino_percurso="Outro"),
+        replace(entry, tipo_informacao=UpstreamVoltageDropSource.CALCULO_EXTERNO),
+        replace(entry, fonte="Outra"),
+        replace(entry, revisao_fonte="2"),
+        replace(entry, data_referencia=date(2026, 12, 1)),
+        replace(entry, justificativa_uso="Outra"),
+        replace(
+            entry,
+            contexto=replace(entry.contexto, identificacao_circuito="CIR-OUTRO"),
+        ),
+        replace(entry, contexto=replace(entry.contexto, assinatura_contexto="a" * 64)),
+        replace(
+            entry,
+            contexto=replace(
+                entry.contexto, ligacao=LigacaoCircuito((F.FASE_2,), True)
+            ),
+        ),
+        replace(entry, contexto=replace(entry.contexto, tensao_referencia_v=D("220"))),
     ]
     for variant in variants:
         signature = build_streamlit_input_signature(
