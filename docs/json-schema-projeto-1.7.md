@@ -24,7 +24,10 @@ O exportador usa texto decimal fixo, e o importador aceita tokens numéricos
 sem passar por float. A assinatura de atualidade usa todos os campos da coleção
 ordenados por identidade de circuito, sem incluir resultados derivados.
 
-A candidata local da Subfase 3 inclui formulário separado, ainda sem QA
-AppTest ou remoto aprovado. Não calcula queda acumulada, não muda os
-cálculos existentes e não altera a seleção de cabos ou proteções.
+A implementação da PR #94 foi validada no commit `2a34640` pela CI nº 257,
+por QA independente em navegador e por testes em aparelho físico Android.
+O aceite humano e a integração são etapas separadas. Veja o
+[registro de QA e suas ressalvas](qa-queda-montante.md).
+Não calcula queda acumulada, não muda os cálculos existentes e não altera
+a seleção de cabos ou proteções.
 Veja o [contrato de entrada a montante](contrato-entrada-queda-montante.md).
